@@ -40,6 +40,13 @@ describe("Switch", () => {
       expect(handleChange).not.toHaveBeenCalled();
     });
 
+    it("renders the 32x16 track at xsmall", () => {
+      render(<Switch size="xsmall" aria-label="Toggle" />);
+      const switchEl = screen.getByRole("switch");
+      expect(switchEl).toHaveClass("h-4", "w-8");
+      expect(switchEl).not.toHaveClass("h-6");
+    });
+
     it("forwards ref", () => {
       const ref = React.createRef<HTMLButtonElement>();
       render(<Switch ref={ref} aria-label="Toggle" />);

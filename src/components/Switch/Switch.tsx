@@ -3,11 +3,18 @@ import * as React from "react";
 import { cn } from "../../utils/cn";
 
 /** Size variant of the switch toggle. */
-export type SwitchSize = "default" | "small";
+export type SwitchSize = "default" | "small" | "xsmall";
 
 export interface SwitchProps
   extends Omit<React.ComponentPropsWithoutRef<typeof SwitchPrimitive.Root>, "asChild"> {
-  /** Size variant of the switch. @default "default" */
+  /**
+   * Size variant of the switch.
+   * - `"default"` — 42×24
+   * - `"small"` — 36×20
+   * - `"xsmall"` — 32×16, for a toggle that sits inside a 40px input row
+   *
+   * @default "default"
+   */
   size?: SwitchSize;
 }
 
@@ -25,10 +32,11 @@ export const Switch = React.forwardRef<
   React.ComponentRef<typeof SwitchPrimitive.Root>,
   SwitchProps
 >(({ className, size = "default", ...props }, ref) => {
-  const thumbSizeClass =
-    size === "default"
-      ? "size-4.5 translate-x-0.75 data-[state=checked]:translate-x-4.75"
-      : "size-4 translate-x-0.5 data-[state=checked]:translate-x-4.25";
+  const thumbSizeClass = {
+    default: "size-4.5 translate-x-0.75 data-[state=checked]:translate-x-4.75",
+    small: "size-4 translate-x-0.5 data-[state=checked]:translate-x-4.25",
+    xsmall: "size-3 translate-x-0.5 data-[state=checked]:translate-x-4.5",
+  }[size];
 
   return (
     <SwitchPrimitive.Root
@@ -42,6 +50,7 @@ export const Switch = React.forwardRef<
         "disabled:cursor-not-allowed disabled:opacity-50",
         size === "default" && "h-6 w-10.5",
         size === "small" && "h-5 w-9",
+        size === "xsmall" && "h-4 w-8",
         className,
       )}
       {...props}

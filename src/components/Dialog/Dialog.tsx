@@ -42,8 +42,20 @@ export const DialogClose = DialogPrimitive.Close;
 /** Props for the {@link DialogClose} component. */
 export type DialogCloseProps = React.ComponentPropsWithoutRef<typeof DialogPrimitive.Close>;
 
+/** Strength of the {@link DialogOverlay} backdrop. */
+export type DialogOverlayVariant = "default" | "heavy";
+
 export interface DialogOverlayProps
-  extends React.ComponentPropsWithoutRef<typeof DialogPrimitive.Overlay> {}
+  extends React.ComponentPropsWithoutRef<typeof DialogPrimitive.Overlay> {
+  /**
+   * - `"default"` — the standard dim
+   * - `"heavy"` — a darker dim that also blurs the page, for focused flows such as
+   *   a composer, where the page behind should recede
+   *
+   * @default "default"
+   */
+  variant?: DialogOverlayVariant;
+}
 
 /**
  * Semi-transparent backdrop rendered behind the dialog content.
@@ -52,11 +64,15 @@ export interface DialogOverlayProps
 export const DialogOverlay = React.forwardRef<
   React.ComponentRef<typeof DialogPrimitive.Overlay>,
   DialogOverlayProps
->(({ className, style, ...props }, ref) => (
+>(({ className, style, variant = "default", ...props }, ref) => (
   <DialogPrimitive.Overlay
     ref={ref}
+    data-variant={variant}
     className={cn(
-      "data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 fixed inset-0 bg-background-overlay-default data-[state=closed]:animate-out data-[state=open]:animate-in",
+      "data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 fixed inset-0 data-[state=closed]:animate-out data-[state=open]:animate-in",
+      variant === "heavy"
+        ? "bg-background-overlay-heavy backdrop-blur-[20px]"
+        : "bg-background-overlay-default",
       className,
     )}
     style={{ zIndex: "var(--fanvue-ui-portal-z-index, 50)", ...style }}
@@ -105,7 +121,46 @@ export interface DialogContentProps
   mobilePresentation?: "sheet" | "card";
   /** Props forwarded to the default {@link DialogOverlay} when `overlay` is `true`. */
   overlayProps?: DialogOverlayProps;
+  /**
+   * Companion panel shown beside the dialog card, 40px to its right, from the `lg`
+   * breakpoint up — for context that belongs to the flow but not to the form, such
+   * as the list of items being created. It sits inside the dialog, so it shares its
+   * focus trap and clicking it does not dismiss the dialog. Below `lg` it is not
+   * rendered: give that content its own entry point there. Ignored when `size` is
+   * `"full"`. When set, `className` styles the card rather than the outer frame.
+   */
+  aside?: React.ReactNode;
+  /**
+   * Edge treatment of the card.
+   * - `"default"` — the neutral modal stroke
+   * - `"ai"` — the green AI gradient stroke, for flows driven by an AI feature
+   *
+   * @default "default"
+   */
+  accent?: "default" | "ai";
 }
+
+/*
+ * Card chrome per accent, spelled out per breakpoint: Tailwind only generates
+ * utilities it finds written in full, so the `sm:` / `max-sm:` forms used when a
+ * dialog has an aside cannot be built by prefixing at runtime.
+ */
+const CHROME = {
+  default: {
+    all: "border border-modal-stroke bg-modal-background shadow-blur-menu backdrop-blur-[4px]",
+    sm: "sm:border sm:border-modal-stroke sm:bg-modal-background sm:shadow-blur-menu sm:backdrop-blur-[4px]",
+    maxSm:
+      "max-sm:border max-sm:border-modal-stroke max-sm:bg-modal-background max-sm:shadow-blur-menu max-sm:backdrop-blur-[4px]",
+  },
+  ai: {
+    // `fv-ai-stroke` positions its host `relative` for the stroke pseudo-element;
+    // the dialog frame must stay `fixed`, which positions it just as well.
+    all: "fv-ai-stroke fixed! border-0 bg-modal-background shadow-blur-menu backdrop-blur-[4px]",
+    sm: "sm:fv-ai-stroke sm:border-0 sm:bg-modal-background sm:shadow-blur-menu sm:backdrop-blur-[4px]",
+    maxSm:
+      "max-sm:fv-ai-stroke max-sm:fixed! max-sm:border-0 max-sm:bg-modal-background max-sm:shadow-blur-menu max-sm:backdrop-blur-[4px]",
+  },
+} as const;
 
 const SIZE_CLASSES: Record<Exclude<DialogContentSize, "full">, string> = {
   sm: "sm:max-w-[400px]",
@@ -167,6 +222,8 @@ export const DialogContent = React.forwardRef<
       showMobileHandle = true,
       mobilePresentation = "sheet",
       overlayProps,
+      aside,
+      accent = "default",
       style,
       onOpenAutoFocus,
       ...props
@@ -175,6 +232,8 @@ export const DialogContent = React.forwardRef<
   ) => {
     const closeRef = React.useRef<HTMLButtonElement>(null);
     const isFull = size === "full";
+    const hasAside = !!aside && !isFull;
+    const chrome = CHROME[accent];
     const contentProps = useDragToDismiss(
       {
         enabled: !isFull && mobilePresentation === "sheet",
@@ -205,7 +264,9 @@ export const DialogContent = React.forwardRef<
           isFull
             ? FULL_CLASSES
             : cn(
-                "border border-modal-stroke bg-modal-background shadow-blur-menu backdrop-blur-[4px]",
+                // With an aside the frame turns transparent from `sm` up and the card
+                // and aside each draw their own chrome inside it.
+                hasAside ? chrome.maxSm : chrome.all,
                 mobilePresentation === "card"
                   ? // Floating confirmation card (v2-modal): 16px side margins, vertically centered, 32px radius
                     cn(
@@ -222,10 +283,12 @@ export const DialogContent = React.forwardRef<
                       "sm:data-[state=open]:slide-in-from-bottom-0 sm:data-[state=open]:zoom-in-95",
                       "sm:data-[state=closed]:slide-out-to-bottom-0 sm:data-[state=closed]:zoom-out-95",
                     ),
-                "sm:dialog-max-h-dynamic sm:inset-auto sm:top-1/2 sm:left-1/2 sm:w-full sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-lg sm:p-6",
-                SIZE_CLASSES[size],
+                "sm:dialog-max-h-dynamic sm:inset-auto sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2",
+                hasAside
+                  ? "sm:w-auto sm:max-w-[calc(100vw-2rem)] sm:flex-row sm:items-start sm:gap-10 sm:overflow-visible sm:rounded-none sm:p-0"
+                  : cn("sm:w-full sm:rounded-lg sm:p-6", SIZE_CLASSES[size]),
               ),
-          className,
+          !hasAside && className,
         )}
         {...contentProps}
       >
@@ -237,7 +300,34 @@ export const DialogContent = React.forwardRef<
             className="mb-3 h-1 w-8 shrink-0 self-center rounded-full bg-icons-tertiary sm:hidden"
           />
         )}
-        {children}
+        {hasAside ? (
+          <>
+            <div
+              data-slot="dialog-card"
+              className={cn(
+                "flex min-h-0 min-w-0 flex-1 flex-col",
+                "sm:dialog-max-h-dynamic sm:w-screen sm:flex-none sm:overflow-hidden sm:rounded-lg sm:p-6",
+                chrome.sm,
+                SIZE_CLASSES[size],
+                className,
+              )}
+            >
+              {children}
+            </div>
+            <div
+              data-slot="dialog-aside"
+              className={cn(
+                "hidden w-[370px] shrink-0 flex-col rounded-lg p-6 lg:flex",
+                "sm:dialog-max-h-dynamic overflow-y-auto",
+                CHROME.default.all,
+              )}
+            >
+              {aside}
+            </div>
+          </>
+        ) : (
+          children
+        )}
       </DialogPrimitive.Content>
     );
     const overlayElement = overlay ? <DialogOverlay {...overlayProps} /> : null;
@@ -271,6 +361,11 @@ export interface DialogHeaderProps extends React.HTMLAttributes<HTMLDivElement> 
   backLabel?: string;
   /** Accessible label for the close button. @default "Close" */
   closeLabel?: string;
+  /**
+   * Controls placed before the close button, 16px from it — for a secondary action
+   * that belongs to the whole dialog, such as handing the flow to an AI agent.
+   */
+  actions?: React.ReactNode;
 }
 
 /**
@@ -298,6 +393,7 @@ export const DialogHeader = React.forwardRef<HTMLDivElement, DialogHeaderProps>(
       onBack,
       backLabel = "Go back",
       closeLabel = "Close",
+      actions,
       ...props
     },
     ref,
@@ -324,6 +420,7 @@ export const DialogHeader = React.forwardRef<HTMLDivElement, DialogHeaderProps>(
           />
         )}
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">{children}</div>
+        {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
         {showClose && (
           <DialogPrimitive.Close asChild>
             <IconButton

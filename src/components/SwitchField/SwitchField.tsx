@@ -19,6 +19,10 @@ const LABEL_TYPOGRAPHY: Record<SwitchSize, Record<SwitchFieldLabelWeight, string
     semibold: "typography-body-small-14px-semibold",
     regular: "typography-body-small-14px-regular",
   },
+  xsmall: {
+    semibold: "typography-body-small-14px-semibold",
+    regular: "typography-body-small-14px-regular",
+  },
 };
 
 export interface SwitchFieldProps

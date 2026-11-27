@@ -6,9 +6,11 @@ import { Avatar } from "../Avatar/Avatar";
 import { Button } from "../Button/Button";
 import { Chip } from "../Chip/Chip";
 import { IconButton } from "../IconButton/IconButton";
+import { AIIcon } from "../Icons/AIIcon";
 import { ArrowRightIcon } from "../Icons/ArrowRightIcon";
 import { CheckIcon } from "../Icons/CheckIcon";
 import { CloseIcon } from "../Icons/CloseIcon";
+import { Pill } from "../Pill/Pill";
 import { SearchField } from "../SearchField/SearchField";
 import { TextArea } from "../TextArea/TextArea";
 import { TextField } from "../TextField/TextField";
@@ -689,7 +691,11 @@ export const BodyPaddingOverrides: Story = {
     for (const padding of BODY_PADDING_CASES) {
       const edge = measureBody(await screen.findByTestId(`body-${padding || "default"}`));
       const expected = padding === "" ? -4 : 0;
-      await expect({ padding, ...edge }).toEqual({ padding, left: expected, right: expected });
+      await expect({ padding, ...edge }).toEqual({
+        padding,
+        left: expected,
+        right: expected,
+      });
     }
   },
 };
@@ -979,4 +985,72 @@ export const FullScreenMedia: Story = {
     </Dialog>
   ),
   play: openDialog,
+};
+
+/**
+ * A composer flow: AI accent on the card, a heavy blurred overlay, a dialog-wide
+ * action in the header and a companion aside listing the items being created.
+ * The aside shows from the `lg` breakpoint up.
+ */
+export const WithAside: Story = {
+  parameters: { layout: "fullscreen" },
+  render: () => (
+    <div className="h-screen w-screen p-8">
+      <Dialog defaultOpen>
+        <DialogTrigger asChild>
+          <Button>Open dialog</Button>
+        </DialogTrigger>
+        <DialogContent
+          accent="ai"
+          overlayProps={{ variant: "heavy" }}
+          className="sm:max-w-[500px]"
+          aside={
+            <div className="flex flex-col gap-6">
+              <p className="typography-body-small-14px-regular text-content-tertiary">
+                Create Multiple Post
+              </p>
+              <div className="flex flex-col gap-4">
+                <div className="flex items-center justify-between">
+                  <span className="typography-body-default-16px-semibold text-content-primary">
+                    Post 1
+                  </span>
+                  <Pill variant="green">Published</Pill>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="typography-body-default-16px-semibold text-content-primary">
+                    Current Post
+                  </span>
+                  <Button size="24" variant="secondary">
+                    Creating
+                  </Button>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="typography-body-default-16px-regular text-content-secondary">
+                    Add a new post (max 10)
+                  </span>
+                  <Button size="24">Add New</Button>
+                </div>
+              </div>
+            </div>
+          }
+        >
+          <DialogHeader
+            actions={
+              <Button variant="ai" size="32" leftIcon={<AIIcon size={16} />}>
+                Schedule with Agent
+              </Button>
+            }
+          >
+            <DialogTitle>New Post</DialogTitle>
+          </DialogHeader>
+          <DialogBody>
+            <TextArea placeholder="Write a caption..." aria-label="Caption" />
+          </DialogBody>
+          <DialogFooter>
+            <Button>Create</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  ),
 };
