@@ -38,16 +38,31 @@ export const Switch = React.forwardRef<
     xsmall: "size-3 translate-x-0.5 data-[state=checked]:translate-x-4.5",
   }[size];
 
+  // xsmall is the V2 Toggle (16px): a translucent track, a white knob and no border.
+  // The other sizes keep the earlier palette.
+  const isV2 = size === "xsmall";
+
   return (
     <SwitchPrimitive.Root
       ref={ref}
       className={cn(
-        "inline-flex shrink-0 cursor-pointer items-center rounded-full border border-transparent transition-colors duration-150",
+        "inline-flex shrink-0 cursor-pointer items-center rounded-full transition-colors duration-150",
         "focus-visible:shadow-focus-ring focus-visible:outline-none",
-        "data-[state=checked]:border-neutral-alphas-200 data-[state=checked]:bg-brand-primary-default",
-        "data-[state=unchecked]:bg-neutral-alphas-400",
         "not-disabled:active:opacity-80",
-        "disabled:cursor-not-allowed disabled:opacity-50",
+        "disabled:cursor-not-allowed",
+        isV2
+          ? [
+              "border-0",
+              "data-[state=checked]:bg-brand-primary-default",
+              "data-[state=unchecked]:bg-buttons-secondary-default",
+              "disabled:bg-buttons-disabled-default",
+            ]
+          : [
+              "border border-transparent",
+              "data-[state=checked]:border-neutral-alphas-200 data-[state=checked]:bg-brand-primary-default",
+              "data-[state=unchecked]:bg-neutral-alphas-400",
+              "disabled:opacity-50",
+            ],
         size === "default" && "h-6 w-10.5",
         size === "small" && "h-5 w-9",
         size === "xsmall" && "h-4 w-8",
@@ -57,7 +72,10 @@ export const Switch = React.forwardRef<
     >
       <SwitchPrimitive.Thumb
         className={cn(
-          "pointer-events-none rounded-full bg-background-primary shadow-sm theme-v2:bg-surface-primary transition-transform duration-150",
+          "pointer-events-none rounded-full shadow-sm transition-transform duration-150",
+          isV2
+            ? "bg-icons-always-white shadow-none data-[disabled]:bg-icons-disabled"
+            : "bg-background-primary theme-v2:bg-surface-primary",
           thumbSizeClass,
         )}
       />

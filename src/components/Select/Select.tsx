@@ -183,19 +183,33 @@ export const Select = React.forwardRef<
                         ? "bg-inputs-inputs-elevated"
                         : "bg-inputs-inputs-primary",
                     ),
-                error
-                  ? "border-error-content"
-                  : isFilled || surface === "elevated"
-                    ? "border-transparent"
-                    : "border-border-input",
-                !disabled &&
-                  !error &&
-                  (isFilled
-                    ? "hover:bg-neutral-alphas-100 data-[state=open]:bg-neutral-alphas-100"
-                    : [
-                        "hover:border-border-input-hover data-[state=open]:border-border-input-hover",
-                        "theme-v2:focus-visible:border-border-selected theme-v2:focus-visible:shadow-none theme-v2:data-[state=open]:border-border-selected",
-                      ]),
+                !isFilled && surface === "elevated"
+                  ? // No border box, so the value sits 16px in as in Figma (whose stroke
+                    // is drawn inside); hover, open, focus and error draw an inset ring.
+                    [
+                      "border-0",
+                      error
+                        ? "shadow-[inset_0_0_0_1px_var(--color-error-content)]"
+                        : !disabled && [
+                            "hover:shadow-[inset_0_0_0_1px_var(--color-border-input-hover)]",
+                            "theme-v2:focus-visible:shadow-[inset_0_0_0_1px_var(--color-border-selected)] theme-v2:data-[state=open]:shadow-[inset_0_0_0_1px_var(--color-border-selected)]",
+                          ],
+                    ]
+                  : [
+                      error
+                        ? "border-error-content"
+                        : isFilled
+                          ? "border-transparent"
+                          : "border-border-input",
+                      !disabled &&
+                        !error &&
+                        (isFilled
+                          ? "hover:bg-neutral-alphas-100 data-[state=open]:bg-neutral-alphas-100"
+                          : [
+                              "hover:border-border-input-hover data-[state=open]:border-border-input-hover",
+                              "theme-v2:focus-visible:border-border-selected theme-v2:focus-visible:shadow-none theme-v2:data-[state=open]:border-border-selected",
+                            ]),
+                    ],
                 disabled && "cursor-not-allowed opacity-50",
               )}
             >

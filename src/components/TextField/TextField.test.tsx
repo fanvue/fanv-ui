@@ -483,7 +483,8 @@ describe("TextField surface", () => {
 
   it("uses the elevated input surface with no resting border", () => {
     render(<TextField aria-label="Price" surface="elevated" />);
-    expect(container()).toHaveClass("bg-inputs-inputs-elevated", "border-transparent");
+    expect(container()).toHaveClass("bg-inputs-inputs-elevated", "border-0");
+    expect(container()).not.toHaveClass("border-border-input");
     expect(container()).not.toHaveClass("bg-inputs-inputs-primary");
   });
 

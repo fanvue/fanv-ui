@@ -501,7 +501,8 @@ describe("Select surface", () => {
       </Select>,
     );
     const trigger = screen.getByRole("combobox");
-    expect(trigger).toHaveClass("bg-inputs-inputs-elevated", "border-transparent");
+    expect(trigger).toHaveClass("bg-inputs-inputs-elevated", "border-0");
+    expect(trigger).not.toHaveClass("border-border-input");
     expect(trigger).not.toHaveClass("bg-inputs-inputs-primary");
   });
 

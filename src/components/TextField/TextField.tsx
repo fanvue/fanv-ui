@@ -102,14 +102,23 @@ function getContainerClassName(
     "relative flex items-center overflow-hidden rounded-sm border after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] has-focus-visible:outline-none has-focus-visible:after:shadow-focus-ring motion-safe:transition-colors",
     hasAction ? CONTAINER_PADDING_X_WITH_ACTION[size] : CONTAINER_PADDING_X[size],
     CONTAINER_GAP[size],
-    surface === "elevated" ? "bg-inputs-inputs-elevated" : "bg-inputs-inputs-primary",
-    error
-      ? "border-error-content"
+    surface === "elevated"
+      ? // Elevated fields have no border box, so the text sits 16px in as in Figma
+        // (whose stroke is drawn inside); hover, focus and error draw an inset ring.
+        [
+          "border-0 bg-inputs-inputs-elevated",
+          error
+            ? "after:shadow-[inset_0_0_0_1px_var(--color-error-content)]"
+            : [
+                "theme-v2:has-focus-visible:after:shadow-[inset_0_0_0_1px_var(--color-border-selected)]",
+                !disabled && "hover:after:shadow-[inset_0_0_0_1px_var(--color-border-input-hover)]",
+              ],
+        ]
       : [
-          surface === "elevated" ? "border-transparent" : "border-border-input",
-          INPUT_FIELD_V2_FOCUS_CLASSES,
+          "bg-inputs-inputs-primary",
+          error ? "border-error-content" : ["border-border-input", INPUT_FIELD_V2_FOCUS_CLASSES],
+          !disabled && !error && "hover:border-border-input-hover",
         ],
-    !disabled && !error && "hover:border-border-input-hover",
     CONTAINER_HEIGHT[size],
     disabled && INPUT_FIELD_DISABLED_CLASSES,
   );

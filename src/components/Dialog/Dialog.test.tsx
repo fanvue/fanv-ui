@@ -543,6 +543,15 @@ describe("DialogContent aside", () => {
     expect(dialog.querySelector('[data-slot="dialog-card"]')).toHaveClass("custom-card");
   });
 
+  it("hangs the aside off the card's right edge, so the card stays centred", () => {
+    renderDialog({ aside: <p>Step list</p> });
+
+    const aside = screen.getByRole("dialog").querySelector('[data-slot="dialog-aside"]');
+    expect(aside).toHaveClass("absolute", "top-0", "left-[calc(100%+2.5rem)]", "w-[370px]");
+    expect(aside).toHaveClass("bg-surface-primary", "border-border-primary");
+    expect(screen.getByRole("dialog")).toHaveClass("sm:w-max");
+  });
+
   it("ignores the aside when the size is full", () => {
     renderDialog({ aside: <p>Step list</p>, size: "full" });
 
@@ -552,12 +561,13 @@ describe("DialogContent aside", () => {
 });
 
 describe("DialogContent accent", () => {
-  it("draws the AI stroke instead of the modal border", () => {
+  it("draws the v2 Create Post card: Surface Primary with the AI modal stroke", () => {
     renderDialog({ accent: "ai" });
 
     const dialog = screen.getByRole("dialog");
-    expect(dialog).toHaveClass("fv-ai-stroke");
+    expect(dialog).toHaveClass("fv-ai-modal-stroke", "bg-surface-primary");
     expect(dialog).not.toHaveClass("border-modal-stroke");
+    expect(dialog).not.toHaveClass("shadow-blur-menu");
   });
 
   it("uses the modal border by default", () => {

@@ -122,18 +122,22 @@ export interface DialogContentProps
   /** Props forwarded to the default {@link DialogOverlay} when `overlay` is `true`. */
   overlayProps?: DialogOverlayProps;
   /**
-   * Companion panel shown beside the dialog card, 40px to its right, from the `lg`
-   * breakpoint up — for context that belongs to the flow but not to the form, such
-   * as the list of items being created. It sits inside the dialog, so it shares its
-   * focus trap and clicking it does not dismiss the dialog. Below `lg` it is not
-   * rendered: give that content its own entry point there. Ignored when `size` is
+   * Companion panel hung 40px off the right edge of the dialog card, top-aligned with
+   * it, while the card itself stays centred on the screen — for context that belongs
+   * to the flow but not to the form, such as the list of items being created. It is a
+   * 370px Surface Primary card with a Border Primary edge. It sits inside the dialog,
+   * so it shares its focus trap and clicking it does not dismiss the dialog. It shows
+   * from 1360px wide, the narrowest screen with room for it beside a centred card;
+   * below that give its content another entry point. Ignored when `size` is
    * `"full"`. When set, `className` styles the card rather than the outer frame.
    */
   aside?: React.ReactNode;
   /**
    * Edge treatment of the card.
    * - `"default"` — the neutral modal stroke
-   * - `"ai"` — the green AI gradient stroke, for flows driven by an AI feature
+   * - `"ai"` — the v2 Create Post card: Surface Primary, no shadow, and a 0.5px stroke
+   *   outside the card turning from grey to brand green, for flows driven by an AI
+   *   feature
    *
    * @default "default"
    */
@@ -153,12 +157,13 @@ const CHROME = {
       "max-sm:border max-sm:border-modal-stroke max-sm:bg-modal-background max-sm:shadow-blur-menu max-sm:backdrop-blur-[4px]",
   },
   ai: {
-    // `fv-ai-stroke` positions its host `relative` for the stroke pseudo-element;
-    // the dialog frame must stay `fixed`, which positions it just as well.
-    all: "fv-ai-stroke fixed! border-0 bg-modal-background shadow-blur-menu backdrop-blur-[4px]",
-    sm: "sm:fv-ai-stroke sm:border-0 sm:bg-modal-background sm:shadow-blur-menu sm:backdrop-blur-[4px]",
+    // The v2 Create Post card: Surface/Primary with the AI modal stroke drawn outside
+    // it, and no shadow or blur. The stroke is a pseudo-element past the edge, so the
+    // card must not clip it.
+    all: "fv-ai-modal-stroke overflow-visible! border-0 bg-surface-primary",
+    sm: "sm:fv-ai-modal-stroke sm:overflow-visible! sm:border-0 sm:bg-surface-primary",
     maxSm:
-      "max-sm:fv-ai-stroke max-sm:fixed! max-sm:border-0 max-sm:bg-modal-background max-sm:shadow-blur-menu max-sm:backdrop-blur-[4px]",
+      "max-sm:fv-ai-modal-stroke max-sm:overflow-visible! max-sm:border-0 max-sm:bg-surface-primary",
   },
 } as const;
 
@@ -285,7 +290,9 @@ export const DialogContent = React.forwardRef<
                     ),
                 "sm:dialog-max-h-dynamic sm:inset-auto sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2",
                 hasAside
-                  ? "sm:w-auto sm:max-w-[calc(100vw-2rem)] sm:flex-row sm:items-start sm:gap-10 sm:overflow-visible sm:rounded-none sm:p-0"
+                  ? // A frame the size of the card, centred like any dialog; the aside
+                    // hangs off its right edge, so the card stays in the middle of the screen.
+                    "sm:w-max sm:max-w-[calc(100vw-2rem)] sm:overflow-visible sm:rounded-lg sm:p-0"
                   : cn("sm:w-full sm:rounded-lg sm:p-6", SIZE_CLASSES[size]),
               ),
           !hasAside && className,
@@ -306,7 +313,7 @@ export const DialogContent = React.forwardRef<
               data-slot="dialog-card"
               className={cn(
                 "flex min-h-0 min-w-0 flex-1 flex-col",
-                "sm:dialog-max-h-dynamic sm:w-screen sm:flex-none sm:overflow-hidden sm:rounded-lg sm:p-6",
+                "sm:dialog-max-h-dynamic sm:relative sm:w-screen sm:flex-none sm:overflow-hidden sm:rounded-lg sm:p-6",
                 chrome.sm,
                 SIZE_CLASSES[size],
                 className,
@@ -317,9 +324,10 @@ export const DialogContent = React.forwardRef<
             <div
               data-slot="dialog-aside"
               className={cn(
-                "hidden w-[370px] shrink-0 flex-col rounded-lg p-6 lg:flex",
-                "sm:dialog-max-h-dynamic overflow-y-auto",
-                CHROME.default.all,
+                // 40px right of the card, top-aligned with it. Shown from 1360px, the
+                // narrowest screen where a centred card leaves room for it.
+                "absolute top-0 left-[calc(100%+2.5rem)] hidden w-[370px] flex-col min-[1360px]:flex",
+                "dialog-max-h-dynamic overflow-y-auto rounded-lg border border-border-primary bg-surface-primary p-6",
               )}
             >
               {aside}

@@ -113,6 +113,19 @@ describe("Chip", () => {
     });
   });
 
+  describe("leftIcon", () => {
+    it("puts 8px between the icon and the label, per V2 Chips", () => {
+      render(
+        <Chip leftIcon={<svg data-icon="calendar" />} onClick={() => {}}>
+          Schedule
+        </Chip>,
+      );
+      const label = screen.getByText("Schedule");
+      expect(label.parentElement).toHaveClass("gap-2");
+      expect(label.parentElement?.querySelector('[data-icon="calendar"]')).not.toBeNull();
+    });
+  });
+
   describe("leftDot", () => {
     it("does not render dot by default", () => {
       const { container } = render(<Chip>No Dot</Chip>);

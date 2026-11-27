@@ -40,11 +40,13 @@ describe("Switch", () => {
       expect(handleChange).not.toHaveBeenCalled();
     });
 
-    it("renders the 32x16 track at xsmall", () => {
+    it("renders the 32x16 V2 Toggle at xsmall", () => {
       render(<Switch size="xsmall" aria-label="Toggle" />);
       const switchEl = screen.getByRole("switch");
-      expect(switchEl).toHaveClass("h-4", "w-8");
-      expect(switchEl).not.toHaveClass("h-6");
+      expect(switchEl).toHaveClass("h-4", "w-8", "border-0");
+      expect(switchEl).toHaveClass("data-[state=unchecked]:bg-buttons-secondary-default");
+      expect(switchEl).not.toHaveClass("data-[state=unchecked]:bg-neutral-alphas-400");
+      expect(switchEl.firstElementChild).toHaveClass("size-3", "bg-icons-always-white");
     });
 
     it("forwards ref", () => {
