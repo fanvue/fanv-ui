@@ -21,6 +21,9 @@ export type SelectSize = "48" | "40" | "32";
  */
 export type SelectVariant = "default" | "filled";
 
+/** Trigger surface of a {@link Select}; see {@link SelectProps.surface}. */
+export type SelectSurface = "primary" | "elevated";
+
 type SelectContextValue = {
   size: SelectSize;
   error: boolean;
@@ -69,6 +72,15 @@ export interface SelectProps extends Omit<SelectPrimitive.SelectProps, "dir"> {
   size?: SelectSize;
   /** Trigger surface. See {@link SelectVariant}. @default "default" */
   variant?: SelectVariant;
+  /**
+   * Trigger surface for the default variant.
+   * - `"primary"` — the page surface with an input border
+   * - `"elevated"` — `Inputs Elevated` with no resting border, for a select on a card
+   *   or modal whose own surface matches the primary input
+   *
+   * @default "primary"
+   */
+  surface?: SelectSurface;
   /** Whether the field is in an error state. @default false */
   error?: boolean;
   /** Error message displayed below the trigger. Shown instead of `helperText` when `error` is `true`. */
@@ -111,6 +123,7 @@ export const Select = React.forwardRef<
       helperText,
       size = "48",
       variant = "default",
+      surface = "primary",
       error = false,
       errorMessage,
       placeholder,
@@ -164,10 +177,15 @@ export const Select = React.forwardRef<
                 TRIGGER_TYPOGRAPHY[size],
                 isFilled
                   ? "justify-center bg-background-secondary text-content-tertiary"
-                  : "justify-between bg-inputs-inputs-primary",
+                  : cn(
+                      "justify-between",
+                      surface === "elevated"
+                        ? "bg-inputs-inputs-elevated"
+                        : "bg-inputs-inputs-primary",
+                    ),
                 error
                   ? "border-error-content"
-                  : isFilled
+                  : isFilled || surface === "elevated"
                     ? "border-transparent"
                     : "border-border-input",
                 !disabled &&
