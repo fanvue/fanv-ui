@@ -111,6 +111,39 @@ describe("Dialog", () => {
       expect(header).not.toHaveClass("items-center");
     });
 
+    it("runs the description full width below the title and close row", () => {
+      render(
+        <Dialog defaultOpen>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Remove a friend</DialogTitle>
+              <DialogDescription>You can add them again anytime.</DialogDescription>
+            </DialogHeader>
+          </DialogContent>
+        </Dialog>,
+      );
+      const closeRow = screen.getByRole("button", { name: "Close" }).parentElement;
+      const description = screen.getByText("You can add them again anytime.");
+      expect(closeRow).toContainElement(screen.getByText("Remove a friend"));
+      expect(closeRow).not.toContainElement(description);
+      expect(description.parentElement).toBe(closeRow?.parentElement);
+    });
+
+    it("keeps composed header content beside the close button", () => {
+      render(
+        <Dialog defaultOpen>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle className="sr-only">Search dialog</DialogTitle>
+              <input aria-label="Search" />
+            </DialogHeader>
+          </DialogContent>
+        </Dialog>,
+      );
+      const closeRow = screen.getByRole("button", { name: "Close" }).parentElement;
+      expect(closeRow).toContainElement(screen.getByRole("textbox", { name: "Search" }));
+    });
+
     it("applies custom className to content", () => {
       renderDialog({ className: "custom-dialog" });
       expect(document.querySelector(".custom-dialog")).toBeInTheDocument();
@@ -194,9 +227,11 @@ describe("Dialog", () => {
     it("renders as a floating card on mobile when mobilePresentation is card", () => {
       renderDialog({ mobilePresentation: "card" });
       const dialog = screen.getByRole("dialog");
-      expect(dialog).toHaveClass("inset-x-4");
+      expect(dialog).toHaveClass("inset-x-2");
+      expect(dialog).toHaveClass("bottom-[calc(0.5rem+env(safe-area-inset-bottom,0px))]");
       expect(dialog).toHaveClass("rounded-xl");
-      expect(dialog).toHaveClass("p-6");
+      expect(dialog).toHaveClass("p-4");
+      expect(dialog).not.toHaveClass("top-1/2");
       expect(dialog).not.toHaveClass("bottom-0");
       expect(dialog).not.toHaveClass("rounded-t-xl");
       expect(document.querySelector('[data-slot="dialog-handle"]')).not.toBeInTheDocument();

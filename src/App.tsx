@@ -5534,7 +5534,7 @@ function DialogDemo() {
           <DialogTrigger asChild>
             <Button variant="secondary">Destructive</Button>
           </DialogTrigger>
-          <DialogContent size="sm">
+          <DialogContent size="sm" mobilePresentation="card">
             <DialogHeader>
               <DialogTitle>Remove member?</DialogTitle>
             </DialogHeader>

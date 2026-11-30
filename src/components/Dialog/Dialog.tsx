@@ -97,8 +97,8 @@ export interface DialogContentProps
   /**
    * How the dialog presents below the `sm` breakpoint.
    * - `"sheet"` — bottom sheet pinned to the viewport bottom edge (default)
-   * - `"card"` — centered floating card per the v2-modal confirmation spec:
-   *   16px side margins, 24px padding, 32px radius on all corners, no pull handle
+   * - `"card"` — floating card per the v2-modal spec: 8px from the sides and the bottom
+   *   (plus the safe-area inset), 16px padding, 32px radius on all corners, no pull handle
    *
    * @default "sheet"
    */
@@ -207,11 +207,14 @@ export const DialogContent = React.forwardRef<
             : cn(
                 "border border-modal-stroke bg-modal-background shadow-blur-menu backdrop-blur-[4px]",
                 mobilePresentation === "card"
-                  ? // Floating confirmation card (v2-modal): 16px side margins, vertically centered, 32px radius
+                  ? // Floating card (v2-modal): 8px from the sides and the bottom (plus the
+                    // safe-area inset), 16px modal padding, 32px radius. Centred from `sm` up.
                     cn(
-                      "dialog-max-h-dynamic inset-x-4 top-1/2 -translate-y-1/2 rounded-xl p-6",
-                      "data-[state=open]:zoom-in-95 data-[state=closed]:zoom-out-95",
-                      "sm:inset-x-auto",
+                      "dialog-max-h-dynamic inset-x-2 bottom-[calc(0.5rem+env(safe-area-inset-bottom,0px))] rounded-xl p-4",
+                      "data-[state=open]:slide-in-from-bottom-4 data-[state=open]:zoom-in-95",
+                      "data-[state=closed]:slide-out-to-bottom-4 data-[state=closed]:zoom-out-95",
+                      "sm:inset-x-auto sm:bottom-auto",
+                      "sm:data-[state=open]:slide-in-from-bottom-0 sm:data-[state=closed]:slide-out-to-bottom-0",
                     )
                   : // Bottom sheet pinned to the viewport bottom edge
                     cn(
@@ -303,37 +306,62 @@ export const DialogHeader = React.forwardRef<HTMLDivElement, DialogHeaderProps>(
     ref,
   ) => {
     const shouldShowBack = showBack ?? !!onBack;
+    const backButton = shouldShowBack && (
+      <IconButton
+        variant="secondary"
+        size="32"
+        icon={<ArrowLeftIcon size={16} />}
+        onClick={onBack}
+        disabled={!onBack}
+        aria-label={backLabel}
+      />
+    );
+    const closeButton = showClose && (
+      <DialogPrimitive.Close asChild>
+        <IconButton
+          variant="secondary"
+          size="32"
+          icon={<CloseIcon size={16} />}
+          aria-label={closeLabel}
+        />
+      </DialogPrimitive.Close>
+    );
+
+    const childArray = React.Children.toArray(children);
+    const titleIndex = childArray.findIndex(
+      (child) => React.isValidElement(child) && child.type === DialogTitle,
+    );
+    const isTitleAndDescriptionOnly = childArray.every(
+      (child) =>
+        React.isValidElement(child) &&
+        (child.type === DialogTitle || child.type === DialogDescription),
+    );
+
+    if (titleIndex !== -1 && isTitleAndDescriptionOnly) {
+      const rest = childArray.filter((_, index) => index !== titleIndex);
+      return (
+        <div ref={ref} className={cn("flex shrink-0 flex-col gap-2", className)} {...props}>
+          <div className="flex items-start justify-end gap-4">
+            {backButton}
+            <div className="min-w-0 flex-1 py-1">{childArray[titleIndex]}</div>
+            {closeButton}
+          </div>
+          {rest}
+        </div>
+      );
+    }
 
     return (
       <div
         ref={ref}
         // items-start (not items-center) so the back/close buttons align to the
-        // title's first line; otherwise they float to the vertical center of a
-        // multi-line title + description column.
+        // first line of custom header content.
         className={cn("flex shrink-0 items-start justify-end gap-4", className)}
         {...props}
       >
-        {shouldShowBack && (
-          <IconButton
-            variant="secondary"
-            size="32"
-            icon={<ArrowLeftIcon size={16} />}
-            onClick={onBack}
-            disabled={!onBack}
-            aria-label={backLabel}
-          />
-        )}
+        {backButton}
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">{children}</div>
-        {showClose && (
-          <DialogPrimitive.Close asChild>
-            <IconButton
-              variant="secondary"
-              size="32"
-              icon={<CloseIcon size={16} />}
-              aria-label={closeLabel}
-            />
-          </DialogPrimitive.Close>
-        )}
+        {closeButton}
       </div>
     );
   },
