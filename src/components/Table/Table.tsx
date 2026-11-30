@@ -6,6 +6,12 @@ import { SearchIcon } from "../Icons/SearchIcon";
 import { TranscationArrowIcon } from "../Icons/TranscationArrowIcon";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "../Tooltip/Tooltip";
 import { openTableRowLink } from "./TableRowLink";
+import {
+  ClearSearchFilters,
+  SearchFilters,
+  type TableToolbarSearchClearFiltersProps,
+  type TableToolbarSearchFiltersProps,
+} from "./TableToolbarSearchFilters";
 
 /**
  * Row density for body cells.
@@ -125,7 +131,7 @@ export const TableToolbar = React.forwardRef<HTMLDivElement, TableToolbarProps>(
 );
 TableToolbar.displayName = "TableToolbar";
 
-export interface TableToolbarSearchProps
+interface TableToolbarSearchBaseProps
   extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "value" | "onChange" | "type"> {
   /** Current query. */
   value: string;
@@ -136,24 +142,60 @@ export interface TableToolbarSearchProps
 }
 
 /**
+ * Props of {@link TableToolbarSearch}. `clearFiltersLabel` and `onClearFilters` come as a pair.
+ */
+export type TableToolbarSearchProps = TableToolbarSearchBaseProps &
+  TableToolbarSearchFiltersProps &
+  TableToolbarSearchClearFiltersProps;
+
+/**
  * Borderless search field for the left slot of {@link TableToolbar}:
  * 16px search icon, 12px text and a clear button once there is a query.
+ *
+ * Pass `filters` to show the applied filters before the input from the `md`
+ * breakpoint up, each with a × button, and `onClearFilters` for a "Clear all"
+ * action after it. Keep `filters` defined (an empty array when none apply) so
+ * the input is not remounted as filters come and go.
  */
 export const TableToolbarSearch = React.forwardRef<HTMLInputElement, TableToolbarSearchProps>(
-  ({ className, value, onValueChange, clearLabel, placeholder, ...props }, ref) => {
+  (
+    {
+      className,
+      value,
+      onValueChange,
+      clearLabel,
+      placeholder,
+      filters,
+      clearFiltersLabel,
+      onClearFilters,
+      ...props
+    },
+    ref,
+  ) => {
+    const generatedId = React.useId();
+    const inputId = filters ? (props.id ?? generatedId) : props.id;
     return (
-      <label className={cn("flex h-6 w-full min-w-0 cursor-text items-center gap-2", className)}>
+      <label
+        htmlFor={filters ? inputId : undefined}
+        className={cn("flex h-6 w-full min-w-0 cursor-text items-center gap-2", className)}
+      >
         <SearchIcon size={16} className="shrink-0 text-icons-secondary" aria-hidden />
-        <input
-          ref={ref}
-          type="search"
-          value={value}
-          onChange={(event) => onValueChange(event.target.value)}
-          placeholder={placeholder}
-          aria-label={props["aria-label"] ?? placeholder}
-          className="typography-description-12px-regular min-w-0 flex-1 border-none bg-transparent p-0 text-content-primary outline-none placeholder:text-content-secondary [&::-webkit-search-cancel-button]:hidden"
-          {...props}
-        />
+        <SearchFilters filters={filters}>
+          <input
+            ref={ref}
+            id={inputId}
+            type="search"
+            value={value}
+            onChange={(event) => onValueChange(event.target.value)}
+            placeholder={placeholder}
+            aria-label={props["aria-label"] ?? placeholder}
+            className={cn(
+              "typography-description-12px-regular min-w-0 flex-1 border-none bg-transparent p-0 text-content-primary outline-none placeholder:text-content-secondary [&::-webkit-search-cancel-button]:hidden",
+              filters && "min-w-24",
+            )}
+            {...props}
+          />
+        </SearchFilters>
         {value !== "" && (
           <button
             type="button"
@@ -163,6 +205,9 @@ export const TableToolbarSearch = React.forwardRef<HTMLInputElement, TableToolba
           >
             <CloseIcon size={16} />
           </button>
+        )}
+        {onClearFilters && filters && filters.length > 0 && (
+          <ClearSearchFilters label={clearFiltersLabel} onClick={onClearFilters} />
         )}
       </label>
     );
