@@ -32,7 +32,7 @@ export interface DateRangePanelProps {
   presets: readonly DateRangePreset[];
   /** Label of the last row, which opens the calendar. Omit to offer presets only. Translated by the caller. */
   customRangeLabel?: string;
-  /** The applied selection. A custom value opens the panel on the calendar. */
+  /** The applied selection. A custom value checks the Custom range row. Picking that row opens the calendar on the applied range. */
   value: DateRangeValue;
   /**
    * Called with `{ type: "preset", presetId }` as soon as a preset row is picked by click, Space or
@@ -81,7 +81,8 @@ function DateRangeRow({ value, onClick, children }: DateRangeRowProps) {
 /**
  * A list of date range presets, with a "Custom range" row that swaps to a one-month calendar when
  * `customRangeLabel` is given. A pointer click, Space or Enter on a row picks it. A preset applies
- * at once, and a custom range applies on Apply, with Cancel returning to the list. The arrow keys
+ * at once, and a custom range applies on Apply, with Cancel returning to the list. It always opens
+ * on the list, even when a custom range is applied, so a preset stays reachable. The arrow keys
  * only move focus between rows and never pick one, so a keyboard user can reach a row without
  * applying it. It renders no popover, so it can sit inside a popover or a phone sheet. The caller
  * maps preset ids to dates.
@@ -114,9 +115,7 @@ export const DateRangePanel = forwardRef<HTMLDivElement, DateRangePanelProps>(
     ref,
   ) => {
     const appliedRange = value.type === "custom" ? value.range : undefined;
-    const [showCalendar, setShowCalendar] = useState(
-      value.type === "custom" && customRangeLabel !== undefined,
-    );
+    const [showCalendar, setShowCalendar] = useState(false);
     const [draft, setDraft] = useState<DateRange | undefined>(appliedRange);
     const arrowKeyDown = useRef(false);
 

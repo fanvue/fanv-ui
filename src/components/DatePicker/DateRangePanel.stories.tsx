@@ -37,7 +37,7 @@ export const PresetApplied: Story = {
   args: { value: { type: "preset", presetId: "30d" } },
 };
 
-export const CustomRange: Story = {
+export const CustomRangeApplied: Story = {
   args: {
     value: {
       type: "custom",
