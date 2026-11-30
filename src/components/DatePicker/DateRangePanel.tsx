@@ -1,5 +1,5 @@
 import * as RadioGroupPrimitive from "@radix-ui/react-radio-group";
-import { forwardRef } from "react";
+import { forwardRef, useRef } from "react";
 import { cn } from "../../utils/cn";
 import { CheckIcon } from "../Icons/CheckIcon";
 import { RadioGroup } from "../RadioGroup/RadioGroup";
@@ -23,7 +23,7 @@ export interface DateRangePanelProps {
   presets: readonly DateRangePreset[];
   /** The applied selection. The row of a preset value shows a check. */
   value: DateRangeValue;
-  /** Called with `{ type: "preset", presetId }` as soon as a row is picked, including the current one. */
+  /** Called with `{ type: "preset", presetId }` as soon as a row is picked by click, Space or Enter, including the current one. Arrow keys move focus without calling it. */
   onValueChange: (value: DateRangeValue) => void;
   /** Accessible name of the preset list. Translated by the caller. */
   "aria-label": string;
@@ -31,9 +31,13 @@ export interface DateRangePanelProps {
   className?: string;
 }
 
+const ARROW_KEYS = new Set(["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"]);
+
 /**
- * A list of date range presets. Picking a row applies it at once. It renders no popover, so it can
- * sit inside a popover or a phone sheet. The caller maps preset ids to dates.
+ * A list of date range presets. A pointer click, Space or Enter on a row applies it at once. The
+ * arrow keys only move focus between rows and never apply one, so a keyboard user can reach a row
+ * without picking it. It renders no popover, so it can sit inside a popover or a phone sheet. The
+ * caller maps preset ids to dates.
  *
  * @example
  * ```tsx
@@ -46,28 +50,47 @@ export interface DateRangePanelProps {
  * ```
  */
 export const DateRangePanel = forwardRef<HTMLDivElement, DateRangePanelProps>(
-  ({ presets, value, onValueChange, "aria-label": ariaLabel, className }, ref) => (
-    <RadioGroup
-      ref={ref}
-      aria-label={ariaLabel}
-      value={value.type === "preset" ? value.presetId : ""}
-      className={cn("flex min-w-48 flex-col", className)}
-    >
-      {presets.map((preset) => (
-        <RadioGroupPrimitive.Item
-          key={preset.id}
-          value={preset.id}
-          onClick={() => onValueChange({ type: "preset", presetId: preset.id })}
-          className="typography-body-small-14px-regular flex min-h-8 w-full cursor-pointer items-center gap-2 rounded-sm border-0 bg-transparent px-3 py-1.5 text-start text-content-primary outline-none hover:bg-interaction-hover focus-visible:shadow-focus-ring data-[state=checked]:bg-buttons-navigation-hover data-[state=checked]:font-semibold"
-        >
-          <span className="min-w-0 flex-1 truncate">{preset.label}</span>
-          <RadioGroupPrimitive.Indicator>
-            <CheckIcon className="size-4 shrink-0" />
-          </RadioGroupPrimitive.Indicator>
-        </RadioGroupPrimitive.Item>
-      ))}
-    </RadioGroup>
-  ),
+  ({ presets, value, onValueChange, "aria-label": ariaLabel, className }, ref) => {
+    const arrowKeyDown = useRef(false);
+    const pick = (presetId: string) => onValueChange({ type: "preset", presetId });
+
+    return (
+      <RadioGroup
+        ref={ref}
+        aria-label={ariaLabel}
+        value={value.type === "preset" ? value.presetId : ""}
+        className={cn("flex min-w-48 flex-col", className)}
+        onKeyDown={(event) => {
+          if (ARROW_KEYS.has(event.key)) arrowKeyDown.current = true;
+          const row =
+            event.target instanceof HTMLElement ? event.target.closest("[role=radio]") : null;
+          if (event.key === "Enter" && row instanceof HTMLButtonElement) pick(row.value);
+        }}
+        onKeyUp={() => {
+          arrowKeyDown.current = false;
+        }}
+        onBlur={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget)) arrowKeyDown.current = false;
+        }}
+      >
+        {presets.map((preset) => (
+          <RadioGroupPrimitive.Item
+            key={preset.id}
+            value={preset.id}
+            onClick={() => {
+              if (!arrowKeyDown.current) pick(preset.id);
+            }}
+            className="typography-body-small-14px-regular flex min-h-8 w-full cursor-pointer items-center gap-2 rounded-sm border-0 bg-transparent px-3 py-1.5 text-start text-content-primary outline-none hover:bg-interaction-hover focus-visible:shadow-focus-ring data-[state=checked]:bg-buttons-navigation-hover data-[state=checked]:font-semibold"
+          >
+            <span className="min-w-0 flex-1 truncate">{preset.label}</span>
+            <RadioGroupPrimitive.Indicator>
+              <CheckIcon className="size-4 shrink-0" />
+            </RadioGroupPrimitive.Indicator>
+          </RadioGroupPrimitive.Item>
+        ))}
+      </RadioGroup>
+    );
+  },
 );
 
 DateRangePanel.displayName = "DateRangePanel";
