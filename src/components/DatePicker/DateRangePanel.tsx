@@ -158,14 +158,13 @@ export const DateRangePanel = forwardRef<HTMLDivElement, DateRangePanelProps>(
             className="rounded-none border-0 bg-transparent p-0 shadow-none backdrop-blur-none"
             {...calendarProps}
           />
-          <div className="flex gap-2 pt-4">
-            <Button variant="outline" size="32" className="flex-1" onClick={cancel}>
+          <div className="grid grid-cols-2 gap-2 pt-4">
+            <Button variant="outline" size="32" onClick={cancel}>
               {cancelLabel}
             </Button>
             <Button
               variant="primary"
               size="32"
-              className="flex-1"
               disabled={!draft?.from || !draft.to}
               onClick={apply}
             >
