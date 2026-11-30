@@ -2,15 +2,10 @@ import * as React from "react";
 import { createPortal } from "react-dom";
 import { cn } from "../../utils/cn";
 import { capturePointer } from "../../utils/pointerCapture";
+import type { ReorderActions, ReorderLifted } from "../../utils/useReorderDrag";
 import { MenuRowIcon } from "../Icons/MenuRowIcon";
 import { DropdownMenuVariantContext } from "./context";
-import {
-  DragHandleDots,
-  type ReorderActions,
-  ReorderActionsContext,
-  type ReorderLifted,
-  ReorderLiftedContext,
-} from "./reorderShared";
+import { DragHandleDots, ReorderActionsContext, ReorderLiftedContext } from "./reorderShared";
 
 const INTERACTIVE_CONTROL_SELECTOR = 'button, a[href], input, select, textarea, [role="button"]';
 
