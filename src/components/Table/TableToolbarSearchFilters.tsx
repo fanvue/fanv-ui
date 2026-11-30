@@ -1,5 +1,6 @@
 import * as React from "react";
 import { cn } from "@/utils/cn";
+import { Popover, PopoverContent, PopoverTrigger } from "../Popover/Popover";
 import { Tag } from "../Tag/Tag";
 import { useFittingCount } from "./useFittingCount";
 
@@ -64,17 +65,26 @@ interface SearchFiltersSlotProps {
 
 /**
  * The input keeps at least 96px. A filter is shown whole or counted in the "+N" tag, never cut, so
- * when none fits only "+N" shows. The ruler's `right-26` is the input's `min-w-24`, set in
+ * when none fits only "+N" shows. "+N" opens a popover listing the hidden filters. The ruler's `right-26` is the input's `min-w-24`, set in
  * `TableToolbarSearch`, plus the wrapper's `gap-2`: change them together.
  */
 function SearchFiltersSlot({ filters, formatHiddenFilters, children }: SearchFiltersSlotProps) {
+  const wrapperRef = React.useRef<HTMLDivElement>(null);
   const rulerRef = React.useRef<HTMLDivElement>(null);
+  const refocusInput = React.useRef(false);
   const fittingCount = useFittingCount(rulerRef, filters.length);
   const visibleCount = Math.min(fittingCount ?? filters.length, filters.length);
   const hiddenCount = filters.length - visibleCount;
 
+  React.useEffect(() => {
+    if (hiddenCount === 0 && refocusInput.current) {
+      refocusInput.current = false;
+      wrapperRef.current?.querySelector("input")?.focus();
+    }
+  }, [hiddenCount]);
+
   return (
-    <div className="relative flex min-w-0 flex-1 items-center gap-2">
+    <div ref={wrapperRef} className="relative flex min-w-0 flex-1 items-center gap-2">
       <div
         ref={rulerRef}
         aria-hidden
@@ -94,17 +104,61 @@ function SearchFiltersSlot({ filters, formatHiddenFilters, children }: SearchFil
             <SearchFilter key={filter.id} filter={filter} />
           ))}
           {hiddenCount > 0 && (
-            <span className="inline-flex shrink-0">
-              <Tag aria-hidden={formatHiddenFilters ? true : undefined}>{`+${hiddenCount}`}</Tag>
-              {formatHiddenFilters && (
-                <span className="sr-only">{formatHiddenFilters(hiddenCount)}</span>
-              )}
-            </span>
+            <HiddenFilters
+              filters={filters.slice(visibleCount)}
+              label={formatHiddenFilters?.(hiddenCount)}
+              refocusInput={refocusInput}
+            />
           )}
         </div>
       )}
       {children}
     </div>
+  );
+}
+
+function HiddenFilters({
+  filters,
+  label,
+  refocusInput,
+}: {
+  filters: readonly TableToolbarSearchFilter[];
+  label?: string;
+  refocusInput: React.MutableRefObject<boolean>;
+}) {
+  return (
+    <Popover
+      onOpenChange={(open) => {
+        if (!open) refocusInput.current = false;
+      }}
+    >
+      <PopoverTrigger asChild>
+        <button
+          type="button"
+          aria-label={label}
+          className="relative isolate inline-flex shrink-0 cursor-pointer rounded-2xs border-none bg-transparent p-0 outline-hidden before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:rounded-[inherit] before:bg-tag-hover-overlay before:opacity-0 hover:before:opacity-100 focus-visible:shadow-focus-ring"
+        >
+          <Tag aria-hidden={label ? true : undefined}>{`+${filters.length}`}</Tag>
+        </button>
+      </PopoverTrigger>
+      <PopoverContent
+        aria-label={label ?? `+${filters.length}`}
+        className="flex flex-col items-start gap-2"
+      >
+        {filters.map((filter) => (
+          <SearchFilter
+            key={filter.id}
+            filter={{
+              ...filter,
+              onRemove: () => {
+                refocusInput.current = true;
+                filter.onRemove();
+              },
+            }}
+          />
+        ))}
+      </PopoverContent>
+    </Popover>
   );
 }
 
