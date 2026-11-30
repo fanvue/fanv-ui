@@ -377,6 +377,7 @@ function DatePickerShowcase() {
       <DateRangePanel
         aria-label="Date range"
         presets={DATE_RANGE_PRESETS}
+        customRangeLabel="Custom range"
         value={dateRange}
         onValueChange={setDateRange}
       />
