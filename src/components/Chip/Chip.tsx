@@ -234,7 +234,6 @@ export const Chip = React.forwardRef<HTMLButtonElement, ChipProps>(
         ) : (
           <>
             {dottedBorder}
-            {/* 8px between the leading dot or icon and the label, per V2 Chips. */}
             <span className="flex min-w-0 items-center gap-2 overflow-hidden px-3">
               {leftDot && (
                 <span className="size-2 shrink-0 rounded-full bg-current" aria-hidden="true" />

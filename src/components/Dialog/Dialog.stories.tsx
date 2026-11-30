@@ -990,10 +990,16 @@ export const FullScreenMedia: Story = {
 /**
  * A composer flow: AI accent on the card, a heavy blurred overlay, a dialog-wide
  * action in the header and a companion aside listing the items being created.
- * The aside shows from the `lg` breakpoint up.
+ * The aside shows from 1360px wide (1440px for the `lg` size).
  */
 export const WithAside: Story = {
-  parameters: { layout: "fullscreen" },
+  parameters: {
+    layout: "fullscreen",
+    design: {
+      type: "figma",
+      url: "https://www.figma.com/design/Iq9ctjP7rhIKI3PGSbduNL/Fanvue-Exploration?node-id=10227-181520",
+    },
+  },
   render: () => (
     <div className="h-screen w-screen p-8">
       <Dialog defaultOpen>

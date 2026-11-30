@@ -127,17 +127,21 @@ export interface DialogContentProps
    * to the flow but not to the form, such as the list of items being created. It is a
    * 370px Surface Primary card with a Border Primary edge. It sits inside the dialog,
    * so it shares its focus trap and clicking it does not dismiss the dialog. It shows
-   * from 1360px wide, the narrowest screen with room for it beside a centred card;
-   * below that give its content another entry point. Ignored when `size` is
-   * `"full"`. When set, `className` styles the card rather than the outer frame.
+   * from 1360px wide (1440px for `size="lg"`), the narrowest screens with room for it
+   * beside a centred card; below that give its content another entry point. Ignored
+   * when `size` is `"full"`. When set, `className` styles the card rather than the
+   * outer frame.
    */
   aside?: React.ReactNode;
+  /** Accessible name of the `aside` landmark, such as the title of the list it holds. */
+  asideLabel?: string;
   /**
    * Edge treatment of the card.
    * - `"default"` — the neutral modal stroke
    * - `"ai"` — the v2 Create Post card: Surface Primary, no shadow, and a 0.5px stroke
    *   outside the card turning from grey to brand green, for flows driven by an AI
-   *   feature
+   *   feature. The stroke is drawn past the card's edge, so the card does not clip its
+   *   content: keep that content inside the card's padding.
    *
    * @default "default"
    */
@@ -157,9 +161,6 @@ const CHROME = {
       "max-sm:border max-sm:border-modal-stroke max-sm:bg-modal-background max-sm:shadow-blur-menu max-sm:backdrop-blur-[4px]",
   },
   ai: {
-    // The v2 Create Post card: Surface/Primary with the AI modal stroke drawn outside
-    // it, and no shadow or blur. The stroke is a pseudo-element past the edge, so the
-    // card must not clip it.
     all: "fv-ai-modal-stroke overflow-visible! border-0 bg-surface-primary",
     sm: "sm:fv-ai-modal-stroke sm:overflow-visible! sm:border-0 sm:bg-surface-primary",
     maxSm:
@@ -228,6 +229,7 @@ export const DialogContent = React.forwardRef<
       mobilePresentation = "sheet",
       overlayProps,
       aside,
+      asideLabel,
       accent = "default",
       style,
       onOpenAutoFocus,
@@ -269,8 +271,6 @@ export const DialogContent = React.forwardRef<
           isFull
             ? FULL_CLASSES
             : cn(
-                // With an aside the frame turns transparent from `sm` up and the card
-                // and aside each draw their own chrome inside it.
                 hasAside ? chrome.maxSm : chrome.all,
                 mobilePresentation === "card"
                   ? // Floating confirmation card (v2-modal): 16px side margins, vertically centered, 32px radius
@@ -290,9 +290,7 @@ export const DialogContent = React.forwardRef<
                     ),
                 "sm:dialog-max-h-dynamic sm:inset-auto sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2",
                 hasAside
-                  ? // A frame the size of the card, centred like any dialog; the aside
-                    // hangs off its right edge, so the card stays in the middle of the screen.
-                    "sm:w-max sm:max-w-[calc(100vw-2rem)] sm:overflow-visible sm:rounded-lg sm:p-0"
+                  ? "sm:w-max sm:max-w-[calc(100vw-2rem)] sm:overflow-visible sm:rounded-lg sm:p-0"
                   : cn("sm:w-full sm:rounded-lg sm:p-6", SIZE_CLASSES[size]),
               ),
           !hasAside && className,
@@ -321,17 +319,17 @@ export const DialogContent = React.forwardRef<
             >
               {children}
             </div>
-            <div
+            <aside
               data-slot="dialog-aside"
+              aria-label={asideLabel}
               className={cn(
-                // 40px right of the card, top-aligned with it. Shown from 1360px, the
-                // narrowest screen where a centred card leaves room for it.
-                "absolute top-0 left-[calc(100%+2.5rem)] hidden w-[370px] flex-col min-[1360px]:flex",
+                "absolute top-0 left-[calc(100%+2.5rem)] hidden w-[370px] flex-col",
+                size === "lg" ? "min-[1440px]:flex" : "min-[1360px]:flex",
                 "dialog-max-h-dynamic overflow-y-auto rounded-lg border border-border-primary bg-surface-primary p-6",
               )}
             >
               {aside}
-            </div>
+            </aside>
           </>
         ) : (
           children
@@ -428,7 +426,7 @@ export const DialogHeader = React.forwardRef<HTMLDivElement, DialogHeaderProps>(
           />
         )}
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">{children}</div>
-        {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
+        {actions ? <div className="flex shrink-0 items-center gap-2">{actions}</div> : null}
         {showClose && (
           <DialogPrimitive.Close asChild>
             <IconButton

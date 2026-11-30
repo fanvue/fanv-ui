@@ -59,7 +59,7 @@
  * Add more as needed when new input components use different typography.
  */
 
-/* typography-body-default-16px-regular: used by TextField/TextArea size 48 and 40 */
+/* typography-body-default-16px-regular: used by TextField/TextArea size 48 */
 @utility autofill-body-lg {
   &:-webkit-autofill,
   &:autofill {
@@ -71,7 +71,7 @@
   }
 }
 
-/* typography-body-small-14px-regular: used by TextField/TextArea size 32 */
+/* typography-body-small-14px-regular: used by TextField/TextArea size 40 and 32 */
 @utility autofill-body-md {
   &:-webkit-autofill,
   &:autofill {
@@ -203,6 +203,7 @@
  * right. Figma paints the grey start as a raw #707070 in both themes, with no variable
  * behind it, so it is a custom property here until it becomes a token. The stroke is
  * a pseudo-element past the host's edge: the host must be positioned and not clip.
+ * Figma: https://www.figma.com/design/Iq9ctjP7rhIKI3PGSbduNL/Fanvue-Exploration?node-id=10227-181520
  */
 @utility fv-ai-modal-stroke {
   --fv-ai-modal-stroke-start: #707070;

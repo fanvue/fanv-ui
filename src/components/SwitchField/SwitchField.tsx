@@ -89,6 +89,7 @@ export const SwitchField = React.forwardRef<React.ComponentRef<typeof Switch>, S
         size={size}
         disabled={disabled}
         aria-describedby={helperTextId}
+        className={size === "xsmall" ? "mt-0.5" : undefined}
         {...props}
       />
     );

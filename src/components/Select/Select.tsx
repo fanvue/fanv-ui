@@ -184,9 +184,7 @@ export const Select = React.forwardRef<
                         : "bg-inputs-inputs-primary",
                     ),
                 !isFilled && surface === "elevated"
-                  ? // No border box, so the value sits 16px in as in Figma (whose stroke
-                    // is drawn inside); hover, open, focus and error draw an inset ring.
-                    [
+                  ? [
                       "border-0",
                       error
                         ? "shadow-[inset_0_0_0_1px_var(--color-error-content)]"

@@ -192,7 +192,6 @@ describe("Button", () => {
       expect(button.className).toContain(
         "linear-gradient(90deg,var(--color-buttons-ai-stroke-end)_0%,var(--color-buttons-ai-stroke-start)_50%,var(--color-buttons-ai-stroke-end)_100%)",
       );
-      // V2 Button AI has no glow.
       expect(button).not.toHaveClass("shadow-ai-button-glow");
       expect(button.className).toContain("var(--color-buttons-ai-stroke-start)");
       expect(button.className).toContain("var(--color-buttons-ai-stroke-end)");

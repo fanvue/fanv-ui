@@ -369,8 +369,6 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     const isInteractionDisabled = isDisabled || loading;
     const iconSizeClass = variant === "ai" ? "[&>svg]:size-4" : ICON_WRAPPER_CLASS[size];
     const effectiveLeftIcon = leftIcon ?? (variant === "ai" ? <AIIcon filled /> : undefined);
-    // V2 Button AI always leads with its sphere and keeps the full side padding
-    // (12px at 32, 16px at 40) on both sides, so its leading icon does not trim it.
     const iconPaddingClasses = getIconPaddingClasses(
       size,
       variant !== "ai" && Boolean(effectiveLeftIcon),

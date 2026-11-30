@@ -49,6 +49,17 @@ describe("Switch", () => {
       expect(switchEl.firstElementChild).toHaveClass("size-3", "bg-icons-always-white");
     });
 
+    it("greys the xsmall track when disabled, whether it is on or off", () => {
+      render(<Switch size="xsmall" aria-label="Toggle" disabled defaultChecked />);
+      const switchEl = screen.getByRole("switch");
+      expect(switchEl).toBeDisabled();
+      expect(switchEl).toHaveClass(
+        "disabled:data-[state=checked]:bg-buttons-disabled-default",
+        "disabled:data-[state=unchecked]:bg-buttons-disabled-default",
+      );
+      expect(switchEl).not.toHaveClass("disabled:bg-buttons-disabled-default");
+    });
+
     it("forwards ref", () => {
       const ref = React.createRef<HTMLButtonElement>();
       render(<Switch ref={ref} aria-label="Toggle" />);

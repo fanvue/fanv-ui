@@ -38,8 +38,6 @@ export const Switch = React.forwardRef<
     xsmall: "size-3 translate-x-0.5 data-[state=checked]:translate-x-4.5",
   }[size];
 
-  // xsmall is the V2 Toggle (16px): a translucent track, a white knob and no border.
-  // The other sizes keep the earlier palette.
   const isV2 = size === "xsmall";
 
   return (
@@ -55,7 +53,8 @@ export const Switch = React.forwardRef<
               "border-0",
               "data-[state=checked]:bg-brand-primary-default",
               "data-[state=unchecked]:bg-buttons-secondary-default",
-              "disabled:bg-buttons-disabled-default",
+              "disabled:data-[state=checked]:bg-buttons-disabled-default",
+              "disabled:data-[state=unchecked]:bg-buttons-disabled-default",
             ]
           : [
               "border border-transparent",

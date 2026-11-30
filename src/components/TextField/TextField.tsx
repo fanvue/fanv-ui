@@ -103,9 +103,7 @@ function getContainerClassName(
     hasAction ? CONTAINER_PADDING_X_WITH_ACTION[size] : CONTAINER_PADDING_X[size],
     CONTAINER_GAP[size],
     surface === "elevated"
-      ? // Elevated fields have no border box, so the text sits 16px in as in Figma
-        // (whose stroke is drawn inside); hover, focus and error draw an inset ring.
-        [
+      ? [
           "border-0 bg-inputs-inputs-elevated",
           error
             ? "after:shadow-[inset_0_0_0_1px_var(--color-error-content)]"
