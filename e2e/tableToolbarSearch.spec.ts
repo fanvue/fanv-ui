@@ -15,8 +15,9 @@ test.describe("TableToolbarSearch filters", () => {
     const input = page.getByRole("searchbox", { name: "Search" });
     const removeButtons = page.getByRole("button", { name: /^Remove .+ filter$/ });
     const icon = page.locator("label > svg").first();
-    const first = page.getByText("Platform is").filter({ visible: true }).locator("..");
-    const second = page.getByText("Tag is").filter({ visible: true }).locator("..");
+    const tags = page.getByTestId("tag").filter({ visible: true });
+    const first = tags.filter({ hasText: "Platform is" });
+    const second = tags.filter({ hasText: "Tag is" });
 
     const targets = {
       "the search icon": async () => {
@@ -45,6 +46,16 @@ test.describe("TableToolbarSearch filters", () => {
       await expect(removeButtons, `a filter was removed by clicking ${name}`).toHaveCount(3);
       await expect(input, `the input was not focused by clicking ${name}`).toBeFocused();
     }
+  });
+
+  test("reaches each × with Tab before the input", async ({ page }) => {
+    for (const name of ["Platform", "Tag", "Date"]) {
+      await page.keyboard.press("Tab");
+      await expect(page.getByRole("button", { name: `Remove ${name} filter` })).toBeFocused();
+    }
+    await page.keyboard.press("Tab");
+
+    await expect(page.getByRole("searchbox", { name: "Search" })).toBeFocused();
   });
 
   test("removes a filter only from its own ×", async ({ page }) => {

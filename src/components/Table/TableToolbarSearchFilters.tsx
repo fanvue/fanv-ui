@@ -1,5 +1,6 @@
 import type * as React from "react";
-import { CloseIcon } from "../Icons/CloseIcon";
+import { cn } from "@/utils/cn";
+import { Tag } from "../Tag/Tag";
 
 /** An applied filter shown inside a `TableToolbarSearch`, e.g. "Platform is Instagram". */
 export interface TableToolbarSearchFilter {
@@ -9,37 +10,27 @@ export interface TableToolbarSearchFilter {
   name: string;
   /** Primary text, e.g. "Instagram, YouTube". */
   value: string;
-  /** 16px icon displayed before the text. */
-  icon?: React.ReactNode;
   /** Called when the filter's × button is pressed. */
   onRemove: () => void;
   /** Accessible name of the × button, as one translated string such as "Remove Platform filter". */
   removeLabel: string;
 }
 
-function SearchFilter({ filter }: { filter: TableToolbarSearchFilter }) {
+function SearchFilter({
+  filter,
+  className,
+}: {
+  filter: TableToolbarSearchFilter;
+  className?: string;
+}) {
   return (
-    <span className="typography-description-12px-regular inline-flex h-6 shrink-0 items-center gap-2 whitespace-nowrap text-content-secondary">
-      {filter.icon && (
-        <span
-          aria-hidden
-          className="inline-flex size-4 shrink-0 items-center justify-center [&>svg]:size-4"
-        >
-          {filter.icon}
-        </span>
-      )}
-      <span>
-        {filter.name} <span className="text-content-primary">{filter.value}</span>
-      </span>
-      <button
-        type="button"
-        aria-label={filter.removeLabel}
-        onClick={filter.onRemove}
-        className="inline-flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-xs border-none bg-transparent p-0 text-icons-secondary outline-none hover:text-icons-primary focus-visible:shadow-focus-ring"
-      >
-        <CloseIcon size={16} />
-      </button>
-    </span>
+    <Tag
+      className={cn("shrink-0", className)}
+      onRemove={filter.onRemove}
+      removeLabel={filter.removeLabel}
+    >
+      <span className="text-content-secondary">{filter.name}</span> {filter.value}
+    </Tag>
   );
 }
 
@@ -59,7 +50,7 @@ export function SearchFilters({
   return (
     <div className="flex min-w-0 flex-1 items-center gap-2">
       {filters.length > 0 && (
-        <div className="hidden min-w-0 items-center gap-4 overflow-hidden md:flex">
+        <div className="hidden min-w-0 items-center gap-2 overflow-hidden md:flex">
           {filters.map((filter) => (
             <SearchFilter key={filter.id} filter={filter} />
           ))}

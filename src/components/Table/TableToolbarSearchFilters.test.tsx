@@ -38,6 +38,7 @@ describe("TableToolbarSearch filters", () => {
     const user = userEvent.setup();
     const filters = makeFilters();
     renderSearch({ filters });
+    expect(screen.getAllByTestId("tag")).toHaveLength(3);
 
     await user.click(screen.getByRole("button", { name: "Remove Tag filter" }));
 
