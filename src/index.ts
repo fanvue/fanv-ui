@@ -950,6 +950,12 @@ export { parseTagName } from "./components/TagPicker/parseTagName";
 export type { TagFieldProps, TagPickerOption } from "./components/TagPicker/TagField";
 export { TagField } from "./components/TagPicker/TagField";
 export type {
+  TagPickerLabels,
+  TagPickerProps,
+  TagPickerVariant,
+} from "./components/TagPicker/TagPicker";
+export { TagPicker } from "./components/TagPicker/TagPicker";
+export type {
   TextAreaProps,
   TextAreaSize,
 } from "./components/TextArea/TextArea";
