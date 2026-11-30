@@ -119,6 +119,24 @@ const DefaultContent = () => (
   </SelectContent>
 );
 
+/**
+ * `surface="elevated"` for a select on a card or modal, as in the v2 post composer:
+ * Inputs Elevated with no resting border, so the field reads against the card.
+ */
+export const ElevatedSurface: Story = {
+  name: "Elevated surface",
+  render: () => (
+    <div className="flex flex-col gap-4 rounded-lg bg-surface-primary p-6">
+      <Select surface="elevated" size="40" label="Placeholder" placeholder="Select a country">
+        <DefaultContent />
+      </Select>
+      <Select surface="elevated" size="40" label="With value" defaultValue="uk">
+        <DefaultContent />
+      </Select>
+    </div>
+  ),
+};
+
 export const Default: Story = {
   args: {
     label: "Label",
