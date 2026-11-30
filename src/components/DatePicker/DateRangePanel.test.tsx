@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createRef } from "react";
 import { describe, expect, it, vi } from "vitest";
@@ -70,6 +70,27 @@ describe("DateRangePanel", () => {
   });
 
   describe("custom range", () => {
+    it("renders no custom row without a customRangeLabel", () => {
+      renderPanel({ customRangeLabel: undefined });
+      expect(screen.getAllByRole("radio")).toHaveLength(PRESETS.length);
+      expect(screen.queryByRole("radio", { name: "Custom range" })).not.toBeInTheDocument();
+    });
+
+    it("keeps the list when an arrow key moves focus onto Custom range", () => {
+      renderPanel();
+      const group = screen.getByRole("radiogroup");
+      fireEvent.keyDown(group, { key: "ArrowDown" });
+      fireEvent.click(screen.getByRole("radio", { name: "Custom range" }));
+      expect(screen.getByRole("radiogroup")).toBeInTheDocument();
+    });
+
+    it("opens the calendar when Enter is pressed on Custom range", async () => {
+      renderPanel();
+      screen.getByRole("radio", { name: "Custom range" }).focus();
+      await userEvent.keyboard("{Enter}");
+      expect(screen.getByRole("button", { name: "Apply" })).toBeInTheDocument();
+    });
+
     it("swaps the list for the calendar with Apply disabled until a day is picked", async () => {
       renderPanel();
       await openCustomRange();
@@ -149,6 +170,25 @@ describe("DateRangePanel", () => {
       const { onValueChange } = renderPanel();
       await userEvent.click(screen.getByRole("radio", { name: "All time" }));
       expect(onValueChange).toHaveBeenCalledExactlyOnceWith({ type: "preset", presetId: "all" });
+    });
+
+    it("picks the focused row with Enter", async () => {
+      const { onValueChange } = renderPanel();
+      screen.getByRole("radio", { name: "Last 7 days" }).focus();
+      await userEvent.keyboard("{Enter}");
+      expect(onValueChange).toHaveBeenCalledExactlyOnceWith({ type: "preset", presetId: "7d" });
+    });
+
+    it("ignores the click Radix fires when an arrow key moves focus, until the key is released", () => {
+      const { onValueChange } = renderPanel();
+      const group = screen.getByRole("radiogroup");
+      const row = screen.getByRole("radio", { name: "Last 7 days" });
+      fireEvent.keyDown(group, { key: "ArrowDown" });
+      fireEvent.click(row);
+      expect(onValueChange).not.toHaveBeenCalled();
+      fireEvent.keyUp(group, { key: "ArrowDown" });
+      fireEvent.click(row);
+      expect(onValueChange).toHaveBeenCalledExactlyOnceWith({ type: "preset", presetId: "7d" });
     });
 
     it("moves focus with the arrow keys and picks the focused row with Space", async () => {
