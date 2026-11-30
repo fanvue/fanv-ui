@@ -6,7 +6,7 @@ test.describe("DateRangePicker keyboard", () => {
     test.skip(isMobile, "Keyboard behaviour");
     await page.goto(getStoryUrl("DateRangePicker", "Default"));
     await expect(page.getByText("Applied: all")).toBeVisible();
-    await page.getByRole("button", { name: "Date" }).focus();
+    await page.locator('[aria-haspopup="dialog"]').focus();
     await page.keyboard.press("Enter");
     await expect(page.getByRole("dialog", { name: "Date range" })).toBeVisible();
   });
@@ -46,7 +46,7 @@ test.describe("DateRangePicker keyboard", () => {
 
       await expect(page.getByRole("dialog")).toHaveCount(0);
       await expect(page.getByText("Applied: yesterday")).toBeVisible();
-      await expect(page.getByRole("button", { name: "Date" })).toBeFocused();
+      await expect(page.locator('[aria-haspopup="dialog"]')).toBeFocused();
     });
   }
 });
@@ -56,19 +56,20 @@ test.describe("DateRangePicker with a custom range applied", () => {
     test.skip(isMobile, "Keyboard behaviour");
     await page.goto(getStoryUrl("DateRangePicker", "Default"));
     await expect(page.getByText("Applied: all")).toBeVisible();
-    await page.getByRole("button", { name: "Date" }).click();
+    await page.locator('[aria-haspopup="dialog"]').click();
     await page.getByRole("radio", { name: "Custom range" }).click();
     await page.getByRole("button", { name: /\b10th\b/ }).click();
     await page.getByRole("button", { name: /\b12th\b/ }).click();
     await page.getByRole("button", { name: "Apply" }).click();
     await expect(page.getByText("Applied: custom")).toBeVisible();
     await expect(page.getByRole("dialog")).toHaveCount(0);
-    await page.getByRole("button", { name: "Date" }).click();
+    await page.locator('[aria-haspopup="dialog"]').click();
   });
 
   test("reopens on the preset list with Custom range checked, and a preset can be picked", async ({
     page,
   }) => {
+    await expect(page.locator('[aria-haspopup="dialog"]')).toHaveText(/^10–12 [A-Z][a-z]{2}$/);
     await expect(page.getByRole("radiogroup", { name: "Date range" })).toBeVisible();
     await expect(page.getByRole("radio", { name: "Custom range" })).toBeChecked();
     await expect(page.getByRole("button", { name: "Apply" })).toHaveCount(0);
@@ -77,6 +78,7 @@ test.describe("DateRangePicker with a custom range applied", () => {
 
     await expect(page.getByRole("dialog")).toHaveCount(0);
     await expect(page.getByText("Applied: 7d")).toBeVisible();
+    await expect(page.locator('[aria-haspopup="dialog"]')).toHaveText("Last 7 days");
   });
 
   test("picking Custom range opens the calendar with the applied range selected", async ({
@@ -94,7 +96,7 @@ test.describe("DateRangePicker with a custom range applied", () => {
   }) => {
     await page.getByRole("radio", { name: "Last 7 days" }).click();
     await expect(page.getByText("Applied: 7d")).toBeVisible();
-    await page.getByRole("button", { name: "Date" }).click();
+    await page.locator('[aria-haspopup="dialog"]').click();
     await page.getByRole("radio", { name: "Custom range" }).click();
 
     await expect(page.getByRole("button", { name: /selected/ })).toHaveCount(0);

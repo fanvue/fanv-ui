@@ -13,6 +13,22 @@ const PRESETS = [
   { id: "30d", label: "Last 30 days" },
 ];
 
+const DAY_FORMAT = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" });
+
+function triggerLabel(value: DateRangeValue) {
+  if (value.type === "preset") {
+    return value.presetId === "all"
+      ? "Date"
+      : (PRESETS.find((p) => p.id === value.presetId)?.label ?? "Date");
+  }
+  const { from, to } = value.range;
+  if (from.getTime() === to.getTime()) return DAY_FORMAT.format(from);
+  const sameMonth = from.getMonth() === to.getMonth() && from.getFullYear() === to.getFullYear();
+  return sameMonth
+    ? `${from.getDate()}–${DAY_FORMAT.format(to)}`
+    : `${DAY_FORMAT.format(from)} – ${DAY_FORMAT.format(to)}`;
+}
+
 const meta = {
   title: "Components/DateRangePicker",
   component: DateRangePicker,
@@ -31,8 +47,11 @@ const meta = {
     return (
       <div className="flex flex-col items-center gap-4">
         <DateRangePicker {...args} value={value} onValueChange={setValue}>
-          <TableToolbarAction icon={<ChevronDownIcon />} active={value.type !== "preset"}>
-            Date
+          <TableToolbarAction
+            icon={<ChevronDownIcon />}
+            active={!(value.type === "preset" && value.presetId === "all")}
+          >
+            {triggerLabel(value)}
           </TableToolbarAction>
         </DateRangePicker>
         <p className="typography-description-12px-regular text-content-secondary">
