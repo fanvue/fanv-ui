@@ -12,7 +12,7 @@ import {
   ChartTooltipContent,
 } from "./charts";
 import { simpleLineConfig, simpleLineData } from "./components/Chart/chartStoryFixtures";
-import { DatePicker } from "./date-picker";
+import { DatePicker, DateRangePanel, type DateRangeValue } from "./date-picker";
 import { CountryFlag } from "./flags";
 import type { AudioRecordButtonStatus } from "./index";
 import {
@@ -313,7 +313,16 @@ import {
 } from "./index";
 import "./showcase.css";
 
+const DATE_RANGE_PRESETS = [
+  { id: "all", label: "All time" },
+  { id: "today", label: "Today" },
+  { id: "yesterday", label: "Yesterday" },
+  { id: "7d", label: "Last 7 days" },
+  { id: "30d", label: "Last 30 days" },
+];
+
 function DatePickerShowcase() {
+  const [dateRange, setDateRange] = useState<DateRangeValue>({ type: "preset", presetId: "all" });
   const [singleDate, setSingleDate] = useState<Date | undefined>(new Date(2026, 1, 15));
   const [singleRange, setSingleRange] = useState<DateRange | undefined>({
     from: new Date(2026, 1, 9),
@@ -363,6 +372,12 @@ function DatePickerShowcase() {
         defaultMonth={new Date(2026, 1)}
         selected={compactRange}
         onSelect={setCompactRange}
+      />
+      <DateRangePanel
+        aria-label="Date range"
+        presets={DATE_RANGE_PRESETS}
+        value={dateRange}
+        onValueChange={setDateRange}
       />
     </div>
   );
