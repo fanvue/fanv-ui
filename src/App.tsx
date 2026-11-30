@@ -12,7 +12,7 @@ import {
   ChartTooltipContent,
 } from "./charts";
 import { simpleLineConfig, simpleLineData } from "./components/Chart/chartStoryFixtures";
-import { DatePicker, DateRangePanel, type DateRangeValue } from "./date-picker";
+import { DatePicker, DateRangePanel, DateRangePicker, type DateRangeValue } from "./date-picker";
 import { CountryFlag } from "./flags";
 import type { AudioRecordButtonStatus } from "./index";
 import {
@@ -380,6 +380,17 @@ function DatePickerShowcase() {
         value={dateRange}
         onValueChange={setDateRange}
       />
+      <DateRangePicker
+        aria-label="Date range"
+        presets={DATE_RANGE_PRESETS}
+        customRangeLabel="Custom range"
+        value={dateRange}
+        onValueChange={setDateRange}
+      >
+        <TableToolbarAction icon={<ChevronDownIcon />} active={dateRange.type === "custom"}>
+          Date
+        </TableToolbarAction>
+      </DateRangePicker>
     </div>
   );
 }
