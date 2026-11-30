@@ -30,7 +30,7 @@ const swatchClass: Record<TagVariant, string> = {
 };
 
 /** Text shown in the tag menu. */
-export interface TagMenuLabels {
+interface TagMenuLabels {
   /** Accessible name of the rename input. */
   renameLabel: string;
   /** Label of the delete row. */
