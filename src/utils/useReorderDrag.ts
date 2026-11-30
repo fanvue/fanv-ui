@@ -89,12 +89,12 @@ export interface ReorderDetail {
   total: number;
 }
 
-export type RegisteredReorderItem = { element: HTMLElement; label: string };
+type RegisteredReorderItem = { element: HTMLElement; label: string };
 
 // Everything a drag needs between pointer events. It lives in a ref rather
 // than state: pointer moves mutate it and write the ghost's transform directly,
 // and only a lift, a drop-index change or the drop itself reach React.
-export type ReorderDrag = {
+type ReorderDrag = {
   value: string;
   pointerId: number;
   element: HTMLElement;
