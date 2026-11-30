@@ -573,3 +573,31 @@
   --fv-upsell-glow: var(--fv-upsell-glow-on-dark);
   --fv-upsell-glow-negative: var(--fv-upsell-glow-on-light);
 }
+
+/*
+ * The v2 card edge. In the v2 light palette white cards sit on a #f4f4f4 page,
+ * so a flat 1px border reads as a hard line. This draws the edge as a 1px stroke
+ * that darkens toward the bottom: the border is removed and a masked ring on the
+ * card's outer edge takes its place, so nothing shows between the stroke and the
+ * card's shadow. The ring is a mask, not a background layer, so the card keeps
+ * whatever fill it is given. Dark mode keeps the plain border.
+ */
+@utility card-edge-v2 {
+  .theme-v2 &:not(:where(.dark, .dark *, .theme-v2-dark, .theme-v2-dark *)) {
+    border-width: 0;
+
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      padding: 1px;
+      border-radius: inherit;
+      background: linear-gradient(to bottom, rgb(0 0 0 / 0.04), rgb(0 0 0 / 0.09));
+      mask:
+        linear-gradient(#000 0 0) content-box exclude,
+        linear-gradient(#000 0 0);
+      pointer-events: none;
+    }
+  }
+}
