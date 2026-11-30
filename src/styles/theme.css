@@ -357,6 +357,8 @@
   --color-buttons-navigation-highlight: var(--color-buttons-navigation-selected);
   --color-inputs-inputs-off: var(--color-inputs-inputs-disabled);
   --color-messages-background-receiver-2: var(--color-messages-background-receiver-stroke);
+  --color-tag-hover-overlay: var(--color-neutral-alphas-100);
+  --color-tag-selected-overlay: var(--color-neutral-alphas-200);
   --color-border-input: var(--color-border-primary);
   --color-border-input-hover: var(--color-neutral-alphas-400);
   --color-interaction-pressed: var(--color-interaction-hover);
@@ -877,6 +879,8 @@
   --color-buttons-navigation-highlight: var(--color-buttons-navigation-selected);
   --color-inputs-inputs-off: var(--color-inputs-inputs-disabled);
   --color-messages-background-receiver-2: var(--color-messages-background-receiver-stroke);
+  --color-tag-hover-overlay: var(--color-neutral-alphas-100);
+  --color-tag-selected-overlay: var(--color-neutral-alphas-200);
   --color-border-input: var(--color-border-primary);
   --color-border-input-hover: var(--color-neutral-alphas-400);
   --color-interaction-pressed: var(--color-interaction-hover);
@@ -1222,6 +1226,8 @@
   --color-buttons-navigation-highlight: var(--color-buttons-navigation-selected);
   --color-inputs-inputs-off: var(--color-inputs-inputs-disabled);
   --color-messages-background-receiver-2: var(--color-messages-background-receiver-stroke);
+  --color-tag-hover-overlay: var(--color-neutral-alphas-100);
+  --color-tag-selected-overlay: var(--color-neutral-alphas-200);
   --color-border-input: var(--color-border-primary);
   --color-border-input-hover: var(--color-neutral-alphas-400);
   --color-interaction-pressed: var(--color-interaction-hover);
@@ -2043,6 +2049,8 @@
   --color-buttons-navigation-highlight: var(--color-buttons-navigation-selected);
   --color-inputs-inputs-off: var(--color-inputs-inputs-disabled);
   --color-messages-background-receiver-2: var(--color-messages-background-receiver-stroke);
+  --color-tag-hover-overlay: var(--color-neutral-alphas-100);
+  --color-tag-selected-overlay: var(--color-neutral-alphas-200);
   --fv-focus-ring-color: var(--color-content-always-white);
 
   --typography-body-default-16px-regular-font-weight: 450;
@@ -2383,6 +2391,8 @@
   --color-buttons-navigation-highlight: var(--color-buttons-navigation-selected);
   --color-inputs-inputs-off: var(--color-inputs-inputs-disabled);
   --color-messages-background-receiver-2: var(--color-messages-background-receiver-stroke);
+  --color-tag-hover-overlay: var(--color-neutral-alphas-100);
+  --color-tag-selected-overlay: var(--color-neutral-alphas-200);
   --fv-focus-ring-color: var(--color-interaction-focus);
 
   --typography-body-default-16px-regular-font-weight: 400;
