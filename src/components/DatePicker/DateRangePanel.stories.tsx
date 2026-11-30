@@ -18,6 +18,7 @@ const meta = {
   args: {
     "aria-label": "Date range",
     presets: PRESETS,
+    customRangeLabel: "Custom range",
     value: { type: "preset", presetId: "all" },
     onValueChange: () => {},
   },
@@ -34,4 +35,13 @@ export const Default: Story = {};
 
 export const PresetApplied: Story = {
   args: { value: { type: "preset", presetId: "30d" } },
+};
+
+export const CustomRange: Story = {
+  args: {
+    value: {
+      type: "custom",
+      range: { from: new Date(2026, 1, 9), to: new Date(2026, 1, 19) },
+    },
+  },
 };
