@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
 import { TableToolbarSearch, type TableToolbarSearchProps } from "./Table";
 import type { TableToolbarSearchFilter } from "./TableToolbarSearchFilters";
@@ -33,7 +33,25 @@ function renderSearch(props: Partial<TableToolbarSearchProps> = {}) {
 
 const searchbox = () => screen.getByRole<HTMLInputElement>("searchbox", { name: "Search" });
 
+const formatHiddenFilters = (count: number) => `${count} more filters`;
+
+function mockLayout(availableWidth: number) {
+  vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (
+    this: HTMLElement,
+  ) {
+    const ruler = this.closest("[inert]");
+    if (!ruler) return new DOMRect();
+    if (ruler === this) return new DOMRect(0, 0, availableWidth, 24);
+    const index = Array.from(this.parentElement?.children ?? []).indexOf(this);
+    return new DOMRect(index * 130, 0, 120, 24);
+  });
+}
+
 describe("TableToolbarSearch filters", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it("gives each filter a remove button that calls its own onRemove", async () => {
     const user = userEvent.setup();
     const filters = makeFilters();
@@ -110,8 +128,43 @@ describe("TableToolbarSearch filters", () => {
     expect(searchbox().labels?.[0]).toHaveAttribute("for", "links-search");
   });
 
+  it("collapses the filters that do not fit into a +N tag named by formatHiddenFilters", () => {
+    mockLayout(300);
+    renderSearch({ filters: makeFilters(), formatHiddenFilters });
+
+    expect(screen.getByRole("button", { name: "Remove Platform filter" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Remove Tag filter" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Remove Date filter" })).not.toBeInTheDocument();
+    expect(screen.getByText("2 more filters")).toBeInTheDocument();
+  });
+
+  it("reads the +N tag as its visible text when formatHiddenFilters is not passed", () => {
+    mockLayout(300);
+    renderSearch({ filters: makeFilters() });
+
+    const shownTag = screen.getAllByText("+2").find((tag) => !tag.closest("[inert]"));
+    expect(shownTag).toBeDefined();
+    expect(shownTag?.closest("[aria-hidden]")).toBeNull();
+    expect(screen.queryByText(/more filters/)).not.toBeInTheDocument();
+  });
+
+  it("shows every filter and no +N tag when they all fit", () => {
+    mockLayout(1000);
+    renderSearch({ filters: makeFilters(), formatHiddenFilters });
+
+    expect(screen.getAllByRole("button", { name: /^Remove .+ filter$/ })).toHaveLength(3);
+    expect(screen.queryByText(/more filters/)).not.toBeInTheDocument();
+  });
+
   it("has no accessibility violations with filters applied", async () => {
-    const { container } = renderSearch({ filters: makeFilters() });
+    const { container } = renderSearch({ filters: makeFilters(), formatHiddenFilters });
+
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it("has no accessibility violations with a collapsed tail", async () => {
+    mockLayout(300);
+    const { container } = renderSearch({ filters: makeFilters(), formatHiddenFilters });
 
     expect(await axe(container)).toHaveNoViolations();
   });

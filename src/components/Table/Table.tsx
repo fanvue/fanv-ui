@@ -139,11 +139,18 @@ export interface TableToolbarSearchProps
   /** Accessible name of the clear button. */
   clearLabel: string;
   /**
-   * Applied filters, shown between the search icon and the input from the `md` breakpoint up. Keep
-   * it defined (an empty array when none apply) so the input is not remounted as filters come and
-   * go.
+   * Applied filters, shown between the search icon and the input from the `md` breakpoint up. Array
+   * order is the priority: the leading filters that fit are shown and the rest collapse into a "+N"
+   * tag. Keep it defined (an empty array when none apply) so the input is not remounted as filters
+   * come and go.
    */
   filters?: readonly TableToolbarSearchFilter[];
+  /**
+   * Accessible text of the "+N" tag, e.g. `(count) => \`${count} more filters\``. Pass it whenever
+   * `filters` is passed, so the hidden count is announced in words. Without it the tag is read as
+   * its visible text.
+   */
+  formatHiddenFilters?: (count: number) => string;
   /** Label of the "Clear all" action. It shows only with `onClearFilters` and an applied filter. */
   clearFiltersLabel?: string;
   /** Called when "Clear all" is pressed. It shows only with `clearFiltersLabel` and an applied filter. */
@@ -156,8 +163,9 @@ export interface TableToolbarSearchProps
  *
  * Pass `filters` to show the applied filters before the input from the `md`
  * breakpoint up, each with a × button, and `onClearFilters` for a "Clear all"
- * action after it. Keep `filters` defined (an empty array when none apply) so
- * the input is not remounted as filters come and go.
+ * action after it. The ones that do not fit collapse into a "+N" tag, so the
+ * toolbar never grows. Keep `filters` defined (an empty array when none apply)
+ * so the input is not remounted as filters come and go.
  */
 export const TableToolbarSearch = React.forwardRef<HTMLInputElement, TableToolbarSearchProps>(
   (
@@ -168,6 +176,7 @@ export const TableToolbarSearch = React.forwardRef<HTMLInputElement, TableToolba
       clearLabel,
       placeholder,
       filters,
+      formatHiddenFilters,
       clearFiltersLabel,
       onClearFilters,
       ...props
@@ -182,7 +191,7 @@ export const TableToolbarSearch = React.forwardRef<HTMLInputElement, TableToolba
         className={cn("flex h-6 w-full min-w-0 cursor-text items-center gap-2", className)}
       >
         <SearchIcon size={16} className="shrink-0 text-icons-secondary" aria-hidden />
-        <SearchFilters filters={filters}>
+        <SearchFilters filters={filters} formatHiddenFilters={formatHiddenFilters}>
           <input
             ref={ref}
             id={inputId}

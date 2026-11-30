@@ -1,5 +1,8 @@
-import type * as React from "react";
+import * as React from "react";
+import { cn } from "@/utils/cn";
 import { CloseIcon } from "../Icons/CloseIcon";
+import { Tag } from "../Tag/Tag";
+import { useFittingCount } from "./useFittingCount";
 
 /** An applied filter shown inside a `TableToolbarSearch`, e.g. "Platform is Instagram". */
 export interface TableToolbarSearchFilter {
@@ -17,9 +20,20 @@ export interface TableToolbarSearchFilter {
   removeLabel: string;
 }
 
-function SearchFilter({ filter }: { filter: TableToolbarSearchFilter }) {
+function SearchFilter({
+  filter,
+  className,
+}: {
+  filter: TableToolbarSearchFilter;
+  className?: string;
+}) {
   return (
-    <span className="typography-description-12px-regular inline-flex h-6 shrink-0 items-center gap-2 whitespace-nowrap text-content-secondary">
+    <span
+      className={cn(
+        "typography-description-12px-regular inline-flex h-6 items-center gap-2 whitespace-nowrap text-content-secondary",
+        className,
+      )}
+    >
       {filter.icon && (
         <span
           aria-hidden
@@ -28,7 +42,7 @@ function SearchFilter({ filter }: { filter: TableToolbarSearchFilter }) {
           {filter.icon}
         </span>
       )}
-      <span>
+      <span className="min-w-0 truncate">
         {filter.name} <span className="text-content-primary">{filter.value}</span>
       </span>
       <button
@@ -45,24 +59,74 @@ function SearchFilter({ filter }: { filter: TableToolbarSearchFilter }) {
 
 /**
  * Wraps the search input of a `TableToolbarSearch` and puts the applied filters before it. Without
- * `filters` it renders the input alone. The filters are clipped, never wrapped, so the toolbar
- * keeps its height.
+ * `filters` it renders the input alone.
  */
 export function SearchFilters({
   filters,
+  formatHiddenFilters,
   children,
 }: {
   filters?: readonly TableToolbarSearchFilter[];
+  formatHiddenFilters?: (count: number) => string;
   children: React.ReactNode;
 }) {
   if (!filters) return children;
   return (
-    <div className="flex min-w-0 flex-1 items-center gap-2">
-      {filters.length > 0 && (
-        <div className="hidden min-w-0 items-center gap-4 overflow-hidden md:flex">
+    <SearchFiltersSlot filters={filters} formatHiddenFilters={formatHiddenFilters}>
+      {children}
+    </SearchFiltersSlot>
+  );
+}
+
+interface SearchFiltersSlotProps {
+  filters: readonly TableToolbarSearchFilter[];
+  formatHiddenFilters?: (count: number) => string;
+  children: React.ReactNode;
+}
+
+/**
+ * The input keeps at least 96px; the filters that do not fit in the rest collapse into a "+N" tag.
+ * The ruler's `right-26` is the input's `min-w-24`, set in `TableToolbarSearch`, plus the wrapper's
+ * `gap-2`: change them together.
+ */
+function SearchFiltersSlot({ filters, formatHiddenFilters, children }: SearchFiltersSlotProps) {
+  const rulerRef = React.useRef<HTMLDivElement>(null);
+  const fittingCount = useFittingCount(rulerRef, filters.length);
+  const visibleCount = Math.min(fittingCount ?? filters.length, filters.length);
+  const hiddenCount = filters.length - visibleCount;
+
+  return (
+    <div className="relative flex min-w-0 flex-1 items-center gap-2">
+      <div
+        ref={rulerRef}
+        aria-hidden
+        inert
+        className="pointer-events-none invisible absolute top-0 right-26 left-0 hidden h-0 overflow-hidden md:block"
+      >
+        <div className="flex w-max items-center gap-4">
           {filters.map((filter) => (
-            <SearchFilter key={filter.id} filter={filter} />
+            <SearchFilter key={filter.id} filter={filter} className="shrink-0" />
           ))}
+          <Tag>{`+${Math.max(filters.length - 1, 1)}`}</Tag>
+        </div>
+      </div>
+      {filters.length > 0 && (
+        <div className="hidden min-w-0 items-center gap-4 md:flex">
+          {filters.slice(0, visibleCount).map((filter, index) => (
+            <SearchFilter
+              key={filter.id}
+              filter={filter}
+              className={index === 0 ? "min-w-0" : "shrink-0"}
+            />
+          ))}
+          {hiddenCount > 0 && (
+            <span className="inline-flex shrink-0">
+              <Tag aria-hidden={formatHiddenFilters ? true : undefined}>{`+${hiddenCount}`}</Tag>
+              {formatHiddenFilters && (
+                <span className="sr-only">{formatHiddenFilters(hiddenCount)}</span>
+              )}
+            </span>
+          )}
         </div>
       )}
       {children}

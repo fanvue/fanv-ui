@@ -336,6 +336,7 @@ export const WithSearchFilters: Story = {
                 removeLabel: `Remove ${label} filter`,
                 onRemove: () => setApplied((current) => current.filter((item) => item.id !== id)),
               }))}
+              formatHiddenFilters={(count) => `${count} more filters`}
               clearFiltersLabel="Clear all"
               onClearFilters={() => setApplied([])}
             />
