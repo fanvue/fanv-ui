@@ -629,14 +629,29 @@ describe("Table", () => {
       expect(await screen.findByRole("tooltip")).toHaveTextContent("WWWWWWWWWW");
     });
 
-    it("tints the action icon only while active", () => {
+    it("marks an active action and keeps its icon secondary", () => {
       const { rerender } = render(<TableToolbarAction>Advanced</TableToolbarAction>);
-      const icon = () =>
-        screen.getByRole("button", { name: "Advanced" }).querySelector("span[aria-hidden]");
+      const button = () => screen.getByRole("button", { name: "Advanced" });
+      const icon = () => button().querySelector("span[aria-hidden]");
+      expect(button()).not.toHaveAttribute("data-active");
       expect(icon()).toHaveClass("text-icons-secondary");
 
       rerender(<TableToolbarAction active>Advanced</TableToolbarAction>);
-      expect(icon()).toHaveClass("text-brand-primary-default");
+      expect(button()).toHaveAttribute("data-active");
+      expect(icon()).toHaveClass("text-icons-secondary");
+      expect(icon()).not.toHaveClass("text-brand-primary-default");
+    });
+
+    it("keeps the state attribute a trigger sets", () => {
+      render(
+        <TableToolbarAction data-state="open" active>
+          Advanced
+        </TableToolbarAction>,
+      );
+      expect(screen.getByRole("button", { name: "Advanced" })).toHaveAttribute(
+        "data-state",
+        "open",
+      );
     });
   });
 
