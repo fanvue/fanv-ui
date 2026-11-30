@@ -1,15 +1,11 @@
 import * as React from "react";
 
 function countFitting(available: DOMRect, items: DOMRect[], indicator?: DOMRect): number | null {
-  const [first, second] = items;
   const last = items.at(-1);
-  if (available.width <= 0 || !first || !last || !indicator) return null;
+  if (available.width <= 0 || !last || !indicator) return null;
   if (last.right - available.left <= available.width) return items.length;
-  const reserved = (second ? second.left - first.right : 0) + indicator.width;
-  const firstHidden = items.findIndex(
-    (item) => item.right - available.left + reserved > available.width,
-  );
-  return Math.max(firstHidden, 1);
+  const reserved = indicator.left - last.right + indicator.width;
+  return items.findIndex((item) => item.right - available.left + reserved > available.width);
 }
 
 /**
@@ -20,7 +16,8 @@ function countFitting(available: DOMRect, items: DOMRect[], indicator?: DOMRect)
  * replica row holding every item at its natural width, followed by the widest overflow indicator
  * ("+N"). Because the replica always holds every item, the count it yields never changes the
  * widths that decided it, so showing or hiding the indicator cannot cause another update. The
- * indicator's width is reserved unless every item fits, and the first item always counts.
+ * indicator's width is reserved unless every item fits. The count is 0 when not even the first
+ * item fits beside the indicator.
  */
 export function useFittingCount(
   rulerRef: React.RefObject<HTMLElement | null>,

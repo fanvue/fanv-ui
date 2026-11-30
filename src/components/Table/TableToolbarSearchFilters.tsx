@@ -1,6 +1,5 @@
 import * as React from "react";
 import { cn } from "@/utils/cn";
-import { CloseIcon } from "../Icons/CloseIcon";
 import { Tag } from "../Tag/Tag";
 import { useFittingCount } from "./useFittingCount";
 
@@ -12,8 +11,6 @@ export interface TableToolbarSearchFilter {
   name: string;
   /** Primary text, e.g. "Instagram, YouTube". */
   value: string;
-  /** 16px icon displayed before the text. */
-  icon?: React.ReactNode;
   /** Called when the filter's × button is pressed. */
   onRemove: () => void;
   /** Accessible name of the × button, as one translated string such as "Remove Platform filter". */
@@ -28,32 +25,13 @@ function SearchFilter({
   className?: string;
 }) {
   return (
-    <span
-      className={cn(
-        "typography-description-12px-regular inline-flex h-6 items-center gap-2 whitespace-nowrap text-content-secondary",
-        className,
-      )}
+    <Tag
+      className={cn("shrink-0", className)}
+      onRemove={filter.onRemove}
+      removeLabel={filter.removeLabel}
     >
-      {filter.icon && (
-        <span
-          aria-hidden
-          className="inline-flex size-4 shrink-0 items-center justify-center [&>svg]:size-4"
-        >
-          {filter.icon}
-        </span>
-      )}
-      <span className="min-w-0 truncate">
-        {filter.name} <span className="text-content-primary">{filter.value}</span>
-      </span>
-      <button
-        type="button"
-        aria-label={filter.removeLabel}
-        onClick={filter.onRemove}
-        className="inline-flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-xs border-none bg-transparent p-0 text-icons-secondary outline-none hover:text-icons-primary focus-visible:shadow-focus-ring"
-      >
-        <CloseIcon size={16} />
-      </button>
-    </span>
+      <span className="text-content-secondary">{filter.name}</span> {filter.value}
+    </Tag>
   );
 }
 
@@ -85,9 +63,9 @@ interface SearchFiltersSlotProps {
 }
 
 /**
- * The input keeps at least 96px; the filters that do not fit in the rest collapse into a "+N" tag.
- * The ruler's `right-26` is the input's `min-w-24`, set in `TableToolbarSearch`, plus the wrapper's
- * `gap-2`: change them together.
+ * The input keeps at least 96px. A filter is shown whole or counted in the "+N" tag, never cut, so
+ * when none fits only "+N" shows. The ruler's `right-26` is the input's `min-w-24`, set in
+ * `TableToolbarSearch`, plus the wrapper's `gap-2`: change them together.
  */
 function SearchFiltersSlot({ filters, formatHiddenFilters, children }: SearchFiltersSlotProps) {
   const rulerRef = React.useRef<HTMLDivElement>(null);
@@ -103,21 +81,17 @@ function SearchFiltersSlot({ filters, formatHiddenFilters, children }: SearchFil
         inert
         className="pointer-events-none invisible absolute top-0 right-26 left-0 hidden h-0 overflow-hidden md:block"
       >
-        <div className="flex w-max items-center gap-4">
+        <div className="flex w-max items-center gap-2">
           {filters.map((filter) => (
-            <SearchFilter key={filter.id} filter={filter} className="shrink-0" />
+            <SearchFilter key={filter.id} filter={filter} />
           ))}
           <Tag>{`+${Math.max(filters.length - 1, 1)}`}</Tag>
         </div>
       </div>
       {filters.length > 0 && (
-        <div className="hidden min-w-0 items-center gap-4 md:flex">
-          {filters.slice(0, visibleCount).map((filter, index) => (
-            <SearchFilter
-              key={filter.id}
-              filter={filter}
-              className={index === 0 ? "min-w-0" : "shrink-0"}
-            />
+        <div className="hidden min-w-0 items-center gap-2 md:flex">
+          {filters.slice(0, visibleCount).map((filter) => (
+            <SearchFilter key={filter.id} filter={filter} />
           ))}
           {hiddenCount > 0 && (
             <span className="inline-flex shrink-0">

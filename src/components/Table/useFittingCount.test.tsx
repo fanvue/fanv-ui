@@ -49,11 +49,18 @@ describe("useFittingCount", () => {
     expect(screen.getByRole("status")).toHaveTextContent("3");
   });
 
-  it("reserves room for the +N indicator and always keeps the first item", () => {
+  it("reserves room for the +N indicator", () => {
     mockRects(() => 250);
     render(<Probe />);
 
     expect(screen.getByRole("status")).toHaveTextContent("1");
+  });
+
+  it("returns 0 when not even the first item fits beside the +N indicator", () => {
+    mockRects(() => 150);
+    render(<Probe />);
+
+    expect(screen.getByRole("status")).toHaveTextContent("0");
   });
 
   it("measures again when the ruler is resized", () => {

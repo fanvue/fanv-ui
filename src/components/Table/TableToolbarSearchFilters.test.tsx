@@ -56,6 +56,8 @@ describe("TableToolbarSearch filters", () => {
     const user = userEvent.setup();
     const filters = makeFilters();
     renderSearch({ filters });
+    const shownTags = screen.getAllByTestId("tag").filter((tag) => !tag.closest("[inert]"));
+    expect(shownTags).toHaveLength(3);
 
     await user.click(screen.getByRole("button", { name: "Remove Tag filter" }));
 
@@ -136,6 +138,14 @@ describe("TableToolbarSearch filters", () => {
     expect(screen.queryByRole("button", { name: "Remove Tag filter" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Remove Date filter" })).not.toBeInTheDocument();
     expect(screen.getByText("2 more filters")).toBeInTheDocument();
+  });
+
+  it("counts every filter in +N, cutting none, when not even the first fits", () => {
+    mockLayout(150);
+    renderSearch({ filters: makeFilters(), formatHiddenFilters });
+
+    expect(screen.queryAllByRole("button", { name: /^Remove .+ filter$/ })).toHaveLength(0);
+    expect(screen.getByText("3 more filters")).toBeInTheDocument();
   });
 
   it("reads the +N tag as its visible text when formatHiddenFilters is not passed", () => {

@@ -15,8 +15,9 @@ test.describe("TableToolbarSearch filters", () => {
     const input = page.getByRole("searchbox", { name: "Search" });
     const removeButtons = page.getByRole("button", { name: /^Remove .+ filter$/ });
     const icon = page.locator("label > svg").first();
-    const first = page.getByText("Platform is").filter({ visible: true }).locator("..");
-    const second = page.getByText("Tag is").filter({ visible: true }).locator("..");
+    const tags = page.getByTestId("tag").filter({ visible: true });
+    const first = tags.filter({ hasText: "Platform is" });
+    const second = tags.filter({ hasText: "Tag is" });
 
     const targets = {
       "the search icon": async () => {
@@ -47,6 +48,16 @@ test.describe("TableToolbarSearch filters", () => {
     }
   });
 
+  test("reaches each × with Tab before the input", async ({ page }) => {
+    for (const name of ["Platform", "Tag", "Date"]) {
+      await page.keyboard.press("Tab");
+      await expect(page.getByRole("button", { name: `Remove ${name} filter` })).toBeFocused();
+    }
+    await page.keyboard.press("Tab");
+
+    await expect(page.getByRole("searchbox", { name: "Search" })).toBeFocused();
+  });
+
   test("removes a filter only from its own ×", async ({ page }) => {
     await page.getByRole("button", { name: "Remove Tag filter" }).click();
 
@@ -56,6 +67,7 @@ test.describe("TableToolbarSearch filters", () => {
 });
 
 test.describe("TableToolbarSearch filter overflow", () => {
+  const TOO_NARROW = 300;
   const NARROW = 520;
   const WIDE = 1000;
 
@@ -97,6 +109,17 @@ test.describe("TableToolbarSearch filter overflow", () => {
     await expect(toolbar.remove("Platform")).toBeVisible();
     await expect(toolbar.remove("Tag")).toHaveCount(0);
     await expect(toolbar.remove("Date")).toHaveCount(0);
+    await expect.poll(toolbar.toolbarHeight).toBe(40);
+  });
+
+  test("counts every filter in +3, cutting none, when not even the first fits whole", async ({
+    page,
+  }) => {
+    const toolbar = await openAt(page, TOO_NARROW);
+
+    await expect(toolbar.hiddenFilters).toHaveText("3 more filters");
+    await expect(page.getByText("+3", { exact: true }).filter({ visible: true })).toHaveCount(1);
+    await expect(page.getByRole("button", { name: /^Remove .+ filter$/ })).toHaveCount(0);
     await expect.poll(toolbar.toolbarHeight).toBe(40);
   });
 
