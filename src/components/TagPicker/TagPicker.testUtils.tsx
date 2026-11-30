@@ -11,7 +11,7 @@ export const OPTIONS: TagPickerOption[] = [
   { value: "tipper", label: "Big tipper", emoji: "💰", colour: "amber" },
 ];
 
-export function Harness(props: Partial<TagPickerProps> & { initial?: string[] }) {
+function Harness(props: Partial<TagPickerProps> & { initial?: string[] }) {
   const { initial = [], onValueChange, ...rest } = props;
   const [value, setValue] = React.useState(initial);
   return (
