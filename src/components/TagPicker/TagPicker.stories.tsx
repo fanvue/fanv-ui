@@ -48,6 +48,21 @@ function StatefulPicker({
           setOptions((current) => [...current, option]);
           setValue((current) => [...current, option.value]);
         }}
+        onRename={(tagValue, { label, emoji }) =>
+          setOptions((current) =>
+            current.map((option) =>
+              option.value === tagValue ? { ...option, label, emoji } : option,
+            ),
+          )
+        }
+        onColourChange={(tagValue, colour) =>
+          setOptions((current) =>
+            current.map((option) => (option.value === tagValue ? { ...option, colour } : option)),
+          )
+        }
+        onDelete={(tagValue) =>
+          setOptions((current) => current.filter((option) => option.value !== tagValue))
+        }
       />
     </div>
   );
@@ -94,4 +109,12 @@ export const Sheet: Story = {
   render: (args) => (
     <StatefulPicker {...args} initial={["whale", "top"]} variant="sheet" defaultOpen />
   ),
+};
+
+/**
+ * Editing. Hover a row for its ⋯ menu: rename it (a leading emoji becomes the tag's emoji),
+ * change its colour or delete it. → on the highlighted row opens the menu from the keyboard.
+ */
+export const Edit: Story = {
+  render: (args) => <StatefulPicker {...args} initial={["whale"]} defaultOpen />,
 };

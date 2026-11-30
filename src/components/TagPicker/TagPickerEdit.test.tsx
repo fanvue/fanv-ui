@@ -1,0 +1,117 @@
+import { screen, within } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import { axe } from "vitest-axe";
+import { editButton, input, openPicker, options } from "./TagPicker.testUtils";
+
+describe("TagPicker editing", () => {
+  it("shows a ⋯ button on each tag only when an edit callback is set", async () => {
+    await openPicker();
+    expect(options()).toHaveLength(4);
+    expect(editButton("Edit Whale")).not.toBeInTheDocument();
+  });
+
+  it("opens the tag menu from ⋯ without picking the tag", async () => {
+    const onValueChange = vi.fn();
+    const user = await openPicker({ onValueChange, onColourChange: vi.fn() });
+    await user.click(editButton("Edit Whale") as HTMLElement);
+    expect(screen.getByRole("dialog", { name: "Edit Whale" })).toBeInTheDocument();
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+
+  it("renames on Enter, splitting a leading emoji from the label", async () => {
+    const onRename = vi.fn();
+    const user = await openPicker({ onRename });
+    await user.click(editButton("Edit Whale") as HTMLElement);
+    const rename = screen.getByRole("textbox", { name: "Tag name" });
+    expect(rename).toHaveValue("🐳 Whale");
+    await user.clear(rename);
+    await user.type(rename, "🐋 Big whale{Enter}");
+    expect(onRename).toHaveBeenCalledWith("whale", { emoji: "🐋", label: "Big whale" });
+    expect(screen.queryByRole("dialog", { name: "Edit Whale" })).not.toBeInTheDocument();
+  });
+
+  it("does not rename when the name is unchanged", async () => {
+    const onRename = vi.fn();
+    const user = await openPicker({ onRename });
+    await user.click(editButton("Edit Whale") as HTMLElement);
+    expect(screen.getByRole("textbox", { name: "Tag name" })).toHaveValue("🐳 Whale");
+    await user.keyboard("{Enter}");
+    expect(onRename).not.toHaveBeenCalled();
+  });
+
+  it("changes the colour and marks the current one", async () => {
+    const onColourChange = vi.fn();
+    const user = await openPicker({ onColourChange });
+    await user.click(editButton("Edit Whale") as HTMLElement);
+    expect(screen.getByRole("button", { name: "Blue" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "Purple" })).toHaveAttribute("aria-pressed", "false");
+    await user.click(screen.getByRole("button", { name: "Purple" }));
+    expect(onColourChange).toHaveBeenCalledWith("whale", "purple");
+  });
+
+  it("puts Delete last, after the colours", async () => {
+    const user = await openPicker({
+      onRename: vi.fn(),
+      onColourChange: vi.fn(),
+      onDelete: vi.fn(),
+    });
+    await user.click(editButton("Edit Whale") as HTMLElement);
+    const menu = screen.getByRole("dialog", { name: "Edit Whale" });
+    const names = within(menu)
+      .getAllByRole("button")
+      .map((button) => button.textContent);
+    expect(names.at(-1)).toBe("Delete");
+    expect(names).toContain("Purple");
+  });
+
+  it("styles Delete as the error menu item, with the error hover", async () => {
+    const user = await openPicker({ onColourChange: vi.fn(), onDelete: vi.fn() });
+    await user.click(editButton("Edit Whale") as HTMLElement);
+    expect(screen.getByRole("button", { name: "Delete" })).toHaveClass(
+      "text-error-content",
+      "hover:bg-interaction-hover-error",
+    );
+    expect(screen.getByRole("button", { name: "Blue" })).toHaveClass("hover:bg-interaction-hover");
+  });
+
+  it("deletes the tag and closes the menu", async () => {
+    const onDelete = vi.fn();
+    const user = await openPicker({ initial: ["top"], onDelete });
+    await user.click(editButton("Edit Whale") as HTMLElement);
+    await user.click(screen.getByRole("button", { name: "Delete" }));
+    expect(onDelete).toHaveBeenCalledWith("whale");
+    expect(screen.queryByRole("dialog", { name: "Edit Whale" })).not.toBeInTheDocument();
+    expect(input()).toHaveFocus();
+  });
+
+  it("opens the active tag's menu with → from the search input", async () => {
+    const user = await openPicker({ onDelete: vi.fn() });
+    await user.keyboard("{ArrowDown}{ArrowRight}");
+    expect(screen.getByRole("dialog", { name: "Edit Top spender" })).toBeInTheDocument();
+  });
+
+  it("keeps → for the caret while the query has text after it", async () => {
+    const user = await openPicker({ onDelete: vi.fn() });
+    await user.keyboard("wh{ArrowLeft}{ArrowRight}");
+    expect(screen.queryByRole("dialog", { name: "Edit Whale" })).not.toBeInTheDocument();
+    expect(input()).toHaveValue("wh");
+  });
+});
+
+describe("TagPicker editing accessibility", () => {
+  const EDIT = { onRename: vi.fn(), onColourChange: vi.fn(), onDelete: vi.fn() };
+
+  it("has no violations with a ⋯ on every row", async () => {
+    await openPicker({ ...EDIT, initial: ["whale"] });
+    expect(editButton("Edit Top spender")).toBeInTheDocument();
+    expect(await axe(document.body)).toHaveNoViolations();
+  });
+
+  it("tells screen reader users how to edit the highlighted tag", async () => {
+    await openPicker(EDIT);
+    expect(input()).toHaveAccessibleDescription(
+      "Press the right arrow key to edit the highlighted tag.",
+    );
+    expect(editButton("Edit Whale")).toHaveAttribute("aria-hidden", "true");
+  });
+});

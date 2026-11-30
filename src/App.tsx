@@ -2855,6 +2855,11 @@ function TagPickerDemo() {
             setOptions((current) => [...current, option]);
             setValue((current) => [...current, option.value]);
           }}
+          onColourChange={(tagValue, colour) =>
+            setOptions((current) =>
+              current.map((option) => (option.value === tagValue ? { ...option, colour } : option)),
+            )
+          }
         />
       </div>
     </div>

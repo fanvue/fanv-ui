@@ -46,3 +46,7 @@ export const activeOption = () => {
   const id = input().getAttribute("aria-activedescendant");
   return id ? document.getElementById(id) : null;
 };
+
+/** A row's ⋯ control. It is hidden from assistive tech (→ opens the menu), so find it by its label. */
+export const editButton = (name: string) =>
+  document.querySelector<HTMLElement>(`[data-edit-label="${name}"]`);

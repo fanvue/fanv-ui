@@ -1,10 +1,11 @@
 import * as React from "react";
 import { cn } from "../../utils/cn";
+import type { TagVariant } from "../Tag/Tag";
 import { type ParsedTagName, parseTagName } from "./parseTagName";
 import type { TagPickerOption } from "./TagField";
 import type { TagPickerLabels, TagPickerVariant } from "./TagPicker";
 import { EmptyState, ListHeading, SearchBar, SheetHeader } from "./TagPickerParts";
-import { TagPickerRow, type TagPickerRowData } from "./TagPickerRow";
+import { TagPickerRow, type TagPickerRowData, type TagPickerRowMenu } from "./TagPickerRow";
 
 const sameLabel = (a: string, b: string) =>
   a.localeCompare(b, undefined, { sensitivity: "accent" }) === 0;
@@ -43,6 +44,9 @@ interface TagPickerPanelProps {
   value: string[];
   onValueChange: (value: string[]) => void;
   onCreate?: (name: ParsedTagName) => void;
+  onRename?: (value: string, name: ParsedTagName) => void;
+  onColourChange?: (value: string, colour: TagVariant) => void;
+  onDelete?: (value: string) => void;
   variant: TagPickerVariant;
   label: string;
   inputRef: React.RefObject<HTMLInputElement | null>;
@@ -55,6 +59,9 @@ export function TagPickerPanel({
   value,
   onValueChange,
   onCreate,
+  onRename,
+  onColourChange,
+  onDelete,
   variant,
   label,
   inputRef,
@@ -65,6 +72,7 @@ export function TagPickerPanel({
   const [query, setQuery] = React.useState("");
   const [activeIndex, setActiveIndex] = React.useState(0);
   const [selectedTag, setSelectedTag] = React.useState<string | null>(null);
+  const [menuFor, setMenuFor] = React.useState<string | null>(null);
   const canCreate = onCreate !== undefined;
   const rows = React.useMemo(
     () => buildRows(options, value, query, canCreate),
@@ -73,6 +81,8 @@ export function TagPickerPanel({
   const active = rows.length > 0 ? Math.min(activeIndex, rows.length - 1) : -1;
   const rowId = React.useCallback((index: number) => `${id}-row-${index}`, [id]);
   const isSheet = variant === "sheet";
+  const canEdit = [onRename, onColourChange, onDelete].some((callback) => callback !== undefined);
+  const editHintId = canEdit ? `${id}-edit-instructions` : undefined;
 
   React.useEffect(() => {
     if (active >= 0) scrollIntoView(document.getElementById(rowId(active)));
@@ -106,12 +116,26 @@ export function TagPickerPanel({
     if (rows.length > 0) setActiveIndex((active + step + rows.length) % rows.length);
   };
 
-  const keyActions: Record<string, () => void> = {
-    ArrowDown: () => moveActive(1),
-    ArrowUp: () => moveActive(-1),
+  const keyActions: Record<string, (event: React.KeyboardEvent<HTMLInputElement>) => boolean> = {
+    ArrowDown: () => {
+      moveActive(1);
+      return true;
+    },
+    ArrowUp: () => {
+      moveActive(-1);
+      return true;
+    },
     Enter: () => {
       const row = rows[active];
       if (row) choose(row);
+      return true;
+    },
+    ArrowRight: (event) => {
+      const row = rows[active];
+      if (!canEdit || row?.kind !== "option" || event.currentTarget.selectionStart !== query.length)
+        return false;
+      setMenuFor(row.option.value);
+      return true;
     },
   };
 
@@ -124,11 +148,25 @@ export function TagPickerPanel({
       return;
     }
     if (selectedTag !== null) setSelectedTag(null);
-    const action = keyActions[event.key];
-    if (!action) return;
-    event.preventDefault();
-    action();
+    if (keyActions[event.key]?.(event)) event.preventDefault();
   };
+
+  const tagMenu = (option: TagPickerOption): TagPickerRowMenu => ({
+    editLabel: labels.getEditLabel(option),
+    renameLabel: labels.renameLabel,
+    deleteLabel: labels.deleteLabel,
+    coloursLabel: labels.coloursLabel,
+    colourNames: labels.colourNames,
+    onRename: onRename && ((name) => onRename(option.value, name)),
+    onColourChange: onColourChange && ((colour) => onColourChange(option.value, colour)),
+    onDelete: onDelete && (() => onDelete(option.value)),
+  });
+
+  const menuProps = (option: TagPickerOption) => ({
+    menu: canEdit ? tagMenu(option) : undefined,
+    menuOpen: menuFor === option.value,
+    onMenuOpenChange: (open: boolean) => setMenuFor(open ? option.value : null),
+  });
 
   return (
     <div className="flex min-h-0 flex-col">
@@ -144,6 +182,7 @@ export function TagPickerPanel({
           "aria-label": label,
           "aria-controls": listId,
           "aria-activedescendant": active >= 0 ? rowId(active) : undefined,
+          "aria-describedby": editHintId,
           value: query,
           onChange: (event) => {
             setQuery(event.target.value);
@@ -168,14 +207,21 @@ export function TagPickerPanel({
             id={rowId(index)}
             row={row}
             isActive={index === active}
+            {...(row.kind === "option" && menuProps(row.option))}
             isSheet={isSheet}
             createLabel={labels.createLabel}
             onHover={() => setActiveIndex(index)}
             onChoose={() => choose(row)}
+            onMenuClosed={focusInput}
           />
         ))}
       </div>
       <EmptyState show={rows.length === 0} isSheet={isSheet} label={labels.emptyLabel} />
+      {editHintId && (
+        <span id={editHintId} className="sr-only">
+          {labels.editInstructions}
+        </span>
+      )}
     </div>
   );
 }
