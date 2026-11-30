@@ -1501,6 +1501,20 @@
               "value": "{primitives.light.color.red.700}"
             }
           },
+          "secondaryError": {
+            "default": {
+              "type": "color",
+              "value": "{semantic.light.color.error.surface}"
+            },
+            "hover": {
+              "type": "color",
+              "value": "{primitives.light.color.red.100}"
+            },
+            "content": {
+              "type": "color",
+              "value": "{semantic.light.color.error.content}"
+            }
+          },
           "alwaysWhite": {
             "default": {
               "type": "color",
@@ -3097,6 +3111,20 @@
             "hover": {
               "type": "color",
               "value": "{primitives.dark.color.red.600}"
+            }
+          },
+          "secondaryError": {
+            "default": {
+              "type": "color",
+              "value": "{semantic.dark.color.error.surface}"
+            },
+            "hover": {
+              "type": "color",
+              "value": "{primitives.dark.color.red.800}"
+            },
+            "content": {
+              "type": "color",
+              "value": "{semantic.dark.color.error.content}"
             }
           },
           "alwaysWhite": {

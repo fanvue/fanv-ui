@@ -110,6 +110,9 @@
   --color-buttons-outline-negative-hover: var(--primitives-color-whitealpha-100);
   --color-buttons-error-default: var(--primitives-color-red-500);
   --color-buttons-error-hover: var(--primitives-color-red-600);
+  --color-buttons-secondary-error-default: var(--color-error-surface);
+  --color-buttons-secondary-error-hover: var(--primitives-color-red-100);
+  --color-buttons-secondary-error-content: var(--color-error-content);
   --color-buttons-always-white-default: var(--primitives-color-gray-white);
   --color-buttons-always-white-hover: var(--primitives-color-gray-350);
   --color-buttons-always-black-default: var(--primitives-color-gray-black);
@@ -619,6 +622,9 @@
   --color-buttons-outline-negative-hover: var(--primitives-color-whitealpha-100);
   --color-buttons-error-default: var(--primitives-color-red-500);
   --color-buttons-error-hover: var(--primitives-color-red-600);
+  --color-buttons-secondary-error-default: var(--color-error-surface);
+  --color-buttons-secondary-error-hover: var(--primitives-color-red-100);
+  --color-buttons-secondary-error-content: var(--color-error-content);
   --color-buttons-always-white-default: var(--primitives-color-gray-white);
   --color-buttons-always-white-hover: var(--primitives-color-gray-350);
   --color-buttons-always-black-default: var(--primitives-color-gray-black);
@@ -953,6 +959,9 @@
   --color-buttons-outline-negative-hover: var(--primitives-color-blackalpha-100);
   --color-buttons-error-default: var(--primitives-color-red-450);
   --color-buttons-error-hover: var(--primitives-color-red-600);
+  --color-buttons-secondary-error-default: var(--color-error-surface);
+  --color-buttons-secondary-error-hover: var(--primitives-color-red-800);
+  --color-buttons-secondary-error-content: var(--color-error-content);
   --color-buttons-always-white-default: var(--primitives-color-gray-white);
   --color-buttons-always-white-hover: var(--primitives-color-gray-350);
   --color-buttons-always-black-default: var(--primitives-color-gray-black);
@@ -1423,6 +1432,9 @@
   --color-buttons-outline-negative-hover: var(--primitives-color-whitealpha-100);
   --color-buttons-error-default: var(--primitives-color-red-600);
   --color-buttons-error-hover: var(--primitives-color-red-700);
+  --color-buttons-secondary-error-default: var(--color-error-surface);
+  --color-buttons-secondary-error-hover: var(--primitives-color-red-100);
+  --color-buttons-secondary-error-content: var(--color-error-content);
   --color-buttons-always-white-default: var(--primitives-color-gray-white);
   --color-buttons-always-white-hover: var(--primitives-color-gray-350);
   --color-buttons-always-black-default: var(--primitives-color-gray-black);
@@ -1743,6 +1755,9 @@
   --color-buttons-outline-negative-hover: var(--primitives-color-blackalpha-100);
   --color-buttons-error-default: var(--primitives-color-red-450);
   --color-buttons-error-hover: var(--primitives-color-red-600);
+  --color-buttons-secondary-error-default: var(--color-error-surface);
+  --color-buttons-secondary-error-hover: var(--primitives-color-red-800);
+  --color-buttons-secondary-error-content: var(--color-error-content);
   --color-buttons-always-white-default: var(--primitives-color-gray-white);
   --color-buttons-always-white-hover: var(--primitives-color-gray-350);
   --color-buttons-always-black-default: var(--primitives-color-gray-black);
@@ -2072,6 +2087,9 @@
   --color-buttons-outline-negative-hover: var(--primitives-color-whitealpha-100);
   --color-buttons-error-default: var(--primitives-color-red-600);
   --color-buttons-error-hover: var(--primitives-color-red-700);
+  --color-buttons-secondary-error-default: var(--color-error-surface);
+  --color-buttons-secondary-error-hover: var(--primitives-color-red-100);
+  --color-buttons-secondary-error-content: var(--color-error-content);
   --color-buttons-always-white-default: var(--primitives-color-gray-white);
   --color-buttons-always-white-hover: var(--primitives-color-gray-350);
   --color-buttons-always-black-default: var(--primitives-color-gray-black);

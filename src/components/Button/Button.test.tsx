@@ -77,6 +77,26 @@ describe("Button", () => {
       expect(screen.getByRole("button", { name: "Label" })).toHaveClass("rounded-full");
     });
 
+    it("gives secondaryDestructive the error surface fill, error label and a deeper hover", () => {
+      const { rerender } = render(<Button variant="secondaryDestructive">Log out all</Button>);
+      const button = screen.getByRole("button", { name: "Log out all" });
+      expect(button).toHaveClass(
+        "bg-buttons-secondary-error-default",
+        "text-buttons-secondary-error-content",
+        "hover:bg-buttons-secondary-error-hover",
+      );
+
+      rerender(
+        <Button variant="secondaryDestructive" disabled>
+          Log out all
+        </Button>,
+      );
+      expect(screen.getByRole("button", { name: "Log out all" })).toHaveClass(
+        "bg-buttons-disabled-default",
+        "text-content-disabled",
+      );
+    });
+
     it("applies disabled styles when disabled", () => {
       render(
         <Button variant="brand" disabled>
@@ -321,6 +341,7 @@ describe("Button", () => {
         "link",
         "brand",
         "destructive",
+        "secondaryDestructive",
         "white",
         "alwaysBlack",
         "ai",
@@ -378,6 +399,7 @@ describe("Button", () => {
 
     const NON_NEGATIVE_AWARE: ButtonVariant[] = [
       "destructive",
+      "secondaryDestructive",
       "white",
       "alwaysBlack",
       "ai",
