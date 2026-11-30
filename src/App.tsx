@@ -3612,7 +3612,7 @@ function CountDemo() {
 const FILTER_MENU_PLATFORMS = [
   { value: "instagram", label: "Instagram" },
   { value: "youtube", label: "YouTube" },
-  { value: "tagged", label: "Tagged links", icon: <TagIcon /> },
+  { value: "tagged", label: "Tagged links" },
 ] as const;
 
 function FilterMenuDemo() {

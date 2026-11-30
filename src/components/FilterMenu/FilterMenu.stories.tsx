@@ -1,14 +1,13 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import * as React from "react";
 import { ChevronDownIcon } from "../Icons/ChevronDownIcon";
-import { TagIcon } from "../Icons/TagIcon";
 import { TableToolbarAction } from "../Table/Table";
 import { FilterMenu, type FilterMenuOption } from "./FilterMenu";
 
 const PLATFORMS: FilterMenuOption[] = [
   { value: "instagram", label: "Instagram" },
   { value: "youtube", label: "YouTube" },
-  { value: "tagged", label: "Tagged links", icon: <TagIcon /> },
+  { value: "tagged", label: "Tagged links" },
 ];
 
 const meta = {

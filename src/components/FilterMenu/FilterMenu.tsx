@@ -13,8 +13,6 @@ export interface FilterMenuOption<V extends string = string> {
   value: V;
   /** Visible label. */
   label: string;
-  /** 16px icon displayed before the label. */
-  icon?: React.ReactNode;
 }
 
 export interface FilterMenuProps<V extends string = string> {
@@ -49,17 +47,7 @@ function FilterMenuInner<V extends string>(
               )
             }
           >
-            <span className="flex items-center gap-2">
-              {option.icon && (
-                <span
-                  aria-hidden
-                  className="inline-flex size-4 shrink-0 items-center justify-center [&>svg]:size-4"
-                >
-                  {option.icon}
-                </span>
-              )}
-              {option.label}
-            </span>
+            {option.label}
           </DropdownMenuCheckboxItem>
         ))}
       </DropdownMenuContent>
