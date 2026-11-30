@@ -70,9 +70,6 @@ const LEGACY_VARIANT_CLASSES: Record<CardVariant, string> = {
 };
 
 const HIERARCHY_CLASSES: Record<CardHierarchy, string> = {
-  // Under theme-v2 the light page and cards are close in tone, so the card takes
-  // the graded v2 edge and a soft shadow lifts it off the page. Dark mode
-  // separates them by colour alone.
   primary:
     "card-edge-v2 rounded-lg border border-border-primary bg-surface-primary theme-v2:shadow-sm theme-v2:dark:shadow-none",
   secondary: "rounded-md border border-border-strong bg-surface-secondary shadow-sm",
