@@ -12,7 +12,7 @@ import {
   ChartTooltipContent,
 } from "./charts";
 import { simpleLineConfig, simpleLineData } from "./components/Chart/chartStoryFixtures";
-import { DatePicker } from "./date-picker";
+import { DatePicker, DateRangePanel, type DateRangeValue } from "./date-picker";
 import { CountryFlag } from "./flags";
 import type { AudioRecordButtonStatus } from "./index";
 import {
@@ -134,6 +134,7 @@ import {
   EyeSlashIcon,
   FacebookIcon,
   FanFollowerCount,
+  FilterMenu,
   FlagIcon,
   FlameIcon,
   FolderIcon,
@@ -313,7 +314,16 @@ import {
 } from "./index";
 import "./showcase.css";
 
+const DATE_RANGE_PRESETS = [
+  { id: "all", label: "All time" },
+  { id: "today", label: "Today" },
+  { id: "yesterday", label: "Yesterday" },
+  { id: "7d", label: "Last 7 days" },
+  { id: "30d", label: "Last 30 days" },
+];
+
 function DatePickerShowcase() {
+  const [dateRange, setDateRange] = useState<DateRangeValue>({ type: "preset", presetId: "all" });
   const [singleDate, setSingleDate] = useState<Date | undefined>(new Date(2026, 1, 15));
   const [singleRange, setSingleRange] = useState<DateRange | undefined>({
     from: new Date(2026, 1, 9),
@@ -363,6 +373,12 @@ function DatePickerShowcase() {
         defaultMonth={new Date(2026, 1)}
         selected={compactRange}
         onSelect={setCompactRange}
+      />
+      <DateRangePanel
+        aria-label="Date range"
+        presets={DATE_RANGE_PRESETS}
+        value={dateRange}
+        onValueChange={setDateRange}
       />
     </div>
   );
@@ -3608,6 +3624,31 @@ function CountDemo() {
   );
 }
 
+const FILTER_MENU_PLATFORMS = [
+  { value: "instagram", label: "Instagram" },
+  { value: "youtube", label: "YouTube" },
+  { value: "tagged", label: "Tagged links" },
+] as const;
+
+function FilterMenuDemo() {
+  const [platforms, setPlatforms] = useState<(typeof FILTER_MENU_PLATFORMS)[number]["value"][]>([]);
+  return (
+    <div id="filtermenu" className="flex scroll-mt-20 flex-col gap-4">
+      <h2 className="typography-header-heading-sm mb-4">Filter menu</h2>
+      <FilterMenu
+        options={FILTER_MENU_PLATFORMS}
+        value={platforms}
+        onValueChange={setPlatforms}
+        contentProps={{ "aria-label": "Platform" }}
+      >
+        <TableToolbarAction icon={<ChevronDownIcon size={16} />} active={platforms.length > 0}>
+          Platform
+        </TableToolbarAction>
+      </FilterMenu>
+    </div>
+  );
+}
+
 function FanFollowerCountDemo() {
   return (
     <div id="fan-follower-count" className="flex scroll-mt-20 flex-col gap-4">
@@ -6228,6 +6269,7 @@ function App() {
     { id: "divider", label: "Divider" },
     { id: "empty-state", label: "Empty State" },
     { id: "dropdownmenu", label: "Dropdown menu" },
+    { id: "filtermenu", label: "Filter menu" },
     { id: "drawer", label: "Drawer" },
     { id: "iconbutton", label: "Icon Button" },
     { id: "audiorecordbutton", label: "Audio Record Button" },
@@ -6505,6 +6547,8 @@ function App() {
 
             {/* Dropdown menu */}
             <DropdownMenuDemo />
+
+            <FilterMenuDemo />
 
             {/* Drawer */}
             <DrawerDemo />
