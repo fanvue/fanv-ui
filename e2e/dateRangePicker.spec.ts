@@ -50,3 +50,54 @@ test.describe("DateRangePicker keyboard", () => {
     });
   }
 });
+
+test.describe("DateRangePicker with a custom range applied", () => {
+  test.beforeEach(async ({ page, isMobile }) => {
+    test.skip(isMobile, "Keyboard behaviour");
+    await page.goto(getStoryUrl("DateRangePicker", "Default"));
+    await expect(page.getByText("Applied: all")).toBeVisible();
+    await page.getByRole("button", { name: "Date" }).click();
+    await page.getByRole("radio", { name: "Custom range" }).click();
+    await page.getByRole("button", { name: /\b10th\b/ }).click();
+    await page.getByRole("button", { name: /\b12th\b/ }).click();
+    await page.getByRole("button", { name: "Apply" }).click();
+    await expect(page.getByText("Applied: custom")).toBeVisible();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await page.getByRole("button", { name: "Date" }).click();
+  });
+
+  test("reopens on the preset list with Custom range checked, and a preset can be picked", async ({
+    page,
+  }) => {
+    await expect(page.getByRole("radiogroup", { name: "Date range" })).toBeVisible();
+    await expect(page.getByRole("radio", { name: "Custom range" })).toBeChecked();
+    await expect(page.getByRole("button", { name: "Apply" })).toHaveCount(0);
+
+    await page.getByRole("radio", { name: "Last 7 days" }).click();
+
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page.getByText("Applied: 7d")).toBeVisible();
+  });
+
+  test("picking Custom range opens the calendar with the applied range selected", async ({
+    page,
+  }) => {
+    await page.getByRole("radio", { name: "Custom range" }).click();
+
+    await expect(page.getByRole("button", { name: /\b10th\b.*selected/ })).toBeVisible();
+    await expect(page.getByRole("button", { name: /\b12th\b.*selected/ })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Apply" })).toBeEnabled();
+  });
+
+  test("picking Custom range after a preset replaced it opens an empty calendar", async ({
+    page,
+  }) => {
+    await page.getByRole("radio", { name: "Last 7 days" }).click();
+    await expect(page.getByText("Applied: 7d")).toBeVisible();
+    await page.getByRole("button", { name: "Date" }).click();
+    await page.getByRole("radio", { name: "Custom range" }).click();
+
+    await expect(page.getByRole("button", { name: /selected/ })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Apply" })).toBeDisabled();
+  });
+});
