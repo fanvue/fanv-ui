@@ -841,3 +841,27 @@ export const AllStatesV2: Story = {
     );
   },
 };
+
+export const ToolbarActionStates: Story = {
+  name: "Toolbar action states",
+  parameters: {
+    design: {
+      type: "figma",
+      url: "https://www.figma.com/design/S8zFdcOjt4qN4PrwntuCdt/Fanvue-Library?node-id=23396-528",
+    },
+  },
+  render: () => (
+    <div className="flex max-w-xl flex-col gap-2">
+      <TableToolbar search={<span className="typography-description-12px-regular">Search</span>}>
+        <TableToolbarAction>Default</TableToolbarAction>
+        <TableToolbarAction active icon={<AISettingsIcon />}>
+          Active
+        </TableToolbarAction>
+        <TableToolbarAction data-state="open" icon={<ChevronDownIcon />}>
+          Open
+        </TableToolbarAction>
+        <TableToolbarAction disabled>Disabled</TableToolbarAction>
+      </TableToolbar>
+    </div>
+  ),
+};
