@@ -144,9 +144,29 @@ describe("DateRangePanel", () => {
       expect(screen.getByRole("radio", { name: "Last 7 days" })).toBeChecked();
     });
 
-    it("opens on the calendar when the value is custom and Cancel checks Custom range", async () => {
+    it("opens on the list with Custom range checked when the value is custom", () => {
       renderPanel({ value: CUSTOM_VALUE });
+      expect(screen.getByRole("radio", { name: "Custom range" })).toBeChecked();
+      expect(screen.queryByRole("button", { name: "Apply" })).not.toBeInTheDocument();
+    });
+
+    it("opens the calendar on the applied range when Custom range is picked", async () => {
+      renderPanel({ value: CUSTOM_VALUE });
+      await openCustomRange();
       expect(screen.getByRole("button", { name: "Apply" })).toBeEnabled();
+      expect(day(/February 10th.*selected/)).toBeInTheDocument();
+      expect(day(/February 12th.*selected/)).toBeInTheDocument();
+    });
+
+    it("emits a preset picked from the list while a custom range is applied", async () => {
+      const { onValueChange } = renderPanel({ value: CUSTOM_VALUE });
+      await userEvent.click(screen.getByRole("radio", { name: "Last 7 days" }));
+      expect(onValueChange).toHaveBeenCalledExactlyOnceWith({ type: "preset", presetId: "7d" });
+    });
+
+    it("checks Custom range after Cancel from the calendar when the value is custom", async () => {
+      renderPanel({ value: CUSTOM_VALUE });
+      await openCustomRange();
       await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
       expect(screen.getByRole("radio", { name: "Custom range" })).toBeChecked();
     });
@@ -210,6 +230,7 @@ describe("DateRangePanel", () => {
 
     it("has no accessibility violations in the calendar view", async () => {
       const { container } = renderPanel({ value: CUSTOM_VALUE });
+      await openCustomRange();
       expect(await axe(container)).toHaveNoViolations();
     });
   });
