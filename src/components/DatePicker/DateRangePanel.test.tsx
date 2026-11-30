@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createRef } from "react";
 import { describe, expect, it, vi } from "vitest";
@@ -194,7 +194,7 @@ describe("DateRangePanel", () => {
 
     it("picks the focused row with Enter", async () => {
       const { onValueChange } = renderPanel();
-      screen.getByRole("radio", { name: "Last 7 days" }).focus();
+      act(() => screen.getByRole("radio", { name: "Last 7 days" }).focus());
       await userEvent.keyboard("{Enter}");
       expect(onValueChange).toHaveBeenCalledExactlyOnceWith({ type: "preset", presetId: "7d" });
     });

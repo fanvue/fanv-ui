@@ -55,6 +55,13 @@ export interface DateRangePanelProps {
 }
 
 const CUSTOM_ROW_VALUE = "__custom-range__";
+const ROW_CLASS_NAME = [
+  "typography-body-small-14px-regular flex min-h-8 w-full cursor-pointer items-center gap-2 rounded-sm border-0 bg-transparent px-3 py-1.5 text-start text-content-primary outline-none",
+  "hover:bg-interaction-hover focus-visible:bg-interaction-hover",
+  "data-[state=checked]:bg-menu-item-selected data-[state=checked]:font-semibold data-[state=checked]:hover:bg-interaction-hover data-[state=checked]:focus-visible:bg-interaction-hover",
+  "theme-v2:data-[state=checked]:text-content-primary-inverted theme-v2:data-[state=checked]:hover:bg-menu-item-selected-hover theme-v2:data-[state=checked]:focus-visible:bg-menu-item-selected-hover",
+].join(" ");
+
 const ARROW_KEYS = new Set(["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"]);
 
 interface DateRangeRowProps {
@@ -65,11 +72,7 @@ interface DateRangeRowProps {
 
 function DateRangeRow({ value, onClick, children }: DateRangeRowProps) {
   return (
-    <RadioGroupPrimitive.Item
-      value={value}
-      onClick={onClick}
-      className="typography-body-small-14px-regular flex min-h-8 w-full cursor-pointer items-center gap-2 rounded-sm border-0 bg-transparent px-3 py-1.5 text-start text-content-primary outline-none hover:bg-interaction-hover focus-visible:shadow-focus-ring data-[state=checked]:bg-buttons-navigation-hover data-[state=checked]:font-semibold"
-    >
+    <RadioGroupPrimitive.Item value={value} onClick={onClick} className={ROW_CLASS_NAME}>
       <span className="min-w-0 flex-1 truncate">{children}</span>
       <RadioGroupPrimitive.Indicator>
         <CheckIcon className="size-4 shrink-0" />
@@ -187,7 +190,7 @@ export const DateRangePanel = forwardRef<HTMLDivElement, DateRangePanelProps>(
               ? ""
               : CUSTOM_ROW_VALUE
         }
-        className={cn("flex min-w-48 flex-col", className)}
+        className={cn("flex min-w-48 flex-col gap-0.5", className)}
         onKeyDown={(event) => {
           if (ARROW_KEYS.has(event.key)) arrowKeyDown.current = true;
           const row =
