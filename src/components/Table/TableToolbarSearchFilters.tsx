@@ -20,30 +20,6 @@ export interface TableToolbarSearchFilter {
   removeLabel: string;
 }
 
-/** The applied filters of a `TableToolbarSearch`. `formatHiddenFilters` is required with `filters`. */
-export type TableToolbarSearchFiltersProps =
-  | {
-      /**
-       * Applied filters, shown between the search icon and the input from the `md` breakpoint up.
-       * Array order is the priority: the leading filters that fit are shown and the rest collapse
-       * into a "+N" tag.
-       */
-      filters: readonly TableToolbarSearchFilter[];
-      /** Accessible text of the "+N" tag, e.g. `(count) => \`${count} more filters\``. */
-      formatHiddenFilters: (count: number) => string;
-    }
-  | { filters?: undefined; formatHiddenFilters?: undefined };
-
-/** The "Clear all" action of a `TableToolbarSearch`. Its label and handler come as a pair. */
-export type TableToolbarSearchClearFiltersProps =
-  | {
-      /** Label of the "Clear all" action, shown after the input while a filter is applied. */
-      clearFiltersLabel: string;
-      /** Called when "Clear all" is pressed. */
-      onClearFilters: () => void;
-    }
-  | { clearFiltersLabel?: undefined; onClearFilters?: undefined };
-
 function SearchFilter({
   filter,
   className,
@@ -85,20 +61,26 @@ function SearchFilter({
  * Wraps the search input of a `TableToolbarSearch` and puts the applied filters before it. Without
  * `filters` it renders the input alone.
  */
-export function SearchFilters(
-  props: TableToolbarSearchFiltersProps & { children: React.ReactNode },
-) {
-  if (!props.filters) return props.children;
+export function SearchFilters({
+  filters,
+  formatHiddenFilters,
+  children,
+}: {
+  filters?: readonly TableToolbarSearchFilter[];
+  formatHiddenFilters?: (count: number) => string;
+  children: React.ReactNode;
+}) {
+  if (!filters) return children;
   return (
-    <SearchFiltersSlot filters={props.filters} formatHiddenFilters={props.formatHiddenFilters}>
-      {props.children}
+    <SearchFiltersSlot filters={filters} formatHiddenFilters={formatHiddenFilters}>
+      {children}
     </SearchFiltersSlot>
   );
 }
 
 interface SearchFiltersSlotProps {
   filters: readonly TableToolbarSearchFilter[];
-  formatHiddenFilters: (count: number) => string;
+  formatHiddenFilters?: (count: number) => string;
   children: React.ReactNode;
 }
 
@@ -139,8 +121,10 @@ function SearchFiltersSlot({ filters, formatHiddenFilters, children }: SearchFil
           ))}
           {hiddenCount > 0 && (
             <span className="inline-flex shrink-0">
-              <Tag aria-hidden>{`+${hiddenCount}`}</Tag>
-              <span className="sr-only">{formatHiddenFilters(hiddenCount)}</span>
+              <Tag aria-hidden={formatHiddenFilters ? true : undefined}>{`+${hiddenCount}`}</Tag>
+              {formatHiddenFilters && (
+                <span className="sr-only">{formatHiddenFilters(hiddenCount)}</span>
+              )}
             </span>
           )}
         </div>
