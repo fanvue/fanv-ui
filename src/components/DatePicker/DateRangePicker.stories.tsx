@@ -29,11 +29,16 @@ const meta = {
   render: (args) => {
     const [value, setValue] = useState<DateRangeValue>(args.value);
     return (
-      <DateRangePicker {...args} value={value} onValueChange={setValue}>
-        <TableToolbarAction icon={<ChevronDownIcon />} active={value.type !== "preset"}>
-          Date
-        </TableToolbarAction>
-      </DateRangePicker>
+      <div className="flex flex-col items-center gap-4">
+        <DateRangePicker {...args} value={value} onValueChange={setValue}>
+          <TableToolbarAction icon={<ChevronDownIcon />} active={value.type !== "preset"}>
+            Date
+          </TableToolbarAction>
+        </DateRangePicker>
+        <p className="typography-description-12px-regular text-content-secondary">
+          Applied: {value.type === "preset" ? value.presetId : "custom"}
+        </p>
+      </div>
     );
   },
 } satisfies Meta<typeof DateRangePicker>;
