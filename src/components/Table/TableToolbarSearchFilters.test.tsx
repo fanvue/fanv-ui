@@ -19,25 +19,25 @@ function makeFilters(): TableToolbarSearchFilter[] {
   }));
 }
 
-function renderSearch(filters: TableToolbarSearchFilter[], onClearFilters = vi.fn()) {
+function renderSearch(props: Partial<TableToolbarSearchProps> = {}) {
   return render(
     <TableToolbarSearch
       value=""
       onValueChange={() => {}}
       placeholder="Search"
       clearLabel="Clear search"
-      filters={filters}
-      clearFiltersLabel="Clear all"
-      onClearFilters={onClearFilters}
+      {...props}
     />,
   );
 }
+
+const searchbox = () => screen.getByRole<HTMLInputElement>("searchbox", { name: "Search" });
 
 describe("TableToolbarSearch filters", () => {
   it("gives each filter a remove button that calls its own onRemove", async () => {
     const user = userEvent.setup();
     const filters = makeFilters();
-    renderSearch(filters);
+    renderSearch({ filters });
 
     await user.click(screen.getByRole("button", { name: "Remove Tag filter" }));
 
@@ -51,13 +51,24 @@ describe("TableToolbarSearch filters", () => {
   it("calls onClearFilters from Clear all, and hides Clear all when no filter is applied", async () => {
     const user = userEvent.setup();
     const onClearFilters = vi.fn();
-    const { unmount } = renderSearch(makeFilters(), onClearFilters);
+    const clearAll = { clearFiltersLabel: "Clear all", onClearFilters };
+    const { unmount } = renderSearch({ filters: makeFilters(), ...clearAll });
 
     await user.click(screen.getByRole("button", { name: "Clear all" }));
     expect(onClearFilters).toHaveBeenCalledOnce();
 
     unmount();
-    renderSearch([], onClearFilters);
+    renderSearch({ filters: [], ...clearAll });
+    expect(screen.queryByRole("button", { name: "Clear all" })).not.toBeInTheDocument();
+  });
+
+  it("renders no Clear all unless both its label and its handler are given", () => {
+    const { unmount } = renderSearch({ filters: makeFilters(), onClearFilters: () => {} });
+    expect(screen.getAllByRole("button")).toHaveLength(3);
+
+    unmount();
+    renderSearch({ filters: makeFilters(), clearFiltersLabel: "Clear all" });
+    expect(screen.getAllByRole("button")).toHaveLength(3);
     expect(screen.queryByRole("button", { name: "Clear all" })).not.toBeInTheDocument();
   });
 
@@ -70,83 +81,37 @@ describe("TableToolbarSearch filters", () => {
 
     render(<TableToolbarSearch {...extended} placeholder="Search" />);
 
-    expect(screen.getByRole("searchbox", { name: "Search" })).toBeInTheDocument();
-  });
-
-  it("renders no Clear all unless both its label and its handler are given", () => {
-    const { rerender } = render(
-      <TableToolbarSearch
-        value=""
-        onValueChange={() => {}}
-        placeholder="Search"
-        clearLabel="Clear search"
-        filters={makeFilters()}
-        onClearFilters={() => {}}
-      />,
-    );
-    expect(screen.getAllByRole("button")).toHaveLength(3);
-
-    rerender(
-      <TableToolbarSearch
-        value=""
-        onValueChange={() => {}}
-        placeholder="Search"
-        clearLabel="Clear search"
-        filters={makeFilters()}
-        clearFiltersLabel="Clear all"
-      />,
-    );
-    expect(screen.getAllByRole("button")).toHaveLength(3);
-    expect(screen.queryByRole("button", { name: "Clear all" })).not.toBeInTheDocument();
+    expect(searchbox()).toBeInTheDocument();
   });
 
   it("renders the bare field when no filters are passed", () => {
-    render(
-      <TableToolbarSearch
-        value=""
-        onValueChange={() => {}}
-        placeholder="Search"
-        clearLabel="Clear search"
-      />,
-    );
+    renderSearch();
 
-    const input = screen.getByRole<HTMLInputElement>("searchbox", { name: "Search" });
-    const label = input.labels?.[0];
+    const label = searchbox().labels?.[0];
     expect(label?.children).toHaveLength(2);
-    expect(input.parentElement).toBe(label);
+    expect(searchbox().parentElement).toBe(label);
     expect(label).not.toHaveAttribute("for");
-    expect(input).not.toHaveAttribute("id");
+    expect(searchbox()).not.toHaveAttribute("id");
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
 
   it("points its label at the input, so the first remove button cannot become the label's control", () => {
-    renderSearch(makeFilters());
+    renderSearch({ filters: makeFilters() });
 
-    const input = screen.getByRole<HTMLInputElement>("searchbox", { name: "Search" });
-    expect(input.id).not.toBe("");
-    expect(input.labels).toHaveLength(1);
-    expect(input.labels?.[0]?.htmlFor).toBe(input.id);
+    expect(searchbox().id).not.toBe("");
+    expect(searchbox().labels).toHaveLength(1);
+    expect(searchbox().labels?.[0]?.htmlFor).toBe(searchbox().id);
   });
 
   it("keeps an id passed by the caller on the input and in the label", () => {
-    render(
-      <TableToolbarSearch
-        id="links-search"
-        value=""
-        onValueChange={() => {}}
-        placeholder="Search"
-        clearLabel="Clear search"
-        filters={makeFilters()}
-      />,
-    );
+    renderSearch({ id: "links-search", filters: makeFilters() });
 
-    const input = screen.getByRole<HTMLInputElement>("searchbox", { name: "Search" });
-    expect(input).toHaveAttribute("id", "links-search");
-    expect(input.labels?.[0]).toHaveAttribute("for", "links-search");
+    expect(searchbox()).toHaveAttribute("id", "links-search");
+    expect(searchbox().labels?.[0]).toHaveAttribute("for", "links-search");
   });
 
   it("has no accessibility violations with filters applied", async () => {
-    const { container } = renderSearch(makeFilters());
+    const { container } = renderSearch({ filters: makeFilters() });
 
     expect(await axe(container)).toHaveNoViolations();
   });
