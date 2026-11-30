@@ -9,8 +9,7 @@ import { openTableRowLink } from "./TableRowLink";
 import {
   ClearSearchFilters,
   SearchFilters,
-  type TableToolbarSearchClearFiltersProps,
-  type TableToolbarSearchFiltersProps,
+  type TableToolbarSearchFilter,
 } from "./TableToolbarSearchFilters";
 
 /**
@@ -131,7 +130,7 @@ export const TableToolbar = React.forwardRef<HTMLDivElement, TableToolbarProps>(
 );
 TableToolbar.displayName = "TableToolbar";
 
-interface TableToolbarSearchBaseProps
+export interface TableToolbarSearchProps
   extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "value" | "onChange" | "type"> {
   /** Current query. */
   value: string;
@@ -139,14 +138,17 @@ interface TableToolbarSearchBaseProps
   onValueChange: (value: string) => void;
   /** Accessible name of the clear button. */
   clearLabel: string;
+  /**
+   * Applied filters, shown between the search icon and the input from the `md` breakpoint up. Keep
+   * it defined (an empty array when none apply) so the input is not remounted as filters come and
+   * go.
+   */
+  filters?: readonly TableToolbarSearchFilter[];
+  /** Label of the "Clear all" action. It shows only with `onClearFilters` and an applied filter. */
+  clearFiltersLabel?: string;
+  /** Called when "Clear all" is pressed. It shows only with `clearFiltersLabel` and an applied filter. */
+  onClearFilters?: () => void;
 }
-
-/**
- * Props of {@link TableToolbarSearch}. `clearFiltersLabel` and `onClearFilters` come as a pair.
- */
-export type TableToolbarSearchProps = TableToolbarSearchBaseProps &
-  TableToolbarSearchFiltersProps &
-  TableToolbarSearchClearFiltersProps;
 
 /**
  * Borderless search field for the left slot of {@link TableToolbar}:
@@ -206,7 +208,7 @@ export const TableToolbarSearch = React.forwardRef<HTMLInputElement, TableToolba
             <CloseIcon size={16} />
           </button>
         )}
-        {onClearFilters && filters && filters.length > 0 && (
+        {clearFiltersLabel && onClearFilters && filters && filters.length > 0 && (
           <ClearSearchFilters label={clearFiltersLabel} onClick={onClearFilters} />
         )}
       </label>

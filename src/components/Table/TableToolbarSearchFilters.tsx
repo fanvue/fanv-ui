@@ -17,22 +17,6 @@ export interface TableToolbarSearchFilter {
   removeLabel: string;
 }
 
-/** The applied filters of a `TableToolbarSearch`. */
-export interface TableToolbarSearchFiltersProps {
-  /** Applied filters, shown between the search icon and the input from the `md` breakpoint up. */
-  filters?: readonly TableToolbarSearchFilter[];
-}
-
-/** The "Clear all" action of a `TableToolbarSearch`. Its label and handler come as a pair. */
-export type TableToolbarSearchClearFiltersProps =
-  | {
-      /** Label of the "Clear all" action, shown after the input while a filter is applied. */
-      clearFiltersLabel: string;
-      /** Called when "Clear all" is pressed. */
-      onClearFilters: () => void;
-    }
-  | { clearFiltersLabel?: undefined; onClearFilters?: undefined };
-
 function SearchFilter({ filter }: { filter: TableToolbarSearchFilter }) {
   return (
     <span className="typography-description-12px-regular inline-flex h-6 shrink-0 items-center gap-2 whitespace-nowrap text-content-secondary">
@@ -67,7 +51,10 @@ function SearchFilter({ filter }: { filter: TableToolbarSearchFilter }) {
 export function SearchFilters({
   filters,
   children,
-}: TableToolbarSearchFiltersProps & { children: React.ReactNode }) {
+}: {
+  filters?: readonly TableToolbarSearchFilter[];
+  children: React.ReactNode;
+}) {
   if (!filters) return children;
   return (
     <div className="flex min-w-0 flex-1 items-center gap-2">

@@ -2,8 +2,12 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
-import { TableToolbarSearch } from "./Table";
+import { TableToolbarSearch, type TableToolbarSearchProps } from "./Table";
 import type { TableToolbarSearchFilter } from "./TableToolbarSearchFilters";
+
+interface TableToolbarSearchPropsCanBeExtended extends TableToolbarSearchProps {
+  extra?: string;
+}
 
 function makeFilters(): TableToolbarSearchFilter[] {
   return ["Platform", "Tag", "Date"].map((label) => ({
@@ -54,6 +58,45 @@ describe("TableToolbarSearch filters", () => {
 
     unmount();
     renderSearch([], onClearFilters);
+    expect(screen.queryByRole("button", { name: "Clear all" })).not.toBeInTheDocument();
+  });
+
+  it("keeps TableToolbarSearchProps an interface that consumers can extend", () => {
+    const extended: TableToolbarSearchPropsCanBeExtended = {
+      value: "",
+      onValueChange: () => {},
+      clearLabel: "Clear search",
+    };
+
+    render(<TableToolbarSearch {...extended} placeholder="Search" />);
+
+    expect(screen.getByRole("searchbox", { name: "Search" })).toBeInTheDocument();
+  });
+
+  it("renders no Clear all unless both its label and its handler are given", () => {
+    const { rerender } = render(
+      <TableToolbarSearch
+        value=""
+        onValueChange={() => {}}
+        placeholder="Search"
+        clearLabel="Clear search"
+        filters={makeFilters()}
+        onClearFilters={() => {}}
+      />,
+    );
+    expect(screen.getAllByRole("button")).toHaveLength(3);
+
+    rerender(
+      <TableToolbarSearch
+        value=""
+        onValueChange={() => {}}
+        placeholder="Search"
+        clearLabel="Clear search"
+        filters={makeFilters()}
+        clearFiltersLabel="Clear all"
+      />,
+    );
+    expect(screen.getAllByRole("button")).toHaveLength(3);
     expect(screen.queryByRole("button", { name: "Clear all" })).not.toBeInTheDocument();
   });
 
