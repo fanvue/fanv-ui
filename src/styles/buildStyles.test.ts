@@ -110,6 +110,13 @@ describe("buildThemeCss", () => {
     expect(css).toContain("--color-modal-radius: var(--radius-xl)");
   });
 
+  it("puts v2 modals and menus on white in light mode and gray-950 in dark mode", () => {
+    const v2Light = css.match(/^\.theme-v2 \{\n([\s\S]*?)^\}/m)?.[1] ?? "";
+    const v2Dark = css.match(/^\.theme-v2\.dark,[^{]*\{\n([\s\S]*?)^\}/m)?.[1] ?? "";
+    expect(v2Light).toContain("--color-modal-background: var(--primitives-color-gray-white);");
+    expect(v2Dark).toContain("--color-modal-background: var(--primitives-color-gray-950);");
+  });
+
   it("converts Figma opacity (0-100) to the CSS 0-1 scale", () => {
     expect(css).toMatch(/--opacity-disabled: 0\.6;/);
   });
