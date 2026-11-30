@@ -111,6 +111,27 @@ describe("Dialog", () => {
       expect(header).not.toHaveClass("items-center");
     });
 
+    it("centres the header with the graphic above the title when graphic is set", () => {
+      renderDialog({}, { onBack: () => {}, graphic: <svg role="img" aria-label="Shield" /> });
+      const graphic = screen.getByRole("img", { name: "Shield" });
+      const title = screen.getByRole("heading", { name: "Test Dialog" });
+      const header = graphic.closest("[data-layout='graphic']");
+      expect(header).toHaveClass("items-center", "text-center");
+      expect(header).toContainElement(title);
+      expect(graphic.compareDocumentPosition(title) & Node.DOCUMENT_POSITION_FOLLOWING).toBe(
+        Node.DOCUMENT_POSITION_FOLLOWING,
+      );
+      expect(screen.getByRole("button", { name: "Go back" })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Close" })).toBeInTheDocument();
+    });
+
+    it("keeps the side-by-side header when graphic is not set", () => {
+      renderDialog();
+      const header = screen.getByRole("button", { name: "Close" }).parentElement;
+      expect(header).not.toHaveAttribute("data-layout", "graphic");
+      expect(header).toContainElement(screen.getByRole("heading", { name: "Test Dialog" }));
+    });
+
     it("applies custom className to content", () => {
       renderDialog({ className: "custom-dialog" });
       expect(document.querySelector(".custom-dialog")).toBeInTheDocument();
@@ -327,6 +348,11 @@ describe("Dialog", () => {
       const { container } = renderDialog();
       const results = await axe(container);
       expect(results).toHaveNoViolations();
+    });
+
+    it("has no accessibility violations with a graphic header", async () => {
+      renderDialog({}, { graphic: <svg role="img" aria-label="Shield" /> });
+      expect(await axe(document.body)).toHaveNoViolations();
     });
 
     it("has accessible dialog role", () => {

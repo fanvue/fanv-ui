@@ -9,6 +9,7 @@ import { IconButton } from "../IconButton/IconButton";
 import { ArrowRightIcon } from "../Icons/ArrowRightIcon";
 import { CheckIcon } from "../Icons/CheckIcon";
 import { CloseIcon } from "../Icons/CloseIcon";
+import { LockerIcon } from "../Icons/LockerIcon";
 import { SearchField } from "../SearchField/SearchField";
 import { TextArea } from "../TextArea/TextArea";
 import { TextField } from "../TextField/TextField";
@@ -334,6 +335,45 @@ export const WithBackButton: Story = {
             <Button variant="secondary">Cancel</Button>
           </DialogClose>
           <Button>Accept</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  ),
+  play: openDialog,
+};
+
+/** An illustration-led dialog: the graphic sits above a centred title and description. */
+export const WithGraphic: Story = {
+  name: "With Graphic",
+  render: () => (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button>Open Dialog</Button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader
+          onBack={() => {}}
+          graphic={
+            <span className="flex size-20 items-center justify-center rounded-lg bg-buttons-secondary-default">
+              <LockerIcon size={32} aria-hidden="true" />
+            </span>
+          }
+        >
+          <DialogTitle>Add a passkey</DialogTitle>
+          <DialogDescription>
+            Your device will ask for your face, fingerprint or screen lock.
+          </DialogDescription>
+        </DialogHeader>
+        <DialogBody>
+          <p className="typography-body-default-16px-regular text-center text-content-secondary">
+            Saved to MacBook Pro · Chrome.
+          </p>
+        </DialogBody>
+        <DialogFooter>
+          <DialogClose asChild>
+            <Button variant="secondary">Not now</Button>
+          </DialogClose>
+          <Button>Create passkey</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
