@@ -86,7 +86,7 @@ describe("DateRangePanel", () => {
 
     it("opens the calendar when Enter is pressed on Custom range", async () => {
       renderPanel();
-      screen.getByRole("radio", { name: "Custom range" }).focus();
+      act(() => screen.getByRole("radio", { name: "Custom range" }).focus());
       await userEvent.keyboard("{Enter}");
       expect(screen.getByRole("button", { name: "Apply" })).toBeInTheDocument();
     });
