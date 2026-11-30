@@ -142,7 +142,8 @@ interface TableToolbarSearchBaseProps
 }
 
 /**
- * Props of {@link TableToolbarSearch}. `clearFiltersLabel` and `onClearFilters` come as a pair.
+ * Props of {@link TableToolbarSearch}. `formatHiddenFilters` is required with `filters`, and
+ * `clearFiltersLabel` and `onClearFilters` come as a pair.
  */
 export type TableToolbarSearchProps = TableToolbarSearchBaseProps &
   TableToolbarSearchFiltersProps &
@@ -154,8 +155,9 @@ export type TableToolbarSearchProps = TableToolbarSearchBaseProps &
  *
  * Pass `filters` to show the applied filters before the input from the `md`
  * breakpoint up, each with a × button, and `onClearFilters` for a "Clear all"
- * action after it. Keep `filters` defined (an empty array when none apply) so
- * the input is not remounted as filters come and go.
+ * action after it. The ones that do not fit collapse into a "+N" tag, so the
+ * toolbar never grows. Keep `filters` defined (an empty array when none apply)
+ * so the input is not remounted as filters come and go.
  */
 export const TableToolbarSearch = React.forwardRef<HTMLInputElement, TableToolbarSearchProps>(
   (
@@ -166,12 +168,16 @@ export const TableToolbarSearch = React.forwardRef<HTMLInputElement, TableToolba
       clearLabel,
       placeholder,
       filters,
+      formatHiddenFilters,
       clearFiltersLabel,
       onClearFilters,
       ...props
     },
     ref,
   ) => {
+    const filterProps: TableToolbarSearchFiltersProps = filters
+      ? { filters, formatHiddenFilters }
+      : {};
     const generatedId = React.useId();
     const inputId = filters ? (props.id ?? generatedId) : props.id;
     return (
@@ -180,7 +186,7 @@ export const TableToolbarSearch = React.forwardRef<HTMLInputElement, TableToolba
         className={cn("flex h-6 w-full min-w-0 cursor-text items-center gap-2", className)}
       >
         <SearchIcon size={16} className="shrink-0 text-icons-secondary" aria-hidden />
-        <SearchFilters filters={filters}>
+        <SearchFilters {...filterProps}>
           <input
             ref={ref}
             id={inputId}
