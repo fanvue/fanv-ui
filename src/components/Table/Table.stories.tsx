@@ -309,6 +309,44 @@ export const WithToolbar: Story = {
   },
 };
 
+const APPLIED_FILTERS = [
+  { id: "platform", label: "Platform", value: "Instagram, YouTube" },
+  { id: "tag", label: "Tag", value: "Launch" },
+  { id: "date", label: "Date", value: "Yesterday" },
+];
+
+export const WithSearchFilters: Story = {
+  name: "With search filters",
+  render: function WithSearchFiltersStory() {
+    const [query, setQuery] = React.useState("");
+    const [applied, setApplied] = React.useState(APPLIED_FILTERS);
+    return (
+      <div data-testid="toolbar-frame" className="max-w-4xl">
+        <TableToolbar
+          search={
+            <TableToolbarSearch
+              value={query}
+              onValueChange={setQuery}
+              placeholder="Search"
+              clearLabel="Clear search"
+              filters={applied.map(({ id, label, value }) => ({
+                id,
+                name: `${label} is`,
+                value,
+                removeLabel: `Remove ${label} filter`,
+                onRemove: () => setApplied((current) => current.filter((item) => item.id !== id)),
+              }))}
+              formatHiddenFilters={(count) => `${count} more filters`}
+              clearFiltersLabel="Clear all"
+              onClearFilters={() => setApplied([])}
+            />
+          }
+        />
+      </div>
+    );
+  },
+};
+
 export const WithMedia: Story = {
   name: "With media",
   render: () => (
@@ -803,4 +841,28 @@ export const AllStatesV2: Story = {
       </div>
     );
   },
+};
+
+export const ToolbarActionStates: Story = {
+  name: "Toolbar action states",
+  parameters: {
+    design: {
+      type: "figma",
+      url: "https://www.figma.com/design/S8zFdcOjt4qN4PrwntuCdt/Fanvue-Library?node-id=23396-528",
+    },
+  },
+  render: () => (
+    <div className="flex max-w-xl flex-col gap-2">
+      <TableToolbar search={<span className="typography-description-12px-regular">Search</span>}>
+        <TableToolbarAction>Default</TableToolbarAction>
+        <TableToolbarAction active icon={<AISettingsIcon />}>
+          Active
+        </TableToolbarAction>
+        <TableToolbarAction data-state="open" icon={<ChevronDownIcon />}>
+          Open
+        </TableToolbarAction>
+        <TableToolbarAction disabled>Disabled</TableToolbarAction>
+      </TableToolbar>
+    </div>
+  ),
 };

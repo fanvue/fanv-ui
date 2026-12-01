@@ -1,5 +1,29 @@
 # Changelog
 
+## [3.54.0](https://github.com/fanvue/fanv-ui/compare/ui-v3.53.0...ui-v3.54.0) (2026-12-01)
+
+
+### Features
+
+* **Card:** graded edge and soft lift for primary cards in the v2 light palette ([#857](https://github.com/fanvue/fanv-ui/issues/857)) ([927d96d](https://github.com/fanvue/fanv-ui/commit/927d96d2fd2204329450778faefaa0f773b0adbc))
+* **DatePicker:** add a custom range to DateRangePanel ([#854](https://github.com/fanvue/fanv-ui/issues/854)) ([067e388](https://github.com/fanvue/fanv-ui/commit/067e388d6c71954fa2ca9238daf7a2599f4adeff))
+* **DatePicker:** add DateRangePanel presets ([#852](https://github.com/fanvue/fanv-ui/issues/852)) ([a44e9c7](https://github.com/fanvue/fanv-ui/commit/a44e9c74c191e096879e4199a2abc1a4af0007ab))
+* **DatePicker:** add DateRangePicker ([#855](https://github.com/fanvue/fanv-ui/issues/855)) ([253d1a7](https://github.com/fanvue/fanv-ui/commit/253d1a7ea05cba940fb3d94840aee8b0ab7306f6))
+* **FilterMenu:** add FilterMenu ([#851](https://github.com/fanvue/fanv-ui/issues/851)) ([0dee03f](https://github.com/fanvue/fanv-ui/commit/0dee03fac9e75145cea787827bd08aa72b230c41))
+* **Icons:** add ReorganiseIcon ([#842](https://github.com/fanvue/fanv-ui/issues/842)) ([1b2899d](https://github.com/fanvue/fanv-ui/commit/1b2899d9321fbd9142a1a235950095eaabe8334e))
+* **Table:** collapse search filters that do not fit into a +N tag ([#856](https://github.com/fanvue/fanv-ui/issues/856)) ([f30df08](https://github.com/fanvue/fanv-ui/commit/f30df08adf1c465c012f9bcf95b2f9dfa521e023))
+* **Table:** match the V2 Table Toolbar Action ([#865](https://github.com/fanvue/fanv-ui/issues/865)) ([8271976](https://github.com/fanvue/fanv-ui/commit/8271976e30f3a0519428b7ee5056ff06ab4d359d))
+* **Table:** open the hidden search filters from the +N tag ([#864](https://github.com/fanvue/fanv-ui/issues/864)) ([c762ae7](https://github.com/fanvue/fanv-ui/commit/c762ae71ae1524d66c3b03030d5ebccf1eafc9c4))
+* **Table:** show applied filters in the toolbar search ([#853](https://github.com/fanvue/fanv-ui/issues/853)) ([f6c07a5](https://github.com/fanvue/fanv-ui/commit/f6c07a56b11e3ae5166ee4829dc5b96b837c04c5))
+* **tokens:** soften v2 secondary, ghost and chip fills ([#841](https://github.com/fanvue/fanv-ui/issues/841)) ([f6a93df](https://github.com/fanvue/fanv-ui/commit/f6a93df2d8471cd480017d9b226911e751c58bcf))
+
+
+### Bug Fixes
+
+* **DropdownMenu:** space menu rows 2px apart on the spacing scale ([#839](https://github.com/fanvue/fanv-ui/issues/839)) ([80945fc](https://github.com/fanvue/fanv-ui/commit/80945fc75ba31c13fe3e6960b28c9255e5217e59))
+* **Select:** open with the v2 selected row on its own fill, not its hover ([#867](https://github.com/fanvue/fanv-ui/issues/867)) ([7e718d3](https://github.com/fanvue/fanv-ui/commit/7e718d3caa5ecdac004ac33f99f80cccb6e64e32))
+* **theme:** put v2 dark modals and menus on gray-950 ([#858](https://github.com/fanvue/fanv-ui/issues/858)) ([c0f7c3f](https://github.com/fanvue/fanv-ui/commit/c0f7c3f75ebb40841e44ede2e874df1ac95bf782))
+
 ## [3.53.0](https://github.com/fanvue/fanv-ui/compare/ui-v3.52.0...ui-v3.53.0) (2026-11-26)
 
 
