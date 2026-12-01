@@ -97,8 +97,9 @@ export interface DialogContentProps
   /**
    * How the dialog presents below the `sm` breakpoint.
    * - `"sheet"` — bottom sheet pinned to the viewport bottom edge (default)
-   * - `"card"` — floating card per the v2-modal spec: 8px from the sides and the bottom
-   *   (plus the safe-area inset), 16px padding, 32px radius on all corners, no pull handle
+   * - `"card"` — floating card per the v2-modal confirmation spec, anchored 16px from
+   *   the sides and the bottom (clear of the safe area): 24px padding, 32px radius on
+   *   all corners, no pull handle
    *
    * @default "sheet"
    */
@@ -208,7 +209,7 @@ export const DialogContent = React.forwardRef<
                 "border border-modal-stroke bg-modal-background shadow-blur-menu backdrop-blur-[4px]",
                 mobilePresentation === "card"
                   ? cn(
-                      "dialog-max-h-dynamic inset-x-2 bottom-[calc(0.5rem+env(safe-area-inset-bottom,0px))] rounded-xl p-4",
+                      "dialog-max-h-dynamic inset-x-4 bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] rounded-xl p-6",
                       "data-[state=open]:slide-in-from-bottom-4 data-[state=open]:zoom-in-95",
                       "data-[state=closed]:slide-out-to-bottom-4 data-[state=closed]:zoom-out-95",
                       "sm:inset-x-auto sm:bottom-auto",
