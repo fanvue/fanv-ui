@@ -262,34 +262,9 @@ export function TagPickerRow({
   }, [reorder, registerValue, registerLabel]);
 
   const asOption = interactive && !isSheet;
-  const roleProps = asOption
-    ? { id, role: "option", tabIndex: -1, "aria-selected": false }
-    : { role: "listitem" };
   const label = <RowLabel row={row} createLabel={createLabel} />;
-
-  return (
-    // biome-ignore lint/a11y/noStaticElementInteractions: the row is an option in the popover, or a listitem in the sheet and in reorder mode, through roleProps
-    <div
-      ref={rowRef}
-      {...roleProps}
-      data-active={isActive || undefined}
-      data-reorder-value={registerValue ?? undefined}
-      onPointerMove={() => {
-        if (!isActive && interactive) onHover();
-      }}
-      onPointerDown={(event) => event.preventDefault()}
-      onClick={(event) => {
-        if (asOption && event.currentTarget.contains(event.target as Node)) onChoose();
-      }}
-      onKeyDown={(event) => {
-        if (event.target !== event.currentTarget || !asOption) return;
-        if (event.key === "Enter" || event.key === " ") {
-          event.preventDefault();
-          onChoose();
-        }
-      }}
-      className={rowClass({ isSheet, hasHandle, reordering, isDragging, isActive })}
-    >
+  const content = (
+    <>
       {hasHandle && (
         <RowHandle
           option={option}
@@ -333,6 +308,53 @@ export function TagPickerRow({
           onClosed={onMenuClosed}
         />
       )}
+    </>
+  );
+  const rowProps = {
+    ref: rowRef,
+    "data-active": isActive || undefined,
+    "data-reorder-value": registerValue ?? undefined,
+    onPointerDown: (event: React.PointerEvent) => event.preventDefault(),
+    className: rowClass({ isSheet, hasHandle, reordering, isDragging, isActive }),
+  };
+
+  if (!asOption) {
+    return (
+      // biome-ignore lint/a11y/useSemanticElements: rows sit in a positioned wrapper inside the list, so an <li> would not be a direct child of a <ul>
+      <div
+        role="listitem"
+        {...rowProps}
+        onPointerMove={() => {
+          if (!isActive && interactive) onHover();
+        }}
+      >
+        {content}
+      </div>
+    );
+  }
+
+  return (
+    <div
+      id={id}
+      role="option"
+      tabIndex={-1}
+      aria-selected={false}
+      {...rowProps}
+      onPointerMove={() => {
+        if (!isActive) onHover();
+      }}
+      onClick={(event) => {
+        if (event.currentTarget.contains(event.target as Node)) onChoose();
+      }}
+      onKeyDown={(event) => {
+        if (event.target !== event.currentTarget) return;
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          onChoose();
+        }
+      }}
+    >
+      {content}
     </div>
   );
 }
