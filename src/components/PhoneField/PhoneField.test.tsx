@@ -20,10 +20,18 @@ describe("PhoneField", () => {
     });
 
     it("sets 40px text in Body Small (14px) and 48px text in Body Default (16px)", () => {
-      const { rerender } = render(<PhoneField label="Phone" size="40" />);
-      expect(screen.getByRole("textbox")).toHaveClass("typography-body-small-14px-regular");
-      rerender(<PhoneField label="Phone" size="48" />);
-      expect(screen.getByRole("textbox")).toHaveClass("typography-body-default-16px-regular");
+      const { rerender } = render(<PhoneField label="Phone" size="40" dialCode="+39" />);
+      expect(screen.getByRole("textbox")).toHaveClass(
+        "typography-body-small-14px-regular",
+        "autofill-body-md",
+      );
+      expect(screen.getByText("+39")).toHaveClass("typography-body-small-14px-regular");
+      rerender(<PhoneField label="Phone" size="48" dialCode="+39" />);
+      expect(screen.getByRole("textbox")).toHaveClass(
+        "typography-body-default-16px-regular",
+        "autofill-body-lg",
+      );
+      expect(screen.getByText("+39")).toHaveClass("typography-body-default-16px-regular");
     });
 
     it("associates the label with the input", () => {

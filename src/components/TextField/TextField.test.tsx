@@ -60,10 +60,18 @@ describe("TextField", () => {
     });
 
     it("sets 40px text in Body Small (14px) and 48px text in Body Default (16px)", () => {
-      const { rerender } = render(<TextField aria-label="Test" size="40" />);
-      expect(screen.getByRole("textbox")).toHaveClass("typography-body-small-14px-regular");
-      rerender(<TextField aria-label="Test" size="48" />);
-      expect(screen.getByRole("textbox")).toHaveClass("typography-body-default-16px-regular");
+      const { rerender } = render(<TextField aria-label="Test" size="40" leftLabel="$" />);
+      expect(screen.getByRole("textbox")).toHaveClass(
+        "typography-body-small-14px-regular",
+        "autofill-body-md",
+      );
+      expect(screen.getByText("$")).toHaveClass("typography-body-small-14px-regular");
+      rerender(<TextField aria-label="Test" size="48" leftLabel="$" />);
+      expect(screen.getByRole("textbox")).toHaveClass(
+        "typography-body-default-16px-regular",
+        "autofill-body-lg",
+      );
+      expect(screen.getByText("$")).toHaveClass("typography-body-default-16px-regular");
     });
 
     it("applies size 32 when specified", () => {
