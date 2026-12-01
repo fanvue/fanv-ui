@@ -8,8 +8,10 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "../Too
 import { openTableRowLink } from "./TableRowLink";
 import {
   ClearSearchFilters,
+  SearchFilterOptions,
   SearchFilters,
   type TableToolbarSearchFilter,
+  type TableToolbarSearchFilterOption,
 } from "./TableToolbarSearchFilters";
 
 /**
@@ -158,6 +160,13 @@ export interface TableToolbarSearchProps
   clearFiltersLabel?: string;
   /** Called when "Clear all" is pressed. It shows only with `clearFiltersLabel` and an applied filter. */
   onClearFilters?: () => void;
+  /**
+   * Filters to list under the field when its input is focused or tapped, each with its current
+   * value. With `onClearFilters` and an applied filter, a "Clear all" row ends the list.
+   */
+  filterOptions?: readonly TableToolbarSearchFilterOption[];
+  /** Accessible name of the filter list. @default "Filters" */
+  filterOptionsLabel?: string;
 }
 
 /**
@@ -167,8 +176,10 @@ export interface TableToolbarSearchProps
  * Pass `filters` to show the applied filters before the input, at every width,
  * each with a × button. The filters that do not fit collapse into a "+N" tag, so
  * the toolbar never grows. Pass `onClearFilters` for a "Clear all" action after
- * the input from the `md` breakpoint up; on smaller screens offer it elsewhere. Keep `filters` defined (an empty array when none apply)
- * so the input is not remounted as filters come and go.
+ * the input from the `md` breakpoint up; on smaller screens offer it elsewhere,
+ * such as in `filterOptions`, the list that opens under the field. Keep `filters`
+ * defined (an empty array when none apply) so the input is not remounted as
+ * filters come and go.
  */
 export const TableToolbarSearch = React.forwardRef<HTMLInputElement, TableToolbarSearchProps>(
   (
@@ -182,48 +193,76 @@ export const TableToolbarSearch = React.forwardRef<HTMLInputElement, TableToolba
       formatHiddenFilters,
       clearFiltersLabel,
       onClearFilters,
+      filterOptions,
+      filterOptionsLabel = "Filters",
       ...props
     },
     ref,
   ) => {
     const generatedId = React.useId();
     const inputId = filters ? (props.id ?? generatedId) : props.id;
+    const hasAppliedFilters = !!filters && filters.length > 0;
     return (
-      <label
-        htmlFor={filters ? inputId : undefined}
-        className={cn("flex h-6 w-full min-w-0 cursor-text items-center gap-2", className)}
+      <SearchFilterOptions
+        options={filterOptions}
+        label={filterOptionsLabel}
+        clearLabel={hasAppliedFilters ? clearFiltersLabel : undefined}
+        onClear={onClearFilters}
       >
-        <SearchIcon size={16} className="shrink-0 text-icons-secondary" aria-hidden />
-        <SearchFilters filters={filters} formatHiddenFilters={formatHiddenFilters}>
-          <input
-            ref={ref}
-            id={inputId}
-            type="search"
-            value={value}
-            onChange={(event) => onValueChange(event.target.value)}
-            placeholder={placeholder}
-            aria-label={props["aria-label"] ?? placeholder}
-            className={cn(
-              "typography-description-12px-regular min-w-0 flex-1 border-none bg-transparent p-0 text-content-primary outline-none placeholder:text-content-secondary [&::-webkit-search-cancel-button]:hidden",
-              filters && "min-w-24",
-            )}
-            {...props}
-          />
-        </SearchFilters>
-        {value !== "" && (
-          <button
-            type="button"
-            aria-label={clearLabel}
-            onClick={() => onValueChange("")}
-            className="inline-flex size-4 shrink-0 cursor-pointer items-center justify-center border-none bg-transparent p-0 text-icons-secondary hover:text-icons-primary"
+        {({ inputProps, closeOptions }) => (
+          <label
+            htmlFor={filters ? inputId : undefined}
+            className={cn("flex h-6 w-full min-w-0 cursor-text items-center gap-2", className)}
           >
-            <CloseIcon size={16} />
-          </button>
+            <SearchIcon size={16} className="shrink-0 text-icons-secondary" aria-hidden />
+            <SearchFilters filters={filters} formatHiddenFilters={formatHiddenFilters}>
+              <input
+                ref={ref}
+                id={inputId}
+                type="search"
+                value={value}
+                onChange={(event) => {
+                  closeOptions();
+                  onValueChange(event.target.value);
+                }}
+                placeholder={placeholder}
+                aria-label={props["aria-label"] ?? placeholder}
+                className={cn(
+                  "typography-description-12px-regular min-w-0 flex-1 border-none bg-transparent p-0 text-content-primary outline-none placeholder:text-content-secondary [&::-webkit-search-cancel-button]:hidden",
+                  filters && "min-w-24",
+                )}
+                {...props}
+                {...inputProps}
+                onFocus={(event) => {
+                  inputProps.onFocus?.(event);
+                  props.onFocus?.(event);
+                }}
+                onClick={(event) => {
+                  inputProps.onClick?.(event);
+                  props.onClick?.(event);
+                }}
+                onKeyDown={(event) => {
+                  inputProps.onKeyDown?.(event);
+                  props.onKeyDown?.(event);
+                }}
+              />
+            </SearchFilters>
+            {value !== "" && (
+              <button
+                type="button"
+                aria-label={clearLabel}
+                onClick={() => onValueChange("")}
+                className="inline-flex size-4 shrink-0 cursor-pointer items-center justify-center border-none bg-transparent p-0 text-icons-secondary hover:text-icons-primary"
+              >
+                <CloseIcon size={16} />
+              </button>
+            )}
+            {clearFiltersLabel && onClearFilters && filters && filters.length > 0 && (
+              <ClearSearchFilters label={clearFiltersLabel} onClick={onClearFilters} />
+            )}
+          </label>
         )}
-        {clearFiltersLabel && onClearFilters && filters && filters.length > 0 && (
-          <ClearSearchFilters label={clearFiltersLabel} onClick={onClearFilters} />
-        )}
-      </label>
+      </SearchFilterOptions>
     );
   },
 );

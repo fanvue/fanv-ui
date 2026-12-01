@@ -1,6 +1,6 @@
 import * as React from "react";
 import { cn } from "@/utils/cn";
-import { Popover, PopoverContent, PopoverTrigger } from "../Popover/Popover";
+import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from "../Popover/Popover";
 import { Tag } from "../Tag/Tag";
 import { useFittingCount } from "./useFittingCount";
 
@@ -173,5 +173,125 @@ export function ClearSearchFilters({ label, onClick }: { label: string; onClick:
     >
       {label}
     </button>
+  );
+}
+
+/** A filter a person can add or change from the list under a `TableToolbarSearch`. */
+export interface TableToolbarSearchFilterOption {
+  /** Stable key for the option. */
+  id: string;
+  /** The filter's name, e.g. "Platform". */
+  label: string;
+  /** Its current value, shown after the name in secondary text, e.g. "Instagram +1". */
+  value?: string;
+  /** Called when the option is picked. The list closes first. */
+  onSelect: () => void;
+}
+
+const OPTION_ROW_CLASS =
+  "typography-body-small-14px-regular flex w-full cursor-pointer items-center gap-3 rounded-sm border-none bg-transparent px-3 py-2 text-left text-content-primary outline-none hover:bg-interaction-hover focus-visible:bg-interaction-hover";
+
+/**
+ * Wraps a `TableToolbarSearch` field and opens a list of filter options under it when the input
+ * is focused or tapped, without taking focus from the input. Typing or Escape closes it, and Arrow
+ * Down moves into it. Without `options` it renders the field alone.
+ */
+export function SearchFilterOptions({
+  options,
+  label,
+  clearLabel,
+  onClear,
+  children,
+}: {
+  options?: readonly TableToolbarSearchFilterOption[];
+  label: string;
+  clearLabel?: string;
+  onClear?: () => void;
+  children: (field: {
+    inputProps: Pick<
+      React.InputHTMLAttributes<HTMLInputElement>,
+      | "role"
+      | "onFocus"
+      | "onClick"
+      | "onKeyDown"
+      | "aria-expanded"
+      | "aria-haspopup"
+      | "aria-controls"
+    >;
+    closeOptions: () => void;
+  }) => React.ReactElement;
+}) {
+  const [open, setOpen] = React.useState(false);
+  const anchorRef = React.useRef<HTMLDivElement>(null);
+  const listRef = React.useRef<HTMLDivElement>(null);
+  const listId = React.useId();
+  const closeOptions = React.useCallback(() => setOpen(false), []);
+
+  if (!options || options.length === 0) {
+    return children({ inputProps: {}, closeOptions });
+  }
+
+  const pick = (action: () => void) => {
+    setOpen(false);
+    action();
+  };
+
+  return (
+    <Popover open={open} onOpenChange={setOpen}>
+      <PopoverAnchor asChild>
+        <div ref={anchorRef} className="flex w-full min-w-0">
+          {children({
+            closeOptions,
+            inputProps: {
+              onFocus: () => setOpen(true),
+              onClick: () => setOpen(true),
+              onKeyDown: (event) => {
+                if (event.key === "ArrowDown" && open) {
+                  event.preventDefault();
+                  listRef.current?.querySelector<HTMLButtonElement>("button")?.focus();
+                }
+              },
+              role: "combobox",
+              "aria-haspopup": "dialog",
+              "aria-expanded": open,
+              "aria-controls": open ? listId : undefined,
+            },
+          })}
+        </div>
+      </PopoverAnchor>
+      <PopoverContent
+        ref={listRef}
+        id={listId}
+        aria-label={label}
+        className="flex min-w-64 flex-col p-1"
+        onOpenAutoFocus={(event) => event.preventDefault()}
+        onInteractOutside={(event) => {
+          if (anchorRef.current?.contains(event.target as Node)) event.preventDefault();
+        }}
+      >
+        {options.map((option) => (
+          <button
+            key={option.id}
+            type="button"
+            className={OPTION_ROW_CLASS}
+            onClick={() => pick(option.onSelect)}
+          >
+            <span className="flex-1">{option.label}</span>{" "}
+            {option.value && (
+              <span className="truncate text-content-secondary">{option.value}</span>
+            )}
+          </button>
+        ))}
+        {clearLabel && onClear && (
+          <button
+            type="button"
+            className={cn(OPTION_ROW_CLASS, "text-content-secondary")}
+            onClick={() => pick(onClear)}
+          >
+            {clearLabel}
+          </button>
+        )}
+      </PopoverContent>
+    </Popover>
   );
 }

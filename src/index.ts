@@ -921,7 +921,10 @@ export type { TableCardPaginationProps } from "./components/Table/TablePaginatio
 export { TableCardPagination } from "./components/Table/TablePagination";
 export type { TableRowLinkProps } from "./components/Table/TableRowLink";
 export { TableRowLink } from "./components/Table/TableRowLink";
-export type { TableToolbarSearchFilter } from "./components/Table/TableToolbarSearchFilters";
+export type {
+  TableToolbarSearchFilter,
+  TableToolbarSearchFilterOption,
+} from "./components/Table/TableToolbarSearchFilters";
 export type { TabsProps } from "./components/Tabs/Tabs";
 export { Tabs } from "./components/Tabs/Tabs";
 export type { TabsContentProps } from "./components/Tabs/TabsContent";
