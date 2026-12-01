@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import * as React from "react";
+import { DownloadIcon } from "../Icons/DownloadIcon";
 import { PlusIcon } from "../Icons/PlusIcon";
 import { SettingsIcon } from "../Icons/SettingsIcon";
 import { TableToolbar, TableToolbarAction, TableToolbarButton, TableToolbarSearch } from "./Table";
@@ -26,40 +27,49 @@ const APPLIED = [
   { id: "date", label: "Date", value: "Last 7 days" },
 ];
 
+function ToolbarWithActions({ actions, initialQuery }: { actions: 2 | 3; initialQuery: string }) {
+  const [query, setQuery] = React.useState(initialQuery);
+  const [applied, setApplied] = React.useState(APPLIED);
+  return (
+    <div data-testid="toolbar-frame">
+      <TableToolbar
+        search={
+          <TableToolbarSearch
+            value={query}
+            onValueChange={setQuery}
+            placeholder="Search"
+            clearLabel="Clear search"
+            filters={applied.map(({ id, label, value }) => ({
+              id,
+              name: `${label} is`,
+              value,
+              removeLabel: `Remove ${label} filter`,
+              onRemove: () => setApplied((current) => current.filter((item) => item.id !== id)),
+            }))}
+            formatHiddenFilters={(count) => `${count} more filters`}
+            clearFiltersLabel="Clear all"
+            onClearFilters={() => setApplied([])}
+          />
+        }
+      >
+        {actions === 3 && <TableToolbarAction icon={<DownloadIcon />}>Export</TableToolbarAction>}
+        <TableToolbarAction icon={<SettingsIcon />}>View</TableToolbarAction>
+        <TableToolbarButton aria-label="Create">
+          <PlusIcon className="size-4" />
+        </TableToolbarButton>
+      </TableToolbar>
+    </div>
+  );
+}
+
 export const WithToolbarActions: Story = {
   name: "With toolbar actions",
   args: { value: "", onValueChange: () => {}, clearLabel: "Clear search" },
-  render: function WithToolbarActionsStory() {
-    const [query, setQuery] = React.useState("");
-    const [applied, setApplied] = React.useState(APPLIED);
-    return (
-      <div data-testid="toolbar-frame">
-        <TableToolbar
-          search={
-            <TableToolbarSearch
-              value={query}
-              onValueChange={setQuery}
-              placeholder="Search"
-              clearLabel="Clear search"
-              filters={applied.map(({ id, label, value }) => ({
-                id,
-                name: `${label} is`,
-                value,
-                removeLabel: `Remove ${label} filter`,
-                onRemove: () => setApplied((current) => current.filter((item) => item.id !== id)),
-              }))}
-              formatHiddenFilters={(count) => `${count} more filters`}
-              clearFiltersLabel="Clear all"
-              onClearFilters={() => setApplied([])}
-            />
-          }
-        >
-          <TableToolbarAction icon={<SettingsIcon />}>View</TableToolbarAction>
-          <TableToolbarButton aria-label="Create">
-            <PlusIcon className="size-4" />
-          </TableToolbarButton>
-        </TableToolbar>
-      </div>
-    );
-  },
+  render: () => <ToolbarWithActions actions={2} initialQuery="" />,
+};
+
+export const CrowdedToolbar: Story = {
+  name: "Crowded toolbar with a query",
+  args: { value: "", onValueChange: () => {}, clearLabel: "Clear search" },
+  render: () => <ToolbarWithActions actions={3} initialQuery="bio" />,
 };

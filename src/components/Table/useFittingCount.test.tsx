@@ -42,11 +42,11 @@ describe("useFittingCount", () => {
     expect(screen.getByRole("status")).toHaveTextContent("null");
   });
 
-  it("returns 0, not null, when the items are measured but the ruler has no room left", () => {
-    mockRects(() => 0);
+  it("returns -1, not null, when the items are measured but not even the indicator fits", () => {
+    mockRects(() => 60);
     render(<Probe />);
 
-    expect(screen.getByRole("status")).toHaveTextContent("0");
+    expect(screen.getByRole("status")).toHaveTextContent("-1");
   });
 
   it("returns the item count when every item fits", () => {

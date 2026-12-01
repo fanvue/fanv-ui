@@ -196,4 +196,25 @@ test.describe("TableToolbarSearch filters on a phone", () => {
       expect(input.x + input.width).toBeLessThanOrEqual(view.x);
     });
   }
+
+  test("shows nothing rather than overlap when not even +N fits", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 812 });
+    await page.goto(getStoryUrl("Table-TableToolbarSearchFilters", "CrowdedToolbar"));
+    await expect(page.getByTestId("toolbar-frame")).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+
+    const input = await page.getByRole("searchbox", { name: "Search" }).boundingBox();
+    const firstAction = await page.getByRole("button", { name: "Export" }).boundingBox();
+    if (!input || !firstAction) throw new Error("not laid out");
+    expect(input.x + input.width).toBeLessThanOrEqual(firstAction.x);
+
+    const shown = page
+      .getByRole("button", { name: /^Remove .+ filter$|^\d+ more filters$/ })
+      .filter({ visible: true });
+    for (const filter of await shown.all()) {
+      const rect = await filter.boundingBox();
+      if (!rect) continue;
+      expect(rect.x + rect.width).toBeLessThanOrEqual(input.x);
+    }
+  });
 });

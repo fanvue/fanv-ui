@@ -73,7 +73,8 @@ function SearchFiltersSlot({ filters, formatHiddenFilters, children }: SearchFil
   const rulerRef = React.useRef<HTMLDivElement>(null);
   const refocusInput = React.useRef(false);
   const fittingCount = useFittingCount(rulerRef, filters.length);
-  const visibleCount = Math.min(fittingCount ?? filters.length, filters.length);
+  const nothingFits = fittingCount === -1;
+  const visibleCount = nothingFits ? 0 : Math.min(fittingCount ?? filters.length, filters.length);
   const hiddenCount = filters.length - visibleCount;
 
   React.useEffect(() => {
@@ -98,7 +99,7 @@ function SearchFiltersSlot({ filters, formatHiddenFilters, children }: SearchFil
           <Tag>{`+${Math.max(filters.length - 1, 1)}`}</Tag>
         </div>
       </div>
-      {filters.length > 0 && (
+      {filters.length > 0 && !nothingFits && (
         <div className="flex min-w-0 items-center gap-2">
           {filters.slice(0, visibleCount).map((filter) => (
             <SearchFilter key={filter.id} filter={filter} />
