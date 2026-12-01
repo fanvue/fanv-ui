@@ -143,7 +143,7 @@ export interface TableToolbarSearchProps
   /**
    * Applied filters, shown between the search icon and the input at every width. Array order is
    * the priority: the leading filters that fit are shown and the rest collapse into a "+N"
-   * tag. Keep it defined (an empty array when none apply) so the input is not remounted as filters
+   * tag. When not even "+N" fits beside the input, no filters show. Keep it defined (an empty array when none apply) so the input is not remounted as filters
    * come and go.
    */
   filters?: readonly TableToolbarSearchFilter[];

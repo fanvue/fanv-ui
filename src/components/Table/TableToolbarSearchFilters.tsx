@@ -100,7 +100,12 @@ function SearchFiltersSlot({ filters, formatHiddenFilters, children }: SearchFil
         </div>
       </div>
       {filters.length > 0 && !nothingFits && (
-        <div className="flex min-w-0 items-center gap-2">
+        <div
+          className={cn(
+            "flex min-w-0 items-center gap-2",
+            fittingCount === null && "max-md:hidden",
+          )}
+        >
           {filters.slice(0, visibleCount).map((filter) => (
             <SearchFilter key={filter.id} filter={filter} />
           ))}
