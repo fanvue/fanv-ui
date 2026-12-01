@@ -624,6 +624,25 @@ describe("Dialog", () => {
     });
   });
 
+  describe("DialogContent accent", () => {
+    it("draws the v2 Create Post card: Surface Primary with the AI modal stroke", () => {
+      renderDialog({ accent: "ai" });
+
+      const dialog = screen.getByRole("dialog");
+      expect(dialog).toHaveClass("fv-ai-modal-stroke", "bg-surface-primary");
+      expect(dialog).not.toHaveClass("border-modal-stroke");
+      expect(dialog).not.toHaveClass("shadow-blur-menu");
+    });
+
+    it("uses the modal border by default", () => {
+      renderDialog();
+
+      const dialog = screen.getByRole("dialog");
+      expect(dialog).toHaveClass("border-modal-stroke");
+      expect(dialog).not.toHaveClass("fv-ai-modal-stroke");
+    });
+  });
+
   describe("drag to dismiss", () => {
     function dragDown(element: HTMLElement, distance: number) {
       vi.spyOn(element, "getBoundingClientRect").mockReturnValue({ height: 400 } as DOMRect);

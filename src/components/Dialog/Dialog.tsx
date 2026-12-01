@@ -107,6 +107,17 @@ export interface DialogContentProps
   /** Props forwarded to the default {@link DialogOverlay} when `overlay` is `true`. */
   overlayProps?: DialogOverlayProps;
   /**
+   * Edge treatment of the card.
+   * - `"default"` — the neutral modal stroke
+   * - `"ai"` — the v2 Create Post card: Surface Primary, no shadow, and a 0.5px stroke
+   *   outside the card turning from grey to brand green, for flows driven by an AI
+   *   feature. The stroke is drawn past the card's edge, so the card does not clip its
+   *   content: keep that content inside the card's padding.
+   *
+   * @default "default"
+   */
+  accent?: "default" | "ai";
+  /**
    * Which view of a multi-step dialog is showing, in navigation order: a higher step is deeper.
    * When set, the children sit in a {@link MorphPanel}, so changing it morphs the dialog to the new
    * view's height and slides the view in from the right going deeper or from the left going back.
@@ -119,6 +130,11 @@ export interface DialogContentProps
    */
   step?: number;
 }
+
+const ACCENT_CLASSES = {
+  default: "border border-modal-stroke bg-modal-background shadow-blur-menu backdrop-blur-[4px]",
+  ai: "fv-ai-modal-stroke overflow-visible! border-0 bg-surface-primary",
+} as const;
 
 const SIZE_CLASSES: Record<Exclude<DialogContentSize, "full">, string> = {
   sm: "sm:max-w-[400px]",
@@ -181,6 +197,7 @@ export const DialogContent = React.forwardRef<
       showMobileHandle = true,
       mobilePresentation = "sheet",
       overlayProps,
+      accent = "default",
       step,
       style,
       onOpenAutoFocus,
@@ -220,7 +237,7 @@ export const DialogContent = React.forwardRef<
           isFull
             ? FULL_CLASSES
             : cn(
-                "border border-modal-stroke bg-modal-background shadow-blur-menu backdrop-blur-[4px]",
+                ACCENT_CLASSES[accent],
                 mobilePresentation === "card"
                   ? cn(
                       "dialog-max-h-dynamic inset-x-2 bottom-[calc(0.5rem+env(safe-area-inset-bottom,0px))] rounded-xl p-4",

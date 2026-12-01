@@ -253,6 +253,36 @@ export const AllStatesV2: Story = {
   ),
 };
 
+/** `accent="ai"` draws the v2 Create Post card: Surface Primary with a stroke turning from grey to brand green. */
+export const AIAccent: Story = {
+  name: "AI Accent",
+  parameters: {
+    design: {
+      type: "figma",
+      url: "https://www.figma.com/design/Iq9ctjP7rhIKI3PGSbduNL/Fanvue-Exploration?node-id=10227-181520",
+    },
+  },
+  render: () => (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button>Open Dialog</Button>
+      </DialogTrigger>
+      <DialogContent accent="ai">
+        <DialogHeader>
+          <DialogTitle>New Post</DialogTitle>
+        </DialogHeader>
+        <DialogBody>
+          <TextArea placeholder="Write a caption..." aria-label="Caption" fullWidth />
+        </DialogBody>
+        <DialogFooter>
+          <Button>Create</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  ),
+  play: openDialog,
+};
+
 export const WithTrigger: Story = {
   render: () => (
     <Dialog>

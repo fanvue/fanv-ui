@@ -198,6 +198,40 @@
 }
 
 /*
+ * Edge of a dialog driven by an AI feature (the v2 Create Post card): a 0.5px stroke
+ * outside the card, grey from the top left turning brand green towards the bottom
+ * right. Figma paints the grey start as a raw #707070 in both themes, with no variable
+ * behind it, so it is a custom property here until it becomes a token. The stroke is
+ * a pseudo-element past the host's edge: the host must be positioned and not clip.
+ * Figma: https://www.figma.com/design/Iq9ctjP7rhIKI3PGSbduNL/Fanvue-Exploration?node-id=10227-181520
+ */
+@utility fv-ai-modal-stroke {
+  --fv-ai-modal-stroke-start: #707070;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -0.5px;
+    border-radius: inherit;
+    padding: 0.5px;
+    pointer-events: none;
+    background: linear-gradient(
+      155deg,
+      var(--fv-ai-modal-stroke-start) 32%,
+      var(--color-brand-primary-default) 143%
+    );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    mask-composite: exclude;
+  }
+}
+
+/*
  * AiButton surface. The lit rim and the sheen are pseudo-elements rather than
  * box-shadows on the button so they can be masked and brightened independently
  * of the border, which is what gives the control its "powered on" feel.
