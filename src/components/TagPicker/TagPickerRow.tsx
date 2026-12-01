@@ -8,7 +8,7 @@ import { Popover, PopoverAnchor, PopoverContent } from "../Popover/Popover";
 import { Tag } from "../Tag/Tag";
 import type { ParsedTagName } from "./parseTagName";
 import type { TagPickerOption } from "./TagField";
-import { TagMenu, type TagMenuProps } from "./TagMenu";
+import { TagMenu, type TagMenuHandle, type TagMenuProps } from "./TagMenu";
 
 /** A row in the picker's list: an existing tag, or the row that creates one. */
 export type TagPickerRowData =
@@ -106,6 +106,7 @@ interface RowMenuProps {
  * itself on the way to the click that toggles it.
  */
 function RowMenu({ option, menu, revealOnHover, open, onOpenChange, onClosed }: RowMenuProps) {
+  const tagMenuRef = React.useRef<TagMenuHandle>(null);
   const trigger = (
     <span
       aria-hidden="true"
@@ -132,6 +133,7 @@ function RowMenu({ option, menu, revealOnHover, open, onOpenChange, onClosed }: 
         side="right"
         align="start"
         aria-label={menu.editLabel}
+        onEscapeKeyDown={() => tagMenuRef.current?.discard()}
         onCloseAutoFocus={(event) => {
           event.preventDefault();
           onClosed();
@@ -139,7 +141,12 @@ function RowMenu({ option, menu, revealOnHover, open, onOpenChange, onClosed }: 
         onPointerDown={stopPropagation}
         onClick={stopPropagation}
       >
-        <TagMenu {...menu} option={option} onClose={() => onOpenChange(false)} />
+        <TagMenu
+          {...menu}
+          option={option}
+          menuRef={tagMenuRef}
+          onClose={() => onOpenChange(false)}
+        />
       </PopoverContent>
     </Popover>
   );
