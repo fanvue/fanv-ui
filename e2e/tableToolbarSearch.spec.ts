@@ -180,7 +180,7 @@ test.describe("TableToolbarSearch filters on a phone", () => {
       const shown = page
         .getByRole("button", { name: /^Remove .+ filter$|^\d+ more filters$/ })
         .filter({ visible: true });
-      await expect(shown.first()).toBeVisible();
+      await expect(page.getByRole("button", { name: "3 more filters" })).toBeVisible();
       await expect(page.getByRole("button", { name: "Clear all" })).toBeHidden();
 
       const box = async (locator: ReturnType<typeof page.locator>) => {
@@ -208,13 +208,10 @@ test.describe("TableToolbarSearch filters on a phone", () => {
     if (!input || !firstAction) throw new Error("not laid out");
     expect(input.x + input.width).toBeLessThanOrEqual(firstAction.x);
 
-    const shown = page
-      .getByRole("button", { name: /^Remove .+ filter$|^\d+ more filters$/ })
-      .filter({ visible: true });
-    for (const filter of await shown.all()) {
-      const rect = await filter.boundingBox();
-      if (!rect) continue;
-      expect(rect.x + rect.width).toBeLessThanOrEqual(input.x);
-    }
+    await expect(
+      page
+        .getByRole("button", { name: /^Remove .+ filter$|^\d+ more filters$/ })
+        .filter({ visible: true }),
+    ).toHaveCount(0);
   });
 });
