@@ -19,6 +19,10 @@ const LABEL_TYPOGRAPHY: Record<SwitchSize, Record<SwitchFieldLabelWeight, string
     semibold: "typography-body-small-14px-semibold",
     regular: "typography-body-small-14px-regular",
   },
+  xsmall: {
+    semibold: "typography-body-small-14px-semibold",
+    regular: "typography-body-small-14px-regular",
+  },
 };
 
 export interface SwitchFieldProps
@@ -85,6 +89,7 @@ export const SwitchField = React.forwardRef<React.ComponentRef<typeof Switch>, S
         size={size}
         disabled={disabled}
         aria-describedby={helperTextId}
+        className={size === "xsmall" ? "mt-0.5" : undefined}
         {...props}
       />
     );

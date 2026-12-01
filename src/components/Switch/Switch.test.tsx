@@ -40,6 +40,26 @@ describe("Switch", () => {
       expect(handleChange).not.toHaveBeenCalled();
     });
 
+    it("renders the 32x16 V2 Toggle at xsmall", () => {
+      render(<Switch size="xsmall" aria-label="Toggle" />);
+      const switchEl = screen.getByRole("switch");
+      expect(switchEl).toHaveClass("h-4", "w-8", "border-0");
+      expect(switchEl).toHaveClass("data-[state=unchecked]:bg-buttons-secondary-default");
+      expect(switchEl).not.toHaveClass("data-[state=unchecked]:bg-neutral-alphas-400");
+      expect(switchEl.firstElementChild).toHaveClass("size-3", "bg-icons-always-white");
+    });
+
+    it("greys the xsmall track when disabled, whether it is on or off", () => {
+      render(<Switch size="xsmall" aria-label="Toggle" disabled defaultChecked />);
+      const switchEl = screen.getByRole("switch");
+      expect(switchEl).toBeDisabled();
+      expect(switchEl).toHaveClass(
+        "disabled:data-[state=checked]:bg-buttons-disabled-default",
+        "disabled:data-[state=unchecked]:bg-buttons-disabled-default",
+      );
+      expect(switchEl).not.toHaveClass("disabled:bg-buttons-disabled-default");
+    });
+
     it("forwards ref", () => {
       const ref = React.createRef<HTMLButtonElement>();
       render(<Switch ref={ref} aria-label="Toggle" />);
