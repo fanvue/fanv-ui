@@ -86,24 +86,20 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** The empty field. Click anywhere on it to open the picker. */
+/** The empty field. */
 export const Default: Story = {};
 
-/**
- * With tags picked. Open it, type to filter, use ↑ ↓ and Enter, or press Backspace on an empty
- * input to select and then remove the last tag. Type a name that starts with an emoji, such as
- * "🦄 Unicorn", to create a tag with that emoji.
- */
+/** With tags picked. */
 export const WithTags: Story = {
   render: (args) => <StatefulPicker {...args} initial={["whale", "top"]} />,
 };
 
-/** Open on first render, as a popover under the field. */
+/** Open on first render. */
 export const Open: Story = {
   render: (args) => <StatefulPicker {...args} initial={["whale", "top"]} defaultOpen />,
 };
 
-/** The mobile sheet, floated 16px from the sides and bottom. Rows are 40px for touch. */
+/** The mobile sheet. */
 export const Sheet: Story = {
   parameters: { viewport: { defaultViewport: "mobile1" } },
   render: (args) => (
