@@ -89,7 +89,7 @@ function SearchFiltersSlot({ filters, formatHiddenFilters, children }: SearchFil
         ref={rulerRef}
         aria-hidden
         inert
-        className="pointer-events-none invisible absolute top-0 right-26 left-0 hidden h-0 overflow-hidden md:block"
+        className="pointer-events-none invisible absolute top-0 right-26 left-0 h-0 overflow-hidden"
       >
         <div className="flex w-max items-center gap-2">
           {filters.map((filter) => (
@@ -99,7 +99,7 @@ function SearchFiltersSlot({ filters, formatHiddenFilters, children }: SearchFil
         </div>
       </div>
       {filters.length > 0 && (
-        <div className="hidden min-w-0 items-center gap-2 md:flex">
+        <div className="flex min-w-0 items-center gap-2">
           {filters.slice(0, visibleCount).map((filter) => (
             <SearchFilter key={filter.id} filter={filter} />
           ))}
@@ -162,13 +162,13 @@ function HiddenFilters({
   );
 }
 
-/** The "Clear all" text action after the search input, hidden below `md` like the filters. */
+/** The "Clear all" text action after the search input. */
 export function ClearSearchFilters({ label, onClick }: { label: string; onClick: () => void }) {
   return (
     <button
       type="button"
       onClick={onClick}
-      className="typography-description-12px-regular hidden h-6 shrink-0 cursor-pointer items-center whitespace-nowrap rounded-xs border-none bg-transparent p-0 text-content-secondary outline-none hover:text-content-primary focus-visible:shadow-focus-ring md:inline-flex"
+      className="typography-description-12px-regular inline-flex h-6 shrink-0 cursor-pointer items-center whitespace-nowrap rounded-xs border-none bg-transparent p-0 text-content-secondary outline-none hover:text-content-primary focus-visible:shadow-focus-ring"
     >
       {label}
     </button>

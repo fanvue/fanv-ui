@@ -166,3 +166,18 @@ test.describe("TableToolbarSearch filter overflow", () => {
     await expect.poll(toolbar.toolbarHeight).toBe(40);
   });
 });
+
+test.describe("TableToolbarSearch filters on a phone", () => {
+  test("shows the applied filters, or +N, and Clear all at a phone width", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto(getStoryUrl("Table", "WithSearchFilters"));
+    await expect(page.getByTestId("toolbar-frame")).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+
+    const shown = page
+      .getByRole("button", { name: /^Remove .+ filter$|^\d+ more filters$/ })
+      .filter({ visible: true });
+    await expect(shown.first()).toBeVisible();
+    await expect(page.getByRole("button", { name: "Clear all" })).toBeVisible();
+  });
+});
