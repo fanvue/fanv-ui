@@ -1065,7 +1065,7 @@ export const FullScreenMedia: Story = {
   play: openDialog,
 };
 
-/** On mobile, `mobilePresentation="card"` floats 16px from the sides and is anchored 16px above the bottom edge. */
+/** On mobile, `mobilePresentation="card"` floats 8px from the sides and is anchored 8px above the bottom edge. */
 export const MobileCardConfirmation: Story = {
   name: "Mobile Card — Confirmation (375px)",
   tags: ["!autodocs"],
