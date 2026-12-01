@@ -110,6 +110,15 @@ describe("TagPicker editing menus", () => {
     expect(screen.queryByRole("dialog", { name: "Edit Whale" })).not.toBeInTheDocument();
   });
 
+  it("closes the open menu when its ⋯ is clicked again", async () => {
+    const user = await openPicker({ onDelete: vi.fn() });
+    await user.click(editButton("Whale") as HTMLElement);
+    expect(screen.getByRole("dialog", { name: "Edit Whale" })).toBeInTheDocument();
+    await user.click(editButton("Whale") as HTMLElement);
+    expect(screen.queryByRole("dialog", { name: "Edit Whale" })).not.toBeInTheDocument();
+    expect(screen.getByRole("option", { name: "Whale" })).toBeInTheDocument();
+  });
+
   it("refocuses the search input when the menu closes", async () => {
     const user = await openPicker({ onDelete: vi.fn() });
     await user.click(editButton("Whale") as HTMLElement);
