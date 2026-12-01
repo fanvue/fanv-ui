@@ -11,7 +11,8 @@ export interface SwitchProps
    * Size variant of the switch.
    * - `"default"` — 42×24
    * - `"small"` — 36×20
-   * - `"xsmall"` — 32×16, for a toggle that sits inside a 40px input row
+   * - `"xsmall"` — 32×16, for a toggle that sits inside a 40px input row. Its hit target
+   *   is the switch itself, so pair it with a label (as {@link SwitchField} does)
    *
    * @default "default"
    */
@@ -38,7 +39,7 @@ export const Switch = React.forwardRef<
     xsmall: "size-3 translate-x-0.5 data-[state=checked]:translate-x-4.5",
   }[size];
 
-  const isV2 = size === "xsmall";
+  const isXsmall = size === "xsmall";
 
   return (
     <SwitchPrimitive.Root
@@ -48,7 +49,7 @@ export const Switch = React.forwardRef<
         "focus-visible:shadow-focus-ring focus-visible:outline-none",
         "not-disabled:active:opacity-80",
         "disabled:cursor-not-allowed",
-        isV2
+        isXsmall
           ? [
               "border-0",
               "data-[state=checked]:bg-brand-primary-default",
@@ -72,7 +73,7 @@ export const Switch = React.forwardRef<
       <SwitchPrimitive.Thumb
         className={cn(
           "pointer-events-none rounded-full shadow-sm transition-transform duration-150",
-          isV2
+          isXsmall
             ? "bg-icons-always-white shadow-none data-[disabled]:bg-icons-disabled"
             : "bg-background-primary theme-v2:bg-surface-primary",
           thumbSizeClass,

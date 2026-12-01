@@ -4096,6 +4096,10 @@ function SwitchDemo() {
         <Switch aria-label="Toggle disabled checked" disabled defaultChecked />
         <Switch aria-label="Toggle small disabled" size="small" disabled />
         <Switch aria-label="Toggle small disabled checked" size="small" disabled defaultChecked />
+        <Switch aria-label="Toggle xsmall" size="xsmall" />
+        <Switch aria-label="Toggle xsmall checked" size="xsmall" defaultChecked />
+        <Switch aria-label="Toggle xsmall disabled" size="xsmall" disabled />
+        <Switch aria-label="Toggle xsmall disabled checked" size="xsmall" disabled defaultChecked />
       </div>
     </div>
   );
@@ -4115,6 +4119,13 @@ function SwitchFieldDemo() {
           label="Notifications"
           helperText="Receive push notifications"
           infoText="Info text"
+        />
+        <SwitchField label="Free preview" labelWeight="regular" size="xsmall" defaultChecked />
+        <SwitchField
+          label="Free preview"
+          labelWeight="regular"
+          size="xsmall"
+          helperText="Fans see this before they pay"
         />
         <SwitchField label="Notifications" orientation="left" />
         <SwitchField label="Notifications" orientation="left" defaultChecked />

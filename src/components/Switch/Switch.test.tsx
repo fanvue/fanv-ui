@@ -58,6 +58,7 @@ describe("Switch", () => {
         "disabled:data-[state=unchecked]:bg-buttons-disabled-default",
       );
       expect(switchEl).not.toHaveClass("disabled:bg-buttons-disabled-default");
+      expect(switchEl.firstElementChild).toHaveClass("data-[disabled]:bg-icons-disabled");
     });
 
     it("forwards ref", () => {
