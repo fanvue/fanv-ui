@@ -53,6 +53,26 @@ describe("TagPicker reordering", () => {
     expect(document.querySelector("[data-reorder-indicator]")).not.toBeInTheDocument();
   });
 
+  it("moves the last tag to the top", async () => {
+    const onReorder = vi.fn();
+    await openPicker({ onReorder });
+    const handle = layoutRows()[3]?.firstElementChild as HTMLElement;
+    fireEvent.pointerDown(handle, { pointerId: 1, button: 0, clientY: 110 });
+    fireEvent.pointerMove(handle, { pointerId: 1, clientY: 4 });
+    fireEvent.pointerUp(handle, { pointerId: 1, clientY: 4 });
+    expect(onReorder).toHaveBeenCalledWith(["tipper", "whale", "top", "owl"]);
+  });
+
+  it("moves the first tag to the bottom", async () => {
+    const onReorder = vi.fn();
+    await openPicker({ onReorder });
+    const handle = layoutRows()[0]?.firstElementChild as HTMLElement;
+    fireEvent.pointerDown(handle, { pointerId: 1, button: 0, clientY: 10 });
+    fireEvent.pointerMove(handle, { pointerId: 1, clientY: 124 });
+    fireEvent.pointerUp(handle, { pointerId: 1, clientY: 124 });
+    expect(onReorder).toHaveBeenCalledWith(["top", "owl", "tipper", "whale"]);
+  });
+
   it("does not reorder when dropped back where it started", async () => {
     const onReorder = vi.fn();
     await openPicker({ onReorder });

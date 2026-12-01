@@ -88,4 +88,10 @@ describe("TagPickerRow", () => {
     expect(handle).toHaveAttribute("aria-hidden", "true");
     expect(screen.queryByRole("button", { name: /Move/ })).not.toBeInTheDocument();
   });
+
+  it("only lets the drag handle take hits on devices that can hover", () => {
+    renderRow({ showHandle: true, reorder: REORDER });
+    const handle = document.querySelector("[data-reorder-value='whale'] svg")?.parentElement;
+    expect(handle).toHaveClass("pointer-events-none", "[@media(hover:hover)]:pointer-events-auto");
+  });
 });

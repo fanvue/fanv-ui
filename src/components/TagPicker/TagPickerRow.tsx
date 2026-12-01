@@ -62,7 +62,11 @@ function dragHandleProps(
   };
 }
 
-/** The drag handle, shown on hover. Pointer only, so it is hidden from assistive technology. */
+/**
+ * The drag handle, shown on hover. Pointer only, so it is hidden from assistive technology. It
+ * only takes hits where the device can hover, so on touch a tap or swipe at the row's start picks
+ * the tag or scrolls the list instead of starting an invisible drag.
+ */
 function RowHandle({
   isDragging,
   handleProps,
@@ -75,6 +79,7 @@ function RowHandle({
       aria-hidden="true"
       className={cn(
         "absolute start-1 top-1/2 flex size-4 -translate-y-1/2 cursor-grab touch-none items-center justify-center text-icons-tertiary transition-opacity duration-150 motion-reduce:transition-none",
+        "pointer-events-none [@media(hover:hover)]:pointer-events-auto",
         !isDragging && "opacity-0 group-hover/row:opacity-100",
       )}
       {...handleProps}
