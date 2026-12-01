@@ -2337,6 +2337,20 @@
               }
             }
           },
+          "secondaryError": {
+            "default": {
+              "type": "color",
+              "value": "{semantic.light.color.error.surface}"
+            },
+            "hover": {
+              "type": "color",
+              "value": "{primitives.light.color.red.100}"
+            },
+            "content": {
+              "type": "color",
+              "value": "{semantic.light.color.error.content}"
+            }
+          },
           "alwaysWhite": {
             "default": {
               "description": "",
@@ -7182,6 +7196,20 @@
                   "exportKey": "variables"
                 }
               }
+            }
+          },
+          "secondaryError": {
+            "default": {
+              "type": "color",
+              "value": "{semantic.dark.color.error.surface}"
+            },
+            "hover": {
+              "type": "color",
+              "value": "#52071aff"
+            },
+            "content": {
+              "type": "color",
+              "value": "{semantic.dark.color.error.content}"
             }
           },
           "alwaysWhite": {
