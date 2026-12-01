@@ -1512,7 +1512,7 @@
             },
             "content": {
               "type": "color",
-              "value": "{semantic.light.color.error.content}"
+              "value": "#c00f2eff"
             }
           },
           "alwaysWhite": {
@@ -3120,7 +3120,7 @@
             },
             "hover": {
               "type": "color",
-              "value": "{primitives.dark.color.red.800}"
+              "value": "#52071aff"
             },
             "content": {
               "type": "color",

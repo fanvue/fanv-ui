@@ -7205,7 +7205,7 @@
             },
             "hover": {
               "type": "color",
-              "value": "{primitives.dark.color.red.800}"
+              "value": "#52071aff"
             },
             "content": {
               "type": "color",
