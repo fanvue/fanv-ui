@@ -514,6 +514,15 @@ describe("Dialog", () => {
       expect(view()).toHaveAttribute("data-direction", "back");
     });
 
+    it("moves focus to the new view's title", async () => {
+      const user = userEvent.setup();
+      render(<TwoStepDialog />);
+      await user.click(screen.getByRole("button", { name: "Edit tag" }));
+      expect(screen.getByRole("heading", { name: "Edit tag" })).toHaveFocus();
+      await user.click(screen.getByRole("button", { name: "Go back" }));
+      expect(screen.getByRole("heading", { name: "Settings" })).toHaveFocus();
+    });
+
     it("keeps a dialog without a step as it is", () => {
       renderDialog();
       expect(screen.getByRole("dialog")).toBeInTheDocument();

@@ -7,11 +7,35 @@ const DURATION_MS = 300;
 
 type MorphDirection = "forward" | "back";
 
+const HEADING_SELECTOR = "h1, h2, h3, h4, h5, h6, [role='heading']";
+
+function moveFocusToHeading(panel: HTMLElement) {
+  const active = document.activeElement;
+  const focusLost =
+    !active || active === document.body || !active.isConnected || active.contains(panel);
+  if (!focusLost && !panel.contains(active)) return;
+  const heading = panel.querySelector<HTMLElement>(HEADING_SELECTOR);
+  if (!heading || heading === active) return;
+  if (!heading.hasAttribute("tabindex")) {
+    heading.setAttribute("tabindex", "-1");
+    heading.setAttribute("data-morph-focus", "");
+  }
+  heading.focus({ preventScroll: true });
+}
+
 /** Props for {@link MorphPanel}. */
 export interface MorphPanelProps extends React.HTMLAttributes<HTMLDivElement> {
   /**
    * Which view is showing, in navigation order: a higher step is deeper. Changing it plays the
    * transition; the view's own content changing does not.
+   *
+   * Changing it does not remount the children: React reconciles them as usual, so content that
+   * stays across steps (such as a form wrapping every step and its uncontrolled inputs) keeps its
+   * state, and only the parts that differ between steps mount afresh. Give a view its own `key` to
+   * reset its state on entry.
+   *
+   * After a change, focus moves to the first heading in the panel, so screen readers announce the
+   * new view, unless focus has already gone somewhere outside the panel.
    */
   step: number;
 }
@@ -22,7 +46,8 @@ export interface MorphPanelProps extends React.HTMLAttributes<HTMLDivElement> {
  * When `step` changes, the panel morphs from its old height to the new view's height over 300ms,
  * and the new view fades in sliding from the right when going deeper (a higher step) or from the
  * left when going back. With reduced motion the views swap instantly. The first view appears
- * without a transition, so the panel's own entrance animation plays alone.
+ * without a transition, so the panel's own entrance animation plays alone. Children keep their
+ * state across steps, and focus moves to the new view's heading.
  *
  * {@link DialogContent} and {@link DrawerContent} wrap their children in one when given a `step`.
  *
@@ -36,6 +61,7 @@ export interface MorphPanelProps extends React.HTMLAttributes<HTMLDivElement> {
 export const MorphPanel = React.forwardRef<HTMLDivElement, MorphPanelProps>(
   ({ step, className, children, ...props }, ref) => {
     const outer = React.useRef<HTMLDivElement>(null);
+    const inner = React.useRef<HTMLDivElement>(null);
     React.useImperativeHandle(ref, () => outer.current as HTMLDivElement);
     const reducedMotion = usePrefersReducedMotion();
     const [nav, setNav] = React.useState<{ step: number; direction: MorphDirection | null }>({
@@ -57,6 +83,13 @@ export const MorphPanel = React.forwardRef<HTMLDivElement, MorphPanelProps>(
         return;
       }
       morphedStep.current = step;
+      moveFocusToHeading(el);
+      const view = inner.current;
+      if (view && !reducedMotion) {
+        view.style.animation = "none";
+        void view.offsetWidth;
+        view.style.animation = "";
+      }
       const from = lastHeight.current;
       window.clearTimeout(timer.current);
       timer.current = undefined;
@@ -102,11 +135,14 @@ export const MorphPanel = React.forwardRef<HTMLDivElement, MorphPanelProps>(
       <div
         ref={outer}
         data-morph-panel=""
-        className={cn("flex min-h-0 flex-auto flex-col", className)}
+        className={cn(
+          "flex min-h-0 flex-auto flex-col [&_[data-morph-focus]]:outline-none",
+          className,
+        )}
         {...props}
       >
         <div
-          key={step}
+          ref={inner}
           data-direction={nav.direction ?? undefined}
           className={cn(
             "flex min-h-0 flex-auto flex-col",

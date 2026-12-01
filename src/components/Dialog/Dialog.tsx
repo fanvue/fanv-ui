@@ -110,7 +110,8 @@ export interface DialogContentProps
    * Which view of a multi-step dialog is showing, in navigation order: a higher step is deeper.
    * When set, the children sit in a {@link MorphPanel}, so changing it morphs the dialog to the new
    * view's height and slides the view in from the right going deeper or from the left going back.
-   * Leave it unset for a dialog with one view.
+   * Children keep their state across steps, and focus moves to the new view's heading. Leave it
+   * unset for a dialog with one view.
    */
   step?: number;
 }

@@ -1,4 +1,6 @@
 import { act, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import * as React from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
 import { MorphPanel } from "./MorphPanel";
@@ -65,6 +67,23 @@ describe("MorphPanel", () => {
       expect(view()).toHaveClass("animate-in", "slide-in-from-left-8");
     });
 
+    it("keeps the state of content that stays across a step change", async () => {
+      const user = userEvent.setup();
+      const form = (step: number) => (
+        <MorphPanel step={step}>
+          <form>
+            <input aria-label="Name" />
+            {step === 0 ? <p>Details</p> : <p>Confirm</p>}
+          </form>
+        </MorphPanel>
+      );
+      const { rerender } = render(form(0));
+      await user.type(screen.getByRole("textbox", { name: "Name" }), "Ada");
+      rerender(form(1));
+      expect(screen.getByText("Confirm")).toBeInTheDocument();
+      expect(screen.getByRole("textbox", { name: "Name" })).toHaveValue("Ada");
+    });
+
     it("forwards className and ref to the panel", () => {
       const ref = { current: null as HTMLDivElement | null };
       render(
@@ -74,6 +93,50 @@ describe("MorphPanel", () => {
       );
       expect(ref.current).toBe(panel());
       expect(panel()).toHaveClass("custom");
+    });
+  });
+
+  describe("focus", () => {
+    function Steps({ step, onNext }: { step: number; onNext?: () => void }) {
+      return (
+        <MorphPanel step={step}>
+          <h2>{step === 0 ? "Settings" : "Edit tag"}</h2>
+          {step === 0 && (
+            <button type="button" onClick={onNext}>
+              Next
+            </button>
+          )}
+        </MorphPanel>
+      );
+    }
+
+    it("moves focus to the new view's heading", async () => {
+      const user = userEvent.setup();
+      function Harness() {
+        const [step, setStep] = React.useState(0);
+        return <Steps step={step} onNext={() => setStep(1)} />;
+      }
+      render(<Harness />);
+      await user.click(screen.getByRole("button", { name: "Next" }));
+      expect(screen.getByRole("heading", { name: "Edit tag" })).toHaveFocus();
+    });
+
+    it("leaves focus that has moved outside the panel", () => {
+      const { rerender } = render(
+        <>
+          <input aria-label="Search" />
+          <Steps step={0} />
+        </>,
+      );
+      screen.getByRole("textbox", { name: "Search" }).focus();
+      rerender(
+        <>
+          <input aria-label="Search" />
+          <Steps step={1} />
+        </>,
+      );
+      expect(screen.getByRole("heading", { name: "Edit tag" })).toBeInTheDocument();
+      expect(screen.getByRole("textbox", { name: "Search" })).toHaveFocus();
     });
   });
 

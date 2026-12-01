@@ -289,7 +289,8 @@ export interface DrawerContentProps
    * Which view of a multi-step drawer is showing, in navigation order: a higher step is deeper.
    * When set, the children sit in a {@link MorphPanel}, so changing it morphs the panel to the new
    * view's height and slides the view in from the right going deeper or from the left going back.
-   * Use it to turn a sheet into a deeper view in place rather than stacking a second sheet. Leave it
+   * Use it to turn a sheet into a deeper view in place rather than stacking a second sheet.
+   * Children keep their state across steps, and focus moves to the new view's heading. Leave it
    * unset for a drawer with one view.
    */
   step?: number;
