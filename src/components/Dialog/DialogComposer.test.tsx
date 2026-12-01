@@ -161,6 +161,22 @@ describe("DialogHeader actions", () => {
     expect(action.compareDocumentPosition(close) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
+  it("puts the actions before the close button, above the graphic, in a graphic header", () => {
+    renderDialog(undefined, {
+      actions: <Button>Schedule with Agent</Button>,
+      graphic: <svg role="img" aria-label="Shield" />,
+    });
+
+    const action = screen.getByRole("button", { name: "Schedule with Agent" });
+    const close = screen.getByRole("button", { name: "Close" });
+    const graphic = screen.getByRole("img", { name: "Shield" });
+    expect(action.closest("[data-layout='graphic']")).toBe(
+      graphic.closest("[data-layout='graphic']"),
+    );
+    expect(action.compareDocumentPosition(close) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(close.compareDocumentPosition(graphic) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   it("renders nothing for a falsy actions value, not a stray 0", () => {
     renderDialog(undefined, { actions: 0 });
 

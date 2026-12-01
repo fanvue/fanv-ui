@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { expect, waitFor, within } from "storybook/test";
+import { expect, fireEvent, waitFor, within } from "storybook/test";
 import { Avatar } from "../Avatar/Avatar";
 import { HomeIcon } from "../Icons/HomeIcon";
 import { StarIcon } from "../Icons/StarIcon";
@@ -445,17 +445,29 @@ export const V2Palette: Story = {
     defaultOpen: true,
   },
   play: async () => {
-    const probe = document.createElement("span");
-    probe.style.backgroundColor = "var(--color-menu-item-selected-hover)";
-    probe.style.color = "var(--color-content-primary-inverted)";
-    document.body.appendChild(probe);
-    const { backgroundColor: fill, color: text } = getComputedStyle(probe);
-    probe.remove();
+    const resolve = (background: string) => {
+      const probe = document.createElement("span");
+      probe.style.backgroundColor = background;
+      probe.style.color = "var(--color-content-primary-inverted)";
+      document.body.appendChild(probe);
+      const { backgroundColor, color } = getComputedStyle(probe);
+      probe.remove();
+      return { backgroundColor, color };
+    };
+    const selectedFill = resolve("var(--color-menu-item-selected)");
+    const hoverFill = resolve("var(--color-menu-item-selected-hover)");
     const selected = within(document.body).getByRole("option", { name: /Jane Doe/ });
+    // Radix focuses and highlights the selected row on open; it keeps its own fill.
     await waitFor(() => expect(selected).toHaveAttribute("data-highlighted"));
     await expect(selected).toHaveFocus();
-    await expect(getComputedStyle(selected).backgroundColor).toBe(fill);
-    await expect(getComputedStyle(selected).color).toBe(text);
+    await expect(getComputedStyle(selected).backgroundColor).toBe(selectedFill.backgroundColor);
+    await expect(getComputedStyle(selected).color).toBe(selectedFill.color);
+    // Once the pointer moves in the list, the highlighted selected row takes the hover fill.
+    fireEvent.pointerMove(selected);
+    await waitFor(() =>
+      expect(getComputedStyle(selected).backgroundColor).toBe(hoverFill.backgroundColor),
+    );
+    await expect(getComputedStyle(selected).color).toBe(hoverFill.color);
   },
   render: (args) => (
     <Select {...args}>

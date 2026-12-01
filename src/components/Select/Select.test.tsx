@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import * as React from "react";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
@@ -367,6 +367,48 @@ describe("Select", () => {
       );
     });
 
+    it("opens with the selected row on its own fill under the v2 palette, and allows its hover after real input", () => {
+      render(
+        <Select aria-label="Test" defaultOpen defaultValue="a">
+          <SelectContent>
+            <SelectItem value="a">Option A</SelectItem>
+            <SelectItem value="b">Option B</SelectItem>
+          </SelectContent>
+        </Select>,
+      );
+      const selected = screen.getByRole("option", { name: "Option A" });
+      expect(selected).toHaveClass(
+        "theme-v2:data-[state=checked]:focus:bg-menu-item-selected",
+        "theme-v2:data-[state=checked]:data-highlighted:bg-menu-item-selected",
+        "theme-v2:group-data-[interacted]/select:data-[state=checked]:data-highlighted:bg-menu-item-selected-hover",
+      );
+      expect(selected).not.toHaveClass(
+        "data-[state=checked]:focus:bg-menu-item-selected",
+        "data-[state=checked]:data-highlighted:bg-menu-item-selected",
+      );
+      const list = selected.closest(".group\\/select");
+      expect(list).not.toBeNull();
+      expect(list).not.toHaveAttribute("data-interacted");
+      fireEvent.pointerMove(screen.getByRole("option", { name: "Option B" }));
+      expect(list).toHaveAttribute("data-interacted");
+    });
+
+    it("marks the list as interacted on a key press", () => {
+      render(
+        <Select aria-label="Test" defaultOpen defaultValue="a">
+          <SelectContent>
+            <SelectItem value="a">Option A</SelectItem>
+            <SelectItem value="b">Option B</SelectItem>
+          </SelectContent>
+        </Select>,
+      );
+      const selected = screen.getByRole("option", { name: "Option A" });
+      const list = selected.closest(".group\\/select");
+      expect(list).not.toHaveAttribute("data-interacted");
+      fireEvent.keyDown(selected, { key: "ArrowDown" });
+      expect(list).toHaveAttribute("data-interacted");
+    });
+
     it("inverts the selected row, its check and description under the v2 palette, hover included", () => {
       render(
         <Select aria-label="Test" defaultOpen defaultValue="a">
@@ -381,8 +423,7 @@ describe("Select", () => {
       expect(selected).toHaveClass(
         "data-[state=checked]:bg-menu-item-selected",
         "theme-v2:data-[state=checked]:text-content-primary-inverted",
-        "theme-v2:data-[state=checked]:focus:bg-menu-item-selected-hover",
-        "theme-v2:data-[state=checked]:data-highlighted:bg-menu-item-selected-hover",
+        "theme-v2:group-data-[interacted]/select:data-[state=checked]:data-highlighted:bg-menu-item-selected-hover",
       );
       expect(selected.className).not.toContain("surface-primary-inverted");
       const svgs = selected.querySelectorAll("svg");
@@ -425,7 +466,7 @@ describe("Select", () => {
       );
       expect(selected.className).not.toContain("inverted");
       expect(selected).not.toHaveClass(
-        "theme-v2:data-[state=checked]:data-highlighted:bg-menu-item-selected-hover",
+        "theme-v2:group-data-[interacted]/select:data-[state=checked]:data-highlighted:bg-menu-item-selected-hover",
       );
       const check = selected.querySelector("svg");
       expect(check).toHaveClass("group-data-[disabled]:text-content-disabled");

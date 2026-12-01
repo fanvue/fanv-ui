@@ -607,3 +607,46 @@
   --fv-upsell-glow: var(--fv-upsell-glow-on-dark);
   --fv-upsell-glow-negative: var(--fv-upsell-glow-on-light);
 }
+
+/*
+ * The v2 card edge. In the v2 light palette white cards sit on a #f4f4f4 page,
+ * so a flat 1px border reads as a hard line. Primary cards (and any surface that
+ * opts in) take this edge with a soft shadow (`theme-v2:shadow-sm`); dark mode
+ * separates them by colour alone and keeps the plain border.
+ *
+ * The edge is a 1px stroke that darkens toward the bottom, blackalpha-50 to
+ * blackalpha-100: the border is removed and a masked ring on the card's outer
+ * edge takes its place, so nothing shows between the stroke and the shadow. The
+ * ring is a mask, not a background layer, so the card keeps whatever fill it is
+ * given. A browser without mask compositing keeps the plain border, since an
+ * unmasked ring would tint the whole card.
+ */
+@utility card-edge-v2 {
+  @supports (mask-composite: exclude) or (-webkit-mask-composite: xor) {
+    .theme-v2 &:not(:where(.dark, .dark *, .theme-v2-dark, .theme-v2-dark *)) {
+      border-width: 0;
+
+      &::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        padding: 1px;
+        border-radius: inherit;
+        background: linear-gradient(
+          to bottom,
+          var(--primitives-color-blackalpha-50),
+          var(--primitives-color-blackalpha-100)
+        );
+        -webkit-mask:
+          linear-gradient(#000 0 0) content-box,
+          linear-gradient(#000 0 0);
+        -webkit-mask-composite: xor;
+        mask:
+          linear-gradient(#000 0 0) content-box exclude,
+          linear-gradient(#000 0 0);
+        pointer-events: none;
+      }
+    }
+  }
+}

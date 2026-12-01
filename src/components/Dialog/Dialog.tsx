@@ -113,8 +113,9 @@ export interface DialogContentProps
   /**
    * How the dialog presents below the `sm` breakpoint.
    * - `"sheet"` — bottom sheet pinned to the viewport bottom edge (default)
-   * - `"card"` — centered floating card per the v2-modal confirmation spec:
-   *   16px side margins, 24px padding, 32px radius on all corners, no pull handle
+   * - `"card"` — floating card per the v2-modal confirmation spec, anchored 16px from
+   *   the sides and the bottom (clear of the safe area): 24px padding, 32px radius on
+   *   all corners, no pull handle
    *
    * @default "sheet"
    */
@@ -185,7 +186,7 @@ const FULL_CLASSES =
  *
  * On mobile viewports (<640px), the dialog slides up from the bottom as a sheet
  * with top-only border radius by default; pass `mobilePresentation="card"` to
- * render a centered floating card instead (used for small confirmation dialogs).
+ * render a floating card anchored near the bottom instead (used for small confirmation dialogs).
  * On larger viewports it renders centered with full border radius.
  * `size="full"` skips both and fills the viewport with no chrome.
  * The panel carries its size as `data-size`, for styling its children.
@@ -273,9 +274,9 @@ export const DialogContent = React.forwardRef<
             : cn(
                 hasAside ? chrome.maxSm : chrome.all,
                 mobilePresentation === "card"
-                  ? // Floating confirmation card (v2-modal): 16px side margins, vertically centered, 32px radius
+                  ? // Floating confirmation card (v2-modal): 16px from the sides and the bottom, 32px radius
                     cn(
-                      "dialog-max-h-dynamic inset-x-4 top-1/2 -translate-y-1/2 rounded-xl p-6",
+                      "dialog-max-h-dynamic inset-x-4 bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] rounded-xl p-6",
                       "data-[state=open]:zoom-in-95 data-[state=closed]:zoom-out-95",
                       "sm:inset-x-auto",
                     )
@@ -372,6 +373,14 @@ export interface DialogHeaderProps extends React.HTMLAttributes<HTMLDivElement> 
    * that belongs to the whole dialog, such as handing the flow to an AI agent.
    */
   actions?: React.ReactNode;
+  /**
+   * Illustration shown centred in an 80px slot above the title. When set, the header
+   * centres the title and description, and the back and close buttons sit in a row
+   * above the illustration. Use it for dialogs led by an illustration; leave it unset
+   * when the body is the visual, such as a list or a QR code. Hide a decorative graphic
+   * from screen readers (`aria-hidden` or `alt=""`); give a meaningful one a name.
+   */
+  graphic?: React.ReactNode;
 }
 
 /**
@@ -387,6 +396,11 @@ export interface DialogHeaderProps extends React.HTMLAttributes<HTMLDivElement> 
  * <DialogHeader showBack onBack={() => setStep(0)}>
  *   <DialogTitle>Step 2</DialogTitle>
  * </DialogHeader>
+ *
+ * <DialogHeader graphic={<img src={shield} alt="" />}>
+ *   <DialogTitle>Add a passkey</DialogTitle>
+ *   <DialogDescription>Log in with your face or fingerprint.</DialogDescription>
+ * </DialogHeader>
  * ```
  */
 export const DialogHeader = React.forwardRef<HTMLDivElement, DialogHeaderProps>(
@@ -400,11 +414,67 @@ export const DialogHeader = React.forwardRef<HTMLDivElement, DialogHeaderProps>(
       backLabel = "Go back",
       closeLabel = "Close",
       actions,
+      graphic,
       ...props
     },
     ref,
   ) => {
     const shouldShowBack = showBack ?? !!onBack;
+    const backButton = shouldShowBack && (
+      <IconButton
+        variant="secondary"
+        size="32"
+        icon={<ArrowLeftIcon size={16} />}
+        onClick={onBack}
+        disabled={!onBack}
+        aria-label={backLabel}
+      />
+    );
+    const closeButton = showClose && (
+      <DialogPrimitive.Close asChild>
+        <IconButton
+          variant="secondary"
+          size="32"
+          icon={<CloseIcon size={16} />}
+          aria-label={closeLabel}
+        />
+      </DialogPrimitive.Close>
+    );
+
+    const actionsSlot = actions ? (
+      <div className="flex shrink-0 items-center gap-2">{actions}</div>
+    ) : null;
+
+    if (graphic) {
+      return (
+        <div
+          ref={ref}
+          data-layout="graphic"
+          className={cn("flex shrink-0 flex-col items-center gap-4 text-center", className)}
+          {...props}
+        >
+          <div className="flex w-full flex-col items-center">
+            {(backButton || actionsSlot || closeButton) && (
+              <div className="flex w-full items-start justify-between">
+                {backButton || <span />}
+                {actionsSlot ? (
+                  <div className="flex items-start gap-4">
+                    {actionsSlot}
+                    {closeButton}
+                  </div>
+                ) : (
+                  closeButton
+                )}
+              </div>
+            )}
+            <div data-slot="dialog-graphic" className="flex size-20 items-center justify-center">
+              {graphic}
+            </div>
+          </div>
+          <div className="flex w-full min-w-0 flex-col gap-1">{children}</div>
+        </div>
+      );
+    }
 
     return (
       <div
@@ -415,28 +485,10 @@ export const DialogHeader = React.forwardRef<HTMLDivElement, DialogHeaderProps>(
         className={cn("flex shrink-0 items-start justify-end gap-4", className)}
         {...props}
       >
-        {shouldShowBack && (
-          <IconButton
-            variant="secondary"
-            size="32"
-            icon={<ArrowLeftIcon size={16} />}
-            onClick={onBack}
-            disabled={!onBack}
-            aria-label={backLabel}
-          />
-        )}
+        {backButton}
         <div className="flex min-w-0 flex-1 flex-col gap-1.5">{children}</div>
-        {actions ? <div className="flex shrink-0 items-center gap-2">{actions}</div> : null}
-        {showClose && (
-          <DialogPrimitive.Close asChild>
-            <IconButton
-              variant="secondary"
-              size="32"
-              icon={<CloseIcon size={16} />}
-              aria-label={closeLabel}
-            />
-          </DialogPrimitive.Close>
-        )}
+        {actionsSlot}
+        {closeButton}
       </div>
     );
   },
