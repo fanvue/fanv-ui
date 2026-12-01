@@ -292,6 +292,10 @@ export interface DrawerContentProps
    * Use it to turn a sheet into a deeper view in place rather than stacking a second sheet.
    * Children keep their state across steps, and focus moves to the new view's heading. Leave it
    * unset for a drawer with one view.
+   *
+   * Keep it a number for as long as the drawer is open: switching between a number and `undefined`
+   * adds or removes the panel and remounts the children. Reset it after the close animation rather
+   * than in `onOpenChange(false)`, or the drawer plays a step transition as it closes.
    */
   step?: number;
 }
@@ -423,8 +427,9 @@ export interface DrawerHeaderProps extends React.HTMLAttributes<HTMLDivElement> 
 /**
  * A semantic header area for the drawer, typically containing a title and description.
  * Renders a built-in close button by default, and a back arrow before the title when
- * given `onBack`, for a deeper view of a multi-step drawer. Inside a `"modal"` drawer it
- * carries no padding of its own, since the panel pads its content.
+ * given `onBack`, for a deeper view of a multi-step drawer. In a drawer with a `step`, it
+ * holds still while the body moves between views (see {@link MorphPanel}). Inside a
+ * `"modal"` drawer it carries no padding of its own, since the panel pads its content.
  */
 export const DrawerHeader = React.forwardRef<HTMLDivElement, DrawerHeaderProps>(
   (
@@ -446,7 +451,6 @@ export const DrawerHeader = React.forwardRef<HTMLDivElement, DrawerHeaderProps>(
       <div
         ref={ref}
         className={cn("flex items-center gap-2", variant !== "modal" && "p-4", className)}
-        // Holds still while a multi-step sheet's body moves between views (see MorphPanel).
         data-morph-static=""
         {...props}
       >
