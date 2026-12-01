@@ -124,10 +124,7 @@ export const Reorder: Story = {
   render: (args) => <StatefulPicker {...args} initial={["whale"]} defaultOpen />,
 };
 
-/**
- * The sheet with editing and reordering. Each row's ⋯ turns the sheet into its Edit tag view, and
- * the ⋯ in the header into Tag options, each with a back button. Reorder mode ends with Done.
- */
+/** The sheet with editing and reordering. */
 export const SheetEditAndReorder: Story = {
   parameters: { viewport: { defaultViewport: "mobile1" } },
   render: (args) => <StatefulPicker {...args} initial={["whale"]} variant="sheet" defaultOpen />,
