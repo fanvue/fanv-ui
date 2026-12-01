@@ -54,6 +54,11 @@ describe("parseTagName", () => {
     expect(parseTagName("\u{200B}🐳 Whale")).toEqual({ emoji: "🐳", label: "Whale" });
   });
 
+  it("ignores spaces after leading zero-width characters", () => {
+    expect(parseTagName("\u{200B} 🐳 Whale")).toEqual({ emoji: "🐳", label: "Whale" });
+    expect(parseTagName(" \u{FEFF}\u{200B} 🐳 Whale ")).toEqual({ emoji: "🐳", label: "Whale" });
+  });
+
   it("does not take a lone flag letter as an emoji", () => {
     expect(parseTagName("\u{1F1EC} G")).toEqual({ label: "\u{1F1EC} G" });
   });

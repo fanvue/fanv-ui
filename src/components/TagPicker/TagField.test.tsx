@@ -10,37 +10,52 @@ const TAGS: TagPickerOption[] = [
 
 describe("TagField", () => {
   it("shows the placeholder when there are no tags", () => {
-    render(<TagField tags={[]} aria-label="Tags" />);
+    render(<TagField tags={[]} label="Tags" />);
     expect(screen.getByRole("button", { name: "Tags" })).toHaveTextContent("Add tags");
   });
 
   it("takes a custom placeholder", () => {
-    render(<TagField tags={[]} aria-label="Tags" placeholder="Ajouter" />);
+    render(<TagField tags={[]} label="Tags" placeholder="Ajouter" />);
     expect(screen.getByRole("button", { name: "Tags" })).toHaveTextContent("Ajouter");
   });
 
   it("shows tags with their emoji and without a remove button", () => {
-    render(<TagField tags={TAGS} aria-label="Tags" />);
-    const field = screen.getByRole("button", { name: "Tags" });
+    render(<TagField tags={TAGS} label="Tags" />);
+    const field = screen.getByRole("button", { name: "Tags: Whale, Top spender" });
     expect(field).toHaveTextContent("🐳Whale");
     expect(field).toHaveTextContent("💎Top spender");
     expect(field).not.toHaveTextContent("Add tags");
     expect(within(field).queryByRole("button")).not.toBeInTheDocument();
   });
 
+  it("names the field by its label and the picked tags", () => {
+    render(<TagField tags={TAGS} label="Tags" />);
+    expect(screen.getByRole("button")).toHaveAccessibleName("Tags: Whale, Top spender");
+  });
+
+  it("names an empty field by its label alone", () => {
+    render(<TagField tags={[]} label="Tags" />);
+    expect(screen.getByRole("button")).toHaveAccessibleName("Tags");
+  });
+
+  it("lets an aria-label replace the composed name", () => {
+    render(<TagField tags={TAGS} label="Tags" aria-label="Fan tags" />);
+    expect(screen.getByRole("button")).toHaveAccessibleName("Fan tags");
+  });
+
   it("is a plain button by default", () => {
-    render(<TagField tags={[]} aria-label="Tags" />);
+    render(<TagField tags={[]} label="Tags" />);
     expect(screen.getByRole("button", { name: "Tags" })).toHaveAttribute("type", "button");
   });
 
   it("forwards ref", () => {
     const ref = vi.fn();
-    render(<TagField ref={ref} tags={[]} aria-label="Tags" />);
+    render(<TagField ref={ref} tags={[]} label="Tags" />);
     expect(ref).toHaveBeenCalledWith(expect.any(HTMLButtonElement));
   });
 
   it("has no accessibility violations", async () => {
-    const { container } = render(<TagField tags={TAGS} aria-label="Tags" />);
+    const { container } = render(<TagField tags={TAGS} label="Tags" />);
     expect(await axe(container)).toHaveNoViolations();
   });
 });

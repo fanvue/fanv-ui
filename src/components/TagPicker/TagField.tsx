@@ -21,6 +21,12 @@ export interface TagFieldProps
   tags: TagPickerOption[];
   /** Text shown when there are no tags. @default "Add tags" */
   placeholder?: string;
+  /**
+   * Name of the field, such as `"Tags"`. Screen readers hear it followed by the picked tags, as
+   * in `"Tags: Whale, Top spender"`, or the name alone when there are none. An `aria-label`
+   * passed directly replaces this name.
+   */
+  label?: string;
 }
 
 /**
@@ -30,14 +36,17 @@ export interface TagFieldProps
  *
  * @example
  * ```tsx
- * <TagField tags={selectedTags} aria-label="Tags" onClick={openPicker} />
+ * <TagField tags={selectedTags} label="Tags" onClick={openPicker} />
  * ```
  */
 export const TagField = React.forwardRef<HTMLButtonElement, TagFieldProps>(
-  ({ className, tags, placeholder = "Add tags", type = "button", ...props }, ref) => (
+  ({ className, tags, placeholder = "Add tags", label, type = "button", ...props }, ref) => (
     <button
       ref={ref}
       type={type}
+      aria-label={
+        label && tags.length > 0 ? `${label}: ${tags.map((tag) => tag.label).join(", ")}` : label
+      }
       className={cn(
         "flex min-h-8 w-full cursor-pointer flex-wrap items-center gap-1 rounded-sm px-2 py-1 text-start outline-hidden focus-visible:shadow-focus-ring",
         "data-[state=open]:bg-interaction-hover [@media(hover:hover)]:hover:bg-interaction-hover",

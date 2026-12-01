@@ -8,11 +8,11 @@ const meta = {
     layout: "centered",
     design: {
       type: "figma",
-      url: "https://www.figma.com/design/S8zFdcOjt4qN4PrwntuCdt/Fanvue-Library?node-id=23899-1424",
+      url: "https://www.figma.com/design/S8zFdcOjt4qN4PrwntuCdt/Fanvue-Library?node-id=23907-539",
     },
   },
   tags: ["autodocs"],
-  args: { tags: [], "aria-label": "Tags", className: "w-80" },
+  args: { tags: [], label: "Tags", className: "w-80" },
 } satisfies Meta<typeof TagField>;
 
 export default meta;

@@ -12,7 +12,7 @@ const LEADING_EMOJI = new RegExp(
   String.raw`^(\p{Regional_Indicator}{2}|${EMOJI}(?:\u{200D}${EMOJI})*(?:${TAG_SEQUENCE})?)\s*`,
   "u",
 );
-const LEADING_INVISIBLES = /^[\u{200B}-\u{200D}\u{FEFF}]+/u;
+const LEADING_INVISIBLES = /^[\s\u{200B}-\u{200D}\u{FEFF}]+/u;
 
 /**
  * Splits a typed tag name into a leading emoji and a label. A tag only carries an emoji when the
@@ -25,7 +25,7 @@ const LEADING_INVISIBLES = /^[\u{200B}-\u{200D}\u{FEFF}]+/u;
  * ```
  */
 export function parseTagName(name: string): ParsedTagName {
-  const trimmed = name.trim().replace(LEADING_INVISIBLES, "");
+  const trimmed = name.replace(LEADING_INVISIBLES, "").trim();
   const match = LEADING_EMOJI.exec(trimmed);
   if (!match?.[1]) return { label: trimmed };
   const label = trimmed.slice(match[0].length).trim();
