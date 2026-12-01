@@ -86,6 +86,19 @@ describe("Autocomplete", () => {
       const { container } = renderAutocomplete({ size: "32" });
       expect(container.querySelector(".min-h-8")).toBeInTheDocument();
     });
+
+    it.each([
+      ["48", "typography-body-default-16px-regular"],
+      ["40", "typography-body-small-14px-regular"],
+      ["32", "typography-body-small-14px-regular"],
+    ] as const)("sets the options of a %spx field in %s", async (size, typography) => {
+      const user = userEvent.setup();
+      renderAutocomplete({ size });
+      await user.type(screen.getByRole("combobox"), "a");
+
+      const option = within(screen.getByRole("listbox")).getByRole("option", { name: "Apple" });
+      expect(option).toHaveClass(typography);
+    });
   });
 
   describe("focus ring", () => {
