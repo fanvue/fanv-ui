@@ -29,6 +29,7 @@ const meta = {
         "link",
         "brand",
         "destructive",
+        "secondaryDestructive",
         "white",
         "alwaysBlack",
         "ai",
@@ -185,6 +186,11 @@ export const TertiaryDestructive: Story = {
       ))}
     </div>
   ),
+};
+
+/** A destructive action that sits beside a primary button, such as "Log out all" in a dialog footer. */
+export const SecondaryDestructive: Story = {
+  args: { variant: "secondaryDestructive", size: "48", children: "Log out all" },
 };
 
 export const Loading: Story = {
@@ -374,6 +380,7 @@ const NEGATIVE_AWARE_VARIANTS_LIST: ButtonVariant[] = [
 const STANDALONE_VARIANTS_LIST: ButtonVariant[] = [
   "brand",
   "destructive",
+  "secondaryDestructive",
   "ai",
   "white",
   "alwaysBlack",
