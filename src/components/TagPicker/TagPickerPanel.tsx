@@ -1,10 +1,17 @@
 import * as React from "react";
 import { cn } from "../../utils/cn";
+import { ReorderDropIndicator } from "../../utils/reorderParts";
+import {
+  defaultReorderAnnouncement,
+  type ReorderDetail,
+  useReorderDrag,
+} from "../../utils/useReorderDrag";
 import type { TagVariant } from "../Tag/Tag";
 import { type ParsedTagName, parseTagName } from "./parseTagName";
+import { placeValue } from "./placeValue";
 import type { TagPickerOption } from "./TagField";
 import type { TagPickerLabels, TagPickerVariant } from "./TagPicker";
-import { EmptyState, ListHeading, SearchBar, SheetHeader } from "./TagPickerParts";
+import { DragGhost, EmptyState, ListHeading, SearchBar, SheetHeader } from "./TagPickerParts";
 import { TagPickerRow, type TagPickerRowData, type TagPickerRowMenu } from "./TagPickerRow";
 
 const sameLabel = (a: string, b: string) =>
@@ -47,10 +54,33 @@ interface TagPickerPanelProps {
   onRename?: (value: string, name: ParsedTagName) => void;
   onColourChange?: (value: string, colour: TagVariant) => void;
   onDelete?: (value: string) => void;
+  onReorder?: (order: string[]) => void;
   variant: TagPickerVariant;
   label: string;
   inputRef: React.RefObject<HTMLInputElement | null>;
   labels: TagPickerLabels;
+}
+
+/** The shared reorder engine over the visible tag rows, committing the full order. */
+function usePanelReorder(
+  options: TagPickerOption[],
+  rows: TagPickerRowData[],
+  showHandles: boolean,
+  onReorder: ((order: string[]) => void) | undefined,
+) {
+  const dragValues = React.useMemo(
+    () =>
+      showHandles ? rows.flatMap((row) => (row.kind === "option" ? [row.option.value] : [])) : [],
+    [rows, showHandles],
+  );
+  return useReorderDrag({
+    values: dragValues,
+    onReorder: (next, { value: moved, to }: ReorderDetail) => {
+      const order = options.map((option) => option.value);
+      onReorder?.(placeValue(order, moved, next[to + 1], next[to - 1]));
+    },
+    getAnnouncement: defaultReorderAnnouncement,
+  });
 }
 
 export function TagPickerPanel({
@@ -62,6 +92,7 @@ export function TagPickerPanel({
   onRename,
   onColourChange,
   onDelete,
+  onReorder,
   variant,
   label,
   inputRef,
@@ -83,6 +114,10 @@ export function TagPickerPanel({
   const isSheet = variant === "sheet";
   const canEdit = [onRename, onColourChange, onDelete].some((callback) => callback !== undefined);
   const editHintId = canEdit ? `${id}-edit-instructions` : undefined;
+  const showHandles = onReorder !== undefined && query === "" && !isSheet;
+  const optionOf = (tagValue: string | undefined) =>
+    options.find((option) => option.value === tagValue);
+  const reorder = usePanelReorder(options, rows, showHandles, onReorder);
 
   React.useEffect(() => {
     if (active >= 0) scrollIntoView(document.getElementById(rowId(active)));
@@ -162,7 +197,9 @@ export function TagPickerPanel({
     onDelete: onDelete && (() => onDelete(option.value)),
   });
 
-  const menuProps = (option: TagPickerOption) => ({
+  const optionRowProps = (option: TagPickerOption) => ({
+    isDragging: reorder.lifted?.value === option.value,
+    reorder: onReorder ? reorder.actions : undefined,
     menu: canEdit ? tagMenu(option) : undefined,
     menuOpen: menuFor === option.value,
     onMenuOpenChange: (open: boolean) => setMenuFor(open ? option.value : null),
@@ -201,22 +238,32 @@ export function TagPickerPanel({
         className={cn("min-h-0 overflow-y-auto", isSheet ? "p-4" : "p-2")}
       >
         <ListHeading show={rows.some((row) => row.kind === "option")} label={labels.listLabel} />
-        {rows.map((row, index) => (
-          <TagPickerRow
-            key={row.kind === "option" ? `option-${row.option.value}` : "create"}
-            id={rowId(index)}
-            row={row}
-            isActive={index === active}
-            {...(row.kind === "option" && menuProps(row.option))}
-            isSheet={isSheet}
-            createLabel={labels.createLabel}
-            onHover={() => setActiveIndex(index)}
-            onChoose={() => choose(row)}
-            onMenuClosed={focusInput}
-          />
-        ))}
+        <div ref={reorder.groupRef} className="relative">
+          {rows.map((row, index) => (
+            <TagPickerRow
+              key={row.kind === "option" ? `option-${row.option.value}` : "create"}
+              id={rowId(index)}
+              row={row}
+              isActive={index === active}
+              {...(row.kind === "option" && optionRowProps(row.option))}
+              isSheet={isSheet}
+              createLabel={labels.createLabel}
+              onHover={() => setActiveIndex(index)}
+              onChoose={() => choose(row)}
+              showHandle={showHandles}
+              onMenuClosed={focusInput}
+            />
+          ))}
+          <ReorderDropIndicator top={reorder.indicatorTop} />
+        </div>
       </div>
       <EmptyState show={rows.length === 0} isSheet={isSheet} label={labels.emptyLabel} />
+      <DragGhost
+        lifted={reorder.lifted}
+        option={optionOf(reorder.lifted?.value)}
+        registerGhost={reorder.actions.registerGhost}
+        isSheet={isSheet}
+      />
       {editHintId && (
         <span id={editHintId} className="sr-only">
           {labels.editInstructions}

@@ -1,9 +1,43 @@
 import type * as React from "react";
 import { cn } from "../../utils/cn";
+import { ReorderGhost } from "../../utils/reorderParts";
+import type { ReorderActions, ReorderLifted } from "../../utils/useReorderDrag";
 import { DrawerHeader, DrawerTitle } from "../Drawer/Drawer";
+import { ReorganiseIcon } from "../Icons/ReorganiseIcon";
 import { Tag } from "../Tag/Tag";
 import type { TagPickerOption } from "./TagField";
 import type { TagPickerLabels } from "./TagPicker";
+
+/** The frosted copy of a lifted tag. The reorder engine moves it with a transform. */
+export function DragGhost({
+  lifted,
+  option,
+  registerGhost,
+  isSheet,
+}: {
+  lifted: ReorderLifted | null;
+  option: TagPickerOption | undefined;
+  registerGhost: ReorderActions["registerGhost"];
+  isSheet: boolean;
+}) {
+  if (!lifted || !option) return null;
+  return (
+    <ReorderGhost
+      lifted={lifted}
+      registerGhost={registerGhost}
+      className={cn("relative flex items-center ps-7 pe-6", isSheet ? "h-10" : "h-8")}
+    >
+      <ReorganiseIcon
+        size={16}
+        filled
+        className="absolute start-1 top-1/2 -translate-y-1/2 text-icons-tertiary"
+      />
+      <Tag variant={option.colour ?? "gray"} leadingIcon={option.emoji}>
+        {option.label}
+      </Tag>
+    </ReorderGhost>
+  );
+}
 
 export function SheetHeader({ title, closeLabel }: { title: string; closeLabel: string }) {
   return (

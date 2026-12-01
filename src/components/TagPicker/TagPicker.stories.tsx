@@ -63,6 +63,13 @@ function StatefulPicker({
         onDelete={(tagValue) =>
           setOptions((current) => current.filter((option) => option.value !== tagValue))
         }
+        onReorder={(order) =>
+          setOptions((current) =>
+            order
+              .map((v) => current.find((option) => option.value === v))
+              .filter((option): option is TagPickerOption => option !== undefined),
+          )
+        }
       />
     </div>
   );
@@ -116,5 +123,13 @@ export const Sheet: Story = {
  * change its colour or delete it. → on the highlighted row opens the menu from the keyboard.
  */
 export const Edit: Story = {
+  render: (args) => <StatefulPicker {...args} initial={["whale"]} defaultOpen />,
+};
+
+/**
+ * Reordering. Hover a row for its drag handle, then drag it: a frosted copy follows the pointer
+ * and a line marks where it will land.
+ */
+export const Reorder: Story = {
   render: (args) => <StatefulPicker {...args} initial={["whale"]} defaultOpen />,
 };
