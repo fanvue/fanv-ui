@@ -19,6 +19,13 @@ describe("PhoneField", () => {
       expect(screen.getByRole("textbox")).toHaveAttribute("type", "tel");
     });
 
+    it("sets 40px text in Body Small (14px) and 48px text in Body Default (16px)", () => {
+      const { rerender } = render(<PhoneField label="Phone" size="40" />);
+      expect(screen.getByRole("textbox")).toHaveClass("typography-body-small-14px-regular");
+      rerender(<PhoneField label="Phone" size="48" />);
+      expect(screen.getByRole("textbox")).toHaveClass("typography-body-default-16px-regular");
+    });
+
     it("associates the label with the input", () => {
       render(<PhoneField id="phone" label="Phone number" />);
       const input = screen.getByRole("textbox");

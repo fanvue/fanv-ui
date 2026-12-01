@@ -172,6 +172,13 @@ describe("TextArea", () => {
       expect(textarea).toHaveClass("py-2");
     });
 
+    it("sets 40px text in Body Small (14px) and 48px text in Body Default (16px)", () => {
+      const { rerender } = render(<TextArea label="Test" size="40" />);
+      expect(screen.getByRole("textbox")).toHaveClass("typography-body-small-14px-regular");
+      rerender(<TextArea label="Test" size="48" />);
+      expect(screen.getByRole("textbox")).toHaveClass("typography-body-default-16px-regular");
+    });
+
     it('applies correct classes for size="32"', () => {
       render(<TextArea label="Test" size="32" />);
       const textarea = screen.getByRole("textbox");
