@@ -795,11 +795,8 @@ export const MobileCard: Story = {
         <Button>Open Dialog</Button>
       </DialogTrigger>
       <DialogContent size="sm" mobilePresentation="card">
-        <DialogHeader>
+        <DialogHeader description="They'll no longer have access. You can invite them again anytime.">
           <DialogTitle>Remove a member</DialogTitle>
-          <DialogDescription>
-            They'll no longer have access. You can invite them again anytime.
-          </DialogDescription>
         </DialogHeader>
         <DialogBody>
           <div className="flex items-center gap-4">

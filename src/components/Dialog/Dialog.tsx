@@ -207,9 +207,7 @@ export const DialogContent = React.forwardRef<
             : cn(
                 "border border-modal-stroke bg-modal-background shadow-blur-menu backdrop-blur-[4px]",
                 mobilePresentation === "card"
-                  ? // Floating card (v2-modal): 8px from the sides and the bottom (plus the
-                    // safe-area inset), 16px modal padding, 32px radius. Centred from `sm` up.
-                    cn(
+                  ? cn(
                       "dialog-max-h-dynamic inset-x-2 bottom-[calc(0.5rem+env(safe-area-inset-bottom,0px))] rounded-xl p-4",
                       "data-[state=open]:slide-in-from-bottom-4 data-[state=open]:zoom-in-95",
                       "data-[state=closed]:slide-out-to-bottom-4 data-[state=closed]:zoom-out-95",
@@ -274,6 +272,12 @@ export interface DialogHeaderProps extends React.HTMLAttributes<HTMLDivElement> 
   backLabel?: string;
   /** Accessible label for the close button. @default "Close" */
   closeLabel?: string;
+  /**
+   * Description rendered full width below the title row, under the back and close
+   * buttons. Use it instead of a `DialogDescription` child when the description should
+   * not share the row with the buttons. `className` and `ref` still target the title row.
+   */
+  description?: React.ReactNode;
 }
 
 /**
@@ -289,6 +293,10 @@ export interface DialogHeaderProps extends React.HTMLAttributes<HTMLDivElement> 
  * <DialogHeader showBack onBack={() => setStep(0)}>
  *   <DialogTitle>Step 2</DialogTitle>
  * </DialogHeader>
+ *
+ * <DialogHeader description="You can add them again anytime.">
+ *   <DialogTitle>Remove a friend</DialogTitle>
+ * </DialogHeader>
  * ```
  */
 export const DialogHeader = React.forwardRef<HTMLDivElement, DialogHeaderProps>(
@@ -301,68 +309,49 @@ export const DialogHeader = React.forwardRef<HTMLDivElement, DialogHeaderProps>(
       onBack,
       backLabel = "Go back",
       closeLabel = "Close",
+      description,
       ...props
     },
     ref,
   ) => {
     const shouldShowBack = showBack ?? !!onBack;
-    const backButton = shouldShowBack && (
-      <IconButton
-        variant="secondary"
-        size="32"
-        icon={<ArrowLeftIcon size={16} />}
-        onClick={onBack}
-        disabled={!onBack}
-        aria-label={backLabel}
-      />
-    );
-    const closeButton = showClose && (
-      <DialogPrimitive.Close asChild>
-        <IconButton
-          variant="secondary"
-          size="32"
-          icon={<CloseIcon size={16} />}
-          aria-label={closeLabel}
-        />
-      </DialogPrimitive.Close>
-    );
-
-    const childArray = React.Children.toArray(children);
-    const titleIndex = childArray.findIndex(
-      (child) => React.isValidElement(child) && child.type === DialogTitle,
-    );
-    const isTitleAndDescriptionOnly = childArray.every(
-      (child) =>
-        React.isValidElement(child) &&
-        (child.type === DialogTitle || child.type === DialogDescription),
-    );
-
-    if (titleIndex !== -1 && isTitleAndDescriptionOnly) {
-      const rest = childArray.filter((_, index) => index !== titleIndex);
-      return (
-        <div ref={ref} className={cn("flex shrink-0 flex-col gap-2", className)} {...props}>
-          <div className="flex items-start justify-end gap-4">
-            {backButton}
-            <div className="min-w-0 flex-1 py-1">{childArray[titleIndex]}</div>
-            {closeButton}
-          </div>
-          {rest}
-        </div>
-      );
-    }
 
     return (
-      <div
-        ref={ref}
-        // items-start (not items-center) so the back/close buttons align to the
-        // first line of custom header content.
-        className={cn("flex shrink-0 items-start justify-end gap-4", className)}
-        {...props}
-      >
-        {backButton}
-        <div className="flex min-w-0 flex-1 flex-col gap-1.5">{children}</div>
-        {closeButton}
-      </div>
+      <>
+        <div
+          ref={ref}
+          // items-start (not items-center) so the back/close buttons align to the
+          // title's first line; otherwise they float to the vertical center of a
+          // multi-line title + description column.
+          className={cn("flex shrink-0 items-start justify-end gap-4", className)}
+          {...props}
+        >
+          {shouldShowBack && (
+            <IconButton
+              variant="secondary"
+              size="32"
+              icon={<ArrowLeftIcon size={16} />}
+              onClick={onBack}
+              disabled={!onBack}
+              aria-label={backLabel}
+            />
+          )}
+          <div className={cn("flex min-w-0 flex-1 flex-col gap-1.5", description && "py-1")}>
+            {children}
+          </div>
+          {showClose && (
+            <DialogPrimitive.Close asChild>
+              <IconButton
+                variant="secondary"
+                size="32"
+                icon={<CloseIcon size={16} />}
+                aria-label={closeLabel}
+              />
+            </DialogPrimitive.Close>
+          )}
+        </div>
+        {description && <DialogDescription className="mt-2">{description}</DialogDescription>}
+      </>
     );
   },
 );

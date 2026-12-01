@@ -111,22 +111,85 @@ describe("Dialog", () => {
       expect(header).not.toHaveClass("items-center");
     });
 
-    it("runs the description full width below the title and close row", () => {
+    it("runs the description prop full width below the title and close row", () => {
       render(
         <Dialog defaultOpen>
           <DialogContent>
-            <DialogHeader>
+            <DialogHeader description="You can add them again anytime." className="custom-row">
               <DialogTitle>Remove a friend</DialogTitle>
-              <DialogDescription>You can add them again anytime.</DialogDescription>
             </DialogHeader>
           </DialogContent>
         </Dialog>,
       );
       const closeRow = screen.getByRole("button", { name: "Close" }).parentElement;
       const description = screen.getByText("You can add them again anytime.");
+      expect(closeRow).toHaveClass("custom-row");
       expect(closeRow).toContainElement(screen.getByText("Remove a friend"));
       expect(closeRow).not.toContainElement(description);
       expect(description.parentElement).toBe(closeRow?.parentElement);
+      expect(screen.getByRole("dialog")).toHaveAccessibleDescription(
+        "You can add them again anytime.",
+      );
+    });
+
+    it("keeps description children beside the close button", () => {
+      render(
+        <Dialog defaultOpen>
+          <DialogContent>
+            <DialogHeader showClose={false}>
+              <DialogTitle className="sr-only">Share</DialogTitle>
+              <DialogDescription>Pick who can see this</DialogDescription>
+            </DialogHeader>
+          </DialogContent>
+        </Dialog>,
+      );
+      const titleColumn = screen.getByText("Share").parentElement;
+      expect(titleColumn).toContainElement(screen.getByText("Pick who can see this"));
+      expect(titleColumn).not.toHaveClass("py-1");
+    });
+
+    it("keeps a title-only header row unchanged", () => {
+      render(
+        <Dialog defaultOpen>
+          <DialogContent>
+            <DialogHeader className="items-center">
+              <DialogTitle>Settings</DialogTitle>
+            </DialogHeader>
+          </DialogContent>
+        </Dialog>,
+      );
+      const titleColumn = screen.getByText("Settings").parentElement;
+      expect(titleColumn).not.toHaveClass("py-1");
+      expect(titleColumn?.parentElement).toHaveClass("items-center");
+      expect(titleColumn?.parentElement).toContainElement(
+        screen.getByRole("button", { name: "Close" }),
+      );
+    });
+
+    it("keeps the close button mounted when the description appears", () => {
+      const { rerender } = render(
+        <Dialog defaultOpen>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Remove a friend</DialogTitle>
+            </DialogHeader>
+          </DialogContent>
+        </Dialog>,
+      );
+      const closeButton = screen.getByRole("button", { name: "Close" });
+      closeButton.focus();
+      rerender(
+        <Dialog defaultOpen>
+          <DialogContent>
+            <DialogHeader description="You can add them again anytime.">
+              <DialogTitle>Remove a friend</DialogTitle>
+            </DialogHeader>
+          </DialogContent>
+        </Dialog>,
+      );
+      expect(screen.getByText("You can add them again anytime.")).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Close" })).toBe(closeButton);
+      expect(closeButton).toHaveFocus();
     });
 
     it("keeps composed header content beside the close button", () => {
