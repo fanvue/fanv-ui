@@ -8,10 +8,10 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "../Too
 import { openTableRowLink } from "./TableRowLink";
 import {
   ClearSearchFilters,
-  SearchFilterOptions,
   SearchFilters,
   type TableToolbarSearchFilter,
   type TableToolbarSearchFilterOption,
+  useSearchFilterOptions,
 } from "./TableToolbarSearchFilters";
 
 /**
@@ -201,68 +201,64 @@ export const TableToolbarSearch = React.forwardRef<HTMLInputElement, TableToolba
   ) => {
     const generatedId = React.useId();
     const inputId = filters ? (props.id ?? generatedId) : props.id;
-    const hasAppliedFilters = !!filters && filters.length > 0;
-    return (
-      <SearchFilterOptions
-        options={filterOptions}
-        label={filterOptionsLabel}
-        clearLabel={hasAppliedFilters ? clearFiltersLabel : undefined}
-        onClear={onClearFilters}
+    const options = useSearchFilterOptions({
+      options: filterOptions,
+      label: filterOptionsLabel,
+      clearLabel: filters && filters.length > 0 ? clearFiltersLabel : undefined,
+      onClear: onClearFilters,
+    });
+    return options.wrap(
+      <label
+        htmlFor={filters ? inputId : undefined}
+        className={cn("flex h-6 w-full min-w-0 cursor-text items-center gap-2", className)}
       >
-        {({ inputProps, closeOptions }) => (
-          <label
-            htmlFor={filters ? inputId : undefined}
-            className={cn("flex h-6 w-full min-w-0 cursor-text items-center gap-2", className)}
+        <SearchIcon size={16} className="shrink-0 text-icons-secondary" aria-hidden />
+        <SearchFilters filters={filters} formatHiddenFilters={formatHiddenFilters}>
+          <input
+            ref={ref}
+            id={inputId}
+            type="search"
+            value={value}
+            onChange={(event) => {
+              options.closeOptions();
+              onValueChange(event.target.value);
+            }}
+            placeholder={placeholder}
+            aria-label={props["aria-label"] ?? placeholder}
+            className={cn(
+              "typography-description-12px-regular min-w-0 flex-1 border-none bg-transparent p-0 text-content-primary outline-none placeholder:text-content-secondary [&::-webkit-search-cancel-button]:hidden",
+              filters && "min-w-24",
+            )}
+            {...props}
+            {...options.inputProps}
+            onFocus={(event) => {
+              options.inputProps.onFocus?.(event);
+              props.onFocus?.(event);
+            }}
+            onClick={(event) => {
+              options.inputProps.onClick?.(event);
+              props.onClick?.(event);
+            }}
+            onKeyDown={(event) => {
+              options.inputProps.onKeyDown?.(event);
+              props.onKeyDown?.(event);
+            }}
+          />
+        </SearchFilters>
+        {value !== "" && (
+          <button
+            type="button"
+            aria-label={clearLabel}
+            onClick={() => onValueChange("")}
+            className="inline-flex size-4 shrink-0 cursor-pointer items-center justify-center border-none bg-transparent p-0 text-icons-secondary hover:text-icons-primary"
           >
-            <SearchIcon size={16} className="shrink-0 text-icons-secondary" aria-hidden />
-            <SearchFilters filters={filters} formatHiddenFilters={formatHiddenFilters}>
-              <input
-                ref={ref}
-                id={inputId}
-                type="search"
-                value={value}
-                onChange={(event) => {
-                  closeOptions();
-                  onValueChange(event.target.value);
-                }}
-                placeholder={placeholder}
-                aria-label={props["aria-label"] ?? placeholder}
-                className={cn(
-                  "typography-description-12px-regular min-w-0 flex-1 border-none bg-transparent p-0 text-content-primary outline-none placeholder:text-content-secondary [&::-webkit-search-cancel-button]:hidden",
-                  filters && "min-w-24",
-                )}
-                {...props}
-                {...inputProps}
-                onFocus={(event) => {
-                  inputProps.onFocus?.(event);
-                  props.onFocus?.(event);
-                }}
-                onClick={(event) => {
-                  inputProps.onClick?.(event);
-                  props.onClick?.(event);
-                }}
-                onKeyDown={(event) => {
-                  inputProps.onKeyDown?.(event);
-                  props.onKeyDown?.(event);
-                }}
-              />
-            </SearchFilters>
-            {value !== "" && (
-              <button
-                type="button"
-                aria-label={clearLabel}
-                onClick={() => onValueChange("")}
-                className="inline-flex size-4 shrink-0 cursor-pointer items-center justify-center border-none bg-transparent p-0 text-icons-secondary hover:text-icons-primary"
-              >
-                <CloseIcon size={16} />
-              </button>
-            )}
-            {clearFiltersLabel && onClearFilters && filters && filters.length > 0 && (
-              <ClearSearchFilters label={clearFiltersLabel} onClick={onClearFilters} />
-            )}
-          </label>
+            <CloseIcon size={16} />
+          </button>
         )}
-      </SearchFilterOptions>
+        {clearFiltersLabel && onClearFilters && filters && filters.length > 0 && (
+          <ClearSearchFilters label={clearFiltersLabel} onClick={onClearFilters} />
+        )}
+      </label>,
     );
   },
 );
