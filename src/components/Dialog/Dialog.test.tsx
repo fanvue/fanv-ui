@@ -111,6 +111,150 @@ describe("Dialog", () => {
       expect(header).not.toHaveClass("items-center");
     });
 
+    it("runs the description prop full width below the title and close row", () => {
+      render(
+        <Dialog defaultOpen>
+          <DialogContent>
+            <DialogHeader description="You can add them again anytime." className="custom-row">
+              <DialogTitle>Remove a friend</DialogTitle>
+            </DialogHeader>
+          </DialogContent>
+        </Dialog>,
+      );
+      const header = screen.getByRole("button", { name: "Close" }).parentElement;
+      const description = screen.getByText("You can add them again anytime.");
+      expect(header).toHaveClass("custom-row", "flex-wrap");
+      expect(header).toContainElement(screen.getByText("Remove a friend"));
+      expect(description.parentElement).toBe(header);
+      expect(description).toHaveClass("basis-full");
+      expect(screen.getByRole("dialog")).toHaveAccessibleDescription(
+        "You can add them again anytime.",
+      );
+    });
+
+    it("hides the description prop with the header", () => {
+      render(
+        <Dialog defaultOpen>
+          <DialogContent aria-describedby={undefined}>
+            <DialogHeader description="You can add them again anytime." hidden>
+              <DialogTitle>Remove a friend</DialogTitle>
+            </DialogHeader>
+          </DialogContent>
+        </Dialog>,
+      );
+      expect(screen.getByText("You can add them again anytime.")).not.toBeVisible();
+    });
+
+    it("warns when the description prop and a DialogDescription child are both passed", () => {
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+      render(
+        <Dialog defaultOpen>
+          <DialogContent>
+            <DialogHeader description="You can add them again anytime.">
+              <DialogTitle>Remove a friend</DialogTitle>
+              <DialogDescription>Extra note</DialogDescription>
+            </DialogHeader>
+          </DialogContent>
+        </Dialog>,
+      );
+      expect(warn).toHaveBeenCalledWith(
+        expect.stringContaining("DialogHeader: pass the description"),
+      );
+      warn.mockRestore();
+    });
+
+    it("does not warn for a description prop on its own", () => {
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+      render(
+        <Dialog defaultOpen>
+          <DialogContent>
+            <DialogHeader description="You can add them again anytime.">
+              <DialogTitle>Remove a friend</DialogTitle>
+            </DialogHeader>
+          </DialogContent>
+        </Dialog>,
+      );
+      expect(warn).not.toHaveBeenCalledWith(
+        expect.stringContaining("DialogHeader: pass the description"),
+      );
+      warn.mockRestore();
+    });
+
+    it("keeps description children beside the close button", () => {
+      render(
+        <Dialog defaultOpen>
+          <DialogContent>
+            <DialogHeader showClose={false}>
+              <DialogTitle className="sr-only">Share</DialogTitle>
+              <DialogDescription>Pick who can see this</DialogDescription>
+            </DialogHeader>
+          </DialogContent>
+        </Dialog>,
+      );
+      const titleColumn = screen.getByText("Share").parentElement;
+      expect(titleColumn).toContainElement(screen.getByText("Pick who can see this"));
+      expect(titleColumn).not.toHaveClass("py-1");
+    });
+
+    it("keeps a title-only header row unchanged", () => {
+      render(
+        <Dialog defaultOpen>
+          <DialogContent>
+            <DialogHeader className="items-center">
+              <DialogTitle>Settings</DialogTitle>
+            </DialogHeader>
+          </DialogContent>
+        </Dialog>,
+      );
+      const titleColumn = screen.getByText("Settings").parentElement;
+      expect(titleColumn).not.toHaveClass("py-1");
+      expect(titleColumn?.parentElement).toHaveClass("items-center");
+      expect(titleColumn?.parentElement).toContainElement(
+        screen.getByRole("button", { name: "Close" }),
+      );
+    });
+
+    it("keeps the close button mounted when the description appears", () => {
+      const { rerender } = render(
+        <Dialog defaultOpen>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Remove a friend</DialogTitle>
+            </DialogHeader>
+          </DialogContent>
+        </Dialog>,
+      );
+      const closeButton = screen.getByRole("button", { name: "Close" });
+      closeButton.focus();
+      rerender(
+        <Dialog defaultOpen>
+          <DialogContent>
+            <DialogHeader description="You can add them again anytime.">
+              <DialogTitle>Remove a friend</DialogTitle>
+            </DialogHeader>
+          </DialogContent>
+        </Dialog>,
+      );
+      expect(screen.getByText("You can add them again anytime.")).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Close" })).toBe(closeButton);
+      expect(closeButton).toHaveFocus();
+    });
+
+    it("keeps composed header content beside the close button", () => {
+      render(
+        <Dialog defaultOpen>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle className="sr-only">Search dialog</DialogTitle>
+              <input aria-label="Search" />
+            </DialogHeader>
+          </DialogContent>
+        </Dialog>,
+      );
+      const closeRow = screen.getByRole("button", { name: "Close" }).parentElement;
+      expect(closeRow).toContainElement(screen.getByRole("textbox", { name: "Search" }));
+    });
+
     it("centres the header with the graphic above the title when graphic is set", () => {
       renderDialog({}, { onBack: () => {}, graphic: <svg role="img" aria-label="Shield" /> });
       const graphic = screen.getByRole("img", { name: "Shield" });
@@ -157,6 +301,19 @@ describe("Dialog", () => {
       const header = screen.getByRole("button", { name: "Close" }).parentElement;
       expect(header).not.toHaveAttribute("data-layout", "graphic");
       expect(header).toContainElement(screen.getByRole("heading", { name: "Test Dialog" }));
+    });
+
+    it("renders the description prop below the title in the graphic header", () => {
+      renderDialog(
+        {},
+        { graphic: <svg role="img" aria-label="Shield" />, description: "Log in with your face." },
+      );
+      const title = screen.getByRole("heading", { name: "Test Dialog" });
+      const description = screen.getByText("Log in with your face.");
+      expect(title.parentElement).toContainElement(description);
+      expect(screen.getByRole("dialog")).toHaveAccessibleDescription(
+        expect.stringContaining("Log in with your face."),
+      );
     });
 
     it("applies custom className to content", () => {
@@ -239,16 +396,16 @@ describe("Dialog", () => {
       expect(document.querySelector('[data-slot="dialog-handle"]')).not.toBeInTheDocument();
     });
 
-    it("renders as a floating card anchored 16px from the bottom on mobile when mobilePresentation is card", () => {
+    it("renders as a floating card anchored 8px from the bottom on mobile when mobilePresentation is card", () => {
       renderDialog({ mobilePresentation: "card" });
       const dialog = screen.getByRole("dialog");
-      expect(dialog).toHaveClass("inset-x-4");
+      expect(dialog).toHaveClass("inset-x-2");
+      expect(dialog).toHaveClass("bottom-[calc(0.5rem+env(safe-area-inset-bottom,0px))]");
       expect(dialog).toHaveClass("rounded-xl");
-      expect(dialog).toHaveClass("p-6");
+      expect(dialog).toHaveClass("p-4");
+      expect(dialog).not.toHaveClass("top-1/2");
       expect(dialog).not.toHaveClass("bottom-0");
       expect(dialog).not.toHaveClass("rounded-t-xl");
-      expect(dialog).toHaveClass("bottom-[calc(1rem+env(safe-area-inset-bottom,0px))]");
-      expect(dialog).not.toHaveClass("top-1/2");
       expect(document.querySelector('[data-slot="dialog-handle"]')).not.toBeInTheDocument();
     });
 
