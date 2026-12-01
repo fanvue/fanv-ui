@@ -13,6 +13,7 @@ export type ButtonVariant =
   | "link"
   | "brand"
   | "destructive"
+  | "secondaryDestructive"
   | "white"
   | "alwaysBlack"
   | "ai"
@@ -166,6 +167,11 @@ const VARIANT_CLASSES: Record<ButtonVariant, VariantClasses> = {
   destructive: {
     default:
       "bg-buttons-error-default text-content-always-white hover:bg-buttons-error-hover hover:text-content-always-white active:bg-buttons-error-hover active:text-content-always-white",
+    disabled: DISABLED_FILL,
+  },
+  secondaryDestructive: {
+    default:
+      "bg-buttons-secondary-error-default text-buttons-secondary-error-content hover:bg-buttons-secondary-error-hover active:bg-buttons-secondary-error-hover",
     disabled: DISABLED_FILL,
   },
   white: {

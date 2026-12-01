@@ -113,9 +113,8 @@ export interface DialogContentProps
   /**
    * How the dialog presents below the `sm` breakpoint.
    * - `"sheet"` — bottom sheet pinned to the viewport bottom edge (default)
-   * - `"card"` — floating card per the v2-modal confirmation spec, anchored 16px from
-   *   the sides and the bottom (clear of the safe area): 24px padding, 32px radius on
-   *   all corners, no pull handle
+   * - `"card"` — floating card per the v2-modal spec: 8px from the sides and the bottom
+   *   (plus the safe-area inset), 16px padding, 32px radius on all corners, no pull handle
    *
    * @default "sheet"
    */
@@ -274,11 +273,12 @@ export const DialogContent = React.forwardRef<
             : cn(
                 hasAside ? chrome.maxSm : chrome.all,
                 mobilePresentation === "card"
-                  ? // Floating confirmation card (v2-modal): 16px from the sides and the bottom, 32px radius
-                    cn(
-                      "dialog-max-h-dynamic inset-x-4 bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] rounded-xl p-6",
-                      "data-[state=open]:zoom-in-95 data-[state=closed]:zoom-out-95",
-                      "sm:inset-x-auto",
+                  ? cn(
+                      "dialog-max-h-dynamic inset-x-2 bottom-[calc(0.5rem+env(safe-area-inset-bottom,0px))] rounded-xl p-4",
+                      "data-[state=open]:slide-in-from-bottom-4 data-[state=open]:zoom-in-95",
+                      "data-[state=closed]:slide-out-to-bottom-4 data-[state=closed]:zoom-out-95",
+                      "sm:inset-x-auto sm:bottom-auto",
+                      "sm:data-[state=open]:slide-in-from-bottom-0 sm:data-[state=closed]:slide-out-to-bottom-0",
                     )
                   : // Bottom sheet pinned to the viewport bottom edge
                     cn(
@@ -374,6 +374,13 @@ export interface DialogHeaderProps extends React.HTMLAttributes<HTMLDivElement> 
    */
   actions?: React.ReactNode;
   /**
+   * Description rendered full width below the title, under the back and close buttons.
+   * Use it instead of a `DialogDescription` child, not with one: a dialog takes one
+   * description. It wraps inside the header element, so `className`, `ref` and other
+   * props cover it too. With `graphic`, it renders centred below the title instead.
+   */
+  description?: React.ReactNode;
+  /**
    * Illustration shown centred in an 80px slot above the title. When set, the header
    * centres the title and description, and the back and close buttons sit in a row
    * above the illustration. Use it for dialogs led by an illustration; leave it unset
@@ -397,6 +404,10 @@ export interface DialogHeaderProps extends React.HTMLAttributes<HTMLDivElement> 
  *   <DialogTitle>Step 2</DialogTitle>
  * </DialogHeader>
  *
+ * <DialogHeader description="You can add them again anytime.">
+ *   <DialogTitle>Remove a friend</DialogTitle>
+ * </DialogHeader>
+ *
  * <DialogHeader graphic={<img src={shield} alt="" />}>
  *   <DialogTitle>Add a passkey</DialogTitle>
  *   <DialogDescription>Log in with your face or fingerprint.</DialogDescription>
@@ -414,12 +425,25 @@ export const DialogHeader = React.forwardRef<HTMLDivElement, DialogHeaderProps>(
       backLabel = "Go back",
       closeLabel = "Close",
       actions,
+      description,
       graphic,
       ...props
     },
     ref,
   ) => {
     const shouldShowBack = showBack ?? !!onBack;
+    const hasChildDescription =
+      description != null &&
+      React.Children.toArray(children).some(
+        (child) => React.isValidElement(child) && child.type === DialogDescription,
+      );
+    React.useEffect(() => {
+      if (process.env.NODE_ENV !== "production" && hasChildDescription) {
+        console.warn(
+          "DialogHeader: pass the description as the `description` prop or as a `DialogDescription` child, not both. Two descriptions share one id, so screen readers announce only one.",
+        );
+      }
+    }, [hasChildDescription]);
     const backButton = shouldShowBack && (
       <IconButton
         variant="secondary"
@@ -471,7 +495,10 @@ export const DialogHeader = React.forwardRef<HTMLDivElement, DialogHeaderProps>(
               {graphic}
             </div>
           </div>
-          <div className="flex w-full min-w-0 flex-col gap-1">{children}</div>
+          <div className="flex w-full min-w-0 flex-col gap-1">
+            {children}
+            {description && <DialogDescription>{description}</DialogDescription>}
+          </div>
         </div>
       );
     }
@@ -479,16 +506,20 @@ export const DialogHeader = React.forwardRef<HTMLDivElement, DialogHeaderProps>(
     return (
       <div
         ref={ref}
-        // items-start (not items-center) so the back/close buttons align to the
-        // title's first line; otherwise they float to the vertical center of a
-        // multi-line title + description column.
-        className={cn("flex shrink-0 items-start justify-end gap-4", className)}
+        className={cn(
+          "flex shrink-0 items-start justify-end gap-4",
+          description && "flex-wrap gap-y-2",
+          className,
+        )}
         {...props}
       >
         {backButton}
-        <div className="flex min-w-0 flex-1 flex-col gap-1.5">{children}</div>
+        <div className={cn("flex min-w-0 flex-1 flex-col gap-1.5", description && "py-1")}>
+          {children}
+        </div>
         {actionsSlot}
         {closeButton}
+        {description && <DialogDescription className="basis-full">{description}</DialogDescription>}
       </div>
     );
   },

@@ -177,6 +177,21 @@ describe("DialogHeader actions", () => {
     expect(close.compareDocumentPosition(graphic) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
+  it("keeps the actions on the title row, above a description", () => {
+    renderDialog(undefined, {
+      actions: <Button>Schedule with Agent</Button>,
+      description: "Posts go out when you schedule them",
+    });
+
+    const action = screen.getByRole("button", { name: "Schedule with Agent" });
+    const close = screen.getByRole("button", { name: "Close" });
+    const description = screen.getByText("Posts go out when you schedule them");
+    expect(action.compareDocumentPosition(close) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(
+      close.compareDocumentPosition(description) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
   it("renders nothing for a falsy actions value, not a stray 0", () => {
     renderDialog(undefined, { actions: 0 });
 
