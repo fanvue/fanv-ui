@@ -4,18 +4,31 @@ import { usePrefersReducedMotion } from "../../utils/usePrefersReducedMotion";
 
 const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
 const DURATION_MS = 300;
-/** How long the outgoing view takes to fade out. */
 const EXIT_MS = 90;
 /** The incoming view's fade, which starts as the outgoing one is nearly gone. */
 const ENTER_MS = 220;
 const ENTER_DELAY_MS = 60;
-/** How far the incoming view nudges in from the side it comes from. */
 const ENTER_SHIFT_PX = 8;
 /** How long after a step change a late size change, such as loaded data, still eases. */
 const FOLLOW_MS = 1000;
 
-/** Attributes removed from the outgoing view's copy so nothing can mistake it for the live view. */
-const COPY_STRIPPED_ATTRIBUTES = ["id", "name", "for", "data-testid", "data-id"];
+/**
+ * Attributes removed from the outgoing view's copy so nothing can mistake it for the live view:
+ * lookups by id, form name or test hook only ever find the live view, and a copied control can
+ * neither join nor block a surrounding form's submit.
+ */
+const COPY_STRIPPED_ATTRIBUTES = [
+  "id",
+  "name",
+  "for",
+  "data-testid",
+  "data-id",
+  "form",
+  "required",
+  "pattern",
+  "aria-labelledby",
+  "aria-describedby",
+];
 
 /** Marks a part of a view, such as a dialog header, that stays still while the rest moves. */
 const STATIC_SELECTOR = "[data-morph-static]";
@@ -36,6 +49,12 @@ function moveFocusToHeading(panel: HTMLElement) {
     heading.setAttribute("data-morph-focus", "");
   }
   heading.focus({ preventScroll: true });
+}
+
+function releaseHeight(el: HTMLElement) {
+  el.style.transition = "";
+  el.style.height = "";
+  el.style.overflow = "";
 }
 
 function canAnimate(el: Element): el is HTMLElement {
@@ -73,18 +92,18 @@ function playEnter(view: HTMLElement, direction: MorphDirection) {
   }
 }
 
-/** A copy of the view to fade out, stripped of anything that identifies an element. */
 function copyView(view: HTMLElement) {
   const copy = view.cloneNode(true) as HTMLElement;
-  // The copy is decoration: drop anything that identifies an element, so lookups by id,
-  // form name or test hook (data-testid, data-id) only ever find the live view.
   for (const node of [copy, ...Array.from(copy.querySelectorAll("*"))]) {
     for (const attr of COPY_STRIPPED_ATTRIBUTES) node.removeAttribute(attr);
   }
   return copy;
 }
 
-/** Lays a copy of the old view over the new one and fades it out, so no frame is empty. */
+/**
+ * Lays a copy of the old view over the new one and fades it out, so no frame is empty. The
+ * static parts are identical in both views, so in the copy only their headings show and fade.
+ */
 function playExit(panel: HTMLElement, copy: HTMLElement) {
   if (!canAnimate(copy)) return;
   copy.setAttribute("aria-hidden", "true");
@@ -94,7 +113,6 @@ function playExit(panel: HTMLElement, copy: HTMLElement) {
     inset: "0 0 auto 0",
     pointerEvents: "none",
   });
-  // The static parts are identical in both views; only the outgoing heading needs to fade.
   for (const part of copy.querySelectorAll<HTMLElement>(STATIC_SELECTOR)) {
     for (const child of Array.from(part.children) as HTMLElement[]) {
       if (!child.matches(HEADING_SELECTOR) && !child.querySelector(HEADING_SELECTOR)) {
@@ -138,15 +156,18 @@ export interface MorphPanelProps extends React.HTMLAttributes<HTMLDivElement> {
  * going deeper (a higher step) or from the left when going back. A part marked `data-morph-static`,
  * such as a dialog header, holds still and only its heading crossfades. If the new view changes
  * size within a second of the step change, for example when its data loads, the panel eases to
- * the new height instead of snapping. With reduced motion the views swap instantly. The first view appears
- * without a transition, so the panel's own entrance animation plays alone. Children keep their
- * state across steps, and focus moves to the new view's heading.
+ * the new height instead of snapping. With reduced motion the views swap instantly. The first
+ * view appears without a transition, so the panel's own entrance animation plays alone. Children
+ * keep their state across steps, and focus moves to the new view's heading.
  *
  * {@link DialogContent} and {@link DrawerContent} wrap their children in one when given a `step`.
  *
  * @example
  * ```tsx
  * <MorphPanel step={view === "list" ? 0 : 1}>
+ *   <header data-morph-static="">
+ *     <h2>{view === "list" ? "Tags" : "Edit tag"}</h2>
+ *   </header>
  *   {view === "list" ? <List /> : <Details />}
  * </MorphPanel>
  * ```
@@ -161,10 +182,12 @@ export const MorphPanel = React.forwardRef<HTMLDivElement, MorphPanelProps>(
       step,
       direction: null,
     });
+    /**
+     * A copy of the old view for its fade-out, taken in the render that changes `step`, while the
+     * DOM still shows the old view and before React commits the new one.
+     */
     const outgoing = React.useRef<HTMLElement | null>(null);
-    if (nav.step !== step) {
-      // The step changed in this render, so the DOM still shows the old view: copy it now for
-      // its fade-out, before React commits the new one.
+    if (!Object.is(nav.step, step)) {
       if (!reducedMotion && inner.current) outgoing.current = copyView(inner.current);
       setNav({ step, direction: step > nav.step ? "forward" : "back" });
     }
@@ -172,32 +195,38 @@ export const MorphPanel = React.forwardRef<HTMLDivElement, MorphPanelProps>(
     const morphedStep = React.useRef(step);
     const timer = React.useRef<number | undefined>(undefined);
     const followUntil = React.useRef(0);
+    const reducedMotionRef = React.useRef(reducedMotion);
 
-    /** Eases the panel from `from` to its natural height, then releases it to size itself. */
+    /**
+     * Eases the panel from `from` to its natural height, then releases it to size itself. A morph
+     * that interrupts one still running starts from the panel's live height instead. Content
+     * that changed size mid-morph, such as a form whose data arrived, eases on to its height
+     * rather than snapping when the panel lets go.
+     *
+     * Heights are layout heights (`offsetHeight`), so a transform on an ancestor, such as a
+     * dialog's entrance scale, does not skew them.
+     */
     const morphHeight = React.useCallback((el: HTMLDivElement, from: number) => {
+      const start = timer.current === undefined ? from : el.offsetHeight;
       window.clearTimeout(timer.current);
       el.style.transition = "";
       el.style.height = "";
-      const to = el.getBoundingClientRect().height;
+      const to = el.offsetHeight;
       lastHeight.current = to;
-      if (Math.abs(to - from) < 1) {
+      if (Math.abs(to - start) < 1) {
         timer.current = undefined;
         el.style.overflow = "";
         return;
       }
       el.style.overflow = "hidden";
-      el.style.height = `${from}px`;
-      el.getBoundingClientRect();
+      el.style.height = `${start}px`;
+      void el.offsetHeight;
       el.style.transition = `height ${DURATION_MS}ms ${EASE}`;
       el.style.height = `${to}px`;
       timer.current = window.setTimeout(() => {
         timer.current = undefined;
-        el.style.transition = "";
-        el.style.height = "";
-        el.style.overflow = "";
-        const settled = el.getBoundingClientRect().height;
-        // Content that changed size mid-morph, such as a form whose data arrived, eases on to
-        // its height rather than snapping when the panel lets go.
+        releaseHeight(el);
+        const settled = el.offsetHeight;
         if (Math.abs(settled - to) >= 1 && performance.now() < followUntil.current) {
           morphHeight(el, to);
         } else {
@@ -207,10 +236,11 @@ export const MorphPanel = React.forwardRef<HTMLDivElement, MorphPanelProps>(
     }, []);
 
     React.useLayoutEffect(() => {
+      reducedMotionRef.current = reducedMotion;
       const el = outer.current;
       if (!el) return;
       if (morphedStep.current === step) {
-        if (timer.current === undefined) lastHeight.current = el.getBoundingClientRect().height;
+        if (timer.current === undefined) lastHeight.current = el.offsetHeight;
         return;
       }
       morphedStep.current = step;
@@ -221,10 +251,8 @@ export const MorphPanel = React.forwardRef<HTMLDivElement, MorphPanelProps>(
       if (reducedMotion || from === null) {
         window.clearTimeout(timer.current);
         timer.current = undefined;
-        el.style.transition = "";
-        el.style.height = "";
-        el.style.overflow = "";
-        lastHeight.current = el.getBoundingClientRect().height;
+        releaseHeight(el);
+        lastHeight.current = el.offsetHeight;
         return;
       }
       followUntil.current = performance.now() + DURATION_MS + FOLLOW_MS;
@@ -239,15 +267,13 @@ export const MorphPanel = React.forwardRef<HTMLDivElement, MorphPanelProps>(
       if (!el || typeof ResizeObserver === "undefined") return;
       const observer = new ResizeObserver(() => {
         if (timer.current !== undefined) return;
-        const height = el.getBoundingClientRect().height;
+        const height = el.offsetHeight;
         const from = lastHeight.current;
-        // Shortly after a step change, a late size change (data arriving) eases instead of
-        // snapping. Outside that window, content changes size instantly, as it would anywhere.
         if (
           from !== null &&
           Math.abs(height - from) >= 1 &&
           performance.now() < followUntil.current &&
-          !reducedMotion
+          !reducedMotionRef.current
         ) {
           morphHeight(el, from);
           return;
@@ -259,8 +285,10 @@ export const MorphPanel = React.forwardRef<HTMLDivElement, MorphPanelProps>(
       return () => {
         observer.disconnect();
         window.clearTimeout(timer.current);
+        timer.current = undefined;
+        releaseHeight(el);
       };
-    }, [morphHeight, reducedMotion]);
+    }, [morphHeight]);
 
     return (
       <div
@@ -285,7 +313,6 @@ export const MorphPanel = React.forwardRef<HTMLDivElement, MorphPanelProps>(
 );
 MorphPanel.displayName = "MorphPanel";
 
-/** Wraps a modal's children in a {@link MorphPanel} when it has a `step`, and leaves them as they are otherwise. */
 export function withMorphPanel(step: number | undefined, children: React.ReactNode) {
   return step === undefined ? children : <MorphPanel step={step}>{children}</MorphPanel>;
 }
