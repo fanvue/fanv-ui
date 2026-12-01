@@ -33,7 +33,10 @@ export interface TagPickerProps {
    * to `value` in response. Leave unset to hide the Create row.
    */
   onCreate?: (name: ParsedTagName) => void;
-  /** Called when a tag is renamed in its ⋯ menu, with the new name split like `onCreate`. */
+  /**
+   * Called when a tag is renamed in its ⋯ menu, with the new name split like `onCreate`. The
+   * picker does not check the new name against other tags, so reject or merge a duplicate here.
+   */
   onRename?: (value: string, name: ParsedTagName) => void;
   /** Called when a tag's colour is changed in its ⋯ menu. */
   onColourChange?: (value: string, colour: TagVariant) => void;
@@ -71,7 +74,11 @@ export interface TagPickerLabels {
   getRemoveLabel: (option: TagPickerOption) => string;
   /** Accessible name of a row's ⋯ menu. @default `Edit ${option.label}` */
   getEditLabel: (option: TagPickerOption) => string;
-  /** Read with the search input when tags can be edited. @default "Press the right arrow key to edit the highlighted tag." */
+  /**
+   * Read with the search input when tags can be edited. In a right-to-left document the menu
+   * opens with ← instead, so localise this to match.
+   * @default "Press the right arrow key to edit the highlighted tag."
+   */
   editInstructions: string;
   /** Accessible name of the rename input in the ⋯ menu. @default "Tag name" */
   renameLabel: string;

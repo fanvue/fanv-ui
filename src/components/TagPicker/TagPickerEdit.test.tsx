@@ -100,6 +100,48 @@ describe("TagPicker editing", () => {
   });
 });
 
+describe("TagPicker editing menus", () => {
+  it("switches from one tag's menu to another's in one click", async () => {
+    const user = await openPicker({ onDelete: vi.fn() });
+    await user.click(editButton("Whale") as HTMLElement);
+    expect(screen.getByRole("dialog", { name: "Edit Whale" })).toBeInTheDocument();
+    await user.click(editButton("Top spender") as HTMLElement);
+    expect(screen.getByRole("dialog", { name: "Edit Top spender" })).toBeInTheDocument();
+    expect(screen.queryByRole("dialog", { name: "Edit Whale" })).not.toBeInTheDocument();
+  });
+
+  it("refocuses the search input when the menu closes", async () => {
+    const user = await openPicker({ onDelete: vi.fn() });
+    await user.click(editButton("Whale") as HTMLElement);
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog", { name: "Edit Whale" })).not.toBeInTheDocument();
+    expect(input()).toHaveFocus();
+  });
+
+  it("leaves modified → to the input", async () => {
+    const user = await openPicker({ onDelete: vi.fn() });
+    for (const key of ["Shift", "Control", "Meta", "Alt"]) {
+      await user.keyboard(`{${key}>}{ArrowRight}{/${key}}`);
+      expect(screen.queryByRole("dialog", { name: "Edit Whale" })).not.toBeInTheDocument();
+    }
+    await user.keyboard("{ArrowRight}");
+    expect(screen.getByRole("dialog", { name: "Edit Whale" })).toBeInTheDocument();
+  });
+
+  it("opens the menu with ← in a right-to-left document", async () => {
+    document.documentElement.setAttribute("dir", "rtl");
+    try {
+      const user = await openPicker({ onDelete: vi.fn() });
+      await user.keyboard("{ArrowRight}");
+      expect(screen.queryByRole("dialog", { name: "Edit Whale" })).not.toBeInTheDocument();
+      await user.keyboard("{ArrowLeft}");
+      expect(screen.getByRole("dialog", { name: "Edit Whale" })).toBeInTheDocument();
+    } finally {
+      document.documentElement.removeAttribute("dir");
+    }
+  });
+});
+
 describe("TagPicker editing accessibility", () => {
   const EDIT = { onRename: vi.fn(), onColourChange: vi.fn(), onDelete: vi.fn() };
 
