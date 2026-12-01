@@ -38,8 +38,9 @@ const REORDER: ReorderActions = {
 
 function renderRow(props: Partial<Parameters<typeof TagPickerRow>[0]> = {}) {
   const handlers = { onChoose: vi.fn(), onHover: vi.fn(), onMenuOpenChange: vi.fn() };
+  const Container = props.reordering ? "ul" : "div";
   render(
-    <div role="listbox" aria-label="Tags">
+    <Container role={props.reordering ? "list" : "listbox"} aria-label="Tags">
       <TagPickerRow
         id="row-0"
         row={{ kind: "option", option: WHALE }}
@@ -47,11 +48,12 @@ function renderRow(props: Partial<Parameters<typeof TagPickerRow>[0]> = {}) {
         isSheet={false}
         createLabel="Create"
         showHandle={false}
+        reordering={false}
         onMenuClosed={() => {}}
         {...handlers}
         {...props}
       />
-    </div>,
+    </Container>,
   );
   return handlers;
 }
@@ -81,7 +83,27 @@ describe("TagPickerRow", () => {
     expect(onChoose).not.toHaveBeenCalled();
   });
 
-  it("hides the drag handle from assistive technology", () => {
+  it("in reorder mode, makes the handle a named button and stops picking", async () => {
+    const onHandleKeyDown = vi.fn();
+    const { onChoose } = renderRow({
+      showHandle: true,
+      reordering: true,
+      reorder: REORDER,
+      handleLabel: "Move Whale",
+      onHandleKeyDown,
+      menu: MENU,
+    });
+    const handle = screen.getByRole("button", { name: "Move Whale" });
+    expect(screen.getByRole("listitem").lastElementChild).toHaveTextContent("Whale");
+    handle.focus();
+    await userEvent.setup().keyboard("{ArrowDown}");
+    expect(onHandleKeyDown).toHaveBeenCalledWith(expect.objectContaining({ key: "ArrowDown" }));
+    await userEvent.setup().click(screen.getByRole("listitem"));
+    expect(onChoose).not.toHaveBeenCalled();
+    expect(screen.queryByRole("option")).not.toBeInTheDocument();
+  });
+
+  it("hides the drag handle from assistive technology outside reorder mode", () => {
     renderRow({ showHandle: true, reorder: REORDER });
     expect(screen.getByRole("option", { name: "Whale" })).toBeInTheDocument();
     const handle = document.querySelector("[data-reorder-value='whale'] svg")?.parentElement;

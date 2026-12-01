@@ -128,7 +128,8 @@ export const Edit: Story = {
 
 /**
  * Reordering. Hover a row for its drag handle, then drag it: a frosted copy follows the pointer
- * and a line marks where it will land.
+ * and a line marks where it will land. The ⋯ at the top right offers "Reorder tags", which shows
+ * every handle; focus one and use ↑ ↓ to move it.
  */
 export const Reorder: Story = {
   render: (args) => <StatefulPicker {...args} initial={["whale"]} defaultOpen />,

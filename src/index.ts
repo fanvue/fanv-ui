@@ -951,6 +951,7 @@ export type { TagFieldProps, TagPickerOption } from "./components/TagPicker/TagF
 export { TagField } from "./components/TagPicker/TagField";
 export type {
   TagPickerLabels,
+  TagPickerMoveDetail,
   TagPickerProps,
   TagPickerVariant,
 } from "./components/TagPicker/TagPicker";

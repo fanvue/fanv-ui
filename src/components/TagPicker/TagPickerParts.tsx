@@ -2,7 +2,16 @@ import type * as React from "react";
 import { cn } from "../../utils/cn";
 import { ReorderGhost } from "../../utils/reorderParts";
 import type { ReorderActions, ReorderLifted } from "../../utils/useReorderDrag";
+import { Button } from "../Button/Button";
 import { DrawerHeader, DrawerTitle } from "../Drawer/Drawer";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "../DropdownMenu/DropdownMenu";
+import { IconButton } from "../IconButton/IconButton";
+import { MoreIcon } from "../Icons/MoreIcon";
 import { ReorganiseIcon } from "../Icons/ReorganiseIcon";
 import { Tag } from "../Tag/Tag";
 import type { TagPickerOption } from "./TagField";
@@ -39,11 +48,81 @@ export function DragGhost({
   );
 }
 
-export function SheetHeader({ title, closeLabel }: { title: string; closeLabel: string }) {
+export function PickerActions({
+  show,
+  labels,
+  isSheet,
+  onReorderMode,
+}: {
+  show: boolean;
+  labels: TagPickerLabels;
+  isSheet: boolean;
+  onReorderMode: () => void;
+}) {
+  if (!show) return null;
+  const trigger = (
+    <IconButton
+      variant="tertiary"
+      size={isSheet ? "32" : "24"}
+      icon={<MoreIcon size={16} />}
+      aria-label={labels.actionsLabel}
+      className="shrink-0"
+    />
+  );
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        <DropdownMenuItem
+          leadingIcon={<ReorganiseIcon size={16} filled />}
+          onSelect={onReorderMode}
+        >
+          {labels.reorderLabel}
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+export function SheetHeader({
+  title,
+  closeLabel,
+  actions,
+}: {
+  title: string;
+  closeLabel: string;
+  actions?: React.ReactNode;
+}) {
   return (
     <DrawerHeader closeLabel={closeLabel} className="pb-0">
-      <DrawerTitle className="typography-body-default-16px-regular px-3">{title}</DrawerTitle>
+      <div className="flex items-center gap-2">
+        <DrawerTitle className="typography-body-default-16px-regular min-w-0 flex-1 px-3">
+          {title}
+        </DrawerTitle>
+        {actions}
+      </div>
     </DrawerHeader>
+  );
+}
+
+export function ReorderBar({
+  isSheet,
+  labels,
+  onDone,
+}: {
+  isSheet: boolean;
+  labels: TagPickerLabels;
+  onDone: () => void;
+}) {
+  return (
+    <div className={cn("flex items-center gap-2 py-2", isSheet ? "ps-7 pe-4" : "ps-5 pe-2")}>
+      <span className="typography-description-12px-regular min-w-0 flex-1 text-content-secondary">
+        {labels.reorderHint}
+      </span>
+      <Button variant="tertiary" size={isSheet ? "32" : "24"} onClick={onDone}>
+        {labels.doneLabel}
+      </Button>
+    </div>
   );
 }
 
@@ -56,6 +135,7 @@ interface SearchBarProps {
   inputProps: React.InputHTMLAttributes<HTMLInputElement> & {
     ref: React.RefObject<HTMLInputElement | null>;
   };
+  actions: React.ReactNode;
 }
 
 export function SearchBar({
@@ -65,6 +145,7 @@ export function SearchBar({
   labels,
   onRemove,
   inputProps,
+  actions,
 }: SearchBarProps) {
   const { ref, ...rest } = inputProps;
   return (
@@ -95,7 +176,45 @@ export function SearchBar({
           {...rest}
         />
       </div>
+      {!isSheet && actions}
     </div>
+  );
+}
+
+/** Screen-reader text: how to edit and move tags, and where a moved tag landed. */
+export function PanelInstructions({
+  labels,
+  editInstructionsId,
+  moveInstructionsId,
+  reordering,
+  canReorder,
+  announcement,
+}: {
+  labels: TagPickerLabels;
+  editInstructionsId: string | undefined;
+  moveInstructionsId: string;
+  reordering: boolean;
+  canReorder: boolean;
+  announcement: string;
+}) {
+  return (
+    <>
+      {editInstructionsId && !reordering && (
+        <span id={editInstructionsId} className="sr-only">
+          {labels.editInstructions}
+        </span>
+      )}
+      {canReorder && (
+        <>
+          <span id={moveInstructionsId} className="sr-only">
+            {labels.moveInstructions}
+          </span>
+          <span aria-live="polite" className="sr-only">
+            {announcement}
+          </span>
+        </>
+      )}
+    </>
   );
 }
 
