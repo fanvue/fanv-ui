@@ -446,6 +446,8 @@ export const DrawerHeader = React.forwardRef<HTMLDivElement, DrawerHeaderProps>(
       <div
         ref={ref}
         className={cn("flex items-center gap-2", variant !== "modal" && "p-4", className)}
+        // Holds still while a multi-step sheet's body moves between views (see MorphPanel).
+        data-morph-static=""
         {...props}
       >
         {shouldShowBack && (

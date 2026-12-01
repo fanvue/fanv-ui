@@ -322,6 +322,8 @@ export const DialogHeader = React.forwardRef<HTMLDivElement, DialogHeaderProps>(
         // title's first line; otherwise they float to the vertical center of a
         // multi-line title + description column.
         className={cn("flex shrink-0 items-start justify-end gap-4", className)}
+        // Holds still while a multi-step dialog's body moves between steps (see MorphPanel).
+        data-morph-static=""
         {...props}
       >
         {shouldShowBack && (
