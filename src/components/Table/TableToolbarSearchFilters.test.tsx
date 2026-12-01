@@ -276,18 +276,6 @@ describe("TableToolbarSearch filter options", () => {
     expect(combobox()).toHaveAttribute("aria-expanded", "true");
   });
 
-  it("closes the list when the person types", async () => {
-    const user = userEvent.setup();
-    render(<Controlled filterOptions={makeOptions()} />);
-
-    await user.click(combobox());
-    expect(await screen.findByRole("dialog", { name: "Add a filter" })).toBeInTheDocument();
-    await user.type(combobox(), "bio");
-
-    expect(screen.queryByRole("dialog", { name: "Add a filter" })).not.toBeInTheDocument();
-    expect(combobox()).toHaveValue("bio");
-  });
-
   it("calls the picked option's onSelect and closes the list", async () => {
     const user = userEvent.setup();
     const date = { id: "date", label: "Date", onSelect: vi.fn() };
@@ -311,39 +299,6 @@ describe("TableToolbarSearch filter options", () => {
     await user.keyboard("{ArrowDown}");
 
     expect(screen.getByRole("button", { name: "Date Last 7 days" })).toHaveFocus();
-  });
-
-  it("ends the list with Clear all only while a filter is applied", async () => {
-    const user = userEvent.setup();
-    const onClearFilters = vi.fn();
-    const { rerender } = render(
-      <Controlled
-        filterOptions={makeOptions()}
-        filters={[]}
-        clearFiltersLabel="Clear all"
-        onClearFilters={onClearFilters}
-      />,
-    );
-
-    await user.click(combobox());
-    const list = await screen.findByRole("dialog", { name: "Add a filter" });
-    expect(within(list).queryByRole("button", { name: "Clear all" })).not.toBeInTheDocument();
-
-    rerender(
-      <Controlled
-        filterOptions={makeOptions()}
-        filters={makeFilters().slice(0, 1)}
-        clearFiltersLabel="Clear all"
-        onClearFilters={onClearFilters}
-      />,
-    );
-    await user.click(
-      within(screen.getByRole("dialog", { name: "Add a filter" })).getByRole("button", {
-        name: "Clear all",
-      }),
-    );
-
-    expect(onClearFilters).toHaveBeenCalledTimes(1);
   });
 
   it("has no accessibility violations with the list open", async () => {
@@ -373,13 +328,14 @@ describe("TableToolbarSearch filter options", () => {
     expect(combobox()).toHaveFocus();
   });
 
-  it("reopens the list with Arrow Down after typing closed it", async () => {
+  it("closes the list when the person types, and reopens it with Arrow Down", async () => {
     const user = userEvent.setup();
     render(<Controlled filterOptions={makeOptions()} />);
 
     await user.click(combobox());
     await user.type(combobox(), "a");
     expect(screen.queryByRole("dialog", { name: "Add a filter" })).not.toBeInTheDocument();
+    expect(combobox()).toHaveValue("a");
     await user.keyboard("{ArrowDown}");
 
     expect(await screen.findByRole("dialog", { name: "Add a filter" })).toBeInTheDocument();
@@ -396,5 +352,41 @@ describe("TableToolbarSearch filter options", () => {
     expect(combobox()).toBe(input);
     expect(combobox()).toHaveFocus();
     expect(combobox()).toHaveValue("bio");
+  });
+
+  it("returns focus to the input after a row is picked", async () => {
+    const user = userEvent.setup();
+    render(<Controlled filterOptions={makeOptions()} />);
+
+    await user.click(combobox());
+    await user.click(await screen.findByRole("button", { name: "Platform" }));
+
+    expect(combobox()).toHaveFocus();
+    expect(screen.queryByRole("dialog", { name: "Add a filter" })).not.toBeInTheDocument();
+  });
+
+  it("offers Clear all when it is the only row, and does not reopen by itself", async () => {
+    const user = userEvent.setup();
+    const props = {
+      filters: makeFilters(),
+      clearFiltersLabel: "Clear all",
+      onClearFilters: vi.fn(),
+    };
+    const { rerender } = render(<Controlled filterOptions={[]} {...props} />);
+
+    await user.click(combobox());
+    const list = await screen.findByRole("dialog", { name: "Add a filter" });
+    expect(within(list).getByRole("button", { name: "Clear all" })).toBeInTheDocument();
+    rerender(<Controlled filterOptions={[]} {...props} filters={[]} />);
+    rerender(<Controlled filterOptions={[]} {...props} />);
+    expect(screen.queryByRole("dialog", { name: "Add a filter" })).not.toBeInTheDocument();
+
+    await user.click(combobox());
+    await user.click(
+      within(await screen.findByRole("dialog", { name: "Add a filter" })).getByRole("button", {
+        name: "Clear all",
+      }),
+    );
+    expect(props.onClearFilters).toHaveBeenCalledTimes(1);
   });
 });

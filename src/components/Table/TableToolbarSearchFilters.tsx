@@ -199,7 +199,7 @@ export interface TableToolbarSearchFilterOption {
 }
 
 const OPTION_ROW_CLASS =
-  "typography-body-small-14px-regular flex w-full cursor-pointer items-center gap-3 rounded-sm border-none bg-transparent px-3 py-2 text-left text-content-primary outline-none hover:bg-interaction-hover focus-visible:bg-interaction-hover";
+  "typography-body-small-14px-regular flex w-full cursor-pointer items-center gap-3 rounded-sm border-none bg-transparent px-3 py-2 text-left text-content-primary outline-none hover:bg-interaction-hover focus-visible:bg-interaction-hover focus-visible:shadow-focus-ring";
 
 /**
  * Opens a list of filter options under a `TableToolbarSearch` field when the input is focused or
@@ -225,7 +225,8 @@ export function useSearchFilterOptions({
   const listId = React.useId();
   const skipOpen = React.useRef(false);
   const refocusInput = React.useRef(false);
-  const enabled = !!options && options.length > 0;
+  const enabled = !!options && (options.length > 0 || (!!clearLabel && !!onClear));
+  if (!enabled && open) setOpen(false);
   const openList = () => {
     if (skipOpen.current) {
       skipOpen.current = false;
@@ -261,6 +262,8 @@ export function useSearchFilterOptions({
     : {};
 
   const pick = (action: () => void) => {
+    skipOpen.current = true;
+    anchorRef.current?.querySelector("input")?.focus();
     setOpen(false);
     action();
   };
@@ -277,7 +280,7 @@ export function useSearchFilterOptions({
           ref={listRef}
           id={listId}
           aria-label={label}
-          className="flex min-w-64 flex-col p-1"
+          className="flex min-w-64 flex-col p-1 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:slide-in-from-top-1 motion-reduce:data-[state=closed]:animate-none motion-reduce:data-[state=open]:animate-none"
           onOpenAutoFocus={(event) => event.preventDefault()}
           onEscapeKeyDown={() => {
             refocusInput.current = listRef.current?.contains(document.activeElement) ?? false;
