@@ -141,7 +141,7 @@ export interface TableToolbarSearchProps
   /**
    * Applied filters, shown between the search icon and the input at every width. Array order is
    * the priority: the leading filters that fit are shown and the rest collapse into a "+N"
-   * tag. Keep it defined (an empty array when none apply) so the input is not remounted as filters
+   * tag. When not even "+N" fits beside the input, no filters show. Keep it defined (an empty array when none apply) so the input is not remounted as filters
    * come and go.
    */
   filters?: readonly TableToolbarSearchFilter[];
@@ -167,8 +167,9 @@ export interface TableToolbarSearchProps
  * Pass `filters` to show the applied filters before the input, at every width,
  * each with a × button. The filters that do not fit collapse into a "+N" tag, so
  * the toolbar never grows. Pass `onClearFilters` for a "Clear all" action after
- * the input from the `md` breakpoint up; on smaller screens offer it elsewhere. Keep `filters` defined (an empty array when none apply)
- * so the input is not remounted as filters come and go.
+ * the input from the `md` breakpoint up; on smaller screens offer it elsewhere.
+ * Keep `filters` defined (an empty array when none apply) so the input is not
+ * remounted as filters come and go.
  */
 export const TableToolbarSearch = React.forwardRef<HTMLInputElement, TableToolbarSearchProps>(
   (
