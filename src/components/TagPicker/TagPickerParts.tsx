@@ -15,7 +15,7 @@ import { MoreIcon } from "../Icons/MoreIcon";
 import { ReorganiseIcon } from "../Icons/ReorganiseIcon";
 import { Tag } from "../Tag/Tag";
 import type { TagPickerOption } from "./TagField";
-import { TagMenu } from "./TagMenu";
+import { TagMenu, type TagMenuHandle } from "./TagMenu";
 import type { TagPickerLabels } from "./TagPicker";
 import type { TagPickerRowMenu } from "./TagPickerRow";
 
@@ -123,7 +123,7 @@ export function SheetHeader({
 
 type SheetView = { kind: "options" } | { kind: "edit"; option: TagPickerOption };
 
-/** Which sheet sub-view replaces the tags, if any: a tag's Edit tag view, or Tag options. */
+/** Which sheet sub-view replaces the tags, if any: a tag's Edit view, or Tag options. */
 export function sheetView(
   isSheet: boolean,
   options: TagPickerOption[],
@@ -136,17 +136,19 @@ export function sheetView(
   return showOptions ? { kind: "options" } : null;
 }
 
-/** The sheet's Tag options or Edit tag view, with a back button to the tags. */
+/** The sheet's Tag options or a tag's Edit view, with a back button to the tags. */
 export function SheetSubView({
   view,
   labels,
   getMenu,
+  menuRef,
   onBack,
   onReorder,
 }: {
   view: SheetView;
   labels: TagPickerLabels;
   getMenu: (option: TagPickerOption) => TagPickerRowMenu;
+  menuRef: React.Ref<TagMenuHandle>;
   onBack: () => void;
   onReorder: () => void;
 }) {
@@ -172,9 +174,19 @@ export function SheetSubView({
   }
   return (
     <>
-      <SheetHeader title={labels.editTitle} closeLabel={labels.closeLabel} back={back} />
+      <SheetHeader
+        title={labels.getEditLabel(view.option)}
+        closeLabel={labels.closeLabel}
+        back={back}
+      />
       <div className="min-h-0 overflow-y-auto px-4 pb-4">
-        <TagMenu {...getMenu(view.option)} option={view.option} isSheet onClose={onBack} />
+        <TagMenu
+          {...getMenu(view.option)}
+          option={view.option}
+          isSheet
+          menuRef={menuRef}
+          onClose={onBack}
+        />
       </div>
     </>
   );
@@ -263,9 +275,6 @@ export function SearchBar({
         <input
           ref={ref}
           type="text"
-          role="combobox"
-          aria-expanded="true"
-          aria-autocomplete="list"
           autoComplete="off"
           placeholder={picked.length === 0 ? labels.searchPlaceholder : undefined}
           className="typography-body-small-14px-regular h-6 min-w-8 flex-1 bg-transparent text-content-primary outline-hidden placeholder:text-content-tertiary"

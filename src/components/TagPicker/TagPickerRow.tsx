@@ -239,7 +239,7 @@ function rowClass({
 /**
  * One row of the {@link TagPicker} list: an option in the popover's listbox, or a plain list item
  * in reorder mode, where nothing can be picked. In the sheet a row is a list item holding a button
- * that picks the tag and a named ⋯ button that opens Edit tag, since a button cannot sit inside an
+ * that picks the tag and a named ⋯ button that opens its Edit view, since a button cannot sit inside an
  * option.
  */
 export function TagPickerRow({

@@ -1,7 +1,7 @@
 import { screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
-import { input, openPicker, tagList } from "./TagPicker.testUtils";
+import { openPicker, sheetSearch, tagList } from "./TagPicker.testUtils";
 
 const ALL = { onRename: vi.fn(), onColourChange: vi.fn(), onDelete: vi.fn(), onReorder: vi.fn() };
 
@@ -20,14 +20,14 @@ describe("TagPicker on mobile", () => {
   it("picks a tag from its row, clearing and refocusing the search", async () => {
     const onValueChange = vi.fn();
     const user = await openPicker({ ...ALL, variant: "sheet", initial: ["top"], onValueChange });
-    await user.type(input(), "wh");
+    await user.type(sheetSearch(), "wh");
     await user.click(screen.getByRole("button", { name: /^\S*Whale$/ }));
     expect(onValueChange).toHaveBeenCalledWith(["top", "whale"]);
-    expect(input()).toHaveValue("");
-    expect(input()).toHaveFocus();
+    expect(sheetSearch()).toHaveValue("");
+    expect(sheetSearch()).toHaveFocus();
   });
 
-  it("goes back from Edit tag on Escape, then closes on a second Escape", async () => {
+  it("goes back from the Edit view on Escape, discarding the rename, then closes on a second Escape", async () => {
     const onRename = vi.fn();
     const user = await openPicker({ variant: "sheet", onRename });
     await user.click(screen.getByRole("button", { name: "Edit Whale" }));
@@ -41,6 +41,21 @@ describe("TagPicker on mobile", () => {
     expect(screen.getByRole("button", { name: /^Tags/ })).toBeInTheDocument();
   });
 
+  it("leaves the arrow keys and Enter to the search field", async () => {
+    const onValueChange = vi.fn();
+    const user = await openPicker({ ...ALL, variant: "sheet", onValueChange });
+    expect(sheetSearch()).toHaveFocus();
+    expect(sheetSearch()).not.toHaveAttribute("aria-controls");
+    expect(sheetSearch()).not.toHaveAccessibleDescription();
+    await user.keyboard("{ArrowDown}{ArrowRight}{Enter}");
+    const list = screen.getByRole("list", { name: "Select a tag or create one" });
+    const rows = within(list).getAllByRole("listitem");
+    expect(rows).toHaveLength(4);
+    expect(rows.filter((row) => row.hasAttribute("data-active"))).toEqual([]);
+    expect(screen.getByRole("dialog", { name: "Tags" })).toBeInTheDocument();
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+
   it("goes back from Tag options on Escape", async () => {
     const user = await openPicker({ variant: "sheet", onReorder: vi.fn() });
     await user.click(screen.getByRole("button", { name: "Tag options" }));
@@ -50,11 +65,11 @@ describe("TagPicker on mobile", () => {
     expect(screen.getByRole("button", { name: "Tag options" })).toHaveFocus();
   });
 
-  it("turns the sheet into an Edit tag view with back, saving a rename on the way back", async () => {
+  it("turns the sheet into the tag's Edit view with back, saving a rename on the way back", async () => {
     const onRename = vi.fn();
     const user = await openPicker({ variant: "sheet", onRename, onDelete: vi.fn() });
     await user.click(screen.getByRole("button", { name: "Edit Whale" }));
-    const sheet = screen.getByRole("dialog", { name: "Edit tag" });
+    const sheet = screen.getByRole("dialog", { name: "Edit Whale" });
     expect(screen.getAllByRole("dialog")).toHaveLength(1);
     expect(within(sheet).getByRole("button", { name: "Delete" })).toBeInTheDocument();
     const rename = within(sheet).getByRole("textbox", { name: "Tag name" });
@@ -65,10 +80,10 @@ describe("TagPicker on mobile", () => {
     expect(screen.getByRole("dialog", { name: "Tags" })).toBeInTheDocument();
   });
 
-  it("focuses the Edit tag title on open and returns focus to the tag's Edit button on Back", async () => {
+  it("focuses the Edit view's title, naming the tag, and returns focus to its Edit button on Back", async () => {
     const user = await openPicker({ variant: "sheet", onDelete: vi.fn() });
     await user.click(screen.getByRole("button", { name: "Edit Night owl" }));
-    expect(screen.getByRole("heading", { name: "Edit tag" })).toHaveFocus();
+    expect(screen.getByRole("heading", { name: "Edit Night owl" })).toHaveFocus();
     await user.tab({ shift: true });
     expect(screen.getByRole("button", { name: "Back" })).toHaveFocus();
     await user.keyboard("{Enter}");
@@ -84,7 +99,7 @@ describe("TagPicker on mobile", () => {
     expect(within(sheet).getByRole("button", { name: "Reorder tags" })).toBeInTheDocument();
     await user.click(within(sheet).getByRole("button", { name: "Back" }));
     expect(screen.getByRole("dialog", { name: "Tags" })).toBeInTheDocument();
-    expect(input()).toBeInTheDocument();
+    expect(sheetSearch()).toBeInTheDocument();
   });
 
   it("focuses the Tag options title on open and returns focus to its ⋯ on Back", async () => {
@@ -126,10 +141,10 @@ describe("TagPicker sheet accessibility", () => {
     expect(await axe(document.body)).toHaveNoViolations();
   });
 
-  it("has no violations in the Edit tag view", async () => {
+  it("has no violations in the Edit view", async () => {
     const user = await openPicker({ ...ALL, variant: "sheet" });
     await user.click(screen.getByRole("button", { name: "Edit Whale" }));
-    expect(screen.getByRole("dialog", { name: "Edit tag" })).toBeInTheDocument();
+    expect(screen.getByRole("dialog", { name: "Edit Whale" })).toBeInTheDocument();
     expect(await axe(document.body)).toHaveNoViolations();
   });
 });

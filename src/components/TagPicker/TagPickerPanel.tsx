@@ -7,6 +7,7 @@ import type { TagVariant } from "../Tag/Tag";
 import { type ParsedTagName, parseTagName } from "./parseTagName";
 import { placeValue } from "./placeValue";
 import type { TagPickerOption } from "./TagField";
+import type { TagMenuHandle } from "./TagMenu";
 import type { TagPickerLabels, TagPickerVariant } from "./TagPicker";
 import {
   DragGhost,
@@ -63,15 +64,21 @@ interface TagPickerPanelProps {
   label: string;
   inputRef: React.RefObject<HTMLInputElement | null>;
   labels: TagPickerLabels;
-  reordering: boolean;
-  setReordering: (reordering: boolean) => void;
-  /** Set to the sheet sub-view's Back action while one shows, so Escape can go back. */
-  backRef: React.RefObject<(() => void) | null>;
+  navRef: React.Ref<TagPickerPanelHandle>;
+}
+
+/** Lets the picker step the panel back a level on Escape before it closes. */
+export interface TagPickerPanelHandle {
+  /**
+   * Leaves the sheet's sub-view, or else reorder mode. Returns false when there is nowhere to go
+   * back to, so Escape closes the picker. `discard` drops a rename typed in the Edit view.
+   */
+  back: (options?: { discard?: boolean }) => boolean;
 }
 
 const NO_VALUES: readonly string[] = [];
 
-/** Navigation depth of the panel's view: the tags, then Tag options or Edit tag, then reorder mode. */
+/** Navigation depth: the tags, then Tag options or a tag's Edit view, then reorder mode. */
 function viewStep(showingSubView: boolean, reordering: boolean) {
   if (showingSubView) return 1;
   return reordering ? 2 : 0;
@@ -163,9 +170,7 @@ export function TagPickerPanel({
   label,
   inputRef,
   labels,
-  reordering,
-  setReordering,
-  backRef,
+  navRef,
 }: TagPickerPanelProps) {
   const id = React.useId();
   const listId = `${id}-list`;
@@ -175,6 +180,8 @@ export function TagPickerPanel({
   const [selectedTag, setSelectedTag] = React.useState<string | null>(null);
   const [menuFor, setMenuFor] = React.useState<string | null>(null);
   const [showOptions, setShowOptions] = React.useState(false);
+  const [reordering, setReordering] = React.useState(false);
+  const tagMenuRef = React.useRef<TagMenuHandle>(null);
   const panelRef = React.useRef<HTMLDivElement>(null);
   const returnFocusTo = React.useRef<string | null>(null);
   const menuForRef = React.useRef<string | null>(null);
@@ -183,15 +190,17 @@ export function TagPickerPanel({
   const rowId = React.useCallback((index: number) => `${id}-row-${index}`, [id]);
   const isSheet = variant === "sheet";
   const canEdit = [onRename, onColourChange, onDelete].some((callback) => callback !== undefined);
-  const editHintId = canEdit ? `${id}-edit-instructions` : undefined;
+  const editHintId = canEdit && !isSheet ? `${id}-edit-instructions` : undefined;
   const showHandles = handlesVisible(onReorder !== undefined, query, reordering, isSheet);
   const optionOf = (tagValue: string | undefined) =>
     options.find((option) => option.value === tagValue);
   const reorder = usePanelReorder(options, rows, showHandles, onReorder, labels);
 
   React.useEffect(() => {
-    if (active >= 0 && !reordering) scrollIntoView(document.getElementById(rowId(active)));
-  }, [active, rowId, reordering]);
+    if (active >= 0 && !reordering && !isSheet) {
+      scrollIntoView(document.getElementById(rowId(active)));
+    }
+  }, [active, rowId, reordering, isSheet]);
 
   const focusInput = () => inputRef.current?.focus();
 
@@ -277,7 +286,7 @@ export function TagPickerPanel({
       return;
     }
     if (selectedTag !== null) setSelectedTag(null);
-    if (keyActions[event.key]?.(event)) event.preventDefault();
+    if (!isSheet && keyActions[event.key]?.(event)) event.preventDefault();
   };
 
   const tagMenu = (option: TagPickerOption): TagPickerRowMenu => ({
@@ -340,9 +349,20 @@ export function TagPickerPanel({
     setShowOptions(false);
   };
 
-  React.useLayoutEffect(() => {
-    backRef.current = view ? goBack : null;
-  });
+  React.useImperativeHandle(navRef, () => ({
+    back: ({ discard = false } = {}) => {
+      if (view) {
+        if (discard) tagMenuRef.current?.discard();
+        goBack();
+        return true;
+      }
+      if (reordering) {
+        finishReorder();
+        return true;
+      }
+      return false;
+    },
+  }));
 
   React.useLayoutEffect(() => {
     if (view !== null || returnFocusTo.current === null) return;
@@ -357,6 +377,7 @@ export function TagPickerPanel({
           view={view}
           labels={labels}
           getMenu={tagMenu}
+          menuRef={tagMenuRef}
           onBack={goBack}
           onReorder={() => {
             setShowOptions(false);
@@ -389,8 +410,13 @@ export function TagPickerPanel({
           inputProps={{
             ref: inputRef,
             "aria-label": label,
-            "aria-controls": listId,
-            "aria-activedescendant": active >= 0 && !isSheet ? rowId(active) : undefined,
+            ...(!isSheet && {
+              role: "combobox",
+              "aria-expanded": true,
+              "aria-autocomplete": "list",
+              "aria-controls": listId,
+              "aria-activedescendant": active >= 0 ? rowId(active) : undefined,
+            }),
             "aria-describedby": editHintId,
             value: query,
             onChange: (event) => {
@@ -419,7 +445,7 @@ export function TagPickerPanel({
               key={row.kind === "option" ? `option-${row.option.value}` : "create"}
               id={rowId(index)}
               row={row}
-              isActive={index === active}
+              isActive={!isSheet && index === active}
               {...(row.kind === "option" && optionRowProps(row.option))}
               isSheet={isSheet}
               createLabel={labels.createLabel}
