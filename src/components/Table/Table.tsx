@@ -162,7 +162,8 @@ export interface TableToolbarSearchProps
   onClearFilters?: () => void;
   /**
    * Filters to list under the field when its input is focused or tapped, each with its current
-   * value. With `onClearFilters` and an applied filter, a "Clear all" row ends the list.
+   * value. With `onClearFilters` and an applied filter, a "Clear all" row ends the list. Keep it
+   * defined (an empty array when none apply) so the input is not remounted as options come and go.
    */
   filterOptions?: readonly TableToolbarSearchFilterOption[];
   /** Accessible name of the filter list. @default "Filters" */

@@ -199,8 +199,9 @@ const OPTION_ROW_CLASS =
 /**
  * Opens a list of filter options under a `TableToolbarSearch` field when the input is focused or
  * tapped, without taking focus from the input. Typing or Escape closes it, and Arrow Down moves
- * into it. Spread `inputProps` on the input and pass the field to `wrap`. Without `options`,
- * `wrap` returns the field alone.
+ * into it, or reopens it. Escape returns focus to the input. Spread `inputProps` on the input and
+ * pass the field to `wrap`. Keep `options` defined (an empty array when none apply) so the field
+ * is not remounted as options come and go; without it, `wrap` returns the field alone.
  */
 export function useSearchFilterOptions({
   options,
@@ -217,7 +218,16 @@ export function useSearchFilterOptions({
   const anchorRef = React.useRef<HTMLDivElement>(null);
   const listRef = React.useRef<HTMLDivElement>(null);
   const listId = React.useId();
+  const skipOpen = React.useRef(false);
+  const refocusInput = React.useRef(false);
   const enabled = !!options && options.length > 0;
+  const openList = () => {
+    if (skipOpen.current) {
+      skipOpen.current = false;
+      return;
+    }
+    setOpen(true);
+  };
 
   const inputProps: Pick<
     React.InputHTMLAttributes<HTMLInputElement>,
@@ -234,13 +244,13 @@ export function useSearchFilterOptions({
         "aria-haspopup": "dialog",
         "aria-expanded": open,
         "aria-controls": open ? listId : undefined,
-        onFocus: () => setOpen(true),
+        onFocus: openList,
         onClick: () => setOpen(true),
         onKeyDown: (event) => {
-          if (event.key === "ArrowDown" && open) {
-            event.preventDefault();
-            listRef.current?.querySelector<HTMLButtonElement>("button")?.focus();
-          }
+          if (event.key !== "ArrowDown") return;
+          event.preventDefault();
+          if (open) listRef.current?.querySelector<HTMLButtonElement>("button")?.focus();
+          else setOpen(true);
         },
       }
     : {};
@@ -251,8 +261,8 @@ export function useSearchFilterOptions({
   };
 
   const wrap = (field: React.ReactElement) =>
-    enabled ? (
-      <Popover open={open} onOpenChange={setOpen}>
+    options ? (
+      <Popover open={open && enabled} onOpenChange={setOpen}>
         <PopoverAnchor asChild>
           <div ref={anchorRef} className="flex w-full min-w-0">
             {field}
@@ -264,6 +274,17 @@ export function useSearchFilterOptions({
           aria-label={label}
           className="flex min-w-64 flex-col p-1"
           onOpenAutoFocus={(event) => event.preventDefault()}
+          onEscapeKeyDown={() => {
+            refocusInput.current = listRef.current?.contains(document.activeElement) ?? false;
+          }}
+          onCloseAutoFocus={(event) => {
+            event.preventDefault();
+            if (refocusInput.current) {
+              refocusInput.current = false;
+              skipOpen.current = true;
+              anchorRef.current?.querySelector("input")?.focus();
+            }
+          }}
           onInteractOutside={(event) => {
             if (anchorRef.current?.contains(event.target as Node)) event.preventDefault();
           }}

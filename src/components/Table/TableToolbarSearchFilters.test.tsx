@@ -360,3 +360,64 @@ describe("TableToolbarSearch filter options", () => {
     expect(await axe(baseElement)).toHaveNoViolations();
   });
 });
+
+describe("TableToolbarSearch filter options focus", () => {
+  const combobox = () => screen.getByRole<HTMLInputElement>("combobox", { name: "Search" });
+  const options = [{ id: "date", label: "Date", onSelect: vi.fn() }];
+
+  function Controlled({
+    filterOptions,
+  }: {
+    filterOptions: TableToolbarSearchProps["filterOptions"];
+  }) {
+    const [query, setQuery] = React.useState("");
+    return (
+      <TableToolbarSearch
+        value={query}
+        onValueChange={setQuery}
+        placeholder="Search"
+        clearLabel="Clear search"
+        filterOptionsLabel="Add a filter"
+        filterOptions={filterOptions}
+      />
+    );
+  }
+
+  it("returns focus to the input when Escape closes the list from inside it", async () => {
+    const user = userEvent.setup();
+    render(<Controlled filterOptions={options} />);
+
+    await user.click(combobox());
+    await screen.findByRole("dialog", { name: "Add a filter" });
+    await user.keyboard("{ArrowDown}");
+    await user.keyboard("{Escape}");
+
+    expect(screen.queryByRole("dialog", { name: "Add a filter" })).not.toBeInTheDocument();
+    expect(combobox()).toHaveFocus();
+  });
+
+  it("reopens the list with Arrow Down after typing closed it", async () => {
+    const user = userEvent.setup();
+    render(<Controlled filterOptions={options} />);
+
+    await user.click(combobox());
+    await user.type(combobox(), "a");
+    expect(screen.queryByRole("dialog", { name: "Add a filter" })).not.toBeInTheDocument();
+    await user.keyboard("{ArrowDown}");
+
+    expect(await screen.findByRole("dialog", { name: "Add a filter" })).toBeInTheDocument();
+  });
+
+  it("keeps the input and its focus when the options go from none to some", async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(<Controlled filterOptions={[]} />);
+    const input = screen.getByRole<HTMLInputElement>("searchbox", { name: "Search" });
+
+    await user.type(input, "bio");
+    rerender(<Controlled filterOptions={options} />);
+
+    expect(combobox()).toBe(input);
+    expect(combobox()).toHaveFocus();
+    expect(combobox()).toHaveValue("bio");
+  });
+});
