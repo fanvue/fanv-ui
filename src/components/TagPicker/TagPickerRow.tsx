@@ -79,8 +79,10 @@ const HANDLE_POSITION =
   "absolute start-1 top-1/2 flex size-4 -translate-y-1/2 touch-none items-center justify-center text-icons-tertiary";
 
 /**
- * The drag handle. On hover it is pointer only, so it is hidden from assistive technology; in
- * reorder mode it is a named button that ↑ ↓ move.
+ * The drag handle. On hover it is pointer only, so it is hidden from assistive technology, and it
+ * only takes hits where the device can hover, so on touch a tap or swipe at the row's start picks
+ * the tag or scrolls the list instead of starting an invisible drag. In reorder mode it is a named
+ * button that ↑ ↓ move.
  */
 function RowHandle({
   option,
@@ -115,6 +117,7 @@ function RowHandle({
       className={cn(
         HANDLE_POSITION,
         "cursor-grab transition-opacity duration-150 motion-reduce:transition-none",
+        "pointer-events-none [@media(hover:hover)]:pointer-events-auto",
         !isDragging && "opacity-0 group-hover/row:opacity-100",
       )}
       {...handleProps}
