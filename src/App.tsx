@@ -2283,6 +2283,7 @@ function ButtonDemo() {
         <Button variant="outline">Label</Button>
         <Button variant="brand">Label</Button>
         <Button variant="destructive">Label</Button>
+        <Button variant="secondaryDestructive">Label</Button>
         <Button variant="ai">Label</Button>
         <div className="rounded-xs bg-surface-primary-inverted p-3">
           <Button variant="white">Label</Button>
@@ -2344,6 +2345,9 @@ function ButtonDemo() {
             <Button variant="destructive" size={size}>
               Label
             </Button>
+            <Button variant="secondaryDestructive" size={size}>
+              Label
+            </Button>
             <Button variant="ai" size={size}>
               Label
             </Button>
@@ -2385,6 +2389,9 @@ function ButtonDemo() {
           Label
         </Button>
         <Button variant="destructive" disabled>
+          Label
+        </Button>
+        <Button variant="secondaryDestructive" disabled>
           Label
         </Button>
         <div className="rounded-xs bg-surface-primary-inverted p-3">
@@ -5684,7 +5691,7 @@ function DialogDemo() {
           <DialogTrigger asChild>
             <Button variant="secondary">Destructive</Button>
           </DialogTrigger>
-          <DialogContent size="sm">
+          <DialogContent size="sm" mobilePresentation="card">
             <DialogHeader>
               <DialogTitle>Remove member?</DialogTitle>
             </DialogHeader>

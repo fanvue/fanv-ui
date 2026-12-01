@@ -10,6 +10,8 @@ const look = (element: Element) => {
     iconColor: icon ? getComputedStyle(icon).color : null,
     paddingLeft: style.paddingLeft,
     paddingRight: style.paddingRight,
+    marginLeft: style.marginLeft,
+    marginRight: style.marginRight,
     borderRadius: style.borderRadius,
     height: element.getBoundingClientRect().height,
   };
@@ -25,20 +27,33 @@ test.describe("TableToolbarAction", () => {
     await page.evaluate(() => document.fonts.ready);
   });
 
-  test("is 24px tall with 8px side padding and the xs radius", async ({ page }) => {
+  test("is 24px tall with 8px side padding offset by an 8px negative margin", async ({ page }) => {
     const action = await read(page.getByRole("button", { name: "Default" }));
 
     expect(action.height).toBe(24);
     expect(action.paddingLeft).toBe("8px");
     expect(action.paddingRight).toBe("8px");
+    expect(action.marginLeft).toBe("-8px");
+    expect(action.marginRight).toBe("-8px");
     expect(action.borderRadius).toBe("8px");
   });
 
-  test("sits 8px from the next action", async ({ page }) => {
+  test("keeps labels 24px apart, so fills sit 8px apart", async ({ page }) => {
     const first = await page.getByRole("button", { name: "Default" }).boundingBox();
     const second = await page.getByRole("button", { name: "Active" }).boundingBox();
 
     expect((second?.x ?? 0) - ((first?.x ?? 0) + (first?.width ?? 0))).toBe(8);
+  });
+
+  test("does not clip the fill of the last action", async ({ page }) => {
+    const action = page.getByRole("button", { name: "Disabled" });
+    const group = action.locator("xpath=..");
+    const box = await action.boundingBox();
+    const groupBox = await group.boundingBox();
+
+    expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(
+      (groupBox?.x ?? 0) + (groupBox?.width ?? 0),
+    );
   });
 
   test("fills on hover and when active, with a stronger fill while open, and never greens the icon", async ({

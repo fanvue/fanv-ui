@@ -818,6 +818,50 @@ export const MobileSheet: Story = {
   play: openDialog,
 };
 
+export const MobileCard: Story = {
+  name: "Mobile Card (375px)",
+  tags: ["!autodocs"],
+  parameters: {
+    viewport: { defaultViewport: "mobile1" },
+    chromatic: {
+      modes: {
+        "light-mobile": { theme: "light", viewport: 375 },
+      },
+    },
+  },
+  render: () => (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button>Open Dialog</Button>
+      </DialogTrigger>
+      <DialogContent size="sm" mobilePresentation="card">
+        <DialogHeader description="They'll no longer have access. You can invite them again anytime.">
+          <DialogTitle>Remove a member</DialogTitle>
+        </DialogHeader>
+        <DialogBody>
+          <div className="flex items-center gap-4">
+            <Avatar size={48} fallback="LZ" alt="Lizzy" />
+            <div className="flex flex-col">
+              <span className="typography-body-default-16px-semibold text-content-primary">
+                Lizzy
+              </span>
+              <span className="typography-body-small-14px-regular text-content-secondary">
+                8k fans
+              </span>
+            </div>
+          </div>
+        </DialogBody>
+        <DialogFooter>
+          <Button variant="destructive" size="48" className="w-full">
+            Remove
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  ),
+  play: openDialog,
+};
+
 export const MobileSheetTallContent: Story = {
   name: "Mobile Sheet — Tall Content (ENG-12221)",
   tags: ["!autodocs"],
@@ -1097,9 +1141,9 @@ export const MultiStepMobile: Story = {
   play: walkSteps,
 };
 
-/** On mobile, `mobilePresentation="card"` floats 16px from the sides and is anchored 16px above the bottom edge. */
-export const MobileCard: Story = {
-  name: "Mobile Card (375px)",
+/** On mobile, `mobilePresentation="card"` floats 8px from the sides and is anchored 8px above the bottom edge. */
+export const MobileCardConfirmation: Story = {
+  name: "Mobile Card — Confirmation (375px)",
   tags: ["!autodocs"],
   parameters: {
     viewport: { defaultViewport: "mobile1" },

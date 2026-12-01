@@ -120,7 +120,7 @@ export const TableToolbar = React.forwardRef<HTMLDivElement, TableToolbarProps>(
       >
         <div className="flex min-w-24 flex-1 items-center">{search}</div>
         {children != null && (
-          <div className="flex min-w-0 items-center gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div className="-mx-2 flex min-w-0 items-center gap-6 overflow-x-auto px-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {children}
           </div>
         )}
@@ -235,7 +235,8 @@ export interface TableToolbarActionProps extends React.ButtonHTMLAttributes<HTML
 
 /**
  * Labelled control for {@link TableToolbar}: 12px label followed by a 16px
- * icon, with 8px of padding either side. It rests on secondary text, fills with
+ * icon. Its 8px side padding is offset by a negative margin, so the label lines up with
+ * text around it and the fill extends 8px past the label. It rests on secondary text, fills with
  * `Interaction/Hover` on hover and while `active`, and with `Neutral Alphas/100`
  * while the menu or popover it triggers is open (`data-state="open"`). Below
  * the `md` breakpoint only the icon shows, and the label stays as the
@@ -249,7 +250,7 @@ export const TableToolbarAction = React.forwardRef<HTMLButtonElement, TableToolb
         ref={ref}
         type={type}
         className={cn(
-          "typography-description-12px-regular inline-flex h-6 shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-xs border-none bg-transparent px-2 py-0 text-content-secondary outline-none",
+          "typography-description-12px-regular -mx-2 inline-flex h-6 shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-xs border-none bg-transparent px-2 py-0 text-content-secondary outline-none",
           "focus-visible:shadow-focus-ring enabled:hover:bg-interaction-hover enabled:hover:text-content-primary disabled:cursor-default disabled:opacity-40",
           "data-[active]:bg-interaction-hover data-[state=open]:bg-neutral-alphas-100 data-[active]:text-content-primary data-[state=open]:text-content-primary data-[state=open]:enabled:hover:bg-neutral-alphas-100",
           className,
