@@ -6,10 +6,11 @@ export interface ParsedTagName {
   label: string;
 }
 
-const EMOJI = String.raw`(?:(?!\p{Regional_Indicator})\p{Emoji_Presentation}|\p{Extended_Pictographic}\u{FE0F})\p{Emoji_Modifier}?`;
+const EMOJI = String.raw`(?:(?!\p{Regional_Indicator})\p{Emoji_Presentation}|\p{Extended_Pictographic}\u{FE0F}|\p{Extended_Pictographic}(?=\p{Emoji_Modifier}))\p{Emoji_Modifier}?`;
+const KEYCAP = String.raw`[0-9#*]\u{FE0F}?\u{20E3}`;
 const TAG_SEQUENCE = String.raw`[\u{E0020}-\u{E007E}]+\u{E007F}`;
 const LEADING_EMOJI = new RegExp(
-  String.raw`^(\p{Regional_Indicator}{2}|${EMOJI}(?:\u{200D}${EMOJI})*(?:${TAG_SEQUENCE})?)\s*`,
+  String.raw`^(\p{Regional_Indicator}{2}|${KEYCAP}|${EMOJI}(?:\u{200D}${EMOJI})*(?:${TAG_SEQUENCE})?)\s*`,
   "u",
 );
 const LEADING_INVISIBLES = /^[\s\u{200B}-\u{200D}\u{FEFF}]+/u;
