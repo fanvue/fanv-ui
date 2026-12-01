@@ -159,7 +159,7 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
     const isMulti = numberOfMonths > 1;
     const isCompact = size === "32";
     const navButtonClassName = cn(
-      "pointer-events-auto inline-flex cursor-pointer items-center justify-center rounded-full bg-buttons-secondary-default text-content-primary transition-colors hover:bg-buttons-secondary-hover focus-visible:shadow-focus-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:bg-buttons-disabled-default disabled:text-content-disabled [&>svg]:size-4",
+      "pointer-events-auto inline-flex cursor-pointer items-center justify-center rounded-full bg-buttons-secondary-default text-content-primary transition-colors hover:bg-buttons-secondary-hover focus-visible:shadow-focus-ring focus-visible:outline-none disabled:cursor-not-allowed disabled:bg-buttons-disabled-default theme-v2:disabled:bg-buttons-secondary-default disabled:text-content-disabled [&>svg]:size-4",
       isCompact ? "size-6" : "size-8",
     );
 

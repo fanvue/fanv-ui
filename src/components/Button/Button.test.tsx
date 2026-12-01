@@ -375,4 +375,26 @@ describe("Button", () => {
       expect(negativeClass).toBe(defaultClass);
     });
   });
+
+  describe("v2 palette", () => {
+    it("keeps a disabled secondary button on its resting fill, and leaves primary on the disabled fill", () => {
+      render(
+        <>
+          <Button variant="secondary" disabled>
+            Secondary
+          </Button>
+          <Button variant="primary" disabled>
+            Primary
+          </Button>
+        </>,
+      );
+      expect(screen.getByRole("button", { name: "Secondary" })).toHaveClass(
+        "bg-buttons-disabled-default",
+        "theme-v2:bg-buttons-secondary-default",
+      );
+      const primary = screen.getByRole("button", { name: "Primary" });
+      expect(primary).toHaveClass("bg-buttons-disabled-default");
+      expect(primary).not.toHaveClass("theme-v2:bg-buttons-secondary-default");
+    });
+  });
 });
