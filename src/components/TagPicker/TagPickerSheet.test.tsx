@@ -17,6 +17,39 @@ describe("TagPicker on mobile", () => {
     expect(screen.queryByRole("button", { name: "Edit Whale" })).not.toBeInTheDocument();
   });
 
+  it("picks a tag from its row, clearing and refocusing the search", async () => {
+    const onValueChange = vi.fn();
+    const user = await openPicker({ ...ALL, variant: "sheet", initial: ["top"], onValueChange });
+    await user.type(input(), "wh");
+    await user.click(screen.getByRole("button", { name: /^\S*Whale$/ }));
+    expect(onValueChange).toHaveBeenCalledWith(["top", "whale"]);
+    expect(input()).toHaveValue("");
+    expect(input()).toHaveFocus();
+  });
+
+  it("goes back from Edit tag on Escape, then closes on a second Escape", async () => {
+    const onRename = vi.fn();
+    const user = await openPicker({ variant: "sheet", onRename });
+    await user.click(screen.getByRole("button", { name: "Edit Whale" }));
+    await user.type(screen.getByRole("textbox", { name: "Tag name" }), " pod");
+    await user.keyboard("{Escape}");
+    expect(screen.getByRole("dialog", { name: "Tags" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Edit Whale" })).toHaveFocus();
+    expect(onRename).not.toHaveBeenCalled();
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^Tags/ })).toBeInTheDocument();
+  });
+
+  it("goes back from Tag options on Escape", async () => {
+    const user = await openPicker({ variant: "sheet", onReorder: vi.fn() });
+    await user.click(screen.getByRole("button", { name: "Tag options" }));
+    expect(screen.getByRole("dialog", { name: "Tag options" })).toBeInTheDocument();
+    await user.keyboard("{Escape}");
+    expect(screen.getByRole("dialog", { name: "Tags" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Tag options" })).toHaveFocus();
+  });
+
   it("turns the sheet into an Edit tag view with back, saving a rename on the way back", async () => {
     const onRename = vi.fn();
     const user = await openPicker({ variant: "sheet", onRename, onDelete: vi.fn() });

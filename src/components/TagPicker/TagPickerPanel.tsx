@@ -65,6 +65,8 @@ interface TagPickerPanelProps {
   labels: TagPickerLabels;
   reordering: boolean;
   setReordering: (reordering: boolean) => void;
+  /** Set to the sheet sub-view's Back action while one shows, so Escape can go back. */
+  backRef: React.RefObject<(() => void) | null>;
 }
 
 const NO_VALUES: readonly string[] = [];
@@ -163,6 +165,7 @@ export function TagPickerPanel({
   labels,
   reordering,
   setReordering,
+  backRef,
 }: TagPickerPanelProps) {
   const id = React.useId();
   const listId = `${id}-list`;
@@ -329,6 +332,16 @@ export function TagPickerPanel({
   const view = sheetView(isSheet, options, menuFor, showOptions);
   const step = viewStep(view !== null, reordering);
 
+  const goBack = () => {
+    returnFocusTo.current = openerSelector(menuFor);
+    openMenu(null);
+    setShowOptions(false);
+  };
+
+  React.useLayoutEffect(() => {
+    backRef.current = view ? goBack : null;
+  });
+
   React.useLayoutEffect(() => {
     if (view !== null || returnFocusTo.current === null) return;
     panelRef.current?.querySelector<HTMLElement>(returnFocusTo.current)?.focus();
@@ -342,11 +355,7 @@ export function TagPickerPanel({
           view={view}
           labels={labels}
           getMenu={tagMenu}
-          onBack={() => {
-            returnFocusTo.current = openerSelector(menuFor);
-            openMenu(null);
-            setShowOptions(false);
-          }}
+          onBack={goBack}
           onReorder={() => {
             setShowOptions(false);
             startReorder();

@@ -169,6 +169,7 @@ const DEFAULT_LABELS: TagPickerLabels = {
  *   a line marks where the tag will land; the list only changes on release. The ⋯ action at the
  *   top right offers "Reorder tags": reorder mode lists every tag, picked or not, with its handle,
  *   and ↑ ↓ on a focused handle move it. Escape leaves reorder mode before it closes the picker.
+ * - In the sheet, Escape in the Edit tag or Tag options view goes back before it closes the sheet.
  *
  * The caller owns the data: `options`, `value` and the callbacks. Pass translated text through
  * `labels`. The ref goes to the field.
@@ -214,6 +215,7 @@ export const TagPicker = React.forwardRef<HTMLButtonElement, TagPickerProps>(fun
     onOpenChange?.(next);
   };
   const inputRef = React.useRef<HTMLInputElement>(null);
+  const backRef = React.useRef<(() => void) | null>(null);
   const picked = value
     .map((v) => options.find((option) => option.value === v))
     .filter((option): option is TagPickerOption => option !== undefined);
@@ -247,13 +249,19 @@ export const TagPicker = React.forwardRef<HTMLButtonElement, TagPickerProps>(fun
       labels={labels}
       reordering={reordering}
       setReordering={setReordering}
+      backRef={backRef}
     />
   );
   const focusInputOnOpen = (event: Event) => {
     event.preventDefault();
     inputRef.current?.focus();
   };
-  const leaveReorderOnEscape = (event: KeyboardEvent) => {
+  const stepBackOnEscape = (event: KeyboardEvent) => {
+    if (backRef.current) {
+      event.preventDefault();
+      backRef.current();
+      return;
+    }
     if (!reordering) return;
     event.preventDefault();
     setReordering(false);
@@ -269,7 +277,7 @@ export const TagPicker = React.forwardRef<HTMLButtonElement, TagPickerProps>(fun
           variant="menu"
           aria-describedby={undefined}
           onOpenAutoFocus={focusInputOnOpen}
-          onEscapeKeyDown={leaveReorderOnEscape}
+          onEscapeKeyDown={stepBackOnEscape}
           className="flex max-h-[80dvh] flex-col"
         >
           {panel}
@@ -284,7 +292,7 @@ export const TagPicker = React.forwardRef<HTMLButtonElement, TagPickerProps>(fun
       <PopoverContent
         aria-label={label}
         onOpenAutoFocus={focusInputOnOpen}
-        onEscapeKeyDown={leaveReorderOnEscape}
+        onEscapeKeyDown={stepBackOnEscape}
         className="flex w-80 flex-col p-0"
       >
         {panel}
