@@ -135,6 +135,8 @@ import {
   FacebookIcon,
   FanFollowerCount,
   FilterMenu,
+  FilterSheet,
+  FilterSheetCheckList,
   FlagIcon,
   FlameIcon,
   FolderIcon,
@@ -3732,6 +3734,34 @@ function FilterMenuDemo() {
   );
 }
 
+function FilterSheetDemo() {
+  const [open, setOpen] = useState(false);
+  const [platforms, setPlatforms] = useState<string[]>([]);
+  return (
+    <div id="filtersheet" className="flex scroll-mt-20 flex-col gap-4">
+      <h2 className="typography-header-heading-sm mb-4">Filter sheet</h2>
+      <Button variant="secondary" onClick={() => setOpen(true)}>
+        Platform
+      </Button>
+      <FilterSheet
+        open={open}
+        onOpenChange={setOpen}
+        title="Platform"
+        resetLabel="Reset"
+        onReset={() => setPlatforms([])}
+        resetDisabled={platforms.length === 0}
+      >
+        <FilterSheetCheckList
+          aria-label="Platform"
+          options={FILTER_MENU_PLATFORMS}
+          value={platforms}
+          onValueChange={setPlatforms}
+        />
+      </FilterSheet>
+    </div>
+  );
+}
+
 function FanFollowerCountDemo() {
   return (
     <div id="fan-follower-count" className="flex scroll-mt-20 flex-col gap-4">
@@ -6665,6 +6695,8 @@ function App() {
             <DropdownMenuDemo />
 
             <FilterMenuDemo />
+
+            <FilterSheetDemo />
 
             {/* Drawer */}
             <DrawerDemo />

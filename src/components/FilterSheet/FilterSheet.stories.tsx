@@ -1,0 +1,62 @@
+import type { Meta, StoryObj } from "@storybook/react";
+import * as React from "react";
+import { Button } from "../Button/Button";
+import { FilterSheet, FilterSheetCheckList } from "./FilterSheet";
+
+const meta = {
+  title: "Components/FilterSheet",
+  component: FilterSheet,
+  parameters: {
+    layout: "centered",
+    design: {
+      type: "figma",
+      url: "https://www.figma.com/design/S8zFdcOjt4qN4PrwntuCdt/Fanvue-Library",
+    },
+  },
+  tags: ["autodocs"],
+} satisfies Meta<typeof FilterSheet>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+const PLATFORMS = [
+  { value: "instagram", label: "Instagram" },
+  { value: "tiktok", label: "TikTok" },
+  { value: "x", label: "X" },
+  { value: "youtube", label: "YouTube" },
+];
+
+export const Default: Story = {
+  args: {
+    open: true,
+    onOpenChange: () => {},
+    title: "Platform",
+    resetLabel: "Reset",
+    onReset: () => {},
+    children: null,
+  },
+  render: function DefaultStory() {
+    const [open, setOpen] = React.useState(true);
+    const [picked, setPicked] = React.useState<string[]>(["instagram", "youtube"]);
+    return (
+      <>
+        <Button onClick={() => setOpen(true)}>Platform</Button>
+        <FilterSheet
+          open={open}
+          onOpenChange={setOpen}
+          title="Platform"
+          resetLabel="Reset"
+          onReset={() => setPicked([])}
+          resetDisabled={picked.length === 0}
+        >
+          <FilterSheetCheckList
+            aria-label="Platform"
+            options={PLATFORMS}
+            value={picked}
+            onValueChange={setPicked}
+          />
+        </FilterSheet>
+      </>
+    );
+  },
+};
