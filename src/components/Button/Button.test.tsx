@@ -205,6 +205,18 @@ describe("Button", () => {
       expect(button).not.toHaveClass("pl-2");
     });
 
+    it("keeps the full side padding on an AI button with a custom leading icon", () => {
+      render(
+        <Button variant="ai" size="40" leftIcon={<svg data-testid="custom-icon" />}>
+          Generate
+        </Button>,
+      );
+      const button = screen.getByRole("button", { name: "Generate" });
+      expect(screen.getByTestId("custom-icon")).toBeInTheDocument();
+      expect(button).toHaveClass("px-4");
+      expect(button).not.toHaveClass("pl-3");
+    });
+
     it("uses the AI stroke tokens for the AI border", () => {
       render(<Button variant="ai">Generate</Button>);
       const button = screen.getByRole("button", { name: "Generate" });
@@ -212,9 +224,11 @@ describe("Button", () => {
       expect(button.className).toContain(
         "linear-gradient(90deg,var(--color-buttons-ai-stroke-end)_0%,var(--color-buttons-ai-stroke-start)_50%,var(--color-buttons-ai-stroke-end)_100%)",
       );
+      expect(button.className).toContain(
+        "hover:[background-image:linear-gradient(var(--color-buttons-ai-hover),var(--color-buttons-ai-hover)),linear-gradient(90deg,var(--color-buttons-ai-stroke-end)_0%,var(--color-buttons-ai-stroke-start)_50%,var(--color-buttons-ai-stroke-end)_100%)]",
+      );
+      expect(button.className).not.toContain("50deg");
       expect(button).not.toHaveClass("shadow-ai-button-glow");
-      expect(button.className).toContain("var(--color-buttons-ai-stroke-start)");
-      expect(button.className).toContain("var(--color-buttons-ai-stroke-end)");
     });
 
     it("renders discount with strikethrough and price next to button when provided", () => {

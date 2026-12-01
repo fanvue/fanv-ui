@@ -36,7 +36,10 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
    * @default false
    */
   negative?: boolean;
-  /** Icon element displayed before the label. */
+  /**
+   * Icon element displayed before the label. The `ai` variant shows the AI icon by
+   * default and keeps its full side padding with any leading icon, per V2 Button AI.
+   */
   leftIcon?: React.ReactNode;
   /** Icon element displayed after the label. */
   rightIcon?: React.ReactNode;
