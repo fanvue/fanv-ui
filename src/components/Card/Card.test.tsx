@@ -55,6 +55,14 @@ describe("Card", () => {
       expect(el).not.toHaveClass("shadow-sm");
     });
 
+    it("gives the primary hierarchy the graded edge and a soft shadow in the v2 light palette only", () => {
+      render(<Card data-testid="card">Content</Card>);
+      const el = screen.getByTestId("card");
+      expect(el).toHaveClass("card-edge-v2");
+      expect(el).toHaveClass("theme-v2:shadow-sm");
+      expect(el).toHaveClass("theme-v2:dark:shadow-none");
+    });
+
     it("renders the secondary hierarchy", () => {
       render(
         <Card data-testid="card" hierarchy="secondary">
