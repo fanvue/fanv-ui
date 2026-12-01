@@ -107,10 +107,7 @@ export const Sheet: Story = {
   ),
 };
 
-/**
- * Editing. Hover a row for its ⋯ menu: rename it (a leading emoji becomes the tag's emoji),
- * change its colour or delete it. → on the highlighted row opens the menu from the keyboard.
- */
+/** Editing tags from each row's ⋯ menu. */
 export const Edit: Story = {
   render: (args) => <StatefulPicker {...args} initial={["whale"]} defaultOpen />,
 };
