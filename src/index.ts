@@ -217,6 +217,7 @@ export type {
   DialogFooterProps,
   DialogHeaderProps,
   DialogOverlayProps,
+  DialogOverlayVariant,
   DialogProps,
   DialogTitleProps,
   DialogTriggerProps,

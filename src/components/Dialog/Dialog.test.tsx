@@ -529,6 +529,16 @@ describe("Dialog", () => {
     });
   });
 
+  describe("DialogOverlay variant", () => {
+    it("dims and blurs the page when heavy", () => {
+      renderDialog({ overlayProps: { variant: "heavy" } });
+
+      const overlay = document.querySelector('[data-variant="heavy"]');
+      expect(overlay).toHaveClass("bg-background-overlay-heavy", "backdrop-blur-[20px]");
+      expect(screen.getByRole("dialog")).toBeInTheDocument();
+    });
+  });
+
   describe("accessibility", () => {
     it("has no accessibility violations", async () => {
       const { container } = renderDialog();
