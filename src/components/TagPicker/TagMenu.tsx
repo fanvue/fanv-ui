@@ -123,7 +123,6 @@ export function TagMenu({
               onClose();
             } else if (event.key === "Escape") {
               committed.current = true;
-              setName(fullName(option));
             }
           }}
           className={cn(

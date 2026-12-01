@@ -150,6 +150,7 @@ export function TagPickerPanel({
   const [activeIndex, setActiveIndex] = React.useState(0);
   const [selectedTag, setSelectedTag] = React.useState<string | null>(null);
   const [menuFor, setMenuFor] = React.useState<string | null>(null);
+  const menuForRef = React.useRef<string | null>(null);
   const rows = useRows(options, value, query, onCreate !== undefined, reordering);
   const active = rows.length > 0 ? Math.min(activeIndex, rows.length - 1) : -1;
   const rowId = React.useCallback((index: number) => `${id}-row-${index}`, [id]);
@@ -166,6 +167,15 @@ export function TagPickerPanel({
   }, [active, rowId, reordering]);
 
   const focusInput = () => inputRef.current?.focus();
+
+  const openMenu = (tagValue: string | null) => {
+    menuForRef.current = tagValue;
+    setMenuFor(tagValue);
+  };
+
+  const onMenuClosed = () => {
+    if (menuForRef.current === null) focusInput();
+  };
 
   const remove = (tagValue: string) => {
     onValueChange(value.filter((v) => v !== tagValue));
@@ -193,6 +203,26 @@ export function TagPickerPanel({
     if (rows.length > 0) setActiveIndex((active + step + rows.length) % rows.length);
   };
 
+  const openMenuFromKey = (event: React.KeyboardEvent<HTMLInputElement>) => {
+    const row = rows[active];
+    const input = event.currentTarget;
+    const forwardKey =
+      input.closest("[dir]")?.getAttribute("dir") === "rtl" ? "ArrowLeft" : "ArrowRight";
+    if (
+      !canEdit ||
+      row?.kind !== "option" ||
+      event.key !== forwardKey ||
+      event.shiftKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.altKey ||
+      input.selectionStart !== query.length
+    )
+      return false;
+    openMenu(row.option.value);
+    return true;
+  };
+
   const keyActions: Record<string, (event: React.KeyboardEvent<HTMLInputElement>) => boolean> = {
     ArrowDown: () => {
       moveActive(1);
@@ -207,13 +237,8 @@ export function TagPickerPanel({
       if (row) choose(row);
       return true;
     },
-    ArrowRight: (event) => {
-      const row = rows[active];
-      if (!canEdit || row?.kind !== "option" || event.currentTarget.selectionStart !== query.length)
-        return false;
-      setMenuFor(row.option.value);
-      return true;
-    },
+    ArrowRight: openMenuFromKey,
+    ArrowLeft: openMenuFromKey,
   };
 
   const onKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
@@ -251,7 +276,7 @@ export function TagPickerPanel({
     },
     menu: canEdit ? tagMenu(option) : undefined,
     menuOpen: menuFor === option.value,
-    onMenuOpenChange: (open: boolean) => setMenuFor(open ? option.value : null),
+    onMenuOpenChange: (open: boolean) => openMenu(open ? option.value : null),
   });
 
   const finishReorder = () => {
@@ -336,7 +361,7 @@ export function TagPickerPanel({
               onChoose={() => choose(row)}
               showHandle={showHandles}
               reordering={reordering}
-              onMenuClosed={focusInput}
+              onMenuClosed={onMenuClosed}
             />
           ))}
           <ReorderDropIndicator top={reorder.indicatorTop} />
