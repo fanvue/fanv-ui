@@ -586,6 +586,57 @@ describe("Dialog", () => {
 
   // Defends against the Android Chrome synthetic-click that can land on a
   // click-based Radix trigger at the end of a scroll-drag.
+  describe("DialogHeader actions", () => {
+    it("renders the actions before the close button", () => {
+      renderDialog(undefined, { actions: <Button>Schedule with Agent</Button> });
+
+      const action = screen.getByRole("button", { name: "Schedule with Agent" });
+      const close = screen.getByRole("button", { name: "Close" });
+      expect(action.compareDocumentPosition(close) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    });
+
+    it("puts the actions before the close button, above the graphic, in a graphic header", () => {
+      renderDialog(undefined, {
+        actions: <Button>Schedule with Agent</Button>,
+        graphic: <svg role="img" aria-label="Shield" />,
+      });
+
+      const action = screen.getByRole("button", { name: "Schedule with Agent" });
+      const close = screen.getByRole("button", { name: "Close" });
+      const graphic = screen.getByRole("img", { name: "Shield" });
+      expect(action.closest("[data-layout='graphic']")).toBe(
+        graphic.closest("[data-layout='graphic']"),
+      );
+      expect(action.compareDocumentPosition(close) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(
+        close.compareDocumentPosition(graphic) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+    });
+
+    it("keeps the actions on the title row, above a description", () => {
+      renderDialog(undefined, {
+        actions: <Button>Schedule with Agent</Button>,
+        description: "Posts go out when you schedule them",
+      });
+
+      const action = screen.getByRole("button", { name: "Schedule with Agent" });
+      const close = screen.getByRole("button", { name: "Close" });
+      const description = screen.getByText("Posts go out when you schedule them");
+      expect(action.compareDocumentPosition(close) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(
+        close.compareDocumentPosition(description) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+    });
+
+    it("renders nothing for a falsy actions value, not a stray 0", () => {
+      renderDialog(undefined, { actions: 0 });
+
+      const close = screen.getByRole("button", { name: "Close" });
+      expect(close.parentElement).not.toHaveTextContent("0");
+      expect(screen.getByText("Test Dialog")).toBeInTheDocument();
+    });
+  });
+
   describe("touch tap gate", () => {
     it("does not open on a drag-end synthetic click", () => {
       render(

@@ -288,6 +288,11 @@ export interface DialogHeaderProps extends React.HTMLAttributes<HTMLDivElement> 
   /** Accessible label for the close button. @default "Close" */
   closeLabel?: string;
   /**
+   * Controls placed before the close button, 16px from it — for a secondary action
+   * that belongs to the whole dialog, such as handing the flow to an AI agent.
+   */
+  actions?: React.ReactNode;
+  /**
    * Description rendered full width below the title, under the back and close buttons.
    * Use it instead of a `DialogDescription` child, not with one: a dialog takes one
    * description. It wraps inside the header element, so `className`, `ref` and other
@@ -341,6 +346,7 @@ export const DialogHeader = React.forwardRef<HTMLDivElement, DialogHeaderProps>(
       onBack,
       backLabel = "Go back",
       closeLabel = "Close",
+      actions,
       description,
       graphic,
       ...props
@@ -381,6 +387,10 @@ export const DialogHeader = React.forwardRef<HTMLDivElement, DialogHeaderProps>(
       </DialogPrimitive.Close>
     );
 
+    const actionsSlot = actions ? (
+      <div className="flex shrink-0 items-center gap-2">{actions}</div>
+    ) : null;
+
     if (graphic) {
       return (
         <div
@@ -390,10 +400,17 @@ export const DialogHeader = React.forwardRef<HTMLDivElement, DialogHeaderProps>(
           {...props}
         >
           <div className="flex w-full flex-col items-center">
-            {(backButton || closeButton) && (
+            {(backButton || actionsSlot || closeButton) && (
               <div className="flex w-full items-start justify-between">
                 {backButton || <span />}
-                {closeButton}
+                {actionsSlot ? (
+                  <div className="flex items-start gap-4">
+                    {actionsSlot}
+                    {closeButton}
+                  </div>
+                ) : (
+                  closeButton
+                )}
               </div>
             )}
             <div data-slot="dialog-graphic" className="flex size-20 items-center justify-center">
@@ -426,6 +443,7 @@ export const DialogHeader = React.forwardRef<HTMLDivElement, DialogHeaderProps>(
         <div className={cn("flex min-w-0 flex-1 flex-col gap-1.5", description && "py-1")}>
           {children}
         </div>
+        {actionsSlot}
         {closeButton}
         {description && <DialogDescription className="basis-full">{description}</DialogDescription>}
       </div>
