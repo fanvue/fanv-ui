@@ -88,16 +88,25 @@ describe("Autocomplete", () => {
     });
 
     it.each([
-      ["48", "typography-body-default-16px-regular"],
-      ["40", "typography-body-small-14px-regular"],
-      ["32", "typography-body-small-14px-regular"],
-    ] as const)("sets the options of a %spx field in %s", async (size, typography) => {
+      ["48", "16px", "typography-body-default-16px-regular"],
+      ["40", "14px", "typography-body-small-14px-regular"],
+      ["32", "14px", "typography-body-small-14px-regular"],
+    ] as const)("sets the options of a %spx field in %s text", async (size, _px, typography) => {
       const user = userEvent.setup();
       renderAutocomplete({ size });
       await user.type(screen.getByRole("combobox"), "a");
 
       const option = within(screen.getByRole("listbox")).getByRole("option", { name: "Apple" });
       expect(option).toHaveClass(typography);
+    });
+
+    it("sets the create row of a 40px field in 14px text", async () => {
+      const user = userEvent.setup();
+      renderAutocomplete({ size: "40", creatable: true });
+      await user.type(screen.getByRole("combobox"), "Kiwi");
+
+      const createRow = within(screen.getByRole("listbox")).getByRole("option", { name: /Kiwi/ });
+      expect(createRow).toHaveClass("typography-body-small-14px-regular");
     });
   });
 
