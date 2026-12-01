@@ -272,7 +272,9 @@ export function TagPickerPanel({
       const step = ARROW_STEPS[event.key];
       if (step === undefined) return;
       event.preventDefault();
+      const handle = event.currentTarget;
       reorder.actions.moveItem(option.value, step);
+      requestAnimationFrame(() => scrollIntoView(handle));
     },
     menu: canEdit ? tagMenu(option) : undefined,
     menuOpen: menuFor === option.value,

@@ -104,6 +104,22 @@ describe("TagPicker reordering", () => {
     expect(onReorder).toHaveBeenLastCalledWith(["top", "owl", "whale", "tipper"]);
   });
 
+  it("scrolls a tag moved with the arrow keys into view", async () => {
+    const scroll = vi.fn();
+    HTMLElement.prototype.scrollIntoView = scroll;
+    try {
+      const { user } = await startReorder();
+      const handle = screen.getByRole("button", { name: "Move Whale" });
+      handle.focus();
+      scroll.mockClear();
+      await user.keyboard("{ArrowDown}");
+      await vi.waitFor(() => expect(scroll).toHaveBeenCalledWith({ block: "nearest" }));
+      expect(scroll.mock.contexts).toContain(handle);
+    } finally {
+      delete (HTMLElement.prototype as Partial<HTMLElement>).scrollIntoView;
+    }
+  });
+
   it("does not move past the ends", async () => {
     const { user, onReorder } = await startReorder();
     screen.getByRole("button", { name: "Move Whale" }).focus();
