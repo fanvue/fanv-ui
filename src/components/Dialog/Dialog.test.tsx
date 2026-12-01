@@ -15,6 +15,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "./Dialog";
+import { CHROME } from "./dialogChrome";
 
 function renderDialog(
   contentProps?: Partial<React.ComponentPropsWithoutRef<typeof DialogContent>>,
@@ -541,6 +542,11 @@ describe("Dialog", () => {
       expect(await axe(document.body)).toHaveNoViolations();
     });
 
+    it("has no accessibility violations with an aside", async () => {
+      renderDialog({ aside: <p>Items in this flow</p>, asideLabel: "Items in this flow" });
+      expect(await axe(document.body)).toHaveNoViolations();
+    });
+
     it("has accessible dialog role", () => {
       renderDialog();
       const dialog = screen.getByRole("dialog");
@@ -783,7 +789,7 @@ describe("Dialog", () => {
       renderDialog({ aside: <p>Step list</p> });
 
       const aside = screen.getByRole("dialog").querySelector('[data-slot="dialog-aside"]');
-      expect(aside).toHaveClass("absolute", "top-0", "left-[calc(100%+2.5rem)]", "w-[370px]");
+      expect(aside).toHaveClass("absolute", "top-0", "left-full", "ml-10", "w-[370px]");
       expect(aside).toHaveClass("bg-surface-primary", "border-border-primary");
       expect(screen.getByRole("dialog")).toHaveClass("sm:w-max");
     });
@@ -806,6 +812,18 @@ describe("Dialog", () => {
       expect(card).toHaveClass("sm:fv-ai-modal-stroke", "sm:overflow-hidden");
       expect(card.className).not.toMatch(/overflow-visible/);
       expect(card.contains(document.querySelector("[data-morph-panel]"))).toBe(true);
+    });
+
+    it("puts the accent chrome on the card from sm up and on the frame below sm", () => {
+      renderDialog({ aside: <p>Items in this flow</p>, accent: "ai" });
+
+      const frame = screen.getByRole("dialog");
+      const card = document.querySelector("[data-slot='dialog-card']") as HTMLElement;
+      expect(card).toHaveClass("sm:fv-ai-modal-stroke");
+      expect(card).not.toHaveClass("max-sm:fv-ai-modal-stroke");
+      expect(frame).toHaveClass("max-sm:fv-ai-modal-stroke");
+      expect(frame).not.toHaveClass("sm:fv-ai-modal-stroke");
+      expect(frame).not.toHaveClass("fv-ai-modal-stroke");
     });
 
     it("ignores the aside when the size is full", () => {
@@ -866,6 +884,16 @@ describe("Dialog", () => {
       renderDialog();
       expect(screen.getByRole("dialog")).toBeInTheDocument();
       expect(document.querySelector("[data-morph-panel]")).toBeNull();
+    });
+  });
+
+  describe("card chrome", () => {
+    it.each(
+      Object.entries(CHROME),
+    )("spells the %s chrome the same at every breakpoint", (_accent, chrome) => {
+      const tokens = chrome.all.split(" ");
+      expect(chrome.sm).toBe(tokens.map((token) => `sm:${token}`).join(" "));
+      expect(chrome.maxSm).toBe(tokens.map((token) => `max-sm:${token}`).join(" "));
     });
   });
 });

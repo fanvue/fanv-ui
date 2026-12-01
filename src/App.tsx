@@ -5626,6 +5626,7 @@ function DialogDemo() {
   const [graphicOpen, setGraphicOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [scrollOpen, setScrollOpen] = useState(false);
+  const [asideOpen, setAsideOpen] = useState(false);
 
   return (
     <div id="dialog" className="flex scroll-mt-20 flex-col gap-4">
@@ -5650,6 +5651,33 @@ function DialogDemo() {
               <DialogClose asChild>
                 <Button variant="secondary">CTA</Button>
               </DialogClose>
+              <Button>CTA</Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        <Dialog open={asideOpen} onOpenChange={setAsideOpen}>
+          <DialogTrigger asChild>
+            <Button variant="secondary">With aside</Button>
+          </DialogTrigger>
+          <DialogContent
+            accent="ai"
+            asideLabel="Items in this flow"
+            aside={
+              <p className="typography-body-small-14px-regular text-content-tertiary">
+                Items in this flow. The aside shows from 1360px wide.
+              </p>
+            }
+          >
+            <DialogHeader>
+              <DialogTitle>Title goes here</DialogTitle>
+            </DialogHeader>
+            <DialogBody>
+              <DialogDescription>
+                The card stays centred and the aside hangs off it.
+              </DialogDescription>
+            </DialogBody>
+            <DialogFooter>
               <Button>CTA</Button>
             </DialogFooter>
           </DialogContent>

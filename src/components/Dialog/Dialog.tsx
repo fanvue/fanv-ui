@@ -7,6 +7,8 @@ import { IconButton } from "../IconButton/IconButton";
 import { ArrowLeftIcon } from "../Icons/ArrowLeftIcon";
 import { CloseIcon } from "../Icons/CloseIcon";
 import { withMorphPanel } from "../MorphPanel/MorphPanel";
+import { DialogAsideLayout } from "./DialogAsideLayout";
+import { CHROME } from "./dialogChrome";
 
 /** Props for the {@link Dialog} root component. */
 export interface DialogProps extends React.ComponentPropsWithoutRef<typeof DialogPrimitive.Root> {
@@ -147,25 +149,6 @@ export interface DialogContentProps
    */
   step?: number;
 }
-
-/*
- * Card chrome per accent, spelled out per breakpoint: Tailwind only generates
- * utilities it finds written in full, so the `sm:` / `max-sm:` forms used when a
- * dialog has an aside cannot be built by prefixing at runtime.
- */
-const CHROME: Record<DialogContentAccent, { all: string; sm: string; maxSm: string }> = {
-  default: {
-    all: "border border-modal-stroke bg-modal-background shadow-blur-menu backdrop-blur-[4px]",
-    sm: "sm:border sm:border-modal-stroke sm:bg-modal-background sm:shadow-blur-menu sm:backdrop-blur-[4px]",
-    maxSm:
-      "max-sm:border max-sm:border-modal-stroke max-sm:bg-modal-background max-sm:shadow-blur-menu max-sm:backdrop-blur-[4px]",
-  },
-  ai: {
-    all: "fv-ai-modal-stroke",
-    sm: "sm:fv-ai-modal-stroke",
-    maxSm: "max-sm:fv-ai-modal-stroke",
-  },
-};
 
 const SIZE_CLASSES: Record<Exclude<DialogContentSize, "full">, string> = {
   sm: "sm:max-w-[400px]",
@@ -308,31 +291,15 @@ export const DialogContent = React.forwardRef<
           />
         )}
         {hasAside ? (
-          <>
-            <div
-              data-slot="dialog-card"
-              className={cn(
-                "flex min-h-0 min-w-0 flex-1 flex-col",
-                "sm:dialog-max-h-dynamic sm:relative sm:w-screen sm:flex-none sm:overflow-hidden sm:rounded-lg sm:p-6",
-                chrome.sm,
-                SIZE_CLASSES[size],
-                className,
-              )}
-            >
-              {withMorphPanel(step, children)}
-            </div>
-            <aside
-              data-slot="dialog-aside"
-              aria-label={asideLabel}
-              className={cn(
-                "absolute top-0 left-[calc(100%+2.5rem)] hidden w-[370px] flex-col",
-                size === "lg" ? "min-[1440px]:flex" : "min-[1360px]:flex",
-                "dialog-max-h-dynamic overflow-y-auto rounded-lg border border-border-primary bg-surface-primary p-6",
-              )}
-            >
-              {aside}
-            </aside>
-          </>
+          <DialogAsideLayout
+            aside={aside}
+            asideLabel={asideLabel}
+            wide={size === "lg"}
+            step={step}
+            cardClassName={cn(chrome.sm, SIZE_CLASSES[size], className)}
+          >
+            {children}
+          </DialogAsideLayout>
         ) : (
           withMorphPanel(step, children)
         )}

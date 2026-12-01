@@ -1104,6 +1104,12 @@ export const FullScreenMedia: Story = {
 export const WithAside: Story = {
   parameters: {
     layout: "fullscreen",
+    chromatic: {
+      modes: {
+        "light-1440": { theme: "light", viewport: 1440 },
+        "dark-1440": { theme: "dark", viewport: 1440 },
+      },
+    },
     design: {
       type: "figma",
       url: "https://www.figma.com/design/Iq9ctjP7rhIKI3PGSbduNL/Fanvue-Exploration?node-id=10227-181520",
@@ -1118,42 +1124,42 @@ export const WithAside: Story = {
         <DialogContent
           accent="ai"
           className="sm:max-w-[500px]"
-          asideLabel="Create Multiple Post"
+          asideLabel="Items in this flow"
           aside={
             <div className="flex flex-col gap-6">
               <p className="typography-body-small-14px-regular text-content-tertiary">
-                Create Multiple Post
+                Items in this flow
               </p>
               <div className="flex flex-col gap-4">
                 <div className="flex items-center justify-between">
                   <span className="typography-body-default-16px-semibold text-content-primary">
-                    Post 1
+                    Item 1
                   </span>
-                  <Pill variant="green">Published</Pill>
+                  <Pill variant="green">Done</Pill>
                 </div>
                 <div className="flex items-center justify-between">
                   <span className="typography-body-default-16px-semibold text-content-primary">
-                    Current Post
+                    Current item
                   </span>
                   <Button size="24" variant="secondary">
-                    Creating
+                    In progress
                   </Button>
                 </div>
                 <div className="flex items-center justify-between">
                   <span className="typography-body-default-16px-regular text-content-secondary">
-                    Add a new post (max 10)
+                    Add an item (max 10)
                   </span>
-                  <Button size="24">Add New</Button>
+                  <Button size="24">Add</Button>
                 </div>
               </div>
             </div>
           }
         >
           <DialogHeader>
-            <DialogTitle>New Post</DialogTitle>
+            <DialogTitle>New item</DialogTitle>
           </DialogHeader>
           <DialogBody>
-            <TextArea placeholder="Write a caption..." aria-label="Caption" />
+            <TextArea placeholder="Describe the item..." aria-label="Description" />
           </DialogBody>
           <DialogFooter>
             <Button>Create</Button>
