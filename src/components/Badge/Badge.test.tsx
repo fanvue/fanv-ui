@@ -117,4 +117,19 @@ describe("Badge", () => {
       expect(hiddenElements.length).toBeGreaterThanOrEqual(2);
     });
   });
+
+  describe("v2 palette", () => {
+    it("keeps the neutral badges on a 10% fill, apart from the coloured ones", () => {
+      render(
+        <>
+          <Badge>Draft</Badge>
+          <Badge variant="successColour">Paid</Badge>
+        </>,
+      );
+      expect(screen.getByText("Draft").parentElement).toHaveClass("theme-v2:bg-neutral-alphas-100");
+      const coloured = screen.getByText("Paid").parentElement;
+      expect(coloured).toHaveClass("bg-success-surface");
+      expect(coloured).not.toHaveClass("theme-v2:bg-neutral-alphas-100");
+    });
+  });
 });
