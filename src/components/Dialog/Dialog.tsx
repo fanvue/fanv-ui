@@ -274,10 +274,10 @@ export interface DialogHeaderProps extends React.HTMLAttributes<HTMLDivElement> 
   /** Accessible label for the close button. @default "Close" */
   closeLabel?: string;
   /**
-   * Description rendered full width below the title row, under the back and close
-   * buttons. Use it instead of a `DialogDescription` child when the description should
-   * not share the row with the buttons. `className` and `ref` still target the title row.
-   * With `graphic`, it renders centred below the title instead.
+   * Description rendered full width below the title, under the back and close buttons.
+   * Use it instead of a `DialogDescription` child, not with one: a dialog takes one
+   * description. It wraps inside the header element, so `className`, `ref` and other
+   * props cover it too. With `graphic`, it renders centred below the title instead.
    */
   description?: React.ReactNode;
   /**
@@ -331,6 +331,18 @@ export const DialogHeader = React.forwardRef<HTMLDivElement, DialogHeaderProps>(
     ref,
   ) => {
     const shouldShowBack = showBack ?? !!onBack;
+    const hasChildDescription =
+      description != null &&
+      React.Children.toArray(children).some(
+        (child) => React.isValidElement(child) && child.type === DialogDescription,
+      );
+    React.useEffect(() => {
+      if (process.env.NODE_ENV !== "production" && hasChildDescription) {
+        console.warn(
+          "DialogHeader: pass the description as the `description` prop or as a `DialogDescription` child, not both. Two descriptions share one id, so screen readers announce only one.",
+        );
+      }
+    }, [hasChildDescription]);
     const backButton = shouldShowBack && (
       <IconButton
         variant="secondary"
@@ -380,23 +392,22 @@ export const DialogHeader = React.forwardRef<HTMLDivElement, DialogHeaderProps>(
     }
 
     return (
-      <>
-        <div
-          ref={ref}
-          // items-start (not items-center) so the back/close buttons align to the
-          // title's first line; otherwise they float to the vertical center of a
-          // multi-line title + description column.
-          className={cn("flex shrink-0 items-start justify-end gap-4", className)}
-          {...props}
-        >
-          {backButton}
-          <div className={cn("flex min-w-0 flex-1 flex-col gap-1.5", description && "py-1")}>
-            {children}
-          </div>
-          {closeButton}
+      <div
+        ref={ref}
+        className={cn(
+          "flex shrink-0 items-start justify-end gap-4",
+          description && "flex-wrap gap-y-2",
+          className,
+        )}
+        {...props}
+      >
+        {backButton}
+        <div className={cn("flex min-w-0 flex-1 flex-col gap-1.5", description && "py-1")}>
+          {children}
         </div>
-        {description && <DialogDescription className="mt-2">{description}</DialogDescription>}
-      </>
+        {closeButton}
+        {description && <DialogDescription className="basis-full">{description}</DialogDescription>}
+      </div>
     );
   },
 );

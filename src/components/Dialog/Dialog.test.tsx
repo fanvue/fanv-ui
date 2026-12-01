@@ -121,15 +121,63 @@ describe("Dialog", () => {
           </DialogContent>
         </Dialog>,
       );
-      const closeRow = screen.getByRole("button", { name: "Close" }).parentElement;
+      const header = screen.getByRole("button", { name: "Close" }).parentElement;
       const description = screen.getByText("You can add them again anytime.");
-      expect(closeRow).toHaveClass("custom-row");
-      expect(closeRow).toContainElement(screen.getByText("Remove a friend"));
-      expect(closeRow).not.toContainElement(description);
-      expect(description.parentElement).toBe(closeRow?.parentElement);
+      expect(header).toHaveClass("custom-row", "flex-wrap");
+      expect(header).toContainElement(screen.getByText("Remove a friend"));
+      expect(description.parentElement).toBe(header);
+      expect(description).toHaveClass("basis-full");
       expect(screen.getByRole("dialog")).toHaveAccessibleDescription(
         "You can add them again anytime.",
       );
+    });
+
+    it("hides the description prop with the header", () => {
+      render(
+        <Dialog defaultOpen>
+          <DialogContent aria-describedby={undefined}>
+            <DialogHeader description="You can add them again anytime." hidden>
+              <DialogTitle>Remove a friend</DialogTitle>
+            </DialogHeader>
+          </DialogContent>
+        </Dialog>,
+      );
+      expect(screen.getByText("You can add them again anytime.")).not.toBeVisible();
+    });
+
+    it("warns when the description prop and a DialogDescription child are both passed", () => {
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+      render(
+        <Dialog defaultOpen>
+          <DialogContent>
+            <DialogHeader description="You can add them again anytime.">
+              <DialogTitle>Remove a friend</DialogTitle>
+              <DialogDescription>Extra note</DialogDescription>
+            </DialogHeader>
+          </DialogContent>
+        </Dialog>,
+      );
+      expect(warn).toHaveBeenCalledWith(
+        expect.stringContaining("DialogHeader: pass the description"),
+      );
+      warn.mockRestore();
+    });
+
+    it("does not warn for a description prop on its own", () => {
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+      render(
+        <Dialog defaultOpen>
+          <DialogContent>
+            <DialogHeader description="You can add them again anytime.">
+              <DialogTitle>Remove a friend</DialogTitle>
+            </DialogHeader>
+          </DialogContent>
+        </Dialog>,
+      );
+      expect(warn).not.toHaveBeenCalledWith(
+        expect.stringContaining("DialogHeader: pass the description"),
+      );
+      warn.mockRestore();
     });
 
     it("keeps description children beside the close button", () => {
