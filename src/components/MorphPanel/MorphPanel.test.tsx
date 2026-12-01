@@ -6,22 +6,35 @@ import { axe } from "vitest-axe";
 import { MorphPanel } from "./MorphPanel";
 
 let height = 100;
+let liveHeight: number | null = null;
+let heightReads: string[] = [];
 
-function mockReducedMotion(matches: boolean) {
+function mockReducedMotion(initial: boolean) {
+  let matches = initial;
+  const listeners = new Set<() => void>();
   Object.defineProperty(window, "matchMedia", {
     configurable: true,
     writable: true,
     value: (query: string) => ({
-      matches,
+      get matches() {
+        return matches;
+      },
       media: query,
       onchange: null,
-      addEventListener: () => {},
-      removeEventListener: () => {},
+      addEventListener: (_: string, fn: () => void) => listeners.add(fn),
+      removeEventListener: (_: string, fn: () => void) => listeners.delete(fn),
       addListener: () => {},
       removeListener: () => {},
       dispatchEvent: () => false,
     }),
   });
+  return {
+    set: (next: boolean) =>
+      act(() => {
+        matches = next;
+        for (const fn of listeners) fn();
+      }),
+  };
 }
 
 const panel = () => document.querySelector<HTMLElement>("[data-morph-panel]");
@@ -33,10 +46,16 @@ function renderAt(step: number, label = `View ${step}`) {
 
 beforeEach(() => {
   height = 100;
-  vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(
-    () =>
-      ({ height, width: 300, top: 0, left: 0, bottom: height, right: 300, x: 0, y: 0 }) as DOMRect,
-  );
+  liveHeight = null;
+  heightReads = [];
+  Object.defineProperty(HTMLElement.prototype, "offsetHeight", {
+    configurable: true,
+    get(this: HTMLElement) {
+      heightReads.push(this.style.height);
+      if (liveHeight !== null && this.style.transition) return liveHeight;
+      return height;
+    },
+  });
 });
 
 type AnimateCall = { el: Element; keyframes: Keyframe[]; options: KeyframeAnimationOptions };
@@ -45,7 +64,10 @@ let animateCalls: AnimateCall[] = [];
 /** jsdom has no Web Animations API; record each call and hand back a finishable animation. */
 function mockAnimate() {
   animateCalls = [];
-  const listeners = new Map<Element, (() => void)[]>();
+  const listeners = new Map<string, Map<Element, (() => void)[]>>([
+    ["finish", new Map()],
+    ["cancel", new Map()],
+  ]);
   Object.defineProperty(HTMLElement.prototype, "animate", {
     configurable: true,
     writable: true,
@@ -53,16 +75,16 @@ function mockAnimate() {
       animateCalls.push({ el: this, keyframes, options });
       return {
         addEventListener: (type: string, fn: () => void) => {
-          if (type === "finish") listeners.set(this, [...(listeners.get(this) ?? []), fn]);
+          const byEl = listeners.get(type);
+          byEl?.set(this, [...(byEl.get(this) ?? []), fn]);
         },
       };
     },
   });
-  return {
-    finish: (el: Element) => {
-      for (const fn of listeners.get(el) ?? []) fn();
-    },
+  const fire = (type: string) => (el: Element) => {
+    for (const fn of listeners.get(type)?.get(el) ?? []) fn();
   };
+  return { finish: fire("finish"), cancel: fire("cancel") };
 }
 
 let resizeCallbacks: (() => void)[] = [];
@@ -98,6 +120,7 @@ function renderView(step: number, title = `Title ${step}`) {
 
 afterEach(() => {
   Reflect.deleteProperty(HTMLElement.prototype, "animate");
+  Reflect.deleteProperty(HTMLElement.prototype, "offsetHeight");
   vi.unstubAllGlobals();
   Reflect.deleteProperty(window, "matchMedia");
   vi.useRealTimers();
@@ -155,6 +178,54 @@ describe("MorphPanel", () => {
       ]);
       finish(copy);
       expect(panel()?.contains(copy)).toBe(false);
+    });
+
+    it("keeps the copy out of reach: inert, unclickable, and with only the heading of a static part", () => {
+      mockAnimate();
+      const { rerender } = render(renderView(0));
+      rerender(renderView(1));
+      const copy = panel()?.lastElementChild as HTMLElement;
+      expect(copy).toHaveAttribute("inert");
+      expect(copy.style.pointerEvents).toBe("none");
+      const staticPart = copy.querySelector<HTMLElement>("[data-morph-static]");
+      expect(staticPart?.querySelector("h2")?.style.visibility).toBe("");
+      expect(staticPart?.querySelector("button")?.style.visibility).toBe("hidden");
+      expect(screen.getAllByTestId("body")).toEqual([view()?.lastElementChild]);
+    });
+
+    it("removes the copy when its fade is cancelled", () => {
+      const { cancel } = mockAnimate();
+      const { rerender } = render(renderView(0));
+      rerender(renderView(1));
+      const copy = panel()?.lastElementChild as HTMLElement;
+      expect(copy).toHaveTextContent("Body 0");
+      cancel(copy);
+      expect(panel()?.contains(copy)).toBe(false);
+    });
+
+    it("strips form and labelling attributes from the copy", () => {
+      mockAnimate();
+      const field = (step: number) => (
+        <MorphPanel step={step}>
+          {step === 0 && (
+            <input
+              aria-label="Code"
+              required
+              pattern="[0-9]+"
+              form="checkout"
+              aria-describedby="hint"
+            />
+          )}
+          {step === 1 && <p>Done</p>}
+        </MorphPanel>
+      );
+      const { rerender } = render(field(0));
+      rerender(field(1));
+      const copied = panel()?.lastElementChild?.querySelector("input");
+      expect(copied).toHaveAttribute("aria-label", "Code");
+      for (const attr of ["required", "pattern", "form", "aria-describedby"]) {
+        expect(copied).not.toHaveAttribute(attr);
+      }
     });
 
     it("keeps the state of content that stays across a step change", async () => {
@@ -291,6 +362,35 @@ describe("MorphPanel", () => {
       expect(panel()?.style.transition).toBe("");
     });
 
+    it("measures layout height, so an entrance scale on an ancestor does not skew the start", () => {
+      vi.useFakeTimers();
+      vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(
+        () => ({ height: height * 0.95, width: 300 }) as DOMRect,
+      );
+      const { rerender } = render(renderAt(0));
+      height = 240;
+      heightReads = [];
+      rerender(renderAt(1));
+      expect(heightReads).toContain("100px");
+      expect(panel()?.style.height).toBe("240px");
+    });
+
+    it("starts an interrupting morph from the panel's live height", () => {
+      vi.useFakeTimers();
+      const { rerender } = render(renderAt(0));
+      height = 240;
+      rerender(renderAt(1));
+      act(() => {
+        vi.advanceTimersByTime(150);
+      });
+      liveHeight = 170;
+      height = 300;
+      heightReads = [];
+      rerender(renderAt(2));
+      expect(heightReads).toContain("170px");
+      expect(panel()?.style.height).toBe("300px");
+    });
+
     it("does not morph when the view's own content changes", () => {
       const { rerender } = render(renderAt(0, "Short"));
       height = 240;
@@ -311,6 +411,23 @@ describe("MorphPanel", () => {
       expect(view()).toHaveAttribute("data-direction", "forward");
       expect(panel()?.style.transition).toBe("");
       expect(panel()?.style.height).toBe("");
+    });
+
+    it("releases the panel when reduced motion turns on mid-morph", () => {
+      vi.useFakeTimers();
+      mockResizeObserver();
+      const motion = mockReducedMotion(false);
+      const { rerender } = render(renderAt(0));
+      height = 240;
+      rerender(renderAt(1));
+      expect(panel()?.style.height).toBe("240px");
+      motion.set(true);
+      act(() => {
+        vi.advanceTimersByTime(350);
+      });
+      expect(panel()?.style.height).toBe("");
+      expect(panel()?.style.overflow).toBe("");
+      expect(panel()?.style.transition).toBe("");
     });
   });
 
