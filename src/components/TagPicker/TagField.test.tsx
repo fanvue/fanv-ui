@@ -33,6 +33,19 @@ describe("TagField", () => {
     expect(screen.getByRole("button")).toHaveAccessibleName("Tags: Whale, Top spender");
   });
 
+  it("lets the consumer format the composed name", () => {
+    render(
+      <TagField
+        tags={TAGS}
+        label="Tags"
+        formatAccessibleName={(label, tags) =>
+          `${label} (${tags.length}) ${tags.map((tag) => tag.label).join(" / ")}`
+        }
+      />,
+    );
+    expect(screen.getByRole("button")).toHaveAccessibleName("Tags (2) Whale / Top spender");
+  });
+
   it("names an empty field by its label alone", () => {
     render(<TagField tags={[]} label="Tags" />);
     expect(screen.getByRole("button")).toHaveAccessibleName("Tags");
