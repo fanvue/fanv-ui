@@ -54,3 +54,21 @@ test("the preset rows sit as far apart as the menu's rows", async ({ page }) => 
 
   expect(panelGap).toBe(menuGap);
 });
+
+for (const theme of ["light", "dark"]) {
+  test(`the custom range footer buttons are exactly as wide as each other (${theme})`, async ({
+    page,
+  }) => {
+    await page.goto(`${getStoryUrl("DateRangePanel", "Default")}&globals=theme:${theme}`);
+    await page.getByRole("radio", { name: "Custom range" }).click();
+    const width = (name: string) =>
+      page.getByRole("button", { name }).evaluate((el) => el.getBoundingClientRect().width);
+
+    expect(await width("Cancel")).toBe(await width("Apply"));
+
+    await page.getByRole("button", { name: /\b10th\b/ }).click();
+    await page.getByRole("button", { name: /\b18th\b/ }).click();
+
+    expect(await width("Cancel")).toBe(await width("Apply"));
+  });
+}

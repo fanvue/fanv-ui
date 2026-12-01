@@ -120,7 +120,7 @@ export const TableToolbar = React.forwardRef<HTMLDivElement, TableToolbarProps>(
       >
         <div className="flex min-w-24 flex-1 items-center">{search}</div>
         {children != null && (
-          <div className="flex min-w-0 items-center gap-6 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div className="flex min-w-0 items-center gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {children}
           </div>
         )}
@@ -229,16 +229,18 @@ TableToolbarSearch.displayName = "TableToolbarSearch";
 export interface TableToolbarActionProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   /** 16px icon after the label. @default up/down arrows, for a menu trigger showing its current value */
   icon?: React.ReactNode;
-  /** Tints the icon with the brand colour while a toggle or filter is on. @default false */
+  /** Marks a toggle or filter as on: primary text on the `Interaction/Hover` fill. @default false */
   active?: boolean;
 }
 
 /**
  * Labelled control for {@link TableToolbar}: 12px label followed by a 16px
- * icon. Below the `md` breakpoint only the icon shows, and the label stays as
- * the accessible name, so a full bar still fits a phone. Works as a plain
- * button or as a `DropdownMenuTrigger` or `PopoverTrigger` child, and keeps its
- * hover colour while that menu or popover is open.
+ * icon, with 8px of padding either side. It rests on secondary text, fills with
+ * `Interaction/Hover` on hover and while `active`, and with `Neutral Alphas/100`
+ * while the menu or popover it triggers is open (`data-state="open"`). Below
+ * the `md` breakpoint only the icon shows, and the label stays as the
+ * accessible name, so a full bar still fits a phone. Works as a plain button or
+ * as a `DropdownMenuTrigger` or `PopoverTrigger` child.
  */
 export const TableToolbarAction = React.forwardRef<HTMLButtonElement, TableToolbarActionProps>(
   ({ className, children, icon, active = false, type = "button", ...props }, ref) => {
@@ -247,19 +249,18 @@ export const TableToolbarAction = React.forwardRef<HTMLButtonElement, TableToolb
         ref={ref}
         type={type}
         className={cn(
-          "typography-description-12px-regular inline-flex h-6 shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-xs border-none bg-transparent p-0 text-content-secondary outline-none",
-          "hover:text-content-primary focus-visible:shadow-focus-ring disabled:cursor-default disabled:opacity-40 data-[state=open]:text-content-primary",
+          "typography-description-12px-regular inline-flex h-6 shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-xs border-none bg-transparent px-2 py-0 text-content-secondary outline-none",
+          "focus-visible:shadow-focus-ring enabled:hover:bg-interaction-hover enabled:hover:text-content-primary disabled:cursor-default disabled:opacity-40",
+          "data-[active]:bg-interaction-hover data-[state=open]:bg-neutral-alphas-100 data-[active]:text-content-primary data-[state=open]:text-content-primary data-[state=open]:enabled:hover:bg-neutral-alphas-100",
           className,
         )}
+        data-active={active ? "" : undefined}
         {...props}
       >
         <span className="max-md:sr-only">{children}</span>
         <span
           aria-hidden
-          className={cn(
-            "inline-flex size-4 shrink-0 items-center justify-center [&>svg]:size-4",
-            active ? "text-brand-primary-default" : "text-icons-secondary",
-          )}
+          className="inline-flex size-4 shrink-0 items-center justify-center text-icons-secondary [&>svg]:size-4"
         >
           {icon ?? <TranscationArrowIcon size={16} />}
         </span>

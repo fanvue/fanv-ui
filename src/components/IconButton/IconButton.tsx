@@ -103,6 +103,11 @@ const NEGATIVE_AWARE_VARIANTS = new Set<IconButtonVariant>([
 const DISABLED_FILL = "disabled:bg-buttons-disabled-default disabled:text-content-disabled";
 const DISABLED_FILL_NEGATIVE =
   "disabled:bg-buttons-disabled-negative disabled:text-content-disabled";
+/**
+ * Under the v2 palette a disabled secondary icon button keeps its 5% resting fill, so it
+ * never reads heavier than an enabled one; the disabled icon colour marks the state.
+ */
+const DISABLED_FILL_SECONDARY = `${DISABLED_FILL} theme-v2:disabled:bg-buttons-secondary-default`;
 const UPSELL =
   "fv-upsell fv-upsell-shine bg-buttons-brand-default text-content-always-black not-disabled:hover:[--fv-upsell-end:var(--color-buttons-brand-hover)] not-disabled:active:[--fv-upsell-end:var(--color-buttons-brand-hover)]";
 const DISABLED_TRANSPARENT = "disabled:text-content-disabled";
@@ -133,7 +138,7 @@ const VARIANT_CLASSES: Record<IconButtonVariant, VariantClasses> = {
   secondary: {
     default:
       "bg-buttons-secondary-default text-content-primary not-disabled:hover:bg-buttons-secondary-hover not-disabled:active:bg-buttons-secondary-hover",
-    disabled: DISABLED_FILL,
+    disabled: DISABLED_FILL_SECONDARY,
     negative:
       "bg-buttons-secondary-negative-default text-content-primary-inverted not-disabled:hover:bg-buttons-secondary-negative-hover not-disabled:active:bg-buttons-secondary-negative-hover",
     negativeDisabled: DISABLED_FILL_NEGATIVE,
