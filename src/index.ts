@@ -311,7 +311,6 @@ export type { FilterMenuOption, FilterMenuProps } from "./components/FilterMenu/
 export { FilterMenu } from "./components/FilterMenu/FilterMenu";
 export type {
   FilterSheetCheckListProps,
-  FilterSheetOption,
   FilterSheetProps,
 } from "./components/FilterSheet/FilterSheet";
 export { FilterSheet, FilterSheetCheckList } from "./components/FilterSheet/FilterSheet";

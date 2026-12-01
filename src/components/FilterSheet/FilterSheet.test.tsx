@@ -67,6 +67,24 @@ describe("FilterSheet", () => {
     expect(screen.getByRole("checkbox", { name: "Instagram" })).not.toBeChecked();
   });
 
+  it("keeps focus inside the sheet when Reset disables itself", async () => {
+    const user = userEvent.setup();
+    render(<PlatformSheet />);
+
+    await user.click(screen.getByRole("button", { name: "Reset" }));
+
+    expect(screen.getByRole("dialog", { name: "Platform" })).toHaveFocus();
+  });
+
+  it("does not put focus on Reset when the sheet opens", () => {
+    render(<PlatformSheet />);
+
+    expect(screen.getByRole("button", { name: "Reset" })).not.toHaveFocus();
+    expect(screen.getByRole("dialog", { name: "Platform" })).toContainElement(
+      document.activeElement as HTMLElement,
+    );
+  });
+
   it("asks to close from the close button", async () => {
     const user = userEvent.setup();
     const onOpenChange = vi.fn();

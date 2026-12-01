@@ -1,4 +1,5 @@
 import * as React from "react";
+import { toggleValue } from "@/utils/toggleValue";
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -42,9 +43,7 @@ function FilterMenuInner<V extends string>(
             checked={value.includes(option.value)}
             onSelect={(event) => event.preventDefault()}
             onCheckedChange={(checked) =>
-              onValueChange(
-                checked ? [...value, option.value] : value.filter((item) => item !== option.value),
-              )
+              onValueChange(toggleValue(value, option.value, checked === true))
             }
           >
             {option.label}
