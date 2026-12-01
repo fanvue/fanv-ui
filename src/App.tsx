@@ -12,7 +12,7 @@ import {
   ChartTooltipContent,
 } from "./charts";
 import { simpleLineConfig, simpleLineData } from "./components/Chart/chartStoryFixtures";
-import { DatePicker, DateRangePanel, type DateRangeValue } from "./date-picker";
+import { DatePicker, DateRangePanel, DateRangePicker, type DateRangeValue } from "./date-picker";
 import { CountryFlag } from "./flags";
 import type { AudioRecordButtonStatus } from "./index";
 import {
@@ -322,6 +322,22 @@ const DATE_RANGE_PRESETS = [
   { id: "30d", label: "Last 30 days" },
 ];
 
+const DAY_FORMAT = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" });
+
+function triggerLabel(value: DateRangeValue) {
+  if (value.type === "preset") {
+    return value.presetId === "all"
+      ? "Date"
+      : (DATE_RANGE_PRESETS.find((p) => p.id === value.presetId)?.label ?? "Date");
+  }
+  const { from, to } = value.range;
+  if (from.getTime() === to.getTime()) return DAY_FORMAT.format(from);
+  const sameMonth = from.getMonth() === to.getMonth() && from.getFullYear() === to.getFullYear();
+  return sameMonth
+    ? `${from.getDate()}–${DAY_FORMAT.format(to)}`
+    : `${DAY_FORMAT.format(from)} – ${DAY_FORMAT.format(to)}`;
+}
+
 function DatePickerShowcase() {
   const [dateRange, setDateRange] = useState<DateRangeValue>({ type: "preset", presetId: "all" });
   const [singleDate, setSingleDate] = useState<Date | undefined>(new Date(2026, 1, 15));
@@ -381,6 +397,20 @@ function DatePickerShowcase() {
         value={dateRange}
         onValueChange={setDateRange}
       />
+      <DateRangePicker
+        aria-label="Date range"
+        presets={DATE_RANGE_PRESETS}
+        customRangeLabel="Custom range"
+        value={dateRange}
+        onValueChange={setDateRange}
+      >
+        <TableToolbarAction
+          icon={<ChevronDownIcon />}
+          active={!(dateRange.type === "preset" && dateRange.presetId === "all")}
+        >
+          {triggerLabel(dateRange)}
+        </TableToolbarAction>
+      </DateRangePicker>
     </div>
   );
 }

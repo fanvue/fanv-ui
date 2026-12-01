@@ -12,3 +12,5 @@ export type {
   DateRangeValue,
 } from "./components/DatePicker/DateRangePanel";
 export { DateRangePanel } from "./components/DatePicker/DateRangePanel";
+export type { DateRangePickerProps } from "./components/DatePicker/DateRangePicker";
+export { DateRangePicker } from "./components/DatePicker/DateRangePicker";
