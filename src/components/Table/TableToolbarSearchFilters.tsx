@@ -18,6 +18,9 @@ export interface TableToolbarSearchFilter {
   removeLabel: string;
 }
 
+const ENTER_CLASS =
+  "motion-safe:fade-in-0 motion-safe:zoom-in-95 motion-safe:animate-in motion-safe:duration-150";
+
 function SearchFilter({
   filter,
   className,
@@ -107,7 +110,7 @@ function SearchFiltersSlot({ filters, formatHiddenFilters, children }: SearchFil
           )}
         >
           {filters.slice(0, visibleCount).map((filter) => (
-            <SearchFilter key={filter.id} filter={filter} />
+            <SearchFilter key={filter.id} filter={filter} className={ENTER_CLASS} />
           ))}
           {hiddenCount > 0 && (
             <HiddenFilters
@@ -144,7 +147,9 @@ function HiddenFilters({
           aria-label={label}
           className="relative isolate inline-flex shrink-0 cursor-pointer rounded-2xs border-none bg-transparent p-0 outline-hidden before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:rounded-[inherit] before:bg-tag-hover-overlay before:opacity-0 hover:before:opacity-100 focus-visible:shadow-focus-ring"
         >
-          <Tag aria-hidden={label ? true : undefined}>{`+${filters.length}`}</Tag>
+          <Tag key={filters.length} aria-hidden={label ? true : undefined} className={ENTER_CLASS}>
+            {`+${filters.length}`}
+          </Tag>
         </button>
       </PopoverTrigger>
       <PopoverContent
