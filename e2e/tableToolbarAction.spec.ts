@@ -25,20 +25,20 @@ test.describe("TableToolbarAction", () => {
     await page.evaluate(() => document.fonts.ready);
   });
 
-  test("is 24px tall with 8px side padding and the xs radius", async ({ page }) => {
+  test("is 24px tall with no side padding and the xs radius", async ({ page }) => {
     const action = await read(page.getByRole("button", { name: "Default" }));
 
     expect(action.height).toBe(24);
-    expect(action.paddingLeft).toBe("8px");
-    expect(action.paddingRight).toBe("8px");
+    expect(action.paddingLeft).toBe("0px");
+    expect(action.paddingRight).toBe("0px");
     expect(action.borderRadius).toBe("8px");
   });
 
-  test("sits 8px from the next action", async ({ page }) => {
+  test("sits 24px from the next action in a TableToolbar", async ({ page }) => {
     const first = await page.getByRole("button", { name: "Default" }).boundingBox();
     const second = await page.getByRole("button", { name: "Active" }).boundingBox();
 
-    expect((second?.x ?? 0) - ((first?.x ?? 0) + (first?.width ?? 0))).toBe(8);
+    expect((second?.x ?? 0) - ((first?.x ?? 0) + (first?.width ?? 0))).toBe(24);
   });
 
   test("fills on hover and when active, with a stronger fill while open, and never greens the icon", async ({
