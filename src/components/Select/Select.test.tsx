@@ -348,7 +348,7 @@ describe("Select", () => {
       expect(selected).toHaveAttribute("data-state", "checked");
       expect(selected).toHaveClass(
         "data-[state=checked]:bg-menu-item-selected",
-        "group-data-[interacted]/select:data-[state=checked]:data-highlighted:bg-interaction-hover",
+        "data-[state=checked]:data-highlighted:bg-interaction-hover",
       );
       expect(within(selected).getByText("Option A").parentElement).toHaveClass(
         "group-data-[state=checked]:font-semibold",
@@ -359,7 +359,7 @@ describe("Select", () => {
       );
     });
 
-    it("opens with the selected row on its own fill, and allows its hover after real input", () => {
+    it("opens with the selected row on its own fill under the v2 palette, and allows its hover after real input", () => {
       render(
         <Select aria-label="Test" defaultOpen defaultValue="a">
           <SelectContent>
@@ -370,12 +370,13 @@ describe("Select", () => {
       );
       const selected = screen.getByRole("option", { name: "Option A" });
       expect(selected).toHaveClass(
-        "data-[state=checked]:focus:bg-menu-item-selected",
-        "data-[state=checked]:data-highlighted:bg-menu-item-selected",
+        "theme-v2:data-[state=checked]:focus:bg-menu-item-selected",
+        "theme-v2:data-[state=checked]:data-highlighted:bg-menu-item-selected",
+        "theme-v2:group-data-[interacted]/select:data-[state=checked]:data-highlighted:bg-menu-item-selected-hover",
       );
       expect(selected).not.toHaveClass(
-        "data-[state=checked]:focus:bg-interaction-hover",
-        "data-[state=checked]:data-highlighted:bg-interaction-hover",
+        "data-[state=checked]:focus:bg-menu-item-selected",
+        "data-[state=checked]:data-highlighted:bg-menu-item-selected",
       );
       const list = selected.closest(".group\\/select");
       expect(list).not.toBeNull();

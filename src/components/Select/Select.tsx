@@ -234,8 +234,8 @@ export interface SelectContentProps
 
 /**
  * The list's scroll area. It marks itself `data-interacted` once the person moves the
- * pointer or presses a key in it, which lets the selected row's hover fill wait for real
- * input (see {@link CHECKED_HOVER_CLASSES}). Radix mounts it afresh on every open, so
+ * pointer or presses a key in it, which lets the selected row's v2 hover fill wait for
+ * real input (see {@link CHECKED_V2_CLASSES}). Radix mounts it afresh on every open, so
  * each open starts unmarked.
  */
 function SelectViewport({ children }: { children: React.ReactNode }) {
@@ -349,19 +349,13 @@ function isRenderableNode(node: React.ReactNode): boolean {
 
 /**
  * Under the v2 palette a selected option's `Menu Item Selected` fill is inverted, so its
- * content inverts too, and once the person has moved the pointer or pressed a key in the
- * list, a highlighted one moves to `Menu Item Selected Hover` (see {@link SelectViewport}).
+ * content inverts too. Radix focuses and highlights the selected option as the list opens,
+ * so keyboard users start from it. Until the person moves the pointer or presses a key in
+ * the list, the selected row keeps its own fill; after that a highlighted one moves to
+ * `Menu Item Selected Hover` (see {@link SelectViewport}).
  */
 const CHECKED_V2_CLASSES =
-  "theme-v2:data-[state=checked]:text-content-primary-inverted theme-v2:group-data-[interacted]/select:data-[state=checked]:data-highlighted:bg-menu-item-selected-hover";
-
-/**
- * Radix focuses and highlights the selected option as the list opens, so keyboard users
- * start from it. Until the person moves the pointer or presses a key in the list, the
- * selected row keeps its own fill; after that it takes the hover fill while highlighted.
- */
-const CHECKED_HOVER_CLASSES =
-  "data-[state=checked]:focus:bg-menu-item-selected data-[state=checked]:data-highlighted:bg-menu-item-selected group-data-[interacted]/select:data-[state=checked]:data-highlighted:bg-interaction-hover";
+  "theme-v2:data-[state=checked]:text-content-primary-inverted theme-v2:data-[state=checked]:focus:bg-menu-item-selected theme-v2:data-[state=checked]:data-highlighted:bg-menu-item-selected theme-v2:group-data-[interacted]/select:data-[state=checked]:data-highlighted:bg-menu-item-selected-hover";
 
 /**
  * A selected option's description under the v2 palette: inverted, and
@@ -381,8 +375,8 @@ const CHECKED_DISABLED_V2_CLASSES = "theme-v2:data-[state=checked]:bg-transparen
  * `Buttons/Navigation/Hover` with a semibold label and a trailing check; hovering
  * it shows `Interaction/Hover` like any other row. Under the v2 palette the fill is
  * inverted, with inverted content, and a highlighted selected row moves to `Menu Item
- * Selected Hover`. The list opens with the selected row on its own fill: the hover fill
- * waits until the person moves the pointer or presses a key. Rows do not shrink, so a
+ * Selected Hover`. Under the v2 palette the list opens with the selected row on its own
+ * fill: the hover fill waits until the person moves the pointer or presses a key. Rows do not shrink, so a
  * two-line row stays whole when the list scrolls.
  *
  * @example
@@ -412,7 +406,7 @@ export const SelectItem = React.forwardRef<
         hasAvatar && !hasDescription && itemSize === "32" && "py-1",
         "data-[state=checked]:bg-menu-item-selected",
         "focus:bg-interaction-hover data-highlighted:bg-interaction-hover",
-        CHECKED_HOVER_CLASSES,
+        "data-[state=checked]:focus:bg-interaction-hover data-[state=checked]:data-highlighted:bg-interaction-hover",
         disabled ? CHECKED_DISABLED_V2_CLASSES : CHECKED_V2_CLASSES,
         "data-disabled:pointer-events-none data-disabled:text-content-disabled",
         className,
