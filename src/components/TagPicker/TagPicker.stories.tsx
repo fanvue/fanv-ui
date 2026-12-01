@@ -119,10 +119,7 @@ export const Edit: Story = {
   render: (args) => <StatefulPicker {...args} initial={["whale"]} defaultOpen />,
 };
 
-/**
- * Reordering. Hover a row for its drag handle, then drag it: a frosted copy follows the pointer
- * and a line marks where it will land.
- */
+/** Reordering tags by drag. */
 export const Reorder: Story = {
   render: (args) => <StatefulPicker {...args} initial={["whale"]} defaultOpen />,
 };
