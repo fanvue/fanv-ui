@@ -233,6 +233,29 @@ export interface SelectContentProps
   extends React.ComponentPropsWithoutRef<typeof SelectPrimitive.Content> {}
 
 /**
+ * The list's scroll area. It marks itself `data-interacted` once the person moves the
+ * pointer or presses a key in it, which lets the selected row's v2 hover fill wait for
+ * real input (see {@link CHECKED_V2_CLASSES}). Radix mounts it afresh on every open, so
+ * each open starts unmarked.
+ */
+function SelectViewport({ children }: { children: React.ReactNode }) {
+  const [interacted, setInteracted] = React.useState(false);
+  const markInteracted = () => {
+    if (!interacted) setInteracted(true);
+  };
+  return (
+    <SelectPrimitive.Viewport
+      data-interacted={interacted ? "" : undefined}
+      onPointerMove={markInteracted}
+      onKeyDown={markInteracted}
+      className="group/select flex max-h-[var(--radix-select-content-available-height)] flex-col gap-0.5 overflow-y-auto p-2"
+    >
+      {children}
+    </SelectPrimitive.Viewport>
+  );
+}
+
+/**
  * The dropdown panel rendered inside a portal. Place {@link SelectItem} elements
  * (and optionally {@link SelectGroup} / {@link SelectLabel}) as children.
  */
@@ -270,12 +293,12 @@ export const SelectContent = React.forwardRef<
         )}
         {...props}
       >
-        <SelectPrimitive.Viewport className="flex max-h-[var(--radix-select-content-available-height)] flex-col gap-[3px] overflow-y-auto p-2">
+        <SelectViewport>
           {/* A select opened from inside a menu row must not inherit that row's icon defaults. */}
           <IconDefaultsContext.Provider value={NO_ICON_DEFAULTS}>
             {children}
           </IconDefaultsContext.Provider>
-        </SelectPrimitive.Viewport>
+        </SelectViewport>
       </SelectPrimitive.Content>
     </SelectPrimitive.Portal>
   ),
@@ -326,17 +349,20 @@ function isRenderableNode(node: React.ReactNode): boolean {
 
 /**
  * Under the v2 palette a selected option's `Menu Item Selected` fill is inverted, so its
- * content inverts too, and a highlighted or focused one moves to `Menu Item Selected Hover`.
+ * content inverts too. Radix focuses and highlights the selected option as the list opens,
+ * so keyboard users start from it. Until the person moves the pointer or presses a key in
+ * the list, the selected row keeps its own fill; after that a highlighted one moves to
+ * `Menu Item Selected Hover` (see {@link SelectViewport}).
  */
 const CHECKED_V2_CLASSES =
-  "theme-v2:data-[state=checked]:text-content-primary-inverted theme-v2:data-[state=checked]:data-highlighted:bg-menu-item-selected-hover theme-v2:data-[state=checked]:focus:bg-menu-item-selected-hover";
+  "theme-v2:data-[state=checked]:text-content-primary-inverted theme-v2:data-[state=checked]:focus:bg-menu-item-selected theme-v2:data-[state=checked]:data-highlighted:bg-menu-item-selected theme-v2:group-data-[interacted]/select:data-[state=checked]:data-highlighted:bg-menu-item-selected-hover";
 
 /**
  * A selected option's description under the v2 palette: inverted, and
- * `Menu Item Selected Hover Secondary` while the option is highlighted or focused.
+ * `Menu Item Selected Hover Secondary` while the row shows its hover fill.
  */
 const CHECKED_DESCRIPTION_V2_CLASSES =
-  "theme-v2:group-data-[state=checked]:text-content-secondary-inverted theme-v2:group-data-[state=checked]:group-data-highlighted:text-menu-item-selected-hover-secondary theme-v2:group-data-[state=checked]:group-focus:text-menu-item-selected-hover-secondary";
+  "theme-v2:group-data-[state=checked]:text-content-secondary-inverted theme-v2:group-data-[interacted]/select:group-data-[state=checked]:group-data-highlighted:text-menu-item-selected-hover-secondary";
 
 /** A disabled selected option takes the library's Disabled state under the v2 palette, which has no fill. */
 const CHECKED_DISABLED_V2_CLASSES = "theme-v2:data-[state=checked]:bg-transparent";
@@ -348,8 +374,9 @@ const CHECKED_DISABLED_V2_CLASSES = "theme-v2:data-[state=checked]:bg-transparen
  * and the standard hover / selected / disabled states. The selected row rests on
  * `Buttons/Navigation/Hover` with a semibold label and a trailing check; hovering
  * it shows `Interaction/Hover` like any other row. Under the v2 palette the fill is
- * inverted, with inverted content, and a highlighted or focused selected row moves to
- * `Menu Item Selected Hover` so keyboard focus stays visible. Rows do not shrink, so a
+ * inverted, with inverted content, and a highlighted selected row moves to `Menu Item
+ * Selected Hover`. Under the v2 palette the list opens with the selected row on its own
+ * fill: the hover fill waits until the person moves the pointer or presses a key. Rows do not shrink, so a
  * two-line row stays whole when the list scrolls.
  *
  * @example
@@ -449,11 +476,7 @@ export const SelectGroup = React.forwardRef<
   React.ComponentRef<typeof SelectPrimitive.Group>,
   SelectGroupProps
 >(({ className, ...props }, ref) => (
-  <SelectPrimitive.Group
-    ref={ref}
-    className={cn("flex flex-col gap-[3px]", className)}
-    {...props}
-  />
+  <SelectPrimitive.Group ref={ref} className={cn("flex flex-col gap-0.5", className)} {...props} />
 ));
 SelectGroup.displayName = "SelectGroup";
 

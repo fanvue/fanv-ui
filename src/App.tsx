@@ -12,7 +12,7 @@ import {
   ChartTooltipContent,
 } from "./charts";
 import { simpleLineConfig, simpleLineData } from "./components/Chart/chartStoryFixtures";
-import { DatePicker } from "./date-picker";
+import { DatePicker, DateRangePanel, DateRangePicker, type DateRangeValue } from "./date-picker";
 import { CountryFlag } from "./flags";
 import type { AudioRecordButtonStatus } from "./index";
 import {
@@ -134,6 +134,7 @@ import {
   EyeSlashIcon,
   FacebookIcon,
   FanFollowerCount,
+  FilterMenu,
   FlagIcon,
   FlameIcon,
   FolderIcon,
@@ -162,6 +163,7 @@ import {
   LiveStatus,
   Loader,
   LocationIcon,
+  LockerIcon,
   LockerOffIcon,
   LockerOnIcon,
   Logo,
@@ -315,7 +317,32 @@ import {
 } from "./index";
 import "./showcase.css";
 
+const DATE_RANGE_PRESETS = [
+  { id: "all", label: "All time" },
+  { id: "today", label: "Today" },
+  { id: "yesterday", label: "Yesterday" },
+  { id: "7d", label: "Last 7 days" },
+  { id: "30d", label: "Last 30 days" },
+];
+
+const DAY_FORMAT = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" });
+
+function triggerLabel(value: DateRangeValue) {
+  if (value.type === "preset") {
+    return value.presetId === "all"
+      ? "Date"
+      : (DATE_RANGE_PRESETS.find((p) => p.id === value.presetId)?.label ?? "Date");
+  }
+  const { from, to } = value.range;
+  if (from.getTime() === to.getTime()) return DAY_FORMAT.format(from);
+  const sameMonth = from.getMonth() === to.getMonth() && from.getFullYear() === to.getFullYear();
+  return sameMonth
+    ? `${from.getDate()}–${DAY_FORMAT.format(to)}`
+    : `${DAY_FORMAT.format(from)} – ${DAY_FORMAT.format(to)}`;
+}
+
 function DatePickerShowcase() {
+  const [dateRange, setDateRange] = useState<DateRangeValue>({ type: "preset", presetId: "all" });
   const [singleDate, setSingleDate] = useState<Date | undefined>(new Date(2026, 1, 15));
   const [singleRange, setSingleRange] = useState<DateRange | undefined>({
     from: new Date(2026, 1, 9),
@@ -366,6 +393,27 @@ function DatePickerShowcase() {
         selected={compactRange}
         onSelect={setCompactRange}
       />
+      <DateRangePanel
+        aria-label="Date range"
+        presets={DATE_RANGE_PRESETS}
+        customRangeLabel="Custom range"
+        value={dateRange}
+        onValueChange={setDateRange}
+      />
+      <DateRangePicker
+        aria-label="Date range"
+        presets={DATE_RANGE_PRESETS}
+        customRangeLabel="Custom range"
+        value={dateRange}
+        onValueChange={setDateRange}
+      >
+        <TableToolbarAction
+          icon={<ChevronDownIcon />}
+          active={!(dateRange.type === "preset" && dateRange.presetId === "all")}
+        >
+          {triggerLabel(dateRange)}
+        </TableToolbarAction>
+      </DateRangePicker>
     </div>
   );
 }
@@ -3689,6 +3737,31 @@ function CountDemo() {
   );
 }
 
+const FILTER_MENU_PLATFORMS = [
+  { value: "instagram", label: "Instagram" },
+  { value: "youtube", label: "YouTube" },
+  { value: "tagged", label: "Tagged links" },
+] as const;
+
+function FilterMenuDemo() {
+  const [platforms, setPlatforms] = useState<(typeof FILTER_MENU_PLATFORMS)[number]["value"][]>([]);
+  return (
+    <div id="filtermenu" className="flex scroll-mt-20 flex-col gap-4">
+      <h2 className="typography-header-heading-sm mb-4">Filter menu</h2>
+      <FilterMenu
+        options={FILTER_MENU_PLATFORMS}
+        value={platforms}
+        onValueChange={setPlatforms}
+        contentProps={{ "aria-label": "Platform" }}
+      >
+        <TableToolbarAction icon={<ChevronDownIcon size={16} />} active={platforms.length > 0}>
+          Platform
+        </TableToolbarAction>
+      </FilterMenu>
+    </div>
+  );
+}
+
 function FanFollowerCountDemo() {
   return (
     <div id="fan-follower-count" className="flex scroll-mt-20 flex-col gap-4">
@@ -5580,6 +5653,7 @@ function DialogDemo() {
   const [destructiveOpen, setDestructiveOpen] = useState(false);
   const [upsellOpen, setUpsellOpen] = useState(false);
   const [backOpen, setBackOpen] = useState(false);
+  const [graphicOpen, setGraphicOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [scrollOpen, setScrollOpen] = useState(false);
 
@@ -5671,6 +5745,38 @@ function DialogDemo() {
                 <Button variant="secondary">Cancel</Button>
               </DialogClose>
               <Button>Next</Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        <Dialog open={graphicOpen} onOpenChange={setGraphicOpen}>
+          <DialogTrigger asChild>
+            <Button variant="secondary">With Graphic</Button>
+          </DialogTrigger>
+          <DialogContent>
+            <DialogHeader
+              onBack={() => setGraphicOpen(false)}
+              graphic={
+                <span className="flex size-20 items-center justify-center rounded-lg bg-buttons-secondary-default">
+                  <LockerIcon size={32} aria-hidden="true" />
+                </span>
+              }
+            >
+              <DialogTitle>Add a passkey</DialogTitle>
+              <DialogDescription>
+                Your device will ask for your face, fingerprint or screen lock.
+              </DialogDescription>
+            </DialogHeader>
+            <DialogBody>
+              <p className="typography-body-default-16px-regular text-center text-content-secondary">
+                Saved to MacBook Pro · Chrome.
+              </p>
+            </DialogBody>
+            <DialogFooter>
+              <DialogClose asChild>
+                <Button variant="secondary">Not now</Button>
+              </DialogClose>
+              <Button>Create passkey</Button>
             </DialogFooter>
           </DialogContent>
         </Dialog>
@@ -6309,6 +6415,7 @@ function App() {
     { id: "divider", label: "Divider" },
     { id: "empty-state", label: "Empty State" },
     { id: "dropdownmenu", label: "Dropdown menu" },
+    { id: "filtermenu", label: "Filter menu" },
     { id: "drawer", label: "Drawer" },
     { id: "iconbutton", label: "Icon Button" },
     { id: "audiorecordbutton", label: "Audio Record Button" },
@@ -6588,6 +6695,8 @@ function App() {
 
             {/* Dropdown menu */}
             <DropdownMenuDemo />
+
+            <FilterMenuDemo />
 
             {/* Drawer */}
             <DrawerDemo />
