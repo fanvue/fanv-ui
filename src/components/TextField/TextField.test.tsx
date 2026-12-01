@@ -476,21 +476,45 @@ describe("TextField", () => {
       expect(consoleWarnSpy).not.toHaveBeenCalled();
     });
   });
-});
 
-describe("TextField surface", () => {
-  const container = () => screen.getByRole("textbox").closest("div.relative") as HTMLElement;
+  describe("TextField surface", () => {
+    const container = () => screen.getByRole("textbox").closest("div.relative") as HTMLElement;
 
-  it("uses the elevated input surface with no resting border", () => {
-    render(<TextField aria-label="Price" surface="elevated" />);
-    expect(container()).toHaveClass("bg-inputs-inputs-elevated", "border-0");
-    expect(container()).not.toHaveClass("border-border-input");
-    expect(container()).not.toHaveClass("bg-inputs-inputs-primary");
-  });
+    it("uses the elevated input surface with no resting border", () => {
+      render(<TextField aria-label="Price" surface="elevated" />);
+      expect(container()).toHaveClass("bg-inputs-inputs-elevated", "border-0");
+      expect(container()).not.toHaveClass("border-border-input");
+      expect(container()).not.toHaveClass("bg-inputs-inputs-primary");
+    });
 
-  it("uses the primary input surface by default", () => {
-    render(<TextField aria-label="Price" />);
-    expect(container()).toHaveClass("bg-inputs-inputs-primary", "border-border-input");
-    expect(container()).not.toHaveClass("bg-inputs-inputs-elevated");
+    it("uses the primary input surface by default", () => {
+      render(<TextField aria-label="Price" />);
+      expect(container()).toHaveClass("bg-inputs-inputs-primary", "border-border-input");
+      expect(container()).not.toHaveClass("bg-inputs-inputs-elevated");
+    });
+
+    it("keeps the elevated error ring on the field, so the focus ring sits over it", () => {
+      render(<TextField aria-label="Price" surface="elevated" error />);
+      expect(container()).toHaveClass("shadow-[inset_0_0_0_1px_var(--color-error-content)]");
+      expect(container()).not.toHaveClass(
+        "after:shadow-[inset_0_0_0_1px_var(--color-error-content)]",
+        "hover:after:shadow-[inset_0_0_0_1px_var(--color-border-input-hover)]",
+      );
+    });
+
+    it("shows no hover ring on a disabled elevated field", () => {
+      render(<TextField aria-label="Price" surface="elevated" disabled />);
+      expect(container()).toHaveClass("bg-inputs-inputs-elevated");
+      expect(container()).not.toHaveClass(
+        "hover:after:shadow-[inset_0_0_0_1px_var(--color-border-input-hover)]",
+      );
+    });
+
+    it("has no accessibility violations on the elevated surface", async () => {
+      const { container: root } = render(
+        <TextField label="Price" surface="elevated" helperText="In USD" />,
+      );
+      expect(await axe(root)).toHaveNoViolations();
+    });
   });
 });

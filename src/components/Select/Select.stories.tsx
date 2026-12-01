@@ -120,7 +120,7 @@ const DefaultContent = () => (
 );
 
 /**
- * `surface="elevated"` for a select on a card or modal, as in the v2 post composer:
+ * `surface="elevated"` for a select on a card or modal:
  * Inputs Elevated with no resting border, so the field reads against the card.
  */
 export const ElevatedSurface: Story = {
@@ -137,6 +137,19 @@ export const ElevatedSurface: Story = {
         <DefaultContent />
       </Select>
       <Select surface="elevated" size="40" label="With value" defaultValue="uk">
+        <DefaultContent />
+      </Select>
+      <Select
+        surface="elevated"
+        size="40"
+        label="Error"
+        error
+        errorMessage="Error message"
+        placeholder="Select a country"
+      >
+        <DefaultContent />
+      </Select>
+      <Select surface="elevated" size="40" label="Disabled" placeholder="Select a country" disabled>
         <DefaultContent />
       </Select>
     </div>

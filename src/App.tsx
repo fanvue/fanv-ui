@@ -496,6 +496,17 @@ function TextFieldShowcase() {
   return (
     <div id="textfield" className="flex scroll-mt-20 flex-col gap-4">
       <h2 className="typography-header-heading-sm mb-4">Text Field</h2>
+      <div className="flex max-w-sm flex-col gap-4 rounded-lg bg-surface-primary p-6">
+        <TextField label="Elevated" placeholder="Placeholder" size="40" surface="elevated" />
+        <TextField
+          label="Elevated error"
+          size="40"
+          surface="elevated"
+          error
+          errorMessage="Error message"
+          defaultValue="invalid"
+        />
+      </div>
       <TextField label="Size 48" placeholder="Placeholder" size="48" autoComplete="off" />
       <TextField label="Size 40" placeholder="Placeholder" size="40" autoComplete="off" />
       <TextField label="Size 32" placeholder="Placeholder" size="32" autoComplete="off" />
@@ -3179,6 +3190,14 @@ function SelectDemo() {
   return (
     <div id="select" className="flex scroll-mt-20 flex-col gap-4">
       <h2 className="typography-header-heading-sm mb-4">Select</h2>
+      <div className="mb-4 flex max-w-sm flex-col gap-4 rounded-lg bg-surface-primary p-6">
+        <Select label="Elevated" placeholder="Select an option" size="40" surface="elevated">
+          <SelectContent>
+            <SelectItem value="a">Option A</SelectItem>
+            <SelectItem value="b">Option B</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
       <div className="flex max-w-sm flex-col gap-4">
         <Select label="Size 48" placeholder="Select an option" size="48">
           <SelectContent>

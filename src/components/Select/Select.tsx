@@ -189,7 +189,7 @@ export const Select = React.forwardRef<
                       error
                         ? "shadow-[inset_0_0_0_1px_var(--color-error-content)]"
                         : !disabled && [
-                            "hover:shadow-[inset_0_0_0_1px_var(--color-border-input-hover)]",
+                            "hover:shadow-[inset_0_0_0_1px_var(--color-border-input-hover)] data-[state=open]:shadow-[inset_0_0_0_1px_var(--color-border-input-hover)]",
                             "theme-v2:focus-visible:shadow-[inset_0_0_0_1px_var(--color-border-selected)] theme-v2:data-[state=open]:shadow-[inset_0_0_0_1px_var(--color-border-selected)]",
                           ],
                     ]

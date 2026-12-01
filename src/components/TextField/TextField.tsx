@@ -106,7 +106,7 @@ function getContainerClassName(
       ? [
           "border-0 bg-inputs-inputs-elevated",
           error
-            ? "after:shadow-[inset_0_0_0_1px_var(--color-error-content)]"
+            ? "shadow-[inset_0_0_0_1px_var(--color-error-content)]"
             : [
                 "theme-v2:has-focus-visible:after:shadow-[inset_0_0_0_1px_var(--color-border-selected)]",
                 !disabled && "hover:after:shadow-[inset_0_0_0_1px_var(--color-border-input-hover)]",
