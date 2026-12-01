@@ -2224,6 +2224,23 @@
               }
             }
           },
+          "tertiaryError": {
+            "default": {
+              "description": "",
+              "type": "color",
+              "value": "#ffffff00"
+            },
+            "hover": {
+              "description": "",
+              "type": "color",
+              "value": "{semantic.light.color.interaction.hoverError}"
+            },
+            "content": {
+              "description": "",
+              "type": "color",
+              "value": "{semantic.light.color.error.content}"
+            }
+          },
           "outline": {
             "default": {
               "description": "",
@@ -2318,6 +2335,20 @@
                   "exportKey": "variables"
                 }
               }
+            }
+          },
+          "secondaryError": {
+            "default": {
+              "type": "color",
+              "value": "{semantic.light.color.error.surface}"
+            },
+            "hover": {
+              "type": "color",
+              "value": "{primitives.light.color.red.100}"
+            },
+            "content": {
+              "type": "color",
+              "value": "{semantic.light.color.error.content}"
             }
           },
           "alwaysWhite": {
@@ -7054,6 +7085,23 @@
               }
             }
           },
+          "tertiaryError": {
+            "default": {
+              "description": "",
+              "type": "color",
+              "value": "#ffffff00"
+            },
+            "hover": {
+              "description": "",
+              "type": "color",
+              "value": "{semantic.dark.color.interaction.hoverError}"
+            },
+            "content": {
+              "description": "",
+              "type": "color",
+              "value": "{semantic.dark.color.error.content}"
+            }
+          },
           "outline": {
             "default": {
               "description": "",
@@ -7148,6 +7196,20 @@
                   "exportKey": "variables"
                 }
               }
+            }
+          },
+          "secondaryError": {
+            "default": {
+              "type": "color",
+              "value": "{semantic.dark.color.error.surface}"
+            },
+            "hover": {
+              "type": "color",
+              "value": "#52071aff"
+            },
+            "content": {
+              "type": "color",
+              "value": "{semantic.dark.color.error.content}"
             }
           },
           "alwaysWhite": {

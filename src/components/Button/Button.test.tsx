@@ -77,6 +77,26 @@ describe("Button", () => {
       expect(screen.getByRole("button", { name: "Label" })).toHaveClass("rounded-full");
     });
 
+    it("gives secondaryDestructive the error surface fill, error label and a deeper hover", () => {
+      const { rerender } = render(<Button variant="secondaryDestructive">Log out all</Button>);
+      const button = screen.getByRole("button", { name: "Log out all" });
+      expect(button).toHaveClass(
+        "bg-buttons-secondary-error-default",
+        "text-buttons-secondary-error-content",
+        "hover:bg-buttons-secondary-error-hover",
+      );
+
+      rerender(
+        <Button variant="secondaryDestructive" disabled>
+          Log out all
+        </Button>,
+      );
+      expect(screen.getByRole("button", { name: "Log out all" })).toHaveClass(
+        "bg-buttons-disabled-default",
+        "text-content-disabled",
+      );
+    });
+
     it("applies disabled styles when disabled", () => {
       render(
         <Button variant="brand" disabled>
@@ -236,6 +256,33 @@ describe("Button", () => {
     });
   });
 
+  describe("tertiaryDestructive variant", () => {
+    it("uses the tertiary error tokens", () => {
+      render(<Button variant="tertiaryDestructive">Revoke</Button>);
+      expect(screen.getByRole("button", { name: "Revoke" })).toHaveClass(
+        "bg-buttons-tertiary-error-default",
+        "text-buttons-tertiary-error-content",
+        "hover:bg-buttons-tertiary-error-hover",
+      );
+    });
+
+    it("matches tertiary when disabled", () => {
+      render(
+        <>
+          <Button variant="tertiary" disabled>
+            Tertiary
+          </Button>
+          <Button variant="tertiaryDestructive" disabled>
+            Revoke
+          </Button>
+        </>,
+      );
+      expect(screen.getByRole("button", { name: "Revoke" }).className).toBe(
+        screen.getByRole("button", { name: "Tertiary" }).className,
+      );
+    });
+  });
+
   describe("accessibility", () => {
     it("has no accessibility violations", async () => {
       const { container } = render(<Button>Accessible Button</Button>);
@@ -294,6 +341,7 @@ describe("Button", () => {
         "link",
         "brand",
         "destructive",
+        "secondaryDestructive",
         "white",
         "alwaysBlack",
         "ai",
@@ -351,6 +399,7 @@ describe("Button", () => {
 
     const NON_NEGATIVE_AWARE: ButtonVariant[] = [
       "destructive",
+      "secondaryDestructive",
       "white",
       "alwaysBlack",
       "ai",
@@ -373,6 +422,28 @@ describe("Button", () => {
       );
       const negativeClass = screen.getByTestId("button").className;
       expect(negativeClass).toBe(defaultClass);
+    });
+  });
+
+  describe("v2 palette", () => {
+    it("keeps a disabled secondary button on its resting fill, and leaves primary on the disabled fill", () => {
+      render(
+        <>
+          <Button variant="secondary" disabled>
+            Secondary
+          </Button>
+          <Button variant="primary" disabled>
+            Primary
+          </Button>
+        </>,
+      );
+      expect(screen.getByRole("button", { name: "Secondary" })).toHaveClass(
+        "bg-buttons-disabled-default",
+        "theme-v2:bg-buttons-secondary-default",
+      );
+      const primary = screen.getByRole("button", { name: "Primary" });
+      expect(primary).toHaveClass("bg-buttons-disabled-default");
+      expect(primary).not.toHaveClass("theme-v2:bg-buttons-secondary-default");
     });
   });
 });

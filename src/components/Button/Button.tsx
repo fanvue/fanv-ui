@@ -13,6 +13,7 @@ export type ButtonVariant =
   | "link"
   | "brand"
   | "destructive"
+  | "secondaryDestructive"
   | "white"
   | "alwaysBlack"
   | "ai"
@@ -99,6 +100,11 @@ const AI_GRADIENT =
 
 const DISABLED_FILL = "bg-buttons-disabled-default text-content-disabled";
 const DISABLED_FILL_NEGATIVE = "bg-buttons-disabled-negative text-content-disabled";
+/**
+ * Under the v2 palette a disabled secondary button keeps its 5% resting fill, so it never
+ * reads heavier than an enabled one; the disabled text marks the state.
+ */
+const DISABLED_FILL_SECONDARY = `${DISABLED_FILL} theme-v2:bg-buttons-secondary-default`;
 const BRAND_UPSELL =
   "fv-upsell fv-upsell-shine bg-buttons-brand-default text-content-always-black hover:[--fv-upsell-end:var(--color-buttons-brand-hover)] active:[--fv-upsell-end:var(--color-buttons-brand-hover)]";
 const DISABLED_TRANSPARENT = "bg-transparent text-content-disabled";
@@ -128,7 +134,7 @@ const VARIANT_CLASSES: Record<ButtonVariant, VariantClasses> = {
   secondary: {
     default:
       "bg-buttons-secondary-default text-content-primary hover:bg-buttons-secondary-hover active:bg-buttons-secondary-hover",
-    disabled: DISABLED_FILL,
+    disabled: DISABLED_FILL_SECONDARY,
     negative:
       "bg-buttons-secondary-negative-default text-content-primary-inverted hover:bg-buttons-secondary-negative-hover active:bg-buttons-secondary-negative-hover",
     negativeDisabled: DISABLED_FILL_NEGATIVE,
@@ -161,6 +167,11 @@ const VARIANT_CLASSES: Record<ButtonVariant, VariantClasses> = {
       "bg-buttons-error-default text-content-always-white hover:bg-buttons-error-hover hover:text-content-always-white active:bg-buttons-error-hover active:text-content-always-white",
     disabled: DISABLED_FILL,
   },
+  secondaryDestructive: {
+    default:
+      "bg-buttons-secondary-error-default text-buttons-secondary-error-content hover:bg-buttons-secondary-error-hover active:bg-buttons-secondary-error-hover",
+    disabled: DISABLED_FILL,
+  },
   white: {
     default:
       "bg-buttons-always-white-default text-content-always-black hover:bg-buttons-always-white-hover hover:text-content-always-black active:bg-buttons-always-white-hover active:text-content-always-black",
@@ -181,8 +192,9 @@ const VARIANT_CLASSES: Record<ButtonVariant, VariantClasses> = {
     disabled: "bg-transparent text-content-primary underline decoration-solid opacity-50",
   },
   tertiaryDestructive: {
-    default: "bg-transparent text-error-content hover:bg-error-surface active:bg-error-surface",
-    disabled: "bg-transparent text-error-content opacity-50",
+    default:
+      "bg-buttons-tertiary-error-default text-buttons-tertiary-error-content hover:bg-buttons-tertiary-error-hover active:bg-buttons-tertiary-error-hover",
+    disabled: DISABLED_TRANSPARENT,
   },
   text: {
     default: "bg-transparent text-content-primary hover:underline active:underline",
@@ -331,6 +343,10 @@ function renderContent({
  * still when the user prefers reduced motion. Keep it for upgrade and purchase
  * prompts. The fill is a gradient, so a `bg-*` class sits under it: recolour it
  * through `--fv-upsell-end`, or pair the class with `bg-none`.
+ *
+ * The `tertiaryDestructive` variant is the Figma "Tertiary Error" button: use it for
+ * destructive actions that shouldn't shout (Revoke, Remove, Cancel invite, Delete the
+ * content). Use `destructive` for a big, final delete.
  *
  * The `ai` variant ships with the AI sparkle icon baked in (locked at 16px
  * regardless of button size); pass `leftIcon` to override the default sparkle.

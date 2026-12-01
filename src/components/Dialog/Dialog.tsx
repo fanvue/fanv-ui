@@ -124,7 +124,7 @@ const FULL_CLASSES =
  *
  * On mobile viewports (<640px), the dialog slides up from the bottom as a sheet
  * with top-only border radius by default; pass `mobilePresentation="card"` to
- * render a centered floating card instead (used for small confirmation dialogs).
+ * render a floating card anchored near the bottom instead (used for small confirmation dialogs).
  * On larger viewports it renders centered with full border radius.
  * `size="full"` skips both and fills the viewport with no chrome.
  * The panel carries its size as `data-size`, for styling its children.
@@ -276,8 +276,17 @@ export interface DialogHeaderProps extends React.HTMLAttributes<HTMLDivElement> 
    * Description rendered full width below the title row, under the back and close
    * buttons. Use it instead of a `DialogDescription` child when the description should
    * not share the row with the buttons. `className` and `ref` still target the title row.
+   * With `graphic`, it renders centred below the title instead.
    */
   description?: React.ReactNode;
+  /**
+   * Illustration shown centred in an 80px slot above the title. When set, the header
+   * centres the title and description, and the back and close buttons sit in a row
+   * above the illustration. Use it for dialogs led by an illustration; leave it unset
+   * when the body is the visual, such as a list or a QR code. Hide a decorative graphic
+   * from screen readers (`aria-hidden` or `alt=""`); give a meaningful one a name.
+   */
+  graphic?: React.ReactNode;
 }
 
 /**
@@ -297,6 +306,11 @@ export interface DialogHeaderProps extends React.HTMLAttributes<HTMLDivElement> 
  * <DialogHeader description="You can add them again anytime.">
  *   <DialogTitle>Remove a friend</DialogTitle>
  * </DialogHeader>
+ *
+ * <DialogHeader graphic={<img src={shield} alt="" />}>
+ *   <DialogTitle>Add a passkey</DialogTitle>
+ *   <DialogDescription>Log in with your face or fingerprint.</DialogDescription>
+ * </DialogHeader>
  * ```
  */
 export const DialogHeader = React.forwardRef<HTMLDivElement, DialogHeaderProps>(
@@ -310,11 +324,59 @@ export const DialogHeader = React.forwardRef<HTMLDivElement, DialogHeaderProps>(
       backLabel = "Go back",
       closeLabel = "Close",
       description,
+      graphic,
       ...props
     },
     ref,
   ) => {
     const shouldShowBack = showBack ?? !!onBack;
+    const backButton = shouldShowBack && (
+      <IconButton
+        variant="secondary"
+        size="32"
+        icon={<ArrowLeftIcon size={16} />}
+        onClick={onBack}
+        disabled={!onBack}
+        aria-label={backLabel}
+      />
+    );
+    const closeButton = showClose && (
+      <DialogPrimitive.Close asChild>
+        <IconButton
+          variant="secondary"
+          size="32"
+          icon={<CloseIcon size={16} />}
+          aria-label={closeLabel}
+        />
+      </DialogPrimitive.Close>
+    );
+
+    if (graphic) {
+      return (
+        <div
+          ref={ref}
+          data-layout="graphic"
+          className={cn("flex shrink-0 flex-col items-center gap-4 text-center", className)}
+          {...props}
+        >
+          <div className="flex w-full flex-col items-center">
+            {(backButton || closeButton) && (
+              <div className="flex w-full items-start justify-between">
+                {backButton || <span />}
+                {closeButton}
+              </div>
+            )}
+            <div data-slot="dialog-graphic" className="flex size-20 items-center justify-center">
+              {graphic}
+            </div>
+          </div>
+          <div className="flex w-full min-w-0 flex-col gap-1">
+            {children}
+            {description && <DialogDescription>{description}</DialogDescription>}
+          </div>
+        </div>
+      );
+    }
 
     return (
       <>
@@ -326,29 +388,11 @@ export const DialogHeader = React.forwardRef<HTMLDivElement, DialogHeaderProps>(
           className={cn("flex shrink-0 items-start justify-end gap-4", className)}
           {...props}
         >
-          {shouldShowBack && (
-            <IconButton
-              variant="secondary"
-              size="32"
-              icon={<ArrowLeftIcon size={16} />}
-              onClick={onBack}
-              disabled={!onBack}
-              aria-label={backLabel}
-            />
-          )}
+          {backButton}
           <div className={cn("flex min-w-0 flex-1 flex-col gap-1.5", description && "py-1")}>
             {children}
           </div>
-          {showClose && (
-            <DialogPrimitive.Close asChild>
-              <IconButton
-                variant="secondary"
-                size="32"
-                icon={<CloseIcon size={16} />}
-                aria-label={closeLabel}
-              />
-            </DialogPrimitive.Close>
-          )}
+          {closeButton}
         </div>
         {description && <DialogDescription className="mt-2">{description}</DialogDescription>}
       </>

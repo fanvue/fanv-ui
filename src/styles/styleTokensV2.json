@@ -1434,11 +1434,11 @@
           "secondary": {
             "default": {
               "type": "color",
-              "value": "{semantic.light.color.neutralAlphas.100}"
+              "value": "{semantic.light.color.neutralAlphas.50}"
             },
             "hover": {
               "type": "color",
-              "value": "{semantic.light.color.neutralAlphas.200}"
+              "value": "{semantic.light.color.neutralAlphas.100}"
             },
             "negative": {
               "default": {
@@ -1458,7 +1458,7 @@
             },
             "hover": {
               "type": "color",
-              "value": "{semantic.light.color.neutralAlphas.200}"
+              "value": "{semantic.light.color.neutralAlphas.50}"
             },
             "negative": {
               "default": {
@@ -1478,7 +1478,7 @@
             },
             "hover": {
               "type": "color",
-              "value": "{semantic.light.color.neutralAlphas.100}"
+              "value": "{semantic.light.color.neutralAlphas.50}"
             },
             "negative": {
               "default": {
@@ -1499,6 +1499,20 @@
             "hover": {
               "type": "color",
               "value": "{primitives.light.color.red.700}"
+            }
+          },
+          "secondaryError": {
+            "default": {
+              "type": "color",
+              "value": "{semantic.light.color.error.surface}"
+            },
+            "hover": {
+              "type": "color",
+              "value": "{primitives.light.color.red.100}"
+            },
+            "content": {
+              "type": "color",
+              "value": "#c00f2eff"
             }
           },
           "alwaysWhite": {
@@ -1534,11 +1548,11 @@
           "chip": {
             "default": {
               "type": "color",
-              "value": "{semantic.light.color.neutralAlphas.100}"
+              "value": "{semantic.light.color.neutralAlphas.50}"
             },
             "hover": {
               "type": "color",
-              "value": "{semantic.light.color.neutralAlphas.200}"
+              "value": "{semantic.light.color.neutralAlphas.100}"
             },
             "active": {
               "type": "color",
@@ -2621,7 +2635,7 @@
           },
           "hoverOverlay": {
             "type": "color",
-            "value": "{semantic.light.color.neutralAlphas.100}"
+            "value": "{semantic.light.color.neutralAlphas.50}"
           },
           "selectedOverlay": {
             "type": "color",
@@ -3032,11 +3046,11 @@
           "secondary": {
             "default": {
               "type": "color",
-              "value": "{semantic.dark.color.neutralAlphas.50}"
+              "value": "{primitives.dark.color.whitealpha.50}"
             },
             "hover": {
               "type": "color",
-              "value": "{semantic.dark.color.neutralAlphas.200}"
+              "value": "{semantic.dark.color.neutralAlphas.100}"
             },
             "negative": {
               "default": {
@@ -3056,7 +3070,7 @@
             },
             "hover": {
               "type": "color",
-              "value": "{semantic.dark.color.neutralAlphas.300}"
+              "value": "{semantic.dark.color.neutralAlphas.75}"
             },
             "negative": {
               "default": {
@@ -3076,7 +3090,7 @@
             },
             "hover": {
               "type": "color",
-              "value": "{semantic.dark.color.neutralAlphas.100}"
+              "value": "{primitives.dark.color.whitealpha.50}"
             },
             "negative": {
               "default": {
@@ -3097,6 +3111,20 @@
             "hover": {
               "type": "color",
               "value": "{primitives.dark.color.red.600}"
+            }
+          },
+          "secondaryError": {
+            "default": {
+              "type": "color",
+              "value": "{semantic.dark.color.error.surface}"
+            },
+            "hover": {
+              "type": "color",
+              "value": "#52071aff"
+            },
+            "content": {
+              "type": "color",
+              "value": "{semantic.dark.color.error.content}"
             }
           },
           "alwaysWhite": {
@@ -3132,11 +3160,11 @@
           "chip": {
             "default": {
               "type": "color",
-              "value": "{semantic.dark.color.neutralAlphas.100}"
+              "value": "{primitives.dark.color.whitealpha.50}"
             },
             "hover": {
               "type": "color",
-              "value": "{semantic.dark.color.neutralAlphas.200}"
+              "value": "{semantic.dark.color.neutralAlphas.100}"
             },
             "active": {
               "type": "color",
@@ -3891,7 +3919,7 @@
           },
           "background": {
             "type": "color",
-            "value": "{primitives.dark.color.gray.850}"
+            "value": "{primitives.dark.color.gray.950}"
           },
           "strokeEnd": {
             "type": "color",
@@ -4219,7 +4247,7 @@
           },
           "hoverOverlay": {
             "type": "color",
-            "value": "{semantic.dark.color.neutralAlphas.100}"
+            "value": "{semantic.dark.color.neutralAlphas.75}"
           },
           "selectedOverlay": {
             "type": "color",
