@@ -212,8 +212,11 @@ export const Chip = React.forwardRef<HTMLButtonElement, ChipProps>(
           disabled && isDark && "pointer-events-none opacity-50",
           disabled && !isDark && "pointer-events-none text-content-disabled",
           // Solid (non-dotted) disabled chips get a muted fill; dotted ones stay
-          // transparent with their dashed border (drawn via SVG).
-          disabled && (isSolid || (isOutlined && selected)) && "bg-buttons-chip-disabled",
+          // transparent with their dashed border (drawn via SVG). Under the v2 palette the
+          // fill matches the 5% resting chip, so a disabled chip never reads heavier.
+          disabled &&
+            (isSolid || (isOutlined && selected)) &&
+            "bg-buttons-chip-disabled theme-v2:bg-buttons-chip-default",
           // Unselected outlined greys only its stroke. Selected is already filled, so
           // it takes the muted fill above and keeps `border-transparent` for its width.
           disabled && isOutlined && !selected && "border-buttons-chip-disabled",

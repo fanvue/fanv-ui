@@ -288,7 +288,8 @@ describe("buildThemeCss", () => {
       expect(themeBlocks).toContain("--color-tag-blue-surface: var(--primitives-color-blue-100);");
       expect(root.get("--color-tag-blue-surface")).toBe("var(--primitives-color-blue-100)");
       expect(dark.get("--color-tag-blue-surface")).toBe("var(--primitives-color-blue-800)");
-      expect(dark.get("--color-tag-hover-overlay")).toBe("var(--primitives-color-whitealpha-50)");
+      expect(dark.get("--color-tag-hover-overlay")).toBe("var(--color-neutral-alphas-75)");
+      expect(v2Dark.get("--color-tag-hover-overlay")).toBe("var(--color-neutral-alphas-75)");
       expect(v2Light.get("--color-tag-blue-surface")).toBe("var(--primitives-color-blue-100)");
       expect(v2Dark.get("--color-tag-blue-surface")).toBe("var(--primitives-color-blue-800)");
     });

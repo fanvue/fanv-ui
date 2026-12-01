@@ -2,15 +2,22 @@ import { Slot, Slottable } from "@radix-ui/react-slot";
 import * as React from "react";
 import { cn } from "@/utils/cn.ts";
 
+/**
+ * The neutral badge fill. Under the v2 palette the secondary button rest is a 5% wash, which
+ * leaves a borderless badge as bare text on a card, so badges keep a 10% fill.
+ */
+const NEUTRAL_FILL =
+  "bg-buttons-secondary-default text-content-primary theme-v2:bg-neutral-alphas-100";
+
 const badgeVariants = {
   variant: {
-    default: "bg-buttons-secondary-default text-content-primary",
+    default: NEUTRAL_FILL,
     dark: "bg-neutral-alphas-600 text-content-always-white",
-    success: "bg-buttons-secondary-default text-content-primary",
-    warning: "bg-buttons-secondary-default text-content-primary",
-    error: "bg-buttons-secondary-default text-content-primary",
-    special: "bg-buttons-secondary-default text-content-primary",
-    info: "bg-buttons-secondary-default text-content-primary",
+    success: NEUTRAL_FILL,
+    warning: NEUTRAL_FILL,
+    error: NEUTRAL_FILL,
+    special: NEUTRAL_FILL,
+    info: NEUTRAL_FILL,
     successColour: "bg-success-surface text-content-primary",
     warningColour: "bg-warning-surface text-content-primary",
     errorColour: "bg-error-surface text-content-primary",

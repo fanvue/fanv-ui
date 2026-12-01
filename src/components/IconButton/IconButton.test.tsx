@@ -207,4 +207,22 @@ describe("IconButton", () => {
       expect(button).toHaveFocus();
     });
   });
+
+  describe("v2 palette", () => {
+    it("keeps a disabled secondary icon button on its resting fill, and leaves primary on the disabled fill", () => {
+      render(
+        <>
+          <IconButton icon={<HomeIcon />} variant="secondary" aria-label="Secondary" disabled />
+          <IconButton icon={<HomeIcon />} variant="primary" aria-label="Primary" disabled />
+        </>,
+      );
+      expect(screen.getByRole("button", { name: "Secondary" })).toHaveClass(
+        "disabled:bg-buttons-disabled-default",
+        "theme-v2:disabled:bg-buttons-secondary-default",
+      );
+      const primary = screen.getByRole("button", { name: "Primary" });
+      expect(primary).toHaveClass("disabled:bg-buttons-disabled-default");
+      expect(primary).not.toHaveClass("theme-v2:disabled:bg-buttons-secondary-default");
+    });
+  });
 });

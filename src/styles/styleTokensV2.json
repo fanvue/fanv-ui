@@ -4219,7 +4219,7 @@
           },
           "hoverOverlay": {
             "type": "color",
-            "value": "{primitives.dark.color.whitealpha.50}"
+            "value": "{semantic.dark.color.neutralAlphas.75}"
           },
           "selectedOverlay": {
             "type": "color",

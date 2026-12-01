@@ -441,4 +441,18 @@ describe("Chip", () => {
       expect(hiddenElements.length).toBe(3);
     });
   });
+
+  describe("v2 palette", () => {
+    it("gives a disabled solid chip the resting chip fill", () => {
+      render(
+        <Chip onClick={() => {}} disabled>
+          Label
+        </Chip>,
+      );
+      expect(screen.getByRole("button", { name: "Label" })).toHaveClass(
+        "bg-buttons-chip-disabled",
+        "theme-v2:bg-buttons-chip-default",
+      );
+    });
+  });
 });

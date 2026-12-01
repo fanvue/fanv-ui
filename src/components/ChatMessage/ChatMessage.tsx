@@ -249,7 +249,9 @@ export const ChatMessage = React.forwardRef<HTMLDivElement, ChatMessageProps>(
                 aria-pressed={isPlaying}
                 aria-label={isPlaying ? pauseLabel : playLabel}
                 className={cn(
-                  "flex size-12 shrink-0 items-center justify-center rounded-full bg-buttons-secondary-default text-icons-primary",
+                  // Under the v2 palette the play button keeps a 10% fill; the secondary
+                  // button's 5% rest would all but vanish on the message bubble.
+                  "flex size-12 shrink-0 items-center justify-center rounded-full bg-buttons-secondary-default text-icons-primary theme-v2:bg-neutral-alphas-100",
                   "focus-visible:shadow-focus-ring focus-visible:outline-none motion-safe:transition-colors motion-safe:duration-150",
                 )}
               >
