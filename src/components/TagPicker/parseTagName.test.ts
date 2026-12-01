@@ -27,6 +27,19 @@ describe("parseTagName", () => {
     expect(parseTagName("🇬🇧 UK")).toEqual({ emoji: "🇬🇧", label: "UK" });
   });
 
+  it("keeps a skin tone on a text-style emoji without a variation selector", () => {
+    expect(parseTagName("\u{261D}🏽 First")).toEqual({ emoji: "\u{261D}🏽", label: "First" });
+    expect(parseTagName("\u{270C}🏽 Peace")).toEqual({ emoji: "\u{270C}🏽", label: "Peace" });
+  });
+
+  it("takes a keycap emoji whole", () => {
+    expect(parseTagName("1\u{FE0F}\u{20E3} First")).toEqual({
+      emoji: "1\u{FE0F}\u{20E3}",
+      label: "First",
+    });
+    expect(parseTagName("1 First")).toEqual({ label: "1 First" });
+  });
+
   it("keeps a name that is only an emoji as its label", () => {
     expect(parseTagName("🐳")).toEqual({ label: "🐳" });
   });
