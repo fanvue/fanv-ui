@@ -142,13 +142,17 @@ interface RowMenuProps {
  * A row's ⋯ control and the tag menu it opens. The control is not a button: a control inside
  * `role="option"` breaks the listbox for assistive tech, and axe flags it even when hidden.
  * Keyboard and screen reader users open the same menu with → on the highlighted tag, which the
- * search input describes.
+ * search input describes. Pressing it keeps focus where it is, so an open menu does not dismiss
+ * itself on the way to the click that toggles it.
  */
 function RowMenu({ option, menu, revealOnHover, open, onOpenChange, onClosed }: RowMenuProps) {
   const trigger = (
     <span
       aria-hidden="true"
-      onPointerDown={stopPropagation}
+      onPointerDown={(event) => {
+        event.stopPropagation();
+        event.preventDefault();
+      }}
       onClick={(event) => {
         event.stopPropagation();
         onOpenChange(!open);
