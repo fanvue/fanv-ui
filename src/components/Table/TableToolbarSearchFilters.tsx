@@ -162,13 +162,13 @@ function HiddenFilters({
   );
 }
 
-/** The "Clear all" text action after the search input. */
+/** The "Clear all" text action after the search input, from the `md` breakpoint up. */
 export function ClearSearchFilters({ label, onClick }: { label: string; onClick: () => void }) {
   return (
     <button
       type="button"
       onClick={onClick}
-      className="typography-description-12px-regular inline-flex h-6 shrink-0 cursor-pointer items-center whitespace-nowrap rounded-xs border-none bg-transparent p-0 text-content-secondary outline-none hover:text-content-primary focus-visible:shadow-focus-ring"
+      className="typography-description-12px-regular hidden h-6 shrink-0 cursor-pointer items-center whitespace-nowrap rounded-xs border-none bg-transparent p-0 text-content-secondary outline-none hover:text-content-primary focus-visible:shadow-focus-ring md:inline-flex"
     >
       {label}
     </button>

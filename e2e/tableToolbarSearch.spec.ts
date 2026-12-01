@@ -168,16 +168,32 @@ test.describe("TableToolbarSearch filter overflow", () => {
 });
 
 test.describe("TableToolbarSearch filters on a phone", () => {
-  test("shows the applied filters, or +N, and Clear all at a phone width", async ({ page }) => {
-    await page.setViewportSize({ width: 375, height: 812 });
-    await page.goto(getStoryUrl("Table", "WithSearchFilters"));
-    await expect(page.getByTestId("toolbar-frame")).toBeVisible();
-    await page.evaluate(() => document.fonts.ready);
+  for (const width of [375, 320]) {
+    test(`fits +N, the input and the toolbar actions without overlap at ${width}px`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 812 });
+      await page.goto(getStoryUrl("Table-TableToolbarSearchFilters", "WithToolbarActions"));
+      await expect(page.getByTestId("toolbar-frame")).toBeVisible();
+      await page.evaluate(() => document.fonts.ready);
 
-    const shown = page
-      .getByRole("button", { name: /^Remove .+ filter$|^\d+ more filters$/ })
-      .filter({ visible: true });
-    await expect(shown.first()).toBeVisible();
-    await expect(page.getByRole("button", { name: "Clear all" })).toBeVisible();
-  });
+      const shown = page
+        .getByRole("button", { name: /^Remove .+ filter$|^\d+ more filters$/ })
+        .filter({ visible: true });
+      await expect(shown.first()).toBeVisible();
+      await expect(page.getByRole("button", { name: "Clear all" })).toBeHidden();
+
+      const box = async (locator: ReturnType<typeof page.locator>) => {
+        const rect = await locator.boundingBox();
+        if (!rect) throw new Error("not laid out");
+        return rect;
+      };
+      const lastShown = await box(shown.last());
+      const input = await box(page.getByRole("searchbox", { name: "Search" }));
+      const view = await box(page.getByRole("button", { name: "View" }));
+
+      expect(lastShown.x + lastShown.width).toBeLessThanOrEqual(input.x);
+      expect(input.x + input.width).toBeLessThanOrEqual(view.x);
+    });
+  }
 });
