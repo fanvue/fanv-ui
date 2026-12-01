@@ -1891,7 +1891,7 @@
   --color-tab-active: var(--color-buttons-primary-default);
   --color-tab-inactive-hover: var(--color-buttons-secondary-hover);
   --color-modal-stroke: var(--color-border-strong);
-  --color-modal-background: var(--primitives-color-gray-850);
+  --color-modal-background: var(--primitives-color-gray-950);
   --color-modal-stroke-end: var(--color-background-overlay-primary-bg-end);
   --color-alerts-info-prompt-background-neutral: var(--primitives-color-gray-850);
   --color-alerts-info-prompt-background-success: var(--color-success-surface);

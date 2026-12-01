@@ -3891,7 +3891,7 @@
           },
           "background": {
             "type": "color",
-            "value": "{primitives.dark.color.gray.850}"
+            "value": "{primitives.dark.color.gray.950}"
           },
           "strokeEnd": {
             "type": "color",
