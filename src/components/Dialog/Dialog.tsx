@@ -275,7 +275,8 @@ export interface DialogHeaderProps extends React.HTMLAttributes<HTMLDivElement> 
    * Illustration shown centred in an 80px slot above the title. When set, the header
    * centres the title and description, and the back and close buttons sit in a row
    * above the illustration. Use it for dialogs led by an illustration; leave it unset
-   * when the body is the visual, such as a list or a QR code.
+   * when the body is the visual, such as a list or a QR code. Hide a decorative graphic
+   * from screen readers (`aria-hidden` or `alt=""`); give a meaningful one a name.
    */
   graphic?: React.ReactNode;
 }

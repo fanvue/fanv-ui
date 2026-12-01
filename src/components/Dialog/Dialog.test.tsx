@@ -125,6 +125,33 @@ describe("Dialog", () => {
       expect(screen.getByRole("button", { name: "Close" })).toBeInTheDocument();
     });
 
+    it("calls onBack and closes the dialog from the graphic header buttons", async () => {
+      const onBack = vi.fn();
+      const user = userEvent.setup();
+      renderDialog({}, { onBack, graphic: <svg role="img" aria-label="Shield" /> });
+      await user.click(screen.getByRole("button", { name: "Go back" }));
+      expect(onBack).toHaveBeenCalledOnce();
+      await user.click(screen.getByRole("button", { name: "Close" }));
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
+
+    it("keeps close on the right of the graphic header when there is no back button", () => {
+      renderDialog({}, { graphic: <svg role="img" aria-label="Shield" /> });
+      const close = screen.getByRole("button", { name: "Close" });
+      const row = close.parentElement;
+      expect(row?.lastElementChild).toBe(close);
+      expect(row?.firstElementChild?.tagName).toBe("SPAN");
+      expect(screen.queryByRole("button", { name: "Go back" })).not.toBeInTheDocument();
+    });
+
+    it("drops the button row from the graphic header when there are no buttons", () => {
+      renderDialog({}, { showClose: false, graphic: <svg role="img" aria-label="Shield" /> });
+      const graphic = screen.getByRole("img", { name: "Shield" });
+      const slot = graphic.closest("[data-slot='dialog-graphic']");
+      expect(slot?.parentElement?.firstElementChild).toBe(slot);
+      expect(screen.queryByRole("button", { name: "Close" })).not.toBeInTheDocument();
+    });
+
     it("keeps the side-by-side header when graphic is not set", () => {
       renderDialog();
       const header = screen.getByRole("button", { name: "Close" }).parentElement;
