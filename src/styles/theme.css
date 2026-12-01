@@ -1478,6 +1478,9 @@
   --color-buttons-posts-gift-active: var(--color-buttons-primary-default);
   --color-buttons-favourite-end: var(--primitives-color-amber-200);
   --color-buttons-favourite-start: var(--primitives-color-amber-400);
+  --color-buttons-tertiary-error-default: var(--color-buttons-tertiary-default);
+  --color-buttons-tertiary-error-hover: var(--color-interaction-hover-error);
+  --color-buttons-tertiary-error-content: var(--color-error-content);
   --color-special-chart-teal: #28ba8eff;
   --color-special-chart-sky: #4fb2f9ff;
   --color-special-chart-magenta: #d74ff9ff;
@@ -1795,6 +1798,9 @@
   --color-buttons-posts-gift-active: var(--color-buttons-primary-default);
   --color-buttons-favourite-end: var(--primitives-color-amber-100);
   --color-buttons-favourite-start: var(--primitives-color-amber-300);
+  --color-buttons-tertiary-error-default: var(--color-buttons-tertiary-default);
+  --color-buttons-tertiary-error-hover: var(--color-interaction-hover-error);
+  --color-buttons-tertiary-error-content: var(--color-error-content);
   --color-special-chart-teal: #28ba8eff;
   --color-special-chart-sky: #4fb2f9ff;
   --color-special-chart-magenta: #d74ff9ff;
@@ -2121,6 +2127,9 @@
   --color-buttons-posts-gift-active: var(--color-buttons-primary-default);
   --color-buttons-favourite-end: var(--primitives-color-amber-200);
   --color-buttons-favourite-start: var(--primitives-color-amber-400);
+  --color-buttons-tertiary-error-default: var(--color-buttons-tertiary-default);
+  --color-buttons-tertiary-error-hover: var(--color-interaction-hover-error);
+  --color-buttons-tertiary-error-content: var(--color-error-content);
   --color-special-chart-teal: #28ba8eff;
   --color-special-chart-sky: #4fb2f9ff;
   --color-special-chart-magenta: #d74ff9ff;
