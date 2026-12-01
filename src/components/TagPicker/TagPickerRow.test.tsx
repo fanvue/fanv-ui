@@ -54,12 +54,12 @@ describe("TagPickerRow", () => {
   it("shows the Create row with the new tag and no tag actions", () => {
     renderRow({ row: { kind: "create", name: { label: "Orca" } }, menu: MENU });
     expect(screen.getByRole("option")).toHaveTextContent("CreateOrca");
-    expect(editButton("Edit Whale")).not.toBeInTheDocument();
+    expect(editButton("Whale")).not.toBeInTheDocument();
   });
 
   it("opens the tag menu from ⋯ without picking the tag", async () => {
     const { onChoose, onMenuOpenChange } = renderRow({ menu: MENU });
-    await userEvent.setup().click(editButton("Edit Whale") as HTMLElement);
+    await userEvent.setup().click(editButton("Whale") as HTMLElement);
     expect(onMenuOpenChange).toHaveBeenCalledWith(true);
     expect(onChoose).not.toHaveBeenCalled();
   });

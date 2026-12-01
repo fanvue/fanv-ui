@@ -43,14 +43,16 @@ interface RowMenuProps {
   onClosed: () => void;
 }
 
+/**
+ * A row's ⋯ control and the tag menu it opens. The control is not a button: a control inside
+ * `role="option"` breaks the listbox for assistive tech, and axe flags it even when hidden.
+ * Keyboard and screen reader users open the same menu with → on the highlighted tag, which the
+ * search input describes.
+ */
 function RowMenu({ option, menu, revealOnHover, open, onOpenChange, onClosed }: RowMenuProps) {
-  // Not a button: a control inside role="option" breaks the listbox for assistive tech, and axe
-  // flags it even when hidden. Keyboard and screen reader users open the same menu with → on the
-  // highlighted tag, which the search input describes.
   const trigger = (
     <span
       aria-hidden="true"
-      data-edit-label={menu.editLabel}
       onPointerDown={stopPropagation}
       onClick={(event) => {
         event.stopPropagation();
@@ -58,8 +60,7 @@ function RowMenu({ option, menu, revealOnHover, open, onOpenChange, onClosed }: 
       }}
       className={cn(
         "ms-auto inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-xs p-1 text-content-primary transition-all duration-150 ease-in-out hover:bg-buttons-tertiary-hover",
-        revealOnHover &&
-          "[@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover/row:opacity-100",
+        revealOnHover && "group-hover/row:opacity-100 [@media(hover:hover)]:opacity-0",
       )}
     >
       <MoreIcon size={16} />

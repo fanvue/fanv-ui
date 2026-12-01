@@ -70,8 +70,8 @@ const errorRowClass =
 
 /**
  * The menu behind a tag's ⋯ button: rename the tag inline, delete it, or pick its colour. The
- * rename commits on Enter and when the menu closes; a leading emoji in the new name becomes the
- * tag's emoji (see {@link parseTagName}).
+ * rename commits on Enter and when the menu closes, and Escape cancels it; a leading emoji in the
+ * new name becomes the tag's emoji (see {@link parseTagName}).
  */
 export function TagMenu({
   option,
@@ -121,6 +121,9 @@ export function TagMenu({
               event.preventDefault();
               commit();
               onClose();
+            } else if (event.key === "Escape") {
+              committed.current = true;
+              setName(fullName(option));
             }
           }}
           className={cn(
