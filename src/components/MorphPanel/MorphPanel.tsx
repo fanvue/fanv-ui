@@ -4,12 +4,10 @@ import { usePrefersReducedMotion } from "../../utils/usePrefersReducedMotion";
 
 const EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
 const DURATION_MS = 300;
-/** How long the outgoing view takes to fade out. */
 const EXIT_MS = 90;
 /** The incoming view's fade, which starts as the outgoing one is nearly gone. */
 const ENTER_MS = 220;
 const ENTER_DELAY_MS = 60;
-/** How far the incoming view nudges in from the side it comes from. */
 const ENTER_SHIFT_PX = 8;
 /** How long after a step change a late size change, such as loaded data, still eases. */
 const FOLLOW_MS = 1000;
@@ -53,7 +51,6 @@ function moveFocusToHeading(panel: HTMLElement) {
   heading.focus({ preventScroll: true });
 }
 
-/** Hands the panel's height back to its content. */
 function releaseHeight(el: HTMLElement) {
   el.style.transition = "";
   el.style.height = "";
@@ -95,7 +92,6 @@ function playEnter(view: HTMLElement, direction: MorphDirection) {
   }
 }
 
-/** A copy of the view to fade out, stripped of anything that identifies an element. */
 function copyView(view: HTMLElement) {
   const copy = view.cloneNode(true) as HTMLElement;
   for (const node of [copy, ...Array.from(copy.querySelectorAll("*"))]) {
@@ -160,9 +156,9 @@ export interface MorphPanelProps extends React.HTMLAttributes<HTMLDivElement> {
  * going deeper (a higher step) or from the left when going back. A part marked `data-morph-static`,
  * such as a dialog header, holds still and only its heading crossfades. If the new view changes
  * size within a second of the step change, for example when its data loads, the panel eases to
- * the new height instead of snapping. With reduced motion the views swap instantly. The first view appears
- * without a transition, so the panel's own entrance animation plays alone. Children keep their
- * state across steps, and focus moves to the new view's heading.
+ * the new height instead of snapping. With reduced motion the views swap instantly. The first
+ * view appears without a transition, so the panel's own entrance animation plays alone. Children
+ * keep their state across steps, and focus moves to the new view's heading.
  *
  * {@link DialogContent} and {@link DrawerContent} wrap their children in one when given a `step`.
  *
@@ -317,7 +313,6 @@ export const MorphPanel = React.forwardRef<HTMLDivElement, MorphPanelProps>(
 );
 MorphPanel.displayName = "MorphPanel";
 
-/** Wraps a modal's children in a {@link MorphPanel} when it has a `step`, and leaves them as they are otherwise. */
 export function withMorphPanel(step: number | undefined, children: React.ReactNode) {
   return step === undefined ? children : <MorphPanel step={step}>{children}</MorphPanel>;
 }
