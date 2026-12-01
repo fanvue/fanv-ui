@@ -41,6 +41,12 @@ interface TagMenuLabels {
   colourNames: Record<TagVariant, string>;
 }
 
+/** Imperative actions on a {@link TagMenu}, set through its `menuRef`. */
+export interface TagMenuHandle {
+  /** Drops the typed name so closing the menu does not rename the tag. */
+  discard: () => void;
+}
+
 /** Props for {@link TagMenu}. */
 export interface TagMenuProps extends TagMenuLabels {
   /** The tag being edited. */
@@ -55,6 +61,11 @@ export interface TagMenuProps extends TagMenuLabels {
   onClose: () => void;
   /** Lays the menu out for the mobile sheet: full width with 40px rows. */
   isSheet?: boolean;
+  /**
+   * Lets the container discard the rename when it closes the menu on Escape. Its Escape handler
+   * runs before the input sees the key, and the menu can unmount in between.
+   */
+  menuRef?: React.Ref<TagMenuHandle>;
 }
 
 const fullName = (option: TagPickerOption) =>
@@ -70,8 +81,9 @@ const errorRowClass =
 
 /**
  * The menu behind a tag's ⋯ button: rename the tag inline, delete it, or pick its colour. The
- * rename commits on Enter and when the menu closes, and Escape cancels it; a leading emoji in the
- * new name becomes the tag's emoji (see {@link parseTagName}).
+ * rename commits on Enter and when the menu closes, unless the container discards it through
+ * `menuRef` (on Escape); a leading emoji in the new name becomes the tag's emoji (see
+ * {@link parseTagName}).
  */
 export function TagMenu({
   option,
@@ -80,6 +92,7 @@ export function TagMenu({
   onDelete,
   onClose,
   isSheet = false,
+  menuRef,
   renameLabel,
   deleteLabel,
   coloursLabel,
@@ -102,6 +115,15 @@ export function TagMenu({
   }, []);
 
   React.useEffect(() => commit, [commit]);
+  React.useImperativeHandle(
+    menuRef,
+    () => ({
+      discard: () => {
+        committed.current = true;
+      },
+    }),
+    [],
+  );
 
   const current = option.colour ?? "gray";
   const rowHeight = isSheet ? "h-10" : "h-8";
@@ -121,8 +143,6 @@ export function TagMenu({
               event.preventDefault();
               commit();
               onClose();
-            } else if (event.key === "Escape") {
-              committed.current = true;
             }
           }}
           className={cn(
