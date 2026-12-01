@@ -69,6 +69,9 @@ DialogOverlay.displayName = "DialogOverlay";
 /** Size preset of {@link DialogContent}. */
 export type DialogContentSize = "sm" | "md" | "lg" | "full";
 
+/** Edge treatment of a {@link DialogContent} card; see {@link DialogContentProps.accent}. */
+export type DialogContentAccent = "default" | "ai";
+
 export interface DialogContentProps
   extends React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> {
   /**
@@ -110,13 +113,13 @@ export interface DialogContentProps
    * Edge treatment of the card.
    * - `"default"` — the neutral modal stroke
    * - `"ai"` — the v2 Create Post card: Surface Primary, no shadow, and a 0.5px stroke
-   *   outside the card turning from grey to brand green, for flows driven by an AI
-   *   feature. The stroke is drawn past the card's edge, so the card does not clip its
-   *   content: keep that content inside the card's padding.
+   *   turning from grey to brand green, for flows driven by an AI feature
+   *
+   * Ignored when `size` is `"full"`.
    *
    * @default "default"
    */
-  accent?: "default" | "ai";
+  accent?: DialogContentAccent;
   /**
    * Which view of a multi-step dialog is showing, in navigation order: a higher step is deeper.
    * When set, the children sit in a {@link MorphPanel}, so changing it morphs the dialog to the new
@@ -131,10 +134,10 @@ export interface DialogContentProps
   step?: number;
 }
 
-const ACCENT_CLASSES = {
+const ACCENT_CLASSES: Record<DialogContentAccent, string> = {
   default: "border border-modal-stroke bg-modal-background shadow-blur-menu backdrop-blur-[4px]",
-  ai: "fv-ai-modal-stroke overflow-visible! border-0 bg-surface-primary",
-} as const;
+  ai: "fv-ai-modal-stroke",
+};
 
 const SIZE_CLASSES: Record<Exclude<DialogContentSize, "full">, string> = {
   sm: "sm:max-w-[400px]",

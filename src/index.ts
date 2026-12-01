@@ -211,6 +211,7 @@ export { Demographics } from "./components/Demographics/Demographics";
 export type {
   DialogBodyProps,
   DialogCloseProps,
+  DialogContentAccent,
   DialogContentProps,
   DialogContentSize,
   DialogDescriptionProps,

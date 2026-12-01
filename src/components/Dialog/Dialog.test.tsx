@@ -629,8 +629,10 @@ describe("Dialog", () => {
       renderDialog({ accent: "ai" });
 
       const dialog = screen.getByRole("dialog");
-      expect(dialog).toHaveClass("fv-ai-modal-stroke", "bg-surface-primary");
+      expect(dialog).toHaveClass("fv-ai-modal-stroke", "overflow-hidden");
+      expect(dialog.className).not.toMatch(/overflow-visible/);
       expect(dialog).not.toHaveClass("border-modal-stroke");
+      expect(dialog).not.toHaveClass("bg-modal-background");
       expect(dialog).not.toHaveClass("shadow-blur-menu");
     });
 
@@ -638,7 +640,12 @@ describe("Dialog", () => {
       renderDialog();
 
       const dialog = screen.getByRole("dialog");
-      expect(dialog).toHaveClass("border-modal-stroke");
+      expect(dialog).toHaveClass(
+        "border-modal-stroke",
+        "bg-modal-background",
+        "shadow-blur-menu",
+        "backdrop-blur-[4px]",
+      );
       expect(dialog).not.toHaveClass("fv-ai-modal-stroke");
     });
   });

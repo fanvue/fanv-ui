@@ -198,37 +198,25 @@
 }
 
 /*
- * Edge of a dialog driven by an AI feature (the v2 Create Post card): a 0.5px stroke
- * outside the card, grey from the top left turning brand green towards the bottom
- * right. Figma paints the grey start as a raw #707070 in both themes, with no variable
- * behind it, so it is a custom property here until it becomes a token. The stroke is
- * a pseudo-element past the host's edge: the host must be positioned and not clip.
+ * Edge of a dialog driven by an AI feature (the v2 Create Post card): Surface Primary
+ * inside a 0.5px stroke, grey from the top left turning brand green towards the bottom
+ * right. The stroke is a second background layer clipped to the border box, so the
+ * card keeps clipping its content. Figma paints the grey start as a raw #707070 in
+ * both themes, with no variable behind it, so it is a custom property here until it
+ * becomes a token.
  * Figma: https://www.figma.com/design/Iq9ctjP7rhIKI3PGSbduNL/Fanvue-Exploration?node-id=10227-181520
  */
 @utility fv-ai-modal-stroke {
   --fv-ai-modal-stroke-start: #707070;
-
-  &::before {
-    content: "";
-    position: absolute;
-    inset: -0.5px;
-    border-radius: inherit;
-    padding: 0.5px;
-    pointer-events: none;
-    background: linear-gradient(
-      155deg,
-      var(--fv-ai-modal-stroke-start) 32%,
-      var(--color-brand-primary-default) 143%
-    );
-    -webkit-mask:
-      linear-gradient(#000 0 0) content-box,
-      linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-    mask:
-      linear-gradient(#000 0 0) content-box,
-      linear-gradient(#000 0 0);
-    mask-composite: exclude;
-  }
+  border: 0.5px solid transparent;
+  background:
+    linear-gradient(var(--color-surface-primary), var(--color-surface-primary)) padding-box,
+    linear-gradient(
+        155deg,
+        var(--fv-ai-modal-stroke-start) 32%,
+        var(--color-brand-primary-default) 143%
+      )
+      border-box;
 }
 
 /*
