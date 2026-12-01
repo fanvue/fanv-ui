@@ -305,3 +305,32 @@ export const PaletteV2: Story = {
     canvas.getByLabelText("Focused").focus();
   },
 };
+
+/**
+ * `surface="elevated"` for fields on a card or modal, as in the v2 post composer:
+ * Inputs Elevated with no resting border, so the field reads against the card.
+ */
+export const ElevatedSurface: Story = {
+  name: "Elevated surface",
+  parameters: {
+    design: {
+      type: "figma",
+      url: "https://www.figma.com/design/Iq9ctjP7rhIKI3PGSbduNL/Fanvue-Exploration?node-id=10227-181520",
+    },
+  },
+  render: () => (
+    <div className="flex w-[375px] flex-col gap-4 rounded-lg bg-surface-primary p-6">
+      <TextField surface="elevated" size="40" label="Default" placeholder="Placeholder" />
+      <TextField surface="elevated" size="40" label="With value" defaultValue="Typed text" />
+      <TextField
+        surface="elevated"
+        size="40"
+        label="Error"
+        error
+        errorMessage="Error message"
+        defaultValue="invalid"
+      />
+      <TextField surface="elevated" size="40" label="Disabled" placeholder="Placeholder" disabled />
+    </div>
+  ),
+};

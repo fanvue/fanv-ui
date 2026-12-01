@@ -531,3 +531,32 @@ describe("Select", () => {
     });
   });
 });
+
+describe("Select surface", () => {
+  it("uses the elevated input surface with no resting border", () => {
+    render(
+      <Select aria-label="Audience" surface="elevated">
+        <SelectContent>
+          <SelectItem value="a">A</SelectItem>
+        </SelectContent>
+      </Select>,
+    );
+    const trigger = screen.getByRole("combobox");
+    expect(trigger).toHaveClass("bg-inputs-inputs-elevated", "border-0");
+    expect(trigger).not.toHaveClass("border-border-input");
+    expect(trigger).not.toHaveClass("bg-inputs-inputs-primary");
+  });
+
+  it("uses the primary input surface by default", () => {
+    render(
+      <Select aria-label="Audience">
+        <SelectContent>
+          <SelectItem value="a">A</SelectItem>
+        </SelectContent>
+      </Select>,
+    );
+    const trigger = screen.getByRole("combobox");
+    expect(trigger).toHaveClass("bg-inputs-inputs-primary", "border-border-input");
+    expect(trigger).not.toHaveClass("bg-inputs-inputs-elevated");
+  });
+});
