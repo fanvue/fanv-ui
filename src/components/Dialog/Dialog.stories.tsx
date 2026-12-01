@@ -343,7 +343,6 @@ export const WithBackButton: Story = {
   play: openDialog,
 };
 
-/** An illustration-led dialog: the graphic sits above a centred title and description. */
 /** `actions` on `DialogHeader` sit before the close button, for an action that belongs to the whole dialog. */
 export const WithHeaderActions: Story = {
   parameters: {
@@ -379,6 +378,7 @@ export const WithHeaderActions: Story = {
   play: openDialog,
 };
 
+/** An illustration-led dialog: the graphic sits above a centred title and description. */
 export const WithGraphic: Story = {
   name: "With Graphic",
   render: () => (
