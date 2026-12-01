@@ -84,7 +84,7 @@ test.describe("TableToolbarSearch filter overflow", () => {
     return {
       resize,
       remove: (name: string) => page.getByRole("button", { name: `Remove ${name} filter` }),
-      hiddenFilters: page.getByText(/^\d+ more filters$/),
+      hiddenFilters: page.getByRole("button", { name: /^\d+ more filters$/ }),
       toolbarHeight: async () => (await frame.locator("> div").boundingBox())?.height,
     };
   }
@@ -104,7 +104,7 @@ test.describe("TableToolbarSearch filter overflow", () => {
   }) => {
     const toolbar = await openAt(page, NARROW);
 
-    await expect(toolbar.hiddenFilters).toHaveText("2 more filters");
+    await expect(toolbar.hiddenFilters).toHaveAccessibleName("2 more filters");
     await expect(page.getByText("+2", { exact: true }).filter({ visible: true })).toHaveCount(1);
     await expect(toolbar.remove("Platform")).toBeVisible();
     await expect(toolbar.remove("Tag")).toHaveCount(0);
@@ -117,15 +117,46 @@ test.describe("TableToolbarSearch filter overflow", () => {
   }) => {
     const toolbar = await openAt(page, TOO_NARROW);
 
-    await expect(toolbar.hiddenFilters).toHaveText("3 more filters");
+    await expect(toolbar.hiddenFilters).toHaveAccessibleName("3 more filters");
     await expect(page.getByText("+3", { exact: true }).filter({ visible: true })).toHaveCount(1);
     await expect(page.getByRole("button", { name: /^Remove .+ filter$/ })).toHaveCount(0);
     await expect.poll(toolbar.toolbarHeight).toBe(40);
   });
 
+  test("opens the hidden filters from +N without removing any, then removes one at a time", async ({
+    page,
+  }) => {
+    const toolbar = await openAt(page, NARROW);
+    const everyRemove = page.getByRole("button", { name: /^Remove .+ filter$/ });
+
+    await toolbar.hiddenFilters.click();
+    const popover = page.getByRole("dialog", { name: "2 more filters" });
+
+    await expect(popover).toBeVisible();
+    await expect(everyRemove).toHaveCount(3);
+    await popover.getByRole("button", { name: "Remove Tag filter" }).click();
+    await expect(everyRemove).toHaveCount(2);
+    await expect(toolbar.remove("Tag")).toHaveCount(0);
+    await expect(toolbar.remove("Platform")).toBeVisible();
+  });
+
+  test("reaches +N with Tab, opens it with Enter and returns to it on Escape", async ({ page }) => {
+    const toolbar = await openAt(page, NARROW);
+
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Tab");
+    await expect(toolbar.hiddenFilters).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("dialog", { name: "2 more filters" })).toBeVisible();
+    await page.keyboard.press("Escape");
+
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(toolbar.hiddenFilters).toBeFocused();
+  });
+
   test("brings the filters back when the toolbar widens", async ({ page }) => {
     const toolbar = await openAt(page, NARROW);
-    await expect(toolbar.hiddenFilters).toHaveText("2 more filters");
+    await expect(toolbar.hiddenFilters).toHaveAccessibleName("2 more filters");
 
     await toolbar.resize(WIDE);
 

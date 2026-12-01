@@ -1,5 +1,6 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import * as React from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
 import { TableToolbarSearch, type TableToolbarSearchProps } from "./Table";
@@ -137,7 +138,7 @@ describe("TableToolbarSearch filters", () => {
     expect(screen.getByRole("button", { name: "Remove Platform filter" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Remove Tag filter" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Remove Date filter" })).not.toBeInTheDocument();
-    expect(screen.getByText("2 more filters")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "2 more filters" })).toBeInTheDocument();
   });
 
   it("counts every filter in +N, cutting none, when not even the first fits", () => {
@@ -145,7 +146,7 @@ describe("TableToolbarSearch filters", () => {
     renderSearch({ filters: makeFilters(), formatHiddenFilters });
 
     expect(screen.queryAllByRole("button", { name: /^Remove .+ filter$/ })).toHaveLength(0);
-    expect(screen.getByText("3 more filters")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "3 more filters" })).toBeInTheDocument();
   });
 
   it("reads the +N tag as its visible text when formatHiddenFilters is not passed", () => {
@@ -155,7 +156,7 @@ describe("TableToolbarSearch filters", () => {
     const shownTag = screen.getAllByText("+2").find((tag) => !tag.closest("[inert]"));
     expect(shownTag).toBeDefined();
     expect(shownTag?.closest("[aria-hidden]")).toBeNull();
-    expect(screen.queryByText(/more filters/)).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "+2" })).toBeInTheDocument();
   });
 
   it("shows every filter and no +N tag when they all fit", () => {
@@ -163,7 +164,65 @@ describe("TableToolbarSearch filters", () => {
     renderSearch({ filters: makeFilters(), formatHiddenFilters });
 
     expect(screen.getAllByRole("button", { name: /^Remove .+ filter$/ })).toHaveLength(3);
-    expect(screen.queryByText(/more filters/)).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /more filters/ })).not.toBeInTheDocument();
+  });
+
+  it("opens the hidden filters from +N, each with its own remove button", async () => {
+    mockLayout(300);
+    const user = userEvent.setup();
+    const filters = makeFilters();
+    renderSearch({ filters, formatHiddenFilters });
+
+    await user.click(screen.getByRole("button", { name: "2 more filters" }));
+    const popover = screen.getByRole("dialog", { name: "2 more filters" });
+    await user.click(within(popover).getByRole("button", { name: "Remove Date filter" }));
+
+    expect(within(popover).getByRole("button", { name: "Remove Tag filter" })).toBeInTheDocument();
+    expect(filters[2]?.onRemove).toHaveBeenCalledOnce();
+    expect(filters[1]?.onRemove).toHaveBeenCalledTimes(0);
+    expect(filters[0]?.onRemove).toHaveBeenCalledTimes(0);
+  });
+
+  it("closes the popover and focuses the input when the last hidden filter is removed", async () => {
+    mockLayout(300);
+    const user = userEvent.setup();
+    function Harness() {
+      const [applied, setApplied] = React.useState(makeFilters());
+      return (
+        <TableToolbarSearch
+          value=""
+          onValueChange={() => {}}
+          placeholder="Search"
+          clearLabel="Clear search"
+          formatHiddenFilters={formatHiddenFilters}
+          filters={applied.map((filter) => ({
+            ...filter,
+            onRemove: () =>
+              setApplied((current) => current.filter((item) => item.id !== filter.id)),
+          }))}
+        />
+      );
+    }
+    render(<Harness />);
+
+    await user.click(screen.getByRole("button", { name: "2 more filters" }));
+    await user.click(screen.getByRole("button", { name: "Remove Tag filter" }));
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(searchbox()).toHaveFocus();
+  });
+
+  it("returns focus to +N and closes the popover on Escape", async () => {
+    mockLayout(300);
+    const user = userEvent.setup();
+    renderSearch({ filters: makeFilters(), formatHiddenFilters });
+    const more = screen.getByRole("button", { name: "2 more filters" });
+
+    await user.click(more);
+    await user.keyboard("{Escape}");
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(more).toHaveFocus();
   });
 
   it("has no accessibility violations with filters applied", async () => {
