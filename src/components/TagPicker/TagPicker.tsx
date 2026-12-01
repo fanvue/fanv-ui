@@ -181,9 +181,7 @@ export const TagPicker = React.forwardRef<HTMLButtonElement, TagPickerProps>(fun
       ref={ref}
       tags={picked}
       placeholder={labels.fieldPlaceholder}
-      aria-label={
-        picked.length > 0 ? `${label}: ${picked.map((tag) => tag.label).join(", ")}` : label
-      }
+      label={label}
       className={className}
     />
   );
