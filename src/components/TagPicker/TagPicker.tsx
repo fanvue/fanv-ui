@@ -54,8 +54,8 @@ export interface TagPickerProps {
   onDelete?: (value: string) => void;
   /**
    * Called with every option value in its new order after a tag is dragged or moved. In the
-   * popover, setting it shows the drag handle on hover and the ⋯ action with "Reorder tags",
-   * which turns on reorder mode for keyboard users. The sheet does not reorder.
+   * popover, setting it shows the drag handle on hover and, with two or more tags, the ⋯ action
+   * with "Reorder tags", which turns on reorder mode for keyboard users. The sheet does not reorder.
    */
   onReorder?: (order: string[]) => void;
   /** `"popover"` opens under the field; `"sheet"` opens a sheet floated 16px from the sides and bottom, for mobile. @default "popover" */
@@ -108,7 +108,7 @@ export interface TagPickerLabels {
   actionsLabel: string;
   /** The action that turns on reorder mode. @default "Reorder tags" */
   reorderLabel: string;
-  /** Hint shown in reorder mode. @default "Drag tags to reorder" */
+  /** Hint shown in reorder mode. @default "Drag tags or use the arrow keys to reorder" */
   reorderHint: string;
   /** Button that leaves reorder mode. @default "Done" */
   doneLabel: string;
@@ -137,7 +137,7 @@ const DEFAULT_LABELS: TagPickerLabels = {
   colourNames: DEFAULT_COLOUR_NAMES,
   actionsLabel: "Tag options",
   reorderLabel: "Reorder tags",
-  reorderHint: "Drag tags to reorder",
+  reorderHint: "Drag tags or use the arrow keys to reorder",
   doneLabel: "Done",
   getMoveLabel: (option) => `Move ${option.label}`,
   moveInstructions: "Press the up and down arrow keys to move this tag.",
@@ -204,9 +204,11 @@ export const TagPicker = React.forwardRef<HTMLButtonElement, TagPickerProps>(fun
   const open = openProp ?? uncontrolledOpen;
   const setOpen = (next: boolean) => {
     if (openProp === undefined) setUncontrolledOpen(next);
-    if (!next) setReordering(false);
     onOpenChange?.(next);
   };
+  React.useEffect(() => {
+    if (!open) setReordering(false);
+  }, [open]);
   const inputRef = React.useRef<HTMLInputElement>(null);
   const picked = value
     .map((v) => options.find((option) => option.value === v))

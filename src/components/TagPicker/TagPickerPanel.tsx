@@ -294,7 +294,7 @@ export function TagPickerPanel({
 
   const actions = (
     <PickerActions
-      show={onReorder !== undefined && !reordering && !isSheet}
+      show={onReorder !== undefined && options.length > 1 && !reordering && !isSheet}
       labels={labels}
       isSheet={isSheet}
       onReorderMode={startReorder}
