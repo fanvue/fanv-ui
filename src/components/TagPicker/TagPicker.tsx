@@ -50,9 +50,9 @@ export interface TagPickerProps {
   /** Called when a tag is deleted in its ⋯ menu. Remove it from `options`. */
   onDelete?: (value: string) => void;
   /**
-   * Called with every option value in its new order after a tag is dragged or moved. In the
-   * popover, setting it shows the drag handle on hover and the ⋯ action with "Reorder tags",
-   * which turns on reorder mode for keyboard users. The sheet does not reorder.
+   * Called with every option value in its new order after a tag is dragged or moved. Setting it
+   * shows the drag handle on hover (desktop) and the ⋯ action with "Reorder tags", which turns on
+   * reorder mode for touch and keyboard users.
    */
   onReorder?: (order: string[]) => void;
   /** `"popover"` opens under the field; `"sheet"` opens a sheet floated 16px from the sides and bottom, for mobile. @default "popover" */
@@ -89,6 +89,8 @@ export interface TagPickerLabels {
   getEditLabel: (option: TagPickerOption) => string;
   /** Read with the search input when tags can be edited. @default "Press the right arrow key to edit the highlighted tag." */
   editInstructions: string;
+  /** Title of the ⋯ menu when it opens in the sheet. @default "Edit tag" */
+  editTitle: string;
   /** Accessible name of the rename input in the ⋯ menu. @default "Tag name" */
   renameLabel: string;
   /** Label of the delete row in the ⋯ menu. @default "Delete" */
@@ -101,6 +103,8 @@ export interface TagPickerLabels {
   actionsLabel: string;
   /** The action that turns on reorder mode. @default "Reorder tags" */
   reorderLabel: string;
+  /** Accessible name of the back button in the sheet's sub-views. @default "Back" */
+  backLabel: string;
   /** Hint shown in reorder mode. @default "Drag tags to reorder" */
   reorderHint: string;
   /** Button that leaves reorder mode. @default "Done" */
@@ -124,12 +128,14 @@ const DEFAULT_LABELS: TagPickerLabels = {
   getRemoveLabel: (option) => `Remove ${option.label}`,
   getEditLabel: (option) => `Edit ${option.label}`,
   editInstructions: "Press the right arrow key to edit the highlighted tag.",
+  editTitle: "Edit tag",
   renameLabel: "Tag name",
   deleteLabel: "Delete",
   coloursLabel: "Colours",
   colourNames: DEFAULT_COLOUR_NAMES,
   actionsLabel: "Tag options",
   reorderLabel: "Reorder tags",
+  backLabel: "Back",
   reorderHint: "Drag tags to reorder",
   doneLabel: "Done",
   getMoveLabel: (option) => `Move ${option.label}`,

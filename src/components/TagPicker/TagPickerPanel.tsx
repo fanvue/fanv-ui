@@ -2,6 +2,7 @@ import * as React from "react";
 import { cn } from "../../utils/cn";
 import { ReorderDropIndicator } from "../../utils/reorderParts";
 import { type ReorderDetail, useReorderDrag } from "../../utils/useReorderDrag";
+import { MorphPanel } from "../MorphPanel/MorphPanel";
 import type { TagVariant } from "../Tag/Tag";
 import { type ParsedTagName, parseTagName } from "./parseTagName";
 import { placeValue } from "./placeValue";
@@ -15,7 +16,10 @@ import {
   PickerActions,
   ReorderBar,
   SearchBar,
+  SheetDone,
   SheetHeader,
+  SheetSubView,
+  sheetView,
 } from "./TagPickerParts";
 import { TagPickerRow, type TagPickerRowData, type TagPickerRowMenu } from "./TagPickerRow";
 
@@ -65,6 +69,19 @@ interface TagPickerPanelProps {
 
 const NO_VALUES: readonly string[] = [];
 
+/** Navigation depth of the panel's view: the tags, then Tag options or Edit tag, then reorder mode. */
+function viewStep(showingSubView: boolean, reordering: boolean) {
+  if (showingSubView) return 1;
+  return reordering ? 2 : 0;
+}
+
+/** The ⋯ that opened a sheet sub-view, so Back can return focus to it. */
+function openerSelector(menuFor: string | null) {
+  return menuFor === null
+    ? "[data-tag-options-trigger]"
+    : `[data-edit-trigger="${CSS.escape(menuFor)}"]`;
+}
+
 /** Handles show while not searching: on hover on desktop, and only in reorder mode in the sheet. */
 function handlesVisible(canReorder: boolean, query: string, reordering: boolean, isSheet: boolean) {
   return canReorder && query === "" && (reordering || !isSheet);
@@ -93,10 +110,14 @@ function useRows(
   );
 }
 
-/** The tags are a multi-select listbox, or a plain list in reorder mode, where nothing is picked. */
-function listRoleProps(reordering: boolean, labels: TagPickerLabels) {
-  return reordering
-    ? { role: "list", "aria-label": labels.reorderLabel }
+/**
+ * The tags are a multi-select listbox in the popover. In the sheet, and in reorder mode, they are a
+ * plain list: a sheet row holds two buttons, and a button cannot sit inside an option.
+ */
+function listRoleProps(reordering: boolean, isSheet: boolean, labels: TagPickerLabels) {
+  if (reordering) return { role: "list", "aria-label": labels.reorderLabel };
+  return isSheet
+    ? { role: "list", "aria-label": labels.listLabel }
     : { role: "listbox", "aria-label": labels.listLabel, "aria-multiselectable": true };
 }
 
@@ -150,6 +171,9 @@ export function TagPickerPanel({
   const [activeIndex, setActiveIndex] = React.useState(0);
   const [selectedTag, setSelectedTag] = React.useState<string | null>(null);
   const [menuFor, setMenuFor] = React.useState<string | null>(null);
+  const [showOptions, setShowOptions] = React.useState(false);
+  const panelRef = React.useRef<HTMLDivElement>(null);
+  const returnFocusTo = React.useRef<string | null>(null);
   const rows = useRows(options, value, query, onCreate !== undefined, reordering);
   const active = rows.length > 0 ? Math.min(activeIndex, rows.length - 1) : -1;
   const rowId = React.useCallback((index: number) => `${id}-row-${index}`, [id]);
@@ -269,15 +293,46 @@ export function TagPickerPanel({
 
   const actions = (
     <PickerActions
-      show={onReorder !== undefined && !reordering && !isSheet}
+      show={onReorder !== undefined && !reordering}
       labels={labels}
       isSheet={isSheet}
       onReorderMode={startReorder}
+      onOpenOptions={() => setShowOptions(true)}
     />
   );
 
-  return (
-    <div className="flex min-h-0 flex-col">
+  const view = sheetView(isSheet, options, menuFor, showOptions);
+  const step = viewStep(view !== null, reordering);
+
+  React.useLayoutEffect(() => {
+    if (view !== null || returnFocusTo.current === null) return;
+    panelRef.current?.querySelector<HTMLElement>(returnFocusTo.current)?.focus();
+    returnFocusTo.current = null;
+  });
+
+  if (view) {
+    return (
+      <MorphPanel ref={panelRef} step={step}>
+        <SheetSubView
+          view={view}
+          labels={labels}
+          getMenu={tagMenu}
+          onBack={() => {
+            returnFocusTo.current = openerSelector(menuFor);
+            setMenuFor(null);
+            setShowOptions(false);
+          }}
+          onReorder={() => {
+            setShowOptions(false);
+            startReorder();
+          }}
+        />
+      </MorphPanel>
+    );
+  }
+
+  const content = (
+    <>
       {isSheet && (
         <SheetHeader
           title={reordering ? labels.reorderLabel : label}
@@ -299,7 +354,7 @@ export function TagPickerPanel({
             ref: inputRef,
             "aria-label": label,
             "aria-controls": listId,
-            "aria-activedescendant": active >= 0 ? rowId(active) : undefined,
+            "aria-activedescendant": active >= 0 && !isSheet ? rowId(active) : undefined,
             "aria-describedby": editHintId,
             value: query,
             onChange: (event) => {
@@ -315,7 +370,7 @@ export function TagPickerPanel({
       <div
         ref={listRef}
         id={listId}
-        {...listRoleProps(reordering, labels)}
+        {...listRoleProps(reordering, isSheet, labels)}
         className={cn("min-h-0 overflow-y-auto", isSheet ? "p-4" : "p-2")}
       >
         <ListHeading
@@ -343,6 +398,7 @@ export function TagPickerPanel({
         </div>
       </div>
       <EmptyState show={rows.length === 0} isSheet={isSheet} label={labels.emptyLabel} />
+      <SheetDone show={isSheet && reordering} labels={labels} onDone={finishReorder} />
       <DragGhost
         lifted={reorder.lifted}
         option={optionOf(reorder.lifted?.value)}
@@ -357,6 +413,15 @@ export function TagPickerPanel({
         canReorder={onReorder !== undefined}
         announcement={reorder.announcement}
       />
-    </div>
+    </>
   );
+
+  if (isSheet) {
+    return (
+      <MorphPanel ref={panelRef} step={step}>
+        {content}
+      </MorphPanel>
+    );
+  }
+  return <div className="flex min-h-0 flex-col">{content}</div>;
 }

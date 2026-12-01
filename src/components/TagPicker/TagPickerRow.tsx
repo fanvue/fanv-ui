@@ -2,6 +2,7 @@ import * as React from "react";
 import { cn } from "../../utils/cn";
 import { capturePointer } from "../../utils/pointerCapture";
 import type { ReorderActions } from "../../utils/useReorderDrag";
+import { IconButton } from "../IconButton/IconButton";
 import { MoreIcon } from "../Icons/MoreIcon";
 import { ReorganiseIcon } from "../Icons/ReorganiseIcon";
 import { Popover, PopoverAnchor, PopoverContent } from "../Popover/Popover";
@@ -102,6 +103,7 @@ function RowHandle({
         className={cn(
           HANDLE_POSITION,
           "cursor-grab rounded-3xs outline-hidden focus-visible:shadow-focus-ring",
+          "before:absolute before:-inset-3.5 before:content-['']",
         )}
         {...handleProps}
       >
@@ -221,8 +223,10 @@ function rowClass({
 }
 
 /**
- * One row of the {@link TagPicker} list: an option in the listbox, or a plain list item in
- * reorder mode, where nothing can be picked.
+ * One row of the {@link TagPicker} list: an option in the popover's listbox, or a plain list item
+ * in reorder mode, where nothing can be picked. In the sheet a row is a list item holding a button
+ * that picks the tag and a named ⋯ button that opens Edit tag, since a button cannot sit inside an
+ * option.
  */
 export function TagPickerRow({
   id,
@@ -257,12 +261,14 @@ export function TagPickerRow({
     return () => reorder.registerItem(registerValue, null);
   }, [reorder, registerValue, registerLabel]);
 
-  const roleProps = reordering
-    ? { role: "listitem" }
-    : { id, role: "option", tabIndex: -1, "aria-selected": false };
+  const asOption = interactive && !isSheet;
+  const roleProps = asOption
+    ? { id, role: "option", tabIndex: -1, "aria-selected": false }
+    : { role: "listitem" };
+  const label = <RowLabel row={row} createLabel={createLabel} />;
 
   return (
-    // biome-ignore lint/a11y/noStaticElementInteractions: the row is an option, or a listitem in reorder mode, through roleProps
+    // biome-ignore lint/a11y/noStaticElementInteractions: the row is an option in the popover, or a listitem in the sheet and in reorder mode, through roleProps
     <div
       ref={rowRef}
       {...roleProps}
@@ -273,10 +279,10 @@ export function TagPickerRow({
       }}
       onPointerDown={(event) => event.preventDefault()}
       onClick={(event) => {
-        if (interactive && event.currentTarget.contains(event.target as Node)) onChoose();
+        if (asOption && event.currentTarget.contains(event.target as Node)) onChoose();
       }}
       onKeyDown={(event) => {
-        if (event.target !== event.currentTarget || !interactive) return;
+        if (event.target !== event.currentTarget || !asOption) return;
         if (event.key === "Enter" || event.key === " ") {
           event.preventDefault();
           onChoose();
@@ -295,12 +301,33 @@ export function TagPickerRow({
           onHandleKeyDown={onHandleKeyDown}
         />
       )}
-      <RowLabel row={row} createLabel={createLabel} />
-      {option && menu && onMenuOpenChange && interactive && (
+      {isSheet && interactive ? (
+        <button
+          type="button"
+          onClick={onChoose}
+          className="flex h-full min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-xs text-start outline-hidden focus-visible:shadow-focus-ring"
+        >
+          {label}
+        </button>
+      ) : (
+        label
+      )}
+      {option && menu && onMenuOpenChange && interactive && isSheet && (
+        <IconButton
+          variant="tertiary"
+          size="24"
+          icon={<MoreIcon size={16} />}
+          aria-label={menu.editLabel}
+          data-edit-trigger={option.value}
+          onClick={() => onMenuOpenChange(true)}
+          className="shrink-0"
+        />
+      )}
+      {option && menu && onMenuOpenChange && asOption && (
         <RowMenu
           option={option}
           menu={menu}
-          revealOnHover={!isSheet && !isActive && !menuOpen}
+          revealOnHover={!isActive && !menuOpen}
           open={menuOpen}
           onOpenChange={onMenuOpenChange}
           onClosed={onMenuClosed}
