@@ -93,24 +93,20 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** The empty field. Click anywhere on it to open the picker. */
+/** The empty field. */
 export const Default: Story = {};
 
-/**
- * With tags picked. Open it, type to filter, use ↑ ↓ and Enter, or press Backspace on an empty
- * input to select and then remove the last tag. Type a name that starts with an emoji, such as
- * "🦄 Unicorn", to create a tag with that emoji.
- */
+/** With tags picked. */
 export const WithTags: Story = {
   render: (args) => <StatefulPicker {...args} initial={["whale", "top"]} />,
 };
 
-/** Open on first render, as a popover under the field. */
+/** Open on first render. */
 export const Open: Story = {
   render: (args) => <StatefulPicker {...args} initial={["whale", "top"]} defaultOpen />,
 };
 
-/** The mobile sheet, floated 16px from the sides and bottom. Rows are 40px for touch. */
+/** The mobile sheet. */
 export const Sheet: Story = {
   parameters: { viewport: { defaultViewport: "mobile1" } },
   render: (args) => (
@@ -118,19 +114,12 @@ export const Sheet: Story = {
   ),
 };
 
-/**
- * Editing. Hover a row for its ⋯ menu: rename it (a leading emoji becomes the tag's emoji),
- * change its colour or delete it. → on the highlighted row opens the menu from the keyboard.
- */
+/** Editing tags from each row's ⋯ menu. */
 export const Edit: Story = {
   render: (args) => <StatefulPicker {...args} initial={["whale"]} defaultOpen />,
 };
 
-/**
- * Reordering. Hover a row for its drag handle, then drag it: a frosted copy follows the pointer
- * and a line marks where it will land. The ⋯ at the top right offers "Reorder tags", which shows
- * every handle; focus one and use ↑ ↓ to move it.
- */
+/** Reordering tags by drag, or with the arrow keys in reorder mode. */
 export const Reorder: Story = {
   render: (args) => <StatefulPicker {...args} initial={["whale"]} defaultOpen />,
 };

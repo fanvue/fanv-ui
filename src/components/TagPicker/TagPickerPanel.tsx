@@ -299,7 +299,9 @@ export function TagPickerPanel({
       const step = ARROW_STEPS[event.key];
       if (step === undefined) return;
       event.preventDefault();
+      const handle = event.currentTarget;
       reorder.actions.moveItem(option.value, step);
+      requestAnimationFrame(() => scrollIntoView(handle));
     },
     menu: canEdit ? tagMenu(option) : undefined,
     menuOpen: menuFor === option.value,
@@ -321,7 +323,7 @@ export function TagPickerPanel({
 
   const actions = (
     <PickerActions
-      show={onReorder !== undefined && !reordering}
+      show={onReorder !== undefined && options.length > 1 && !reordering}
       labels={labels}
       isSheet={isSheet}
       onReorderMode={startReorder}

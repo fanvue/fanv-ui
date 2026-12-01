@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import * as React from "react";
 import { describe, expect, it, vi } from "vitest";
@@ -54,6 +54,29 @@ describe("TagPicker reordering", () => {
     expect(reorderRows()).toHaveLength(4);
   });
 
+  it("offers no reorder action with fewer than two tags", async () => {
+    await openPicker({ options: OPTIONS.slice(0, 2), onReorder: vi.fn() });
+    expect(screen.getByRole("button", { name: "Tag options" })).toBeInTheDocument();
+    cleanup();
+    await openPicker({ options: OPTIONS.slice(0, 1), onReorder: vi.fn() });
+    expect(options()).toHaveLength(1);
+    expect(screen.queryByRole("button", { name: "Tag options" })).not.toBeInTheDocument();
+  });
+
+  it("leaves reorder mode when the parent closes the picker", async () => {
+    const user = userEvent.setup();
+    const props = { label: "Tags", options: OPTIONS, value: [], onValueChange: vi.fn() };
+    const { rerender } = render(<TagPicker {...props} open onReorder={vi.fn()} />);
+    await user.click(screen.getByRole("button", { name: "Tag options" }));
+    await user.click(await screen.findByRole("menuitem", { name: "Reorder tags" }));
+    expect(screen.getByRole("button", { name: "Done" })).toBeInTheDocument();
+    rerender(<TagPicker {...props} open={false} onReorder={vi.fn()} />);
+    expect(screen.queryByRole("button", { name: "Done" })).not.toBeInTheDocument();
+    rerender(<TagPicker {...props} open onReorder={vi.fn()} />);
+    expect(input()).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Done" })).not.toBeInTheDocument();
+  });
+
   it("moves focus to the first handle when reorder mode starts", async () => {
     await startReorder();
     await vi.waitFor(() =>
@@ -63,7 +86,7 @@ describe("TagPicker reordering", () => {
 
   it("switches to reorder mode with a handle per tag", async () => {
     await startReorder();
-    expect(screen.getByText("Drag tags to reorder")).toBeInTheDocument();
+    expect(screen.getByText("Drag tags or use the arrow keys to reorder")).toBeInTheDocument();
     expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Move Whale" })).toHaveAccessibleDescription(
       "Press the up and down arrow keys to move this tag.",
@@ -79,6 +102,22 @@ describe("TagPicker reordering", () => {
     expect(screen.getByRole("button", { name: "Move Whale" })).toHaveFocus();
     await user.keyboard("{ArrowDown}");
     expect(onReorder).toHaveBeenLastCalledWith(["top", "owl", "whale", "tipper"]);
+  });
+
+  it("scrolls a tag moved with the arrow keys into view", async () => {
+    const scroll = vi.fn();
+    HTMLElement.prototype.scrollIntoView = scroll;
+    try {
+      const { user } = await startReorder();
+      const handle = screen.getByRole("button", { name: "Move Whale" });
+      handle.focus();
+      scroll.mockClear();
+      await user.keyboard("{ArrowDown}");
+      await vi.waitFor(() => expect(scroll).toHaveBeenCalledWith({ block: "nearest" }));
+      expect(scroll.mock.contexts).toContain(handle);
+    } finally {
+      delete (HTMLElement.prototype as Partial<HTMLElement>).scrollIntoView;
+    }
   });
 
   it("does not move past the ends", async () => {
@@ -102,7 +141,9 @@ describe("TagPicker reordering", () => {
     const { user } = await startReorder();
     await user.click(screen.getByRole("button", { name: "Done" }));
     expect(input()).toBeInTheDocument();
-    expect(screen.queryByText("Drag tags to reorder")).not.toBeInTheDocument();
+    expect(
+      screen.queryByText("Drag tags or use the arrow keys to reorder"),
+    ).not.toBeInTheDocument();
   });
 
   it("leaves reorder mode on the first Escape and closes the picker on the second", async () => {
@@ -111,7 +152,9 @@ describe("TagPicker reordering", () => {
       expect(screen.getByRole("button", { name: "Move Whale" })).toHaveFocus(),
     );
     await user.keyboard("{Escape}");
-    expect(screen.queryByText("Drag tags to reorder")).not.toBeInTheDocument();
+    expect(
+      screen.queryByText("Drag tags or use the arrow keys to reorder"),
+    ).not.toBeInTheDocument();
     expect(input()).toBeInTheDocument();
     await vi.waitFor(() => expect(input()).toHaveFocus());
     await user.keyboard("{Escape}");

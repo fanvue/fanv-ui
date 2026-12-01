@@ -115,7 +115,7 @@ describe("TagPicker on mobile", () => {
     await user.click(screen.getByRole("button", { name: "Tag options" }));
     await user.click(screen.getByRole("button", { name: "Reorder tags" }));
     expect(screen.getByRole("dialog", { name: "Reorder tags" })).toBeInTheDocument();
-    expect(screen.getByText("Drag tags to reorder")).toBeInTheDocument();
+    expect(screen.getByText("Drag tags or use the arrow keys to reorder")).toBeInTheDocument();
   });
 });
 
