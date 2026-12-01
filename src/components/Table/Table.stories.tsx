@@ -181,6 +181,50 @@ export const WithScrollIndicator: Story = {
   ),
 };
 
+export const FixedHeight: Story = {
+  name: "Fixed height (rows scroll under the header)",
+  render: function FixedHeightStory() {
+    const [page, setPage] = React.useState(1);
+    const rows = [...PRODUCT_ROWS, ...PRODUCT_ROWS, ...PRODUCT_ROWS];
+    return (
+      <TableCard size="condensed" className="h-80 max-w-3xl">
+        <TableScrollArea showScrollbar>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Product</TableHead>
+                <TableHead>Created</TableHead>
+                <TableHead>Price</TableHead>
+                <TableHead>Status</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {rows.map((row, index) => (
+                <TableRow key={`${row.name}-${index}`}>
+                  <TableCell intent="sideLabel">{row.name}</TableCell>
+                  <TableCell>{row.created}</TableCell>
+                  <TableCell>{row.price}</TableCell>
+                  <TableCell>
+                    <Pill variant={row.status.variant}>{row.status.label}</Pill>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </TableScrollArea>
+        <TableCardPagination
+          page={page}
+          pageCount={3}
+          onPageChange={setPage}
+          pageSize={12}
+          pageSizeOptions={[12, 25, 50]}
+          onPageSizeChange={() => {}}
+        />
+      </TableCard>
+    );
+  },
+};
+
 export const WithToolbar: Story = {
   name: "With toolbar and pagination",
   parameters: {
@@ -260,6 +304,43 @@ export const WithToolbar: Story = {
             onPageSizeChange={setPageSize}
           />
         </TableCard>
+      </div>
+    );
+  },
+};
+
+const APPLIED_FILTERS = [
+  { id: "platform", label: "Platform", value: "Instagram, YouTube" },
+  { id: "tag", label: "Tag", value: "Launch" },
+  { id: "date", label: "Date", value: "Yesterday" },
+];
+
+export const WithSearchFilters: Story = {
+  name: "With search filters",
+  render: function WithSearchFiltersStory() {
+    const [query, setQuery] = React.useState("");
+    const [applied, setApplied] = React.useState(APPLIED_FILTERS);
+    return (
+      <div data-testid="toolbar-frame" className="max-w-4xl">
+        <TableToolbar
+          search={
+            <TableToolbarSearch
+              value={query}
+              onValueChange={setQuery}
+              placeholder="Search"
+              clearLabel="Clear search"
+              filters={applied.map(({ id, label, value }) => ({
+                id,
+                name: `${label} is`,
+                value,
+                removeLabel: `Remove ${label} filter`,
+                onRemove: () => setApplied((current) => current.filter((item) => item.id !== id)),
+              }))}
+              clearFiltersLabel="Clear all"
+              onClearFilters={() => setApplied([])}
+            />
+          }
+        />
       </div>
     );
   },
@@ -759,4 +840,28 @@ export const AllStatesV2: Story = {
       </div>
     );
   },
+};
+
+export const ToolbarActionStates: Story = {
+  name: "Toolbar action states",
+  parameters: {
+    design: {
+      type: "figma",
+      url: "https://www.figma.com/design/S8zFdcOjt4qN4PrwntuCdt/Fanvue-Library?node-id=23396-528",
+    },
+  },
+  render: () => (
+    <div className="flex max-w-xl flex-col gap-2">
+      <TableToolbar search={<span className="typography-description-12px-regular">Search</span>}>
+        <TableToolbarAction>Default</TableToolbarAction>
+        <TableToolbarAction active icon={<AISettingsIcon />}>
+          Active
+        </TableToolbarAction>
+        <TableToolbarAction data-state="open" icon={<ChevronDownIcon />}>
+          Open
+        </TableToolbarAction>
+        <TableToolbarAction disabled>Disabled</TableToolbarAction>
+      </TableToolbar>
+    </div>
+  ),
 };

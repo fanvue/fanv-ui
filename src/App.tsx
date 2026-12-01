@@ -12,7 +12,7 @@ import {
   ChartTooltipContent,
 } from "./charts";
 import { simpleLineConfig, simpleLineData } from "./components/Chart/chartStoryFixtures";
-import { DatePicker } from "./date-picker";
+import { DatePicker, DateRangePanel, type DateRangeValue } from "./date-picker";
 import { CountryFlag } from "./flags";
 import type { AudioRecordButtonStatus } from "./index";
 import {
@@ -134,6 +134,7 @@ import {
   EyeSlashIcon,
   FacebookIcon,
   FanFollowerCount,
+  FilterMenu,
   FlagIcon,
   FlameIcon,
   FolderIcon,
@@ -193,6 +194,10 @@ import {
   PinIcon,
   PlayIcon,
   PlusIcon,
+  Popover,
+  PopoverClose,
+  PopoverContent,
+  PopoverTrigger,
   PrivacyIcon,
   ProfileStatus,
   ProgrammingArrowIcon,
@@ -266,6 +271,7 @@ import {
   TabsList,
   TabsListSkeleton,
   TabsTrigger,
+  Tag,
   TagIcon,
   TaskIcon,
   TextArea,
@@ -308,9 +314,22 @@ import {
 } from "./index";
 import "./showcase.css";
 
+const DATE_RANGE_PRESETS = [
+  { id: "all", label: "All time" },
+  { id: "today", label: "Today" },
+  { id: "yesterday", label: "Yesterday" },
+  { id: "7d", label: "Last 7 days" },
+  { id: "30d", label: "Last 30 days" },
+];
+
 function DatePickerShowcase() {
+  const [dateRange, setDateRange] = useState<DateRangeValue>({ type: "preset", presetId: "all" });
   const [singleDate, setSingleDate] = useState<Date | undefined>(new Date(2026, 1, 15));
   const [singleRange, setSingleRange] = useState<DateRange | undefined>({
+    from: new Date(2026, 1, 9),
+    to: new Date(2026, 1, 19),
+  });
+  const [compactRange, setCompactRange] = useState<DateRange | undefined>({
     from: new Date(2026, 1, 9),
     to: new Date(2026, 1, 19),
   });
@@ -347,6 +366,20 @@ function DatePickerShowcase() {
         defaultMonth={new Date(2026, 1)}
         selected={doubleRange}
         onSelect={setDoubleRange}
+      />
+      <DatePicker
+        mode="range"
+        size="32"
+        defaultMonth={new Date(2026, 1)}
+        selected={compactRange}
+        onSelect={setCompactRange}
+      />
+      <DateRangePanel
+        aria-label="Date range"
+        presets={DATE_RANGE_PRESETS}
+        customRangeLabel="Custom range"
+        value={dateRange}
+        onValueChange={setDateRange}
       />
     </div>
   );
@@ -2779,6 +2812,34 @@ function DemographicsDemo() {
   );
 }
 
+function TagDemo() {
+  return (
+    <div id="tag" className="flex scroll-mt-20 flex-col gap-4">
+      <h2 className="typography-header-heading-sm mb-4">Tag</h2>
+      {(["20", "16"] as const).map((size) => (
+        <div key={size} className="flex flex-wrap items-center gap-4">
+          {(["gray", "blue", "teal", "green", "amber", "red", "pink", "purple"] as const).map(
+            (variant) => (
+              <Tag
+                key={variant}
+                variant={variant}
+                size={size}
+                leadingIcon="🐳"
+                onRemove={() => {}}
+                removeLabel="Remove Whale"
+                removeVisibility="hover"
+              >
+                Whale
+              </Tag>
+            ),
+          )}
+          <Tag size={size}>+2</Tag>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function PillDemo() {
   return (
     <div id="pill" className="flex scroll-mt-20 flex-col gap-4">
@@ -3564,6 +3625,31 @@ function CountDemo() {
   );
 }
 
+const FILTER_MENU_PLATFORMS = [
+  { value: "instagram", label: "Instagram" },
+  { value: "youtube", label: "YouTube" },
+  { value: "tagged", label: "Tagged links" },
+] as const;
+
+function FilterMenuDemo() {
+  const [platforms, setPlatforms] = useState<(typeof FILTER_MENU_PLATFORMS)[number]["value"][]>([]);
+  return (
+    <div id="filtermenu" className="flex scroll-mt-20 flex-col gap-4">
+      <h2 className="typography-header-heading-sm mb-4">Filter menu</h2>
+      <FilterMenu
+        options={FILTER_MENU_PLATFORMS}
+        value={platforms}
+        onValueChange={setPlatforms}
+        contentProps={{ "aria-label": "Platform" }}
+      >
+        <TableToolbarAction icon={<ChevronDownIcon size={16} />} active={platforms.length > 0}>
+          Platform
+        </TableToolbarAction>
+      </FilterMenu>
+    </div>
+  );
+}
+
 function FanFollowerCountDemo() {
   return (
     <div id="fan-follower-count" className="flex scroll-mt-20 flex-col gap-4">
@@ -4170,7 +4256,7 @@ function TableDemo() {
           <h3 className="typography-body-default-16px-semibold mb-3 text-content-primary">
             Table — condensed
           </h3>
-          <TableCard size="condensed">
+          <TableCard size="condensed" className="max-h-40">
             <TableScrollArea showScrollbar>
               <Table className="min-w-[820px]">
                 <TableHeader>
@@ -4789,6 +4875,31 @@ function ProfileStatusDemo() {
           <ProfileStatus active={false} size="md" />
           <span className="typography-description-12px-regular">Inactive</span>
         </div>
+      </div>
+    </div>
+  );
+}
+
+function PopoverDemo() {
+  return (
+    <div id="popover" className="flex scroll-mt-20 flex-col gap-4">
+      <h2 className="typography-header-heading-sm mb-4">Popover</h2>
+      <div className="flex gap-4">
+        <Popover>
+          <PopoverTrigger asChild>
+            <Button variant="secondary">Open popover</Button>
+          </PopoverTrigger>
+          <PopoverContent aria-label="Example">
+            <div className="typography-body-small-14px-regular flex w-64 flex-col gap-2 p-2">
+              <p>Any content can sit inside a popover.</p>
+              <PopoverClose asChild>
+                <Button variant="secondary" size="32">
+                  Close
+                </Button>
+              </PopoverClose>
+            </div>
+          </PopoverContent>
+        </Popover>
       </div>
     </div>
   );
@@ -5915,6 +6026,7 @@ function CreatorCardDemo() {
           }
         />
         <CreatorCard {...shared} className="w-40 rounded-md" pill={undefined} />
+        <CreatorCard {...shared} className="w-40 rounded-md" avatar={undefined} />
       </div>
     </div>
   );
@@ -6158,6 +6270,7 @@ function App() {
     { id: "divider", label: "Divider" },
     { id: "empty-state", label: "Empty State" },
     { id: "dropdownmenu", label: "Dropdown menu" },
+    { id: "filtermenu", label: "Filter menu" },
     { id: "drawer", label: "Drawer" },
     { id: "iconbutton", label: "Icon Button" },
     { id: "audiorecordbutton", label: "Audio Record Button" },
@@ -6175,6 +6288,7 @@ function App() {
     { id: "pagination", label: "Pagination" },
     { id: "passwordfield", label: "Password Field" },
     { id: "pill", label: "Pill" },
+    { id: "popover", label: "Popover" },
     { id: "profile-status", label: "Profile Status" },
     { id: "progressbar", label: "Progress Bar" },
     { id: "radio", label: "Radio" },
@@ -6189,6 +6303,7 @@ function App() {
     { id: "switchtoggle", label: "Switch Toggle" },
     { id: "tabs", label: "Tabs" },
     { id: "table", label: "Table" },
+    { id: "tag", label: "Tag" },
     { id: "textarea", label: "Text Area" },
     { id: "textfield", label: "Text Field" },
     { id: "toast", label: "Toast" },
@@ -6366,6 +6481,7 @@ function App() {
 
             {/* Pill */}
             <PillDemo />
+            <TagDemo />
             <UserItemTrailingDemo />
             <TrendPillDemo />
             <AnimatedNumberDemo />
@@ -6433,6 +6549,8 @@ function App() {
             {/* Dropdown menu */}
             <DropdownMenuDemo />
 
+            <FilterMenuDemo />
+
             {/* Drawer */}
             <DrawerDemo />
 
@@ -6448,6 +6566,9 @@ function App() {
             {/* Pagination */}
             <PaginationDemo />
             <PageSelectorDemo />
+
+            {/* Popover */}
+            <PopoverDemo />
 
             {/* Profile Status */}
             <ProfileStatusDemo />

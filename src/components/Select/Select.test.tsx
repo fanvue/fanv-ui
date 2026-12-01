@@ -1,9 +1,9 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import * as React from "react";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
 import { HomeIcon } from "../Icons/HomeIcon";
-import { Select, SelectContent, SelectItem } from "./Select";
+import { Select, SelectContent, SelectGroup, SelectItem } from "./Select";
 
 function renderSelect(props: Partial<React.ComponentProps<typeof Select>> = {}) {
   return render(
@@ -151,9 +151,30 @@ describe("Select", () => {
       const trigger = screen.getByRole("combobox");
       expect(trigger).toHaveClass(
         "bg-inputs-inputs-primary",
-        "border-border-primary",
+        "border-border-input",
+        "hover:border-border-input-hover",
+        "data-[state=open]:border-border-input-hover",
+        "focus-visible:shadow-focus-ring",
         "justify-between",
       );
+    });
+
+    it("strokes the focused or open trigger with Border/Selected and drops the ring under the v2 palette only", () => {
+      renderSelect();
+      const trigger = screen.getByRole("combobox");
+      expect(trigger).toHaveClass(
+        "theme-v2:focus-visible:border-border-selected",
+        "theme-v2:focus-visible:shadow-none",
+        "theme-v2:data-[state=open]:border-border-selected",
+      );
+      expect(trigger).not.toHaveClass("focus-visible:border-border-selected");
+    });
+
+    it("keeps the error border and focus ring on an errored trigger under the v2 palette", () => {
+      renderSelect({ error: true });
+      const trigger = screen.getByRole("combobox");
+      expect(trigger).toHaveClass("border-error-content", "focus-visible:shadow-focus-ring");
+      expect(trigger).not.toHaveClass("theme-v2:focus-visible:shadow-none");
     });
 
     it("draws the filled pill without a border and with a centred label", () => {
@@ -312,6 +333,178 @@ describe("Select", () => {
       expect(screen.getByText("Secondary line")).toHaveClass(
         "group-data-[disabled]:text-content-disabled",
       );
+    });
+
+    it("marks the selected row with its own fill and a semibold title, apart from hover", () => {
+      render(
+        <Select aria-label="Test" defaultOpen defaultValue="a">
+          <SelectContent>
+            <SelectItem value="a">Option A</SelectItem>
+            <SelectItem value="b">Option B</SelectItem>
+          </SelectContent>
+        </Select>,
+      );
+      const selected = screen.getByRole("option", { name: "Option A" });
+      expect(selected).toHaveAttribute("data-state", "checked");
+      expect(selected).toHaveClass(
+        "data-[state=checked]:bg-menu-item-selected",
+        "data-[state=checked]:data-highlighted:bg-interaction-hover",
+      );
+      expect(within(selected).getByText("Option A").parentElement).toHaveClass(
+        "group-data-[state=checked]:font-semibold",
+      );
+      expect(screen.getByRole("option", { name: "Option B" })).toHaveAttribute(
+        "data-state",
+        "unchecked",
+      );
+    });
+
+    it("opens with the selected row on its own fill under the v2 palette, and allows its hover after real input", () => {
+      render(
+        <Select aria-label="Test" defaultOpen defaultValue="a">
+          <SelectContent>
+            <SelectItem value="a">Option A</SelectItem>
+            <SelectItem value="b">Option B</SelectItem>
+          </SelectContent>
+        </Select>,
+      );
+      const selected = screen.getByRole("option", { name: "Option A" });
+      expect(selected).toHaveClass(
+        "theme-v2:data-[state=checked]:focus:bg-menu-item-selected",
+        "theme-v2:data-[state=checked]:data-highlighted:bg-menu-item-selected",
+        "theme-v2:group-data-[interacted]/select:data-[state=checked]:data-highlighted:bg-menu-item-selected-hover",
+      );
+      expect(selected).not.toHaveClass(
+        "data-[state=checked]:focus:bg-menu-item-selected",
+        "data-[state=checked]:data-highlighted:bg-menu-item-selected",
+      );
+      const list = selected.closest(".group\\/select");
+      expect(list).not.toBeNull();
+      expect(list).not.toHaveAttribute("data-interacted");
+      fireEvent.pointerMove(screen.getByRole("option", { name: "Option B" }));
+      expect(list).toHaveAttribute("data-interacted");
+    });
+
+    it("marks the list as interacted on a key press", () => {
+      render(
+        <Select aria-label="Test" defaultOpen defaultValue="a">
+          <SelectContent>
+            <SelectItem value="a">Option A</SelectItem>
+            <SelectItem value="b">Option B</SelectItem>
+          </SelectContent>
+        </Select>,
+      );
+      const selected = screen.getByRole("option", { name: "Option A" });
+      const list = selected.closest(".group\\/select");
+      expect(list).not.toHaveAttribute("data-interacted");
+      fireEvent.keyDown(selected, { key: "ArrowDown" });
+      expect(list).toHaveAttribute("data-interacted");
+    });
+
+    it("inverts the selected row, its check and description under the v2 palette, hover included", () => {
+      render(
+        <Select aria-label="Test" defaultOpen defaultValue="a">
+          <SelectContent>
+            <SelectItem value="a" description="Secondary line" leadingIcon={<HomeIcon />}>
+              Option A
+            </SelectItem>
+          </SelectContent>
+        </Select>,
+      );
+      const selected = screen.getByRole("option", { name: /Option A/ });
+      expect(selected).toHaveClass(
+        "data-[state=checked]:bg-menu-item-selected",
+        "theme-v2:data-[state=checked]:text-content-primary-inverted",
+        "theme-v2:group-data-[interacted]/select:data-[state=checked]:data-highlighted:bg-menu-item-selected-hover",
+      );
+      expect(selected.className).not.toContain("surface-primary-inverted");
+      const svgs = selected.querySelectorAll("svg");
+      expect(svgs[0]?.parentElement).toHaveClass(
+        "theme-v2:group-data-[state=checked]:text-icons-primary-inverted",
+      );
+      expect(svgs[svgs.length - 1]).toHaveClass(
+        "text-content-primary",
+        "theme-v2:text-icons-primary-inverted",
+      );
+      expect(screen.getByText("Secondary line")).toHaveClass(
+        "theme-v2:group-data-[state=checked]:text-content-secondary-inverted",
+      );
+    });
+
+    it("follows the library's Disabled state under the v2 palette when selected", () => {
+      render(
+        <Select aria-label="Test" defaultOpen defaultValue="a">
+          <SelectContent>
+            <SelectItem
+              value="a"
+              disabled
+              description="Secondary line"
+              avatar={<span data-testid="avatar" />}
+            >
+              Option A
+            </SelectItem>
+            <SelectItem value="b" disabled leadingIcon={<HomeIcon />}>
+              Option B
+            </SelectItem>
+          </SelectContent>
+        </Select>,
+      );
+      const selected = screen.getByRole("option", { name: /Option A/ });
+      expect(selected).toHaveAttribute("data-state", "checked");
+      expect(selected).toHaveAttribute("data-disabled");
+      expect(selected).toHaveClass(
+        "data-[state=checked]:bg-menu-item-selected",
+        "theme-v2:data-[state=checked]:bg-transparent",
+      );
+      expect(selected.className).not.toContain("inverted");
+      expect(selected).not.toHaveClass(
+        "theme-v2:group-data-[interacted]/select:data-[state=checked]:data-highlighted:bg-menu-item-selected-hover",
+      );
+      const check = selected.querySelector("svg");
+      expect(check).toHaveClass("group-data-[disabled]:text-content-disabled");
+      expect(check?.getAttribute("class")).not.toContain("inverted");
+      expect(screen.getByText("Secondary line").className).not.toContain("inverted");
+      expect(screen.getByTestId("avatar").parentElement).toHaveClass("theme-v2:opacity-60");
+      const other = screen.getByRole("option", { name: /Option B/ });
+      expect(other.querySelector("svg")?.parentElement?.className).not.toContain("inverted");
+    });
+
+    it("draws the panel on Modal/Background with Modal/Stroke under the v2 palette only", () => {
+      renderSelect({ defaultOpen: true });
+      const panel = screen.getByRole("listbox");
+      expect(panel).toHaveClass(
+        "bg-modal-background",
+        "border-border-strong",
+        "theme-v2:border-modal-stroke",
+      );
+    });
+
+    it("keeps two-line rows at their full height when the list scrolls", () => {
+      render(
+        <Select aria-label="Test" defaultOpen defaultValue="a">
+          <SelectContent>
+            <SelectItem value="a" description="Secondary line">
+              Option A
+            </SelectItem>
+          </SelectContent>
+        </Select>,
+      );
+      expect(screen.getByRole("option", { name: /Option A/ })).toHaveClass("shrink-0", "min-h-10");
+    });
+
+    it("spaces rows 2px apart inside a group", () => {
+      render(
+        <Select aria-label="Test" defaultOpen defaultValue="a">
+          <SelectContent>
+            <SelectGroup data-testid="group">
+              <SelectItem value="a">Option A</SelectItem>
+            </SelectGroup>
+          </SelectContent>
+        </Select>,
+      );
+      const group = screen.getByTestId("group");
+      expect(group).toContainElement(screen.getByRole("option", { name: "Option A" }));
+      expect(group).toHaveClass("flex", "flex-col", "gap-0.5");
     });
 
     it("derives a 32px row from the size-32 trigger", () => {

@@ -6,6 +6,11 @@ import { SearchIcon } from "../Icons/SearchIcon";
 import { TranscationArrowIcon } from "../Icons/TranscationArrowIcon";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "../Tooltip/Tooltip";
 import { openTableRowLink } from "./TableRowLink";
+import {
+  ClearSearchFilters,
+  SearchFilters,
+  type TableToolbarSearchFilter,
+} from "./TableToolbarSearchFilters";
 
 /**
  * Row density for body cells.
@@ -115,7 +120,7 @@ export const TableToolbar = React.forwardRef<HTMLDivElement, TableToolbarProps>(
       >
         <div className="flex min-w-24 flex-1 items-center">{search}</div>
         {children != null && (
-          <div className="flex min-w-0 items-center gap-6 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div className="flex min-w-0 items-center gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {children}
           </div>
         )}
@@ -133,27 +138,66 @@ export interface TableToolbarSearchProps
   onValueChange: (value: string) => void;
   /** Accessible name of the clear button. */
   clearLabel: string;
+  /**
+   * Applied filters, shown between the search icon and the input from the `md` breakpoint up. Keep
+   * it defined (an empty array when none apply) so the input is not remounted as filters come and
+   * go.
+   */
+  filters?: readonly TableToolbarSearchFilter[];
+  /** Label of the "Clear all" action. It shows only with `onClearFilters` and an applied filter. */
+  clearFiltersLabel?: string;
+  /** Called when "Clear all" is pressed. It shows only with `clearFiltersLabel` and an applied filter. */
+  onClearFilters?: () => void;
 }
 
 /**
  * Borderless search field for the left slot of {@link TableToolbar}:
  * 16px search icon, 12px text and a clear button once there is a query.
+ *
+ * Pass `filters` to show the applied filters before the input from the `md`
+ * breakpoint up, each with a × button, and `onClearFilters` for a "Clear all"
+ * action after it. Keep `filters` defined (an empty array when none apply) so
+ * the input is not remounted as filters come and go.
  */
 export const TableToolbarSearch = React.forwardRef<HTMLInputElement, TableToolbarSearchProps>(
-  ({ className, value, onValueChange, clearLabel, placeholder, ...props }, ref) => {
+  (
+    {
+      className,
+      value,
+      onValueChange,
+      clearLabel,
+      placeholder,
+      filters,
+      clearFiltersLabel,
+      onClearFilters,
+      ...props
+    },
+    ref,
+  ) => {
+    const generatedId = React.useId();
+    const inputId = filters ? (props.id ?? generatedId) : props.id;
     return (
-      <label className={cn("flex h-6 w-full min-w-0 cursor-text items-center gap-2", className)}>
+      <label
+        htmlFor={filters ? inputId : undefined}
+        className={cn("flex h-6 w-full min-w-0 cursor-text items-center gap-2", className)}
+      >
         <SearchIcon size={16} className="shrink-0 text-icons-secondary" aria-hidden />
-        <input
-          ref={ref}
-          type="search"
-          value={value}
-          onChange={(event) => onValueChange(event.target.value)}
-          placeholder={placeholder}
-          aria-label={props["aria-label"] ?? placeholder}
-          className="typography-description-12px-regular min-w-0 flex-1 border-none bg-transparent p-0 text-content-primary outline-none placeholder:text-content-secondary [&::-webkit-search-cancel-button]:hidden"
-          {...props}
-        />
+        <SearchFilters filters={filters}>
+          <input
+            ref={ref}
+            id={inputId}
+            type="search"
+            value={value}
+            onChange={(event) => onValueChange(event.target.value)}
+            placeholder={placeholder}
+            aria-label={props["aria-label"] ?? placeholder}
+            className={cn(
+              "typography-description-12px-regular min-w-0 flex-1 border-none bg-transparent p-0 text-content-primary outline-none placeholder:text-content-secondary [&::-webkit-search-cancel-button]:hidden",
+              filters && "min-w-24",
+            )}
+            {...props}
+          />
+        </SearchFilters>
         {value !== "" && (
           <button
             type="button"
@@ -164,6 +208,9 @@ export const TableToolbarSearch = React.forwardRef<HTMLInputElement, TableToolba
             <CloseIcon size={16} />
           </button>
         )}
+        {clearFiltersLabel && onClearFilters && filters && filters.length > 0 && (
+          <ClearSearchFilters label={clearFiltersLabel} onClick={onClearFilters} />
+        )}
       </label>
     );
   },
@@ -173,15 +220,18 @@ TableToolbarSearch.displayName = "TableToolbarSearch";
 export interface TableToolbarActionProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   /** 16px icon after the label. @default up/down arrows, for a menu trigger showing its current value */
   icon?: React.ReactNode;
-  /** Tints the icon with the brand colour while a toggle or filter is on. @default false */
+  /** Marks a toggle or filter as on: primary text on the `Interaction/Hover` fill. @default false */
   active?: boolean;
 }
 
 /**
  * Labelled control for {@link TableToolbar}: 12px label followed by a 16px
- * icon. Below the `md` breakpoint only the icon shows, and the label stays as
- * the accessible name, so a full bar still fits a phone. Works as a plain
- * button or as a `DropdownMenuTrigger` child.
+ * icon, with 8px of padding either side. It rests on secondary text, fills with
+ * `Interaction/Hover` on hover and while `active`, and with `Neutral Alphas/100`
+ * while the menu or popover it triggers is open (`data-state="open"`). Below
+ * the `md` breakpoint only the icon shows, and the label stays as the
+ * accessible name, so a full bar still fits a phone. Works as a plain button or
+ * as a `DropdownMenuTrigger` or `PopoverTrigger` child.
  */
 export const TableToolbarAction = React.forwardRef<HTMLButtonElement, TableToolbarActionProps>(
   ({ className, children, icon, active = false, type = "button", ...props }, ref) => {
@@ -190,19 +240,18 @@ export const TableToolbarAction = React.forwardRef<HTMLButtonElement, TableToolb
         ref={ref}
         type={type}
         className={cn(
-          "typography-description-12px-regular inline-flex h-6 shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-xs border-none bg-transparent p-0 text-content-secondary outline-none",
-          "hover:text-content-primary focus-visible:shadow-focus-ring disabled:cursor-default disabled:opacity-40",
+          "typography-description-12px-regular inline-flex h-6 shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-xs border-none bg-transparent px-2 py-0 text-content-secondary outline-none",
+          "focus-visible:shadow-focus-ring enabled:hover:bg-interaction-hover enabled:hover:text-content-primary disabled:cursor-default disabled:opacity-40",
+          "data-[active]:bg-interaction-hover data-[state=open]:bg-neutral-alphas-100 data-[active]:text-content-primary data-[state=open]:text-content-primary data-[state=open]:enabled:hover:bg-neutral-alphas-100",
           className,
         )}
+        data-active={active ? "" : undefined}
         {...props}
       >
         <span className="max-md:sr-only">{children}</span>
         <span
           aria-hidden
-          className={cn(
-            "inline-flex size-4 shrink-0 items-center justify-center [&>svg]:size-4",
-            active ? "text-brand-primary-default" : "text-icons-secondary",
-          )}
+          className="inline-flex size-4 shrink-0 items-center justify-center text-icons-secondary [&>svg]:size-4"
         >
           {icon ?? <TranscationArrowIcon size={16} />}
         </span>
@@ -334,28 +383,70 @@ export interface TableScrollAreaProps extends React.HTMLAttributes<HTMLDivElemen
   roundTop?: boolean;
   /**
    * Shows a slim horizontal scrollbar beneath the table when the content
-   * overflows (Figma `V2 Scroll Bar`). @default false
+   * overflows (Figma `V2 Scroll Bar`), with room reserved for it only while
+   * the table is wider than its card. @default false
    */
   showScrollbar?: boolean;
 }
 
 /**
- * Horizontal scroll container for wide tables. The inner scrollport keeps
- * `border-collapse` styles intact when the table wraps.
+ * Scroll container for the table. Wide tables scroll sideways. When its
+ * {@link TableCard} has a bounded height (a flex child of a full-height page,
+ * or a set height), the rows scroll inside the card under a pinned header
+ * and the card's footer stays in view. The area fills the card's height, so
+ * in a card taller than its rows the footer sits at the bottom of the card.
  */
 export const TableScrollArea = React.forwardRef<HTMLDivElement, TableScrollAreaProps>(
   ({ className, children, roundTop: _roundTop, showScrollbar = false, ...props }, ref) => {
+    const scrollportRef = React.useRef<HTMLDivElement>(null);
+    const [overflowsX, setOverflowsX] = React.useState(false);
+
+    React.useLayoutEffect(() => {
+      const scrollport = scrollportRef.current;
+      if (!showScrollbar || !scrollport || typeof ResizeObserver === "undefined") {
+        return;
+      }
+      const measure = () => setOverflowsX(scrollport.scrollWidth > scrollport.clientWidth);
+      const resizeObserver = new ResizeObserver(measure);
+      // Content can be swapped after mount (a skeleton replaced by the table),
+      // so the observed elements are refreshed whenever the content changes.
+      const observeContent = () => {
+        resizeObserver.disconnect();
+        resizeObserver.observe(scrollport);
+        for (const element of [
+          ...Array.from(scrollport.children),
+          ...Array.from(scrollport.querySelectorAll("table")),
+        ]) {
+          resizeObserver.observe(element);
+        }
+        measure();
+      };
+      observeContent();
+      const mutationObserver = new MutationObserver(observeContent);
+      mutationObserver.observe(scrollport, { childList: true, subtree: true });
+      return () => {
+        mutationObserver.disconnect();
+        resizeObserver.disconnect();
+      };
+    }, [showScrollbar]);
+
     return (
       <div
         ref={ref}
-        className={cn("relative w-full min-w-0 overflow-hidden", className)}
+        className={cn(
+          "relative flex min-h-0 w-full min-w-0 flex-auto flex-col overflow-hidden",
+          className,
+        )}
         {...props}
       >
         <div
+          ref={scrollportRef}
+          data-table-scrollport=""
           className={cn(
-            "overflow-x-auto",
+            "min-h-0 flex-auto overflow-auto",
             showScrollbar &&
-              "pb-3 [scrollbar-color:var(--color-border-strong)_transparent] [scrollbar-width:thin]",
+              "[scrollbar-color:var(--color-border-strong)_transparent] [scrollbar-width:thin]",
+            showScrollbar && overflowsX && "pb-3",
           )}
         >
           {children}
@@ -389,9 +480,20 @@ Table.displayName = "Table";
 
 export interface TableHeaderProps extends React.HTMLAttributes<HTMLTableSectionElement> {}
 
+/**
+ * `<thead>` wrapper. Its header cells stay pinned to the top while rows
+ * scroll beneath them. Row header cells in {@link TableBody} scroll with
+ * their rows.
+ */
 export const TableHeader = React.forwardRef<HTMLTableSectionElement, TableHeaderProps>(
   ({ className, ...props }, ref) => {
-    return <thead ref={ref} className={cn(className)} {...props} />;
+    return (
+      <thead
+        ref={ref}
+        className={cn("[&_th]:sticky [&_th]:top-0 [&_th]:z-10", className)}
+        {...props}
+      />
+    );
   },
 );
 TableHeader.displayName = "TableHeader";

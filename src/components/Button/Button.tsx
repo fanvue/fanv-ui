@@ -99,6 +99,11 @@ const AI_GRADIENT =
 
 const DISABLED_FILL = "bg-buttons-disabled-default text-content-disabled";
 const DISABLED_FILL_NEGATIVE = "bg-buttons-disabled-negative text-content-disabled";
+/**
+ * Under the v2 palette a disabled secondary button keeps its 5% resting fill, so it never
+ * reads heavier than an enabled one; the disabled text marks the state.
+ */
+const DISABLED_FILL_SECONDARY = `${DISABLED_FILL} theme-v2:bg-buttons-secondary-default`;
 const BRAND_UPSELL =
   "fv-upsell fv-upsell-shine bg-buttons-brand-default text-content-always-black hover:[--fv-upsell-end:var(--color-buttons-brand-hover)] active:[--fv-upsell-end:var(--color-buttons-brand-hover)]";
 const DISABLED_TRANSPARENT = "bg-transparent text-content-disabled";
@@ -128,7 +133,7 @@ const VARIANT_CLASSES: Record<ButtonVariant, VariantClasses> = {
   secondary: {
     default:
       "bg-buttons-secondary-default text-content-primary hover:bg-buttons-secondary-hover active:bg-buttons-secondary-hover",
-    disabled: DISABLED_FILL,
+    disabled: DISABLED_FILL_SECONDARY,
     negative:
       "bg-buttons-secondary-negative-default text-content-primary-inverted hover:bg-buttons-secondary-negative-hover active:bg-buttons-secondary-negative-hover",
     negativeDisabled: DISABLED_FILL_NEGATIVE,
