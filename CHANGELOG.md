@@ -1,5 +1,23 @@
 # Changelog
 
+## [3.55.0](https://github.com/fanvue/fanv-ui/compare/ui-v3.54.0...ui-v3.55.0) (2026-12-01)
+
+
+### Features
+
+* **Button:** add a secondaryDestructive variant ([#868](https://github.com/fanvue/fanv-ui/issues/868)) ([c57f1d3](https://github.com/fanvue/fanv-ui/commit/c57f1d349811a8a36c97e71ff71787179f247988))
+* **Button:** match tertiaryDestructive to Figma Tertiary Error ([#825](https://github.com/fanvue/fanv-ui/issues/825)) ([a4485cb](https://github.com/fanvue/fanv-ui/commit/a4485cb58848e8b5965cdd4d6c4b3c7752bd8e74))
+* **Dialog:** add a full-width header description, slide the card up ([#866](https://github.com/fanvue/fanv-ui/issues/866)) ([0da0630](https://github.com/fanvue/fanv-ui/commit/0da0630d9ae0837087d0b1e52b8bd2a389038823))
+* **Dialog:** add a graphic header for illustration-led dialogs ([#869](https://github.com/fanvue/fanv-ui/issues/869)) ([716daa0](https://github.com/fanvue/fanv-ui/commit/716daa01efd978ade289ab21ad26a5736871d4da))
+* **Dialog:** anchor the mobile card 16px from the bottom ([#848](https://github.com/fanvue/fanv-ui/issues/848)) ([3c49549](https://github.com/fanvue/fanv-ui/commit/3c4954964bc7f2eef265dccc720d0cdd37210d08))
+* **Dialog:** animate between views with a step prop ([#846](https://github.com/fanvue/fanv-ui/issues/846)) ([9f6a25b](https://github.com/fanvue/fanv-ui/commit/9f6a25baceb3196b6b52041c43b532d1b66e6dad))
+
+
+### Bug Fixes
+
+* **Drawer:** stack nested drawers in the order they open ([#847](https://github.com/fanvue/fanv-ui/issues/847)) ([f0c7589](https://github.com/fanvue/fanv-ui/commit/f0c758924d131eebed47a8df0683da338463cddb))
+* **Table:** keep toolbar action labels aligned, with fills that extend past them ([#870](https://github.com/fanvue/fanv-ui/issues/870)) ([f6aa4b9](https://github.com/fanvue/fanv-ui/commit/f6aa4b9c9f02c5b17b83b927be564abe6518c53d))
+
 ## [3.54.0](https://github.com/fanvue/fanv-ui/compare/ui-v3.53.0...ui-v3.54.0) (2026-12-01)
 
 

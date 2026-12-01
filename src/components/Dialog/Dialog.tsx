@@ -6,6 +6,7 @@ import { useSuppressClickAfterDrag } from "../../utils/useSuppressClickAfterDrag
 import { IconButton } from "../IconButton/IconButton";
 import { ArrowLeftIcon } from "../Icons/ArrowLeftIcon";
 import { CloseIcon } from "../Icons/CloseIcon";
+import { withMorphPanel } from "../MorphPanel/MorphPanel";
 
 /** Props for the {@link Dialog} root component. */
 export interface DialogProps extends React.ComponentPropsWithoutRef<typeof DialogPrimitive.Root> {
@@ -146,6 +147,18 @@ export interface DialogContentProps
    * @default "default"
    */
   accent?: "default" | "ai";
+  /**
+   * Which view of a multi-step dialog is showing, in navigation order: a higher step is deeper.
+   * When set, the children sit in a {@link MorphPanel}, so changing it morphs the dialog to the new
+   * view's height and slides the view in from the right going deeper or from the left going back.
+   * Children keep their state across steps, and focus moves to the new view's heading. Leave it
+   * unset for a dialog with one view.
+   *
+   * Keep it a number for as long as the dialog is open: switching between a number and `undefined`
+   * adds or removes the panel and remounts the children. Reset it after the close animation rather
+   * than in `onOpenChange(false)`, or the dialog plays a step transition as it closes.
+   */
+  step?: number;
 }
 
 /*
@@ -188,6 +201,7 @@ const FULL_CLASSES =
  * render a floating card anchored near the bottom instead (used for small confirmation dialogs).
  * On larger viewports it renders centered with full border radius.
  * `size="full"` skips both and fills the viewport with no chrome.
+ * Give a multi-step dialog a `step` to animate between its views (see {@link MorphPanel}).
  * The panel carries its size as `data-size`, for styling its children.
  *
  * It animates in and out. While the closing animation plays the panel stays
@@ -231,6 +245,7 @@ export const DialogContent = React.forwardRef<
       aside,
       asideLabel,
       accent = "default",
+      step,
       style,
       onOpenAutoFocus,
       ...props
@@ -318,7 +333,7 @@ export const DialogContent = React.forwardRef<
                 className,
               )}
             >
-              {children}
+              {withMorphPanel(step, children)}
             </div>
             <aside
               data-slot="dialog-aside"
@@ -333,7 +348,7 @@ export const DialogContent = React.forwardRef<
             </aside>
           </>
         ) : (
-          children
+          withMorphPanel(step, children)
         )}
       </DialogPrimitive.Content>
     );
@@ -386,13 +401,16 @@ export interface DialogHeaderProps extends React.HTMLAttributes<HTMLDivElement> 
    * above the illustration. Use it for dialogs led by an illustration; leave it unset
    * when the body is the visual, such as a list or a QR code. Hide a decorative graphic
    * from screen readers (`aria-hidden` or `alt=""`); give a meaningful one a name.
+   * In a dialog with a `step`, a header with a graphic moves with the body between steps
+   * rather than holding still.
    */
   graphic?: React.ReactNode;
 }
 
 /**
  * Header bar for the dialog. Renders the title with an optional back arrow
- * and close button.
+ * and close button. In a dialog with a `step`, it holds still while the body
+ * moves between steps (see {@link MorphPanel}).
  *
  * @example
  * ```tsx
@@ -506,11 +524,15 @@ export const DialogHeader = React.forwardRef<HTMLDivElement, DialogHeaderProps>(
     return (
       <div
         ref={ref}
+        // items-start (not items-center) so the back/close buttons align to the
+        // title's first line; otherwise they float to the vertical center of a
+        // multi-line title + description column.
         className={cn(
           "flex shrink-0 items-start justify-end gap-4",
           description && "flex-wrap gap-y-2",
           className,
         )}
+        data-morph-static=""
         {...props}
       >
         {backButton}

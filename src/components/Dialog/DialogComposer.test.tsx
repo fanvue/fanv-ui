@@ -115,6 +115,17 @@ describe("DialogContent aside", () => {
     expect(screen.getByRole("dialog")).toHaveClass("sm:w-max");
   });
 
+  it("animates the steps inside the card, leaving the aside out of the step panel", () => {
+    renderDialog({ aside: <p>Posts in this session</p>, step: 0 });
+
+    const card = document.querySelector("[data-slot='dialog-card']");
+    const panel = document.querySelector("[data-morph-panel]");
+    expect(panel).not.toBeNull();
+    expect(card?.contains(panel)).toBe(true);
+    expect(panel?.contains(screen.getByText("Test Dialog"))).toBe(true);
+    expect(panel?.contains(screen.getByText("Posts in this session"))).toBe(false);
+  });
+
   it("ignores the aside when the size is full", () => {
     renderDialog({ aside: <p>Step list</p>, size: "full" });
 
