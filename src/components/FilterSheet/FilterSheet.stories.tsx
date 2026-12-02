@@ -60,3 +60,36 @@ export const Default: Story = {
     );
   },
 };
+
+const TAGS = Array.from({ length: 16 }, (_, index) => ({
+  value: `tag-${index + 1}`,
+  label: `Tag ${index + 1}`,
+}));
+
+export const LongListNothingPicked: Story = {
+  args: Default.args,
+  parameters: {
+    viewport: { defaultViewport: "mobile1" },
+    chromatic: { modes: { "light-mobile": { theme: "light", viewport: 375 } } },
+  },
+  render: function LongListStory() {
+    const [picked, setPicked] = React.useState<string[]>([]);
+    return (
+      <FilterSheet
+        open
+        onOpenChange={() => {}}
+        title="Tags"
+        resetLabel="Reset"
+        onReset={() => setPicked([])}
+        resetDisabled={picked.length === 0}
+      >
+        <FilterSheetCheckList
+          aria-label="Tags"
+          options={TAGS}
+          value={picked}
+          onValueChange={setPicked}
+        />
+      </FilterSheet>
+    );
+  },
+};

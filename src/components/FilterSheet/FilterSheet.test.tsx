@@ -105,6 +105,68 @@ describe("FilterSheet", () => {
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });
 
+  it("reports each new set of values once, in order", async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    render(
+      <FilterSheetCheckList
+        aria-label="Platform"
+        options={PLATFORMS}
+        value={["instagram"]}
+        onValueChange={onValueChange}
+      />,
+    );
+
+    await user.click(screen.getByRole("checkbox", { name: "TikTok" }));
+    await user.click(screen.getByRole("checkbox", { name: "Instagram" }));
+
+    expect(onValueChange).toHaveBeenCalledTimes(2);
+    expect(onValueChange).toHaveBeenNthCalledWith(1, ["instagram", "tiktok"]);
+    expect(onValueChange).toHaveBeenNthCalledWith(2, []);
+  });
+
+  it("names the check list group and passes its ref and attributes through", () => {
+    const ref = React.createRef<HTMLFieldSetElement>();
+    render(
+      <FilterSheetCheckList
+        ref={ref}
+        aria-label="Platform"
+        data-testid="platforms"
+        options={PLATFORMS}
+        value={[]}
+        onValueChange={vi.fn()}
+      />,
+    );
+
+    const group = screen.getByRole("group", { name: "Platform" });
+    expect(ref.current).toBe(group);
+    expect(group).toHaveAttribute("data-testid", "platforms");
+  });
+
+  it("keeps an aria-describedby passed by the caller and forwards its ref to the panel", () => {
+    const ref = React.createRef<HTMLDivElement>();
+    render(
+      <>
+        <p id="platform-hint">Pick any</p>
+        <FilterSheet
+          ref={ref}
+          open
+          onOpenChange={() => {}}
+          title="Platform"
+          resetLabel="Reset"
+          onReset={vi.fn()}
+          aria-describedby="platform-hint"
+        >
+          <p>Options</p>
+        </FilterSheet>
+      </>,
+    );
+
+    const sheet = screen.getByRole("dialog", { name: "Platform" });
+    expect(sheet).toHaveAttribute("aria-describedby", "platform-hint");
+    expect(ref.current).toBe(sheet);
+  });
+
   it("has no accessibility violations", async () => {
     render(<PlatformSheet />);
 

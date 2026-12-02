@@ -6416,6 +6416,7 @@ function App() {
     { id: "empty-state", label: "Empty State" },
     { id: "dropdownmenu", label: "Dropdown menu" },
     { id: "filtermenu", label: "Filter menu" },
+    { id: "filtersheet", label: "Filter sheet" },
     { id: "drawer", label: "Drawer" },
     { id: "iconbutton", label: "Icon Button" },
     { id: "audiorecordbutton", label: "Audio Record Button" },

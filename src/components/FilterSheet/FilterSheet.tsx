@@ -23,8 +23,8 @@ export interface FilterSheetProps
   /** Accessible label of the × button. @default "Close drawer" */
   closeLabel?: string;
   /**
-   * The filter's controls, such as a {@link FilterSheetCheckList} or a `DateRangePanel`. They
-   * scroll when taller than the sheet.
+   * The filter's controls, such as a {@link FilterSheetCheckList} or a `DateRangePanel` (from
+   * `@fanvue/ui/date-picker`). They scroll when taller than the sheet.
    */
   children: React.ReactNode;
 }
@@ -34,6 +34,9 @@ export interface FilterSheetProps
  * row, and the filter's controls below. Picks apply as they are made, so there is no Apply step.
  * Opening focuses the panel rather than Reset, and Reset moves focus to the panel, since it can
  * disable itself. Escape and the overlay come from `Drawer`. The ref goes to the sheet panel.
+ *
+ * The sheet has no trigger of its own, so on close focus does not return to what opened it. Pass
+ * `onCloseAutoFocus`, call `event.preventDefault()` and focus the opener yourself.
  *
  * @example
  * ```tsx
@@ -60,19 +63,22 @@ export const FilterSheet = React.forwardRef<HTMLDivElement, FilterSheetProps>(
     ref,
   ) => {
     const panelRef = React.useRef<HTMLDivElement | null>(null);
-    const setPanel = (node: HTMLDivElement | null) => {
-      panelRef.current = node;
-      if (typeof ref === "function") ref(node);
-      else if (ref) ref.current = node;
-    };
+    const setPanel = React.useCallback(
+      (node: HTMLDivElement | null) => {
+        panelRef.current = node;
+        if (typeof ref === "function") ref(node);
+        else if (ref) ref.current = node;
+      },
+      [ref],
+    );
     return (
       <Drawer open={open} onOpenChange={onOpenChange}>
         <DrawerContent
+          aria-describedby={undefined}
           {...props}
           ref={setPanel}
           position="bottom"
           variant="sheet"
-          aria-describedby={undefined}
           onOpenAutoFocus={(event) => {
             event.preventDefault();
             panelRef.current?.focus();
