@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import * as React from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -281,7 +281,7 @@ describe("TableToolbarSearch filter options", () => {
     );
   }
 
-  it("opens the list when the input is focused, with each option's current value", async () => {
+  it("opens the list on click, with each option's current value", async () => {
     const user = userEvent.setup();
     render(<Controlled filterOptions={makeOptions()} />);
 
@@ -292,6 +292,69 @@ describe("TableToolbarSearch filter options", () => {
     expect(within(list).getByRole("button", { name: "Platform" })).toBeInTheDocument();
     expect(combobox()).toHaveFocus();
     expect(combobox()).toHaveAttribute("aria-expanded", "true");
+  });
+
+  it("does not open the list when the input only gets focus", async () => {
+    render(<Controlled filterOptions={makeOptions()} />);
+
+    act(() => combobox().focus());
+
+    expect(combobox()).toHaveFocus();
+    expect(screen.queryByRole("dialog", { name: "Add a filter" })).not.toBeInTheDocument();
+    expect(combobox()).toHaveAttribute("aria-expanded", "false");
+    expect(combobox()).toHaveAttribute("aria-haspopup", "dialog");
+    expect(combobox()).not.toHaveAttribute("aria-controls");
+  });
+
+  it("does not reopen the list when focus comes back to the input after a pick", async () => {
+    const user = userEvent.setup();
+    render(<Controlled filterOptions={makeOptions()} />);
+
+    await user.click(combobox());
+    await user.click(await screen.findByRole("button", { name: "Platform" }));
+    act(() => combobox().blur());
+    act(() => combobox().focus());
+
+    expect(screen.queryByRole("dialog", { name: "Add a filter" })).not.toBeInTheDocument();
+  });
+
+  it("calls the caller's onFocus, onClick and onKeyDown once each", async () => {
+    const user = userEvent.setup();
+    const onFocus = vi.fn();
+    const onClick = vi.fn();
+    const onKeyDown = vi.fn();
+    render(
+      <Controlled
+        filterOptions={makeOptions()}
+        onFocus={onFocus}
+        onClick={onClick}
+        onKeyDown={onKeyDown}
+      />,
+    );
+
+    await user.click(combobox());
+    await user.keyboard("{ArrowDown}");
+
+    expect(onFocus).toHaveBeenCalledTimes(1);
+    expect(onClick).toHaveBeenCalledTimes(1);
+    expect(onKeyDown).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole("button", { name: "Date Last 7 days" })).toHaveFocus();
+  });
+
+  it("closes the list from Clear search, and keeps it open when the input is clicked again", async () => {
+    const user = userEvent.setup();
+    render(<Controlled filterOptions={makeOptions()} />);
+
+    await user.type(combobox(), "a");
+    await user.click(combobox());
+    await screen.findByRole("dialog", { name: "Add a filter" });
+    await user.click(combobox());
+    expect(screen.getByRole("dialog", { name: "Add a filter" })).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Clear search" }));
+
+    expect(screen.queryByRole("dialog", { name: "Add a filter" })).not.toBeInTheDocument();
+    expect(combobox()).toHaveAttribute("aria-expanded", "false");
   });
 
   it("calls the picked option's onSelect and closes the list", async () => {

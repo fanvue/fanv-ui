@@ -203,11 +203,14 @@ const OPTION_ROW_CLASS =
   "typography-body-small-14px-regular flex w-full cursor-pointer items-center gap-3 rounded-sm border-none bg-transparent px-3 py-2 text-left text-content-primary outline-none hover:bg-interaction-hover focus-visible:bg-interaction-hover focus-visible:shadow-focus-ring";
 
 /**
- * Opens a list of filter options under a `TableToolbarSearch` field when the input is focused or
- * tapped, without taking focus from the input. Typing or Escape closes it, and Arrow Down moves
- * into it, or reopens it. Escape returns focus to the input. Spread `inputProps` on the input and
- * pass the field to `wrap`. Keep `options` defined (an empty array when none apply) so the field
- * is not remounted as options come and go; without it, `wrap` returns the field alone.
+ * Opens a list of filter options under a `TableToolbarSearch` field when the input is clicked or
+ * tapped, or on Arrow Down, without taking focus from the input. Focus alone does not open it, so
+ * focus handed back to the input, e.g. by a sheet that a row opened, leaves it closed. Typing,
+ * Escape or a click on another control in the field closes it, and Arrow Down moves into it.
+ * Escape and a pick return focus to the input. Spread `getInputProps(handlers)` on the input after
+ * the caller's props and pass the field to `wrap`. Keep `options` defined (an empty array when
+ * none apply) so the field is not remounted as options come and go; without it, `wrap` returns
+ * the field alone.
  */
 export function useSearchFilterOptions({
   options,
@@ -224,47 +227,38 @@ export function useSearchFilterOptions({
   const anchorRef = React.useRef<HTMLDivElement>(null);
   const listRef = React.useRef<HTMLDivElement>(null);
   const listId = React.useId();
-  const skipOpen = React.useRef(false);
   const refocusInput = React.useRef(false);
   const enabled = !!options && (options.length > 0 || (!!clearLabel && !!onClear));
   if (!enabled && open) setOpen(false);
-  const openList = () => {
-    if (skipOpen.current) {
-      skipOpen.current = false;
-      return;
-    }
-    setOpen(true);
-  };
+  const focusInput = () => anchorRef.current?.querySelector("input")?.focus();
 
-  const inputProps: Pick<
-    React.InputHTMLAttributes<HTMLInputElement>,
-    | "role"
-    | "onFocus"
-    | "onClick"
-    | "onKeyDown"
-    | "aria-expanded"
-    | "aria-haspopup"
-    | "aria-controls"
-  > = enabled
-    ? {
-        role: "combobox",
-        "aria-haspopup": "dialog",
-        "aria-expanded": open,
-        "aria-controls": open ? listId : undefined,
-        onFocus: openList,
-        onClick: () => setOpen(true),
-        onKeyDown: (event) => {
-          if (event.key !== "ArrowDown") return;
-          event.preventDefault();
-          if (open) listRef.current?.querySelector<HTMLButtonElement>("button")?.focus();
-          else setOpen(true);
-        },
-      }
-    : {};
+  const getInputProps = ({
+    onClick,
+    onKeyDown,
+  }: Pick<React.InputHTMLAttributes<HTMLInputElement>, "onClick" | "onKeyDown">) =>
+    enabled
+      ? {
+          role: "combobox",
+          "aria-haspopup": "dialog" as const,
+          "aria-expanded": open,
+          ...(open && { "aria-controls": listId }),
+          onClick: (event: React.MouseEvent<HTMLInputElement>) => {
+            setOpen(true);
+            onClick?.(event);
+          },
+          onKeyDown: (event: React.KeyboardEvent<HTMLInputElement>) => {
+            if (event.key === "ArrowDown") {
+              event.preventDefault();
+              if (open) listRef.current?.querySelector<HTMLButtonElement>("button")?.focus();
+              else setOpen(true);
+            }
+            onKeyDown?.(event);
+          },
+        }
+      : { onClick, onKeyDown };
 
   const pick = (action: () => void) => {
-    skipOpen.current = true;
-    anchorRef.current?.querySelector("input")?.focus();
+    focusInput();
     setOpen(false);
     action();
   };
@@ -281,7 +275,7 @@ export function useSearchFilterOptions({
           ref={listRef}
           id={listId}
           aria-label={label}
-          className="flex min-w-64 flex-col p-1 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:slide-in-from-top-1 motion-reduce:data-[state=closed]:animate-none motion-reduce:data-[state=open]:animate-none"
+          className="data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=open]:slide-in-from-top-1 flex min-w-64 flex-col p-1 data-[state=closed]:animate-out data-[state=open]:animate-in motion-reduce:data-[state=closed]:animate-none motion-reduce:data-[state=open]:animate-none"
           onOpenAutoFocus={(event) => event.preventDefault()}
           onEscapeKeyDown={() => {
             refocusInput.current = listRef.current?.contains(document.activeElement) ?? false;
@@ -290,12 +284,14 @@ export function useSearchFilterOptions({
             event.preventDefault();
             if (refocusInput.current) {
               refocusInput.current = false;
-              skipOpen.current = true;
-              anchorRef.current?.querySelector("input")?.focus();
+              focusInput();
             }
           }}
           onInteractOutside={(event) => {
-            if (anchorRef.current?.contains(event.target as Node)) event.preventDefault();
+            const target = event.target;
+            if (target instanceof HTMLInputElement && anchorRef.current?.contains(target)) {
+              event.preventDefault();
+            }
           }}
         >
           {options.map((option) => (
@@ -314,7 +310,7 @@ export function useSearchFilterOptions({
           {clearLabel && onClear && (
             <button
               type="button"
-              className={cn(OPTION_ROW_CLASS, "text-content-secondary")}
+              className={cn(OPTION_ROW_CLASS, "text-content-secondary md:hidden")}
               onClick={() => pick(onClear)}
             >
               {clearLabel}
@@ -326,5 +322,5 @@ export function useSearchFilterOptions({
       field
     );
 
-  return { inputProps, closeOptions: () => setOpen(false), wrap };
+  return { getInputProps, closeOptions: () => setOpen(false), wrap };
 }

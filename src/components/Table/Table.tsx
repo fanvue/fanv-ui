@@ -161,9 +161,12 @@ export interface TableToolbarSearchProps
   /** Called when "Clear all" is pressed. It shows only with `clearFiltersLabel` and an applied filter. */
   onClearFilters?: () => void;
   /**
-   * Filters to list under the field when its input is focused or tapped, each with its current
-   * value. With `onClearFilters` and an applied filter, a "Clear all" row ends the list. Keep it
-   * defined (an empty array when none apply) so the input is not remounted as options come and go.
+   * Filters to list under the field when its input is clicked or tapped, or on Arrow Down, each
+   * with its current value. Focus alone does not open the list. With `onClearFilters` and an
+   * applied filter, a "Clear all" row ends the list below `md`, where the field has no "Clear all".
+   * While the list is available the input is a combobox: `role`, `aria-haspopup`,
+   * `aria-expanded` and, while open, `aria-controls` are set by the field. Keep it defined (an
+   * empty array when none apply) so the input is not remounted as options come and go.
    */
   filterOptions?: readonly TableToolbarSearchFilterOption[];
   /** Accessible name of the filter list. @default "Filters" */
@@ -231,19 +234,7 @@ export const TableToolbarSearch = React.forwardRef<HTMLInputElement, TableToolba
               filters && "min-w-24",
             )}
             {...props}
-            {...options.inputProps}
-            onFocus={(event) => {
-              options.inputProps.onFocus?.(event);
-              props.onFocus?.(event);
-            }}
-            onClick={(event) => {
-              options.inputProps.onClick?.(event);
-              props.onClick?.(event);
-            }}
-            onKeyDown={(event) => {
-              options.inputProps.onKeyDown?.(event);
-              props.onKeyDown?.(event);
-            }}
+            {...options.getInputProps({ onClick: props.onClick, onKeyDown: props.onKeyDown })}
           />
         </SearchFilters>
         {value !== "" && (
