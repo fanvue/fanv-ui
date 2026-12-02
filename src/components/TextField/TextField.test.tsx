@@ -498,7 +498,26 @@ describe("TextField", () => {
       expect(container()).toHaveClass("shadow-[inset_0_0_0_1px_var(--color-error-content)]");
       expect(container()).not.toHaveClass(
         "after:shadow-[inset_0_0_0_1px_var(--color-error-content)]",
+      );
+      expect(container()).not.toHaveClass(
         "hover:after:shadow-[inset_0_0_0_1px_var(--color-border-input-hover)]",
+      );
+      expect(container()).not.toHaveClass("theme-v2:shadow-none");
+    });
+
+    it("drops the elevated error ring when disabled under theme-v2, as the primary border does", () => {
+      render(<TextField aria-label="Price" surface="elevated" error disabled />);
+      expect(container()).toHaveClass(
+        "shadow-[inset_0_0_0_1px_var(--color-error-content)]",
+        "theme-v2:shadow-none",
+      );
+    });
+
+    it("rings an enabled elevated field on hover and on focus", () => {
+      render(<TextField aria-label="Price" surface="elevated" />);
+      expect(container()).toHaveClass(
+        "hover:after:shadow-[inset_0_0_0_1px_var(--color-border-input-hover)]",
+        "theme-v2:has-focus-visible:after:shadow-[inset_0_0_0_1px_var(--color-border-selected)]",
       );
     });
 
