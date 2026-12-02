@@ -357,6 +357,21 @@ describe("TableToolbarSearch filter options", () => {
     expect(combobox()).toHaveAttribute("aria-expanded", "false");
   });
 
+  it("keeps the list open when the field around the input is clicked", async () => {
+    const user = userEvent.setup();
+    render(<Controlled filterOptions={makeOptions()} />);
+
+    await user.click(combobox());
+    const list = await screen.findByRole("dialog", { name: "Add a filter" });
+    const field = combobox().closest("label");
+    if (!field) throw new Error("no field");
+    const icon = field.querySelector("svg");
+    if (!icon) throw new Error("no icon");
+    await user.click(icon);
+
+    expect(screen.getByRole("dialog", { name: "Add a filter" })).toBe(list);
+  });
+
   it("calls the picked option's onSelect and closes the list", async () => {
     const user = userEvent.setup();
     const date = { id: "date", label: "Date", onSelect: vi.fn() };

@@ -206,7 +206,7 @@ const OPTION_ROW_CLASS =
  * Opens a list of filter options under a `TableToolbarSearch` field when the input is clicked or
  * tapped, or on Arrow Down, without taking focus from the input. Focus alone does not open it, so
  * focus handed back to the input, e.g. by a sheet that a row opened, leaves it closed. Typing,
- * Escape or a click on another control in the field closes it, and Arrow Down moves into it.
+ * Escape or a click on a button in the field closes it, and Arrow Down moves into it.
  * Escape and a pick return focus to the input. Spread `getInputProps(handlers)` on the input after
  * the caller's props and pass the field to `wrap`. Keep `options` defined (an empty array when
  * none apply) so the field is not remounted as options come and go; without it, `wrap` returns
@@ -289,7 +289,11 @@ export function useSearchFilterOptions({
           }}
           onInteractOutside={(event) => {
             const target = event.target;
-            if (target instanceof HTMLInputElement && anchorRef.current?.contains(target)) {
+            if (
+              target instanceof Element &&
+              anchorRef.current?.contains(target) &&
+              !target.closest("button")
+            ) {
               event.preventDefault();
             }
           }}
