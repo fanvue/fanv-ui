@@ -948,6 +948,10 @@ export type {
   TagVariant,
 } from "./components/Tag/Tag";
 export { Tag } from "./components/Tag/Tag";
+export type { ParsedTagName } from "./components/TagPicker/parseTagName";
+export { parseTagName } from "./components/TagPicker/parseTagName";
+export type { TagFieldProps, TagPickerOption } from "./components/TagPicker/TagField";
+export { TagField } from "./components/TagPicker/TagField";
 export type {
   TextAreaProps,
   TextAreaSize,
