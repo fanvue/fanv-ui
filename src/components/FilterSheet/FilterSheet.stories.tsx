@@ -68,28 +68,33 @@ const TAGS = Array.from({ length: 16 }, (_, index) => ({
 
 export const LongListNothingPicked: Story = {
   args: Default.args,
+  tags: ["!autodocs"],
   parameters: {
     viewport: { defaultViewport: "mobile1" },
     chromatic: { modes: { "light-mobile": { theme: "light", viewport: 375 } } },
   },
   render: function LongListStory() {
+    const [open, setOpen] = React.useState(true);
     const [picked, setPicked] = React.useState<string[]>([]);
     return (
-      <FilterSheet
-        open
-        onOpenChange={() => {}}
-        title="Tags"
-        resetLabel="Reset"
-        onReset={() => setPicked([])}
-        resetDisabled={picked.length === 0}
-      >
-        <FilterSheetCheckList
-          aria-label="Tags"
-          options={TAGS}
-          value={picked}
-          onValueChange={setPicked}
-        />
-      </FilterSheet>
+      <>
+        <Button onClick={() => setOpen(true)}>Tags</Button>
+        <FilterSheet
+          open={open}
+          onOpenChange={setOpen}
+          title="Tags"
+          resetLabel="Reset"
+          onReset={() => setPicked([])}
+          resetDisabled={picked.length === 0}
+        >
+          <FilterSheetCheckList
+            aria-label="Tags"
+            options={TAGS}
+            value={picked}
+            onValueChange={setPicked}
+          />
+        </FilterSheet>
+      </>
     );
   },
 };
