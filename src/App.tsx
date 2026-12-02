@@ -4380,6 +4380,10 @@ function TableDemo() {
                 formatHiddenFilters={(count) => `${count} more filters`}
                 clearFiltersLabel="Clear all"
                 onClearFilters={() => setTableFilters([])}
+                filterOptions={[
+                  { id: "platform", label: "Platform", value: "Instagram", onSelect: () => {} },
+                  { id: "status", label: "Status", value: "Active", onSelect: () => {} },
+                ]}
               />
             }
           >

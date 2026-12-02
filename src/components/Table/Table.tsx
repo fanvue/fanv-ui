@@ -163,7 +163,8 @@ export interface TableToolbarSearchProps
   /**
    * Filters to list under the field when its input is clicked or tapped, or on Arrow Down, each
    * with its current value. Focus alone does not open the list. With `onClearFilters` and an
-   * applied filter, a "Clear all" row ends the list below `md`, where the field has no "Clear all".
+   * applied filter, a "Clear all" row ends the list. The field itself shows "Clear all" from `md`
+   * up, so pass `filterOptions` where the field has no room for filter buttons, such as phones.
    * While the list is available the input is a combobox: `role`, `aria-haspopup`,
    * `aria-expanded` and, while open, `aria-controls` are set by the field. Keep it defined (an
    * empty array when none apply) so the input is not remounted as options come and go.

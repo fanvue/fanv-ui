@@ -310,7 +310,7 @@ export function useSearchFilterOptions({
           {clearLabel && onClear && (
             <button
               type="button"
-              className={cn(OPTION_ROW_CLASS, "text-content-secondary md:hidden")}
+              className={cn(OPTION_ROW_CLASS, "text-content-secondary")}
               onClick={() => pick(onClear)}
             >
               {clearLabel}
