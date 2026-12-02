@@ -58,6 +58,11 @@ describe("FavouriteButton", () => {
     expect(ref.current).toBeInstanceOf(HTMLButtonElement);
   });
 
+  it("merges a custom className with its own", () => {
+    render(<FavouriteButton favourited={false} aria-label="Favourite" className="custom-class" />);
+    expect(screen.getByRole("button")).toHaveClass("custom-class", "group");
+  });
+
   it("has no accessibility violations", async () => {
     const { container } = render(
       <FavouriteButton favourited aria-label="Remove from favourites" />,
