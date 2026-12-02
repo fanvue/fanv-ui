@@ -378,6 +378,46 @@ export const WithHeaderActions: Story = {
   play: openDialog,
 };
 
+/** Header actions on a 375px screen: the title wraps beside them, and they stay on its first line. */
+export const WithHeaderActionsMobile: Story = {
+  name: "With Header Actions (375px)",
+  tags: ["!autodocs"],
+  parameters: {
+    viewport: { defaultViewport: "mobile1" },
+    chromatic: {
+      modes: {
+        "light-mobile": { theme: "light", viewport: 375 },
+        "dark-mobile": { theme: "dark", viewport: 375 },
+      },
+    },
+  },
+  render: () => (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button>Open Dialog</Button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader
+          actions={
+            <Button variant="ai" size="32" leftIcon={<AIIcon size={16} />}>
+              Agent
+            </Button>
+          }
+        >
+          <DialogTitle>Create a new post for your subscribers</DialogTitle>
+        </DialogHeader>
+        <DialogBody>
+          <TextArea placeholder="Write a caption..." aria-label="Caption" fullWidth />
+        </DialogBody>
+        <DialogFooter>
+          <Button>Create</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  ),
+  play: openDialog,
+};
+
 /** An illustration-led dialog: the graphic sits above a centred title and description. */
 export const WithGraphic: Story = {
   name: "With Graphic",
