@@ -48,6 +48,21 @@ function StatefulPicker({
           setOptions((current) => [...current, option]);
           setValue((current) => [...current, option.value]);
         }}
+        onRename={(tagValue, { label, emoji }) =>
+          setOptions((current) =>
+            current.map((option) =>
+              option.value === tagValue ? { ...option, label, emoji } : option,
+            ),
+          )
+        }
+        onColourChange={(tagValue, colour) =>
+          setOptions((current) =>
+            current.map((option) => (option.value === tagValue ? { ...option, colour } : option)),
+          )
+        }
+        onDelete={(tagValue) =>
+          setOptions((current) => current.filter((option) => option.value !== tagValue))
+        }
       />
     </div>
   );
@@ -90,4 +105,9 @@ export const Sheet: Story = {
   render: (args) => (
     <StatefulPicker {...args} initial={["whale", "top"]} variant="sheet" defaultOpen />
   ),
+};
+
+/** Editing tags from each row's ⋯ menu. */
+export const Edit: Story = {
+  render: (args) => <StatefulPicker {...args} initial={["whale"]} defaultOpen />,
 };

@@ -1,11 +1,23 @@
 import * as React from "react";
 import { Drawer, DrawerContent, DrawerTrigger } from "../Drawer/Drawer";
 import { Popover, PopoverContent, PopoverTrigger } from "../Popover/Popover";
+import type { TagVariant } from "../Tag/Tag";
 import { type ParsedTagName, parseTagName } from "./parseTagName";
 import { TagField, type TagPickerOption } from "./TagField";
 import { TagPickerPanel } from "./TagPickerPanel";
 
 export type TagPickerVariant = "popover" | "sheet";
+
+const DEFAULT_COLOUR_NAMES: Record<TagVariant, string> = {
+  gray: "Gray",
+  blue: "Blue",
+  teal: "Teal",
+  green: "Green",
+  amber: "Amber",
+  red: "Red",
+  pink: "Pink",
+  purple: "Purple",
+};
 
 /** Props for {@link TagPicker}. */
 export interface TagPickerProps {
@@ -21,6 +33,15 @@ export interface TagPickerProps {
    * to `value` in response. Leave unset to hide the Create row.
    */
   onCreate?: (name: ParsedTagName) => void;
+  /**
+   * Called when a tag is renamed in its ⋯ menu, with the new name split like `onCreate`. The
+   * picker does not check the new name against other tags, so reject or merge a duplicate here.
+   */
+  onRename?: (value: string, name: ParsedTagName) => void;
+  /** Called when a tag's colour is changed in its ⋯ menu. */
+  onColourChange?: (value: string, colour: TagVariant) => void;
+  /** Called when a tag is deleted in its ⋯ menu. Remove it from `options`. */
+  onDelete?: (value: string) => void;
   /** `"popover"` opens under the field; `"sheet"` opens a sheet floated 16px from the sides and bottom, for mobile. @default "popover" */
   variant?: TagPickerVariant;
   /** Controlled open state. */
@@ -51,6 +72,22 @@ export interface TagPickerLabels {
   emptyLabel: string;
   /** Accessible name of a picked tag. @default `Remove ${option.label}` */
   getRemoveLabel: (option: TagPickerOption) => string;
+  /** Accessible name of a row's ⋯ menu. @default `Edit ${option.label}` */
+  getEditLabel: (option: TagPickerOption) => string;
+  /**
+   * Read with the search input when tags can be edited. In a right-to-left document the menu
+   * opens with ← instead, so localise this to match.
+   * @default "Press the right arrow key to edit the highlighted tag."
+   */
+  editInstructions: string;
+  /** Accessible name of the rename input in the ⋯ menu. @default "Tag name" */
+  renameLabel: string;
+  /** Label of the delete row in the ⋯ menu. @default "Delete" */
+  deleteLabel: string;
+  /** Heading above the colours in the ⋯ menu. @default "Colours" */
+  coloursLabel: string;
+  /** Name of each colour in the ⋯ menu. @default English names */
+  colourNames: Record<TagVariant, string>;
   /** Accessible name of the sheet's close button. @default "Close" */
   closeLabel: string;
 }
@@ -62,6 +99,12 @@ const DEFAULT_LABELS: TagPickerLabels = {
   createLabel: "Create",
   emptyLabel: "No tags found",
   getRemoveLabel: (option) => `Remove ${option.label}`,
+  getEditLabel: (option) => `Edit ${option.label}`,
+  editInstructions: "Press the right arrow key to edit the highlighted tag.",
+  renameLabel: "Tag name",
+  deleteLabel: "Delete",
+  coloursLabel: "Colours",
+  colourNames: DEFAULT_COLOUR_NAMES,
   closeLabel: "Close",
 };
 
@@ -76,6 +119,8 @@ const DEFAULT_LABELS: TagPickerLabels = {
  *   so each tag appears once.
  * - When no tag has the typed name, a Create row adds it through `onCreate`. A leading emoji in
  *   the name becomes the tag's emoji (see {@link parseTagName}).
+ * - With `onRename`, `onColourChange` or `onDelete`, each row has a ⋯ (on hover on desktop, always
+ *   in the sheet) that opens the tag menu. → on the active row opens it from the keyboard.
  *
  * The caller owns the data: `options`, `value` and the callbacks. Pass translated text through
  * `labels`. The ref goes to the field.
@@ -97,6 +142,9 @@ export const TagPicker = React.forwardRef<HTMLButtonElement, TagPickerProps>(fun
     value,
     onValueChange,
     onCreate,
+    onRename,
+    onColourChange,
+    onDelete,
     variant = "popover",
     open: openProp,
     defaultOpen = false,
@@ -135,6 +183,9 @@ export const TagPicker = React.forwardRef<HTMLButtonElement, TagPickerProps>(fun
       value={value}
       onValueChange={onValueChange}
       onCreate={onCreate}
+      onRename={onRename}
+      onColourChange={onColourChange}
+      onDelete={onDelete}
       variant={variant}
       label={label}
       inputRef={inputRef}

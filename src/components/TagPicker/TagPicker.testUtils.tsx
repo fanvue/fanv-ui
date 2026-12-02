@@ -46,3 +46,12 @@ export const activeOption = () => {
   const id = input().getAttribute("aria-activedescendant");
   return id ? document.getElementById(id) : null;
 };
+
+/**
+ * The ⋯ control on the row of the named tag, or `null` when the row has none. It is hidden from
+ * assistive tech (→ opens the menu), so it is found as the last part of the tag's option.
+ */
+export const editButton = (tag: string) =>
+  screen
+    .queryByRole("option", { name: tag })
+    ?.querySelector<HTMLElement>(":scope > [aria-hidden='true']:last-child") ?? null;
