@@ -1,5 +1,10 @@
 import * as React from "react";
 import { cn } from "@/utils/cn";
+import { DropdownMenuVariantContext } from "../DropdownMenu/context";
+import { DropdownMenuItem } from "../DropdownMenu/DropdownMenuItem";
+import { ChevronRightIcon } from "../Icons/ChevronRightIcon";
+import { RefreshArrowIcon } from "../Icons/RefreshArrowIcon";
+import { Link } from "../Link/Link";
 import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from "../Popover/Popover";
 import { Tag } from "../Tag/Tag";
 import { useFittingCount } from "./useFittingCount";
@@ -199,9 +204,6 @@ export interface TableToolbarSearchFilterOption {
   onSelect: () => void;
 }
 
-const OPTION_ROW_CLASS =
-  "typography-body-small-14px-regular flex w-full cursor-pointer items-center gap-3 rounded-sm border-none bg-transparent px-3 py-2 text-left text-content-primary outline-none hover:bg-interaction-hover focus-visible:bg-interaction-hover focus-visible:shadow-focus-ring";
-
 /**
  * Opens a list of filter options under a `TableToolbarSearch` field when the input is clicked or
  * tapped, or on Arrow Down, without taking focus from the input. Focus alone does not open it, so
@@ -275,7 +277,7 @@ export function useSearchFilterOptions({
           ref={listRef}
           id={listId}
           aria-label={label}
-          className="data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=open]:slide-in-from-top-1 flex min-w-64 flex-col p-1 data-[state=closed]:animate-out data-[state=open]:animate-in motion-reduce:data-[state=closed]:animate-none motion-reduce:data-[state=open]:animate-none"
+          className="data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=open]:slide-in-from-top-1 flex w-(--radix-popper-anchor-width) min-w-64 flex-col p-1 data-[state=closed]:animate-out data-[state=open]:animate-in motion-reduce:data-[state=closed]:animate-none motion-reduce:data-[state=open]:animate-none"
           onOpenAutoFocus={(event) => event.preventDefault()}
           onEscapeKeyDown={() => {
             refocusInput.current = listRef.current?.contains(document.activeElement) ?? false;
@@ -298,27 +300,33 @@ export function useSearchFilterOptions({
             }
           }}
         >
-          {options.map((option) => (
-            <button
-              key={option.id}
-              type="button"
-              className={OPTION_ROW_CLASS}
-              onClick={() => pick(option.onSelect)}
-            >
-              <span className="flex-1">{option.label}</span>{" "}
-              {option.value && (
-                <span className="truncate text-content-secondary">{option.value}</span>
-              )}
-            </button>
-          ))}
+          <DropdownMenuVariantContext.Provider value="sheet">
+            <div role="listbox" aria-label={label} className="flex flex-col">
+              {options.map((option) => (
+                <DropdownMenuItem
+                  key={option.id}
+                  count={option.value}
+                  aria-label={option.value ? `${option.label}, ${option.value}` : undefined}
+                  trailingIcon={<ChevronRightIcon />}
+                  onSelect={() => pick(option.onSelect)}
+                >
+                  {option.label}
+                </DropdownMenuItem>
+              ))}
+            </div>
+          </DropdownMenuVariantContext.Provider>
           {clearLabel && onClear && (
-            <button
-              type="button"
-              className={cn(OPTION_ROW_CLASS, "text-content-secondary")}
-              onClick={() => pick(onClear)}
+            <Link
+              asChild
+              variant="subtle"
+              size="14"
+              leftIcon={<RefreshArrowIcon />}
+              className="mx-3 my-2 self-start"
             >
-              {clearLabel}
-            </button>
+              <button type="button" onClick={() => pick(onClear)}>
+                {clearLabel}
+              </button>
+            </Link>
           )}
         </PopoverContent>
       </Popover>

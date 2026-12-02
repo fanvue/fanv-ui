@@ -288,8 +288,8 @@ describe("TableToolbarSearch filter options", () => {
     await user.click(combobox());
     const list = await screen.findByRole("dialog", { name: "Add a filter" });
 
-    expect(within(list).getByRole("button", { name: "Date Last 7 days" })).toBeInTheDocument();
-    expect(within(list).getByRole("button", { name: "Platform" })).toBeInTheDocument();
+    expect(within(list).getByRole("option", { name: "Date, Last 7 days" })).toBeInTheDocument();
+    expect(within(list).getByRole("option", { name: "Platform" })).toBeInTheDocument();
     expect(combobox()).toHaveFocus();
     expect(combobox()).toHaveAttribute("aria-expanded", "true");
   });
@@ -311,7 +311,7 @@ describe("TableToolbarSearch filter options", () => {
     render(<Controlled filterOptions={makeOptions()} />);
 
     await user.click(combobox());
-    await user.click(await screen.findByRole("button", { name: "Platform" }));
+    await user.click(await screen.findByRole("option", { name: "Platform" }));
     act(() => combobox().blur());
     act(() => combobox().focus());
 
@@ -338,7 +338,7 @@ describe("TableToolbarSearch filter options", () => {
     expect(onFocus).toHaveBeenCalledTimes(1);
     expect(onClick).toHaveBeenCalledTimes(1);
     expect(onKeyDown).toHaveBeenCalledTimes(1);
-    expect(screen.getByRole("button", { name: "Date Last 7 days" })).toHaveFocus();
+    expect(screen.getByRole("option", { name: "Date, Last 7 days" })).toHaveFocus();
   });
 
   it("closes the list from Clear search, and keeps it open when the input is clicked again", async () => {
@@ -379,7 +379,7 @@ describe("TableToolbarSearch filter options", () => {
     render(<Controlled filterOptions={[date, platform]} />);
 
     await user.click(combobox());
-    await user.click(await screen.findByRole("button", { name: "Platform" }));
+    await user.click(await screen.findByRole("option", { name: "Platform" }));
 
     expect(platform.onSelect).toHaveBeenCalledTimes(1);
     expect(date.onSelect).not.toHaveBeenCalled();
@@ -394,7 +394,7 @@ describe("TableToolbarSearch filter options", () => {
     await screen.findByRole("dialog", { name: "Add a filter" });
     await user.keyboard("{ArrowDown}");
 
-    expect(screen.getByRole("button", { name: "Date Last 7 days" })).toHaveFocus();
+    expect(screen.getByRole("option", { name: "Date, Last 7 days" })).toHaveFocus();
   });
 
   it("has no accessibility violations with the list open", async () => {
@@ -455,7 +455,7 @@ describe("TableToolbarSearch filter options", () => {
     render(<Controlled filterOptions={makeOptions()} />);
 
     await user.click(combobox());
-    await user.click(await screen.findByRole("button", { name: "Platform" }));
+    await user.click(await screen.findByRole("option", { name: "Platform" }));
 
     expect(combobox()).toHaveFocus();
     expect(screen.queryByRole("dialog", { name: "Add a filter" })).not.toBeInTheDocument();

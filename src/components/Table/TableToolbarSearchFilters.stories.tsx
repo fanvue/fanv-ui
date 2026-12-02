@@ -132,6 +132,6 @@ export const WithFilterOptions: Story = {
       within(canvasElement).getByRole("combobox", { name: "Search and filter" }),
     );
     const list = await within(document.body).findByRole("dialog", { name: "Add a filter" });
-    await expect(within(list).getByRole("button", { name: "Tag All" })).toBeInTheDocument();
+    await expect(within(list).getByRole("option", { name: "Tag, All" })).toBeInTheDocument();
   },
 };
