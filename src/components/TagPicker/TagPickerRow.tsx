@@ -31,7 +31,10 @@ interface TagPickerRowProps {
   onHover: () => void;
   onChoose: () => void;
   showHandle: boolean;
+  reordering: boolean;
   reorder?: ReorderActions;
+  handleLabel?: string;
+  onHandleKeyDown?: (event: React.KeyboardEvent<HTMLButtonElement>) => void;
   menu?: TagPickerRowMenu;
   menuOpen?: boolean;
   onMenuOpenChange?: (open: boolean) => void;
@@ -39,6 +42,16 @@ interface TagPickerRowProps {
 }
 
 const stopPropagation = (event: React.SyntheticEvent) => event.stopPropagation();
+
+interface RowHandleProps {
+  option: TagPickerOption;
+  reordering: boolean;
+  isDragging: boolean;
+  handleProps: React.HTMLAttributes<HTMLElement>;
+  handleLabel?: string;
+  handleDescribedBy?: string;
+  onHandleKeyDown?: (event: React.KeyboardEvent<HTMLButtonElement>) => void;
+}
 
 /** Pointer handlers that drive the shared reorder engine from a row's handle. */
 function dragHandleProps(
@@ -62,23 +75,48 @@ function dragHandleProps(
   };
 }
 
+const HANDLE_POSITION =
+  "absolute start-1 top-1/2 flex size-4 -translate-y-1/2 touch-none items-center justify-center text-icons-tertiary";
+
 /**
- * The drag handle, shown on hover. Pointer only, so it is hidden from assistive technology. It
+ * The drag handle. On hover it is pointer only, so it is hidden from assistive technology, and it
  * only takes hits where the device can hover, so on touch a tap or swipe at the row's start picks
- * the tag or scrolls the list instead of starting an invisible drag.
+ * the tag or scrolls the list instead of starting an invisible drag. In reorder mode it is a named
+ * button that ↑ ↓ move.
  */
 function RowHandle({
+  option,
+  reordering,
   isDragging,
   handleProps,
-}: {
-  isDragging: boolean;
-  handleProps: React.HTMLAttributes<HTMLElement>;
-}) {
+  handleLabel,
+  handleDescribedBy,
+  onHandleKeyDown,
+}: RowHandleProps) {
+  if (reordering) {
+    return (
+      <button
+        type="button"
+        aria-label={handleLabel}
+        aria-describedby={handleDescribedBy}
+        data-reorder-handle={option.value}
+        onKeyDown={onHandleKeyDown}
+        className={cn(
+          HANDLE_POSITION,
+          "cursor-grab rounded-3xs outline-hidden focus-visible:shadow-focus-ring",
+        )}
+        {...handleProps}
+      >
+        <ReorganiseIcon size={16} filled />
+      </button>
+    );
+  }
   return (
     <span
       aria-hidden="true"
       className={cn(
-        "absolute start-1 top-1/2 flex size-4 -translate-y-1/2 cursor-grab touch-none items-center justify-center text-icons-tertiary transition-opacity duration-150 motion-reduce:transition-none",
+        HANDLE_POSITION,
+        "cursor-grab transition-opacity duration-150 motion-reduce:transition-none",
         "pointer-events-none [@media(hover:hover)]:pointer-events-auto",
         !isDragging && "opacity-0 group-hover/row:opacity-100",
       )}
@@ -170,7 +208,36 @@ function RowLabel({ row, createLabel }: { row: TagPickerRowData; createLabel: st
   );
 }
 
-/** One option of the {@link TagPicker} list, with its drag handle and ⋯ menu when enabled. */
+function rowClass({
+  isSheet,
+  hasHandle,
+  reordering,
+  isDragging,
+  isActive,
+}: {
+  isSheet: boolean;
+  hasHandle: boolean;
+  reordering: boolean;
+  isDragging: boolean;
+  isActive: boolean;
+}) {
+  return cn(
+    "group/row relative flex items-center gap-2 rounded-sm ps-3 pe-1 outline-hidden",
+    isSheet ? "h-10" : "h-8",
+    hasHandle && (reordering || isDragging) && "ps-7",
+    hasHandle &&
+      !reordering &&
+      "transition-[padding] duration-150 hover:ps-7 motion-reduce:transition-none",
+    !reordering && "cursor-pointer",
+    isActive && !reordering && "bg-interaction-hover",
+    isDragging && "opacity-40",
+  );
+}
+
+/**
+ * One row of the {@link TagPicker} list: an option in the listbox, or a plain list item in
+ * reorder mode, where nothing can be picked.
+ */
 export function TagPickerRow({
   id,
   row,
@@ -181,7 +248,10 @@ export function TagPickerRow({
   onHover,
   onChoose,
   showHandle,
+  reordering,
   reorder,
+  handleLabel,
+  onHandleKeyDown,
   menu,
   menuOpen = false,
   onMenuOpenChange,
@@ -189,6 +259,7 @@ export function TagPickerRow({
 }: TagPickerRowProps) {
   const rowRef = React.useRef<HTMLDivElement>(null);
   const option = row.kind === "option" ? row.option : null;
+  const interactive = !reordering;
   const hasHandle = showHandle && option !== null && reorder !== undefined;
   const registerValue = hasHandle ? option.value : null;
   const registerLabel = option?.label ?? "";
@@ -200,19 +271,59 @@ export function TagPickerRow({
     return () => reorder.registerItem(registerValue, null);
   }, [reorder, registerValue, registerLabel]);
 
+  const content = (
+    <>
+      {hasHandle && (
+        <RowHandle
+          option={option}
+          reordering={reordering}
+          isDragging={isDragging}
+          handleProps={dragHandleProps(reorder, option.value, rowRef)}
+          handleLabel={handleLabel}
+          handleDescribedBy={reorder.instructionsId}
+          onHandleKeyDown={onHandleKeyDown}
+        />
+      )}
+      <RowLabel row={row} createLabel={createLabel} />
+      {option && menu && onMenuOpenChange && interactive && (
+        <RowMenu
+          option={option}
+          menu={menu}
+          revealOnHover={!isSheet && !isActive && !menuOpen}
+          open={menuOpen}
+          onOpenChange={onMenuOpenChange}
+          onClosed={onMenuClosed}
+        />
+      )}
+    </>
+  );
+  const rowProps = {
+    ref: rowRef,
+    "data-active": isActive || undefined,
+    "data-reorder-value": registerValue ?? undefined,
+    onPointerDown: (event: React.PointerEvent) => event.preventDefault(),
+    className: rowClass({ isSheet, hasHandle, reordering, isDragging, isActive }),
+  };
+
+  if (reordering) {
+    return (
+      // biome-ignore lint/a11y/useSemanticElements: rows sit in a positioned wrapper inside the list, so an <li> would not be a direct child of a <ul>
+      <div role="listitem" {...rowProps}>
+        {content}
+      </div>
+    );
+  }
+
   return (
     <div
-      ref={rowRef}
       id={id}
       role="option"
       tabIndex={-1}
-      aria-selected="false"
-      data-active={isActive || undefined}
-      data-reorder-value={registerValue ?? undefined}
+      aria-selected={false}
+      {...rowProps}
       onPointerMove={() => {
         if (!isActive) onHover();
       }}
-      onPointerDown={(event) => event.preventDefault()}
       onClick={(event) => {
         if (event.currentTarget.contains(event.target as Node)) onChoose();
       }}
@@ -223,32 +334,8 @@ export function TagPickerRow({
           onChoose();
         }
       }}
-      className={cn(
-        "group/row relative flex cursor-pointer items-center gap-2 rounded-sm ps-3 pe-1 outline-hidden",
-        isSheet ? "h-10" : "h-8",
-        hasHandle && "transition-[padding] duration-150 hover:ps-7 motion-reduce:transition-none",
-        hasHandle && isDragging && "ps-7",
-        isActive && "bg-interaction-hover",
-        isDragging && "opacity-40",
-      )}
     >
-      {hasHandle && (
-        <RowHandle
-          isDragging={isDragging}
-          handleProps={dragHandleProps(reorder, option.value, rowRef)}
-        />
-      )}
-      <RowLabel row={row} createLabel={createLabel} />
-      {option && menu && onMenuOpenChange && (
-        <RowMenu
-          option={option}
-          menu={menu}
-          revealOnHover={!isSheet && !isActive && !menuOpen}
-          open={menuOpen}
-          onOpenChange={onMenuOpenChange}
-          onClosed={onMenuClosed}
-        />
-      )}
+      {content}
     </div>
   );
 }

@@ -62,9 +62,12 @@ export function mockRect(element: Element, top: number, height = 32) {
   } as DOMRect);
 }
 
-/** The rows that can be dragged. */
+/** The tag list: a listbox, or a plain list in reorder mode. */
+export const tagList = () =>
+  screen.queryByRole("listbox") ?? screen.getByRole("list", { name: "Reorder tags" });
+
 export const reorderRows = () =>
-  Array.from(listbox().querySelectorAll<HTMLElement>("[data-reorder-value]"));
+  Array.from(tagList().querySelectorAll<HTMLElement>("[data-reorder-value]"));
 
 /**
  * The ⋯ control on the row of the named tag, or `null` when the row has none. It is hidden from

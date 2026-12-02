@@ -119,7 +119,7 @@ export const Edit: Story = {
   render: (args) => <StatefulPicker {...args} initial={["whale"]} defaultOpen />,
 };
 
-/** Reordering tags by drag. */
+/** Reordering tags by drag, or with the arrow keys in reorder mode. */
 export const Reorder: Story = {
   render: (args) => <StatefulPicker {...args} initial={["whale"]} defaultOpen />,
 };
