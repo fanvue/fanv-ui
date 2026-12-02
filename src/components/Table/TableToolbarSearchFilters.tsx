@@ -68,8 +68,9 @@ interface SearchFiltersSlotProps {
 
 /**
  * The input keeps at least 96px. A filter is shown whole or counted in the "+N" tag, never cut, so
- * when none fits only "+N" shows. "+N" opens a popover listing the hidden filters. The ruler's `right-26` is the input's `min-w-24`, set in
- * `TableToolbarSearch`, plus the wrapper's `gap-2`: change them together.
+ * when none fits only "+N" shows. "+N" opens a popover listing the hidden filters. The ruler's
+ * `right-26` is the input's `min-w-24`, set in `TableToolbarSearch`, plus the wrapper's `gap-2`:
+ * change them together.
  */
 function SearchFiltersSlot({ filters, formatHiddenFilters, children }: SearchFiltersSlotProps) {
   const wrapperRef = React.useRef<HTMLDivElement>(null);
@@ -106,7 +107,7 @@ function SearchFiltersSlot({ filters, formatHiddenFilters, children }: SearchFil
         <div
           className={cn(
             "flex min-w-0 items-center gap-2",
-            fittingCount === null && "max-md:hidden",
+            fittingCount === null && "hidden md:flex",
           )}
         >
           {filters.slice(0, visibleCount).map((filter) => (
