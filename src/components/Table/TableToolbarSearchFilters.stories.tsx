@@ -14,6 +14,14 @@ const meta = {
       type: "figma",
       url: "https://www.figma.com/design/S8zFdcOjt4qN4PrwntuCdt/Fanvue-Library",
     },
+    chromatic: {
+      modes: {
+        light: { theme: "light" },
+        dark: { theme: "dark" },
+        "light-mobile": { theme: "light", viewport: 375 },
+        "light-mobile-320": { theme: "light", viewport: 320 },
+      },
+    },
   },
   tags: ["autodocs"],
 } satisfies Meta<typeof TableToolbarSearch>;
