@@ -38,7 +38,7 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
   negative?: boolean;
   /**
    * Icon element displayed before the label. The `ai` variant shows the AI icon by
-   * default and keeps its full side padding with any leading icon, per V2 Button AI.
+   * default and keeps its full side padding with any icon, per V2 Button AI.
    */
   leftIcon?: React.ReactNode;
   /** Icon element displayed after the label. */
@@ -388,11 +388,10 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     const isInteractionDisabled = isDisabled || loading;
     const iconSizeClass = variant === "ai" ? "[&>svg]:size-4" : ICON_WRAPPER_CLASS[size];
     const effectiveLeftIcon = leftIcon ?? (variant === "ai" ? <AIIcon filled /> : undefined);
-    const iconPaddingClasses = getIconPaddingClasses(
-      size,
-      variant !== "ai" && Boolean(effectiveLeftIcon),
-      Boolean(rightIcon),
-    );
+    const iconPaddingClasses =
+      variant === "ai"
+        ? undefined
+        : getIconPaddingClasses(size, Boolean(effectiveLeftIcon), Boolean(rightIcon));
 
     const buttonSpecificProps = !asChild
       ? {

@@ -217,6 +217,27 @@ describe("Button", () => {
       expect(button).not.toHaveClass("pl-3");
     });
 
+    it("keeps the full side padding on both sides of an AI button with a trailing icon", () => {
+      render(
+        <Button variant="ai" size="40" rightIcon={<svg data-testid="trailing-icon" />}>
+          Generate
+        </Button>,
+      );
+      const button = screen.getByRole("button", { name: "Generate" });
+      expect(screen.getByTestId("trailing-icon")).toBeInTheDocument();
+      expect(button).toHaveClass("px-4");
+      expect(button).not.toHaveClass("pl-3");
+      expect(button).not.toHaveClass("pr-3");
+    });
+
+    it("pads an icon-only AI button evenly on both sides", () => {
+      render(<Button variant="ai" size="40" aria-label="Generate" />);
+      const button = screen.getByRole("button", { name: "Generate" });
+      expect(button).toHaveClass("px-4");
+      expect(button).not.toHaveClass("pl-3");
+      expect(button).not.toHaveClass("pr-3");
+    });
+
     it("uses the AI stroke tokens for the AI border", () => {
       render(<Button variant="ai">Generate</Button>);
       const button = screen.getByRole("button", { name: "Generate" });
