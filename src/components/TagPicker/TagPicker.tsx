@@ -42,6 +42,11 @@ export interface TagPickerProps {
   onColourChange?: (value: string, colour: TagVariant) => void;
   /** Called when a tag is deleted in its ⋯ menu. Remove it from `options`. */
   onDelete?: (value: string) => void;
+  /**
+   * Called with every option value in its new order after a tag is dragged. In the popover,
+   * setting it shows the drag handle on hover. The sheet does not reorder.
+   */
+  onReorder?: (order: string[]) => void;
   /** `"popover"` opens under the field; `"sheet"` opens a sheet floated 16px from the sides and bottom, for mobile. @default "popover" */
   variant?: TagPickerVariant;
   /** Controlled open state. */
@@ -121,6 +126,8 @@ const DEFAULT_LABELS: TagPickerLabels = {
  *   the name becomes the tag's emoji (see {@link parseTagName}).
  * - With `onRename`, `onColourChange` or `onDelete`, each row has a ⋯ (on hover on desktop, always
  *   in the sheet) that opens the tag menu. → on the active row opens it from the keyboard.
+ * - With `onReorder`, a drag handle shows on hover on desktop. Dragging lifts a floating copy and
+ *   a line marks where the tag will land; the list only changes on release.
  *
  * The caller owns the data: `options`, `value` and the callbacks. Pass translated text through
  * `labels`. The ref goes to the field.
@@ -133,6 +140,7 @@ const DEFAULT_LABELS: TagPickerLabels = {
  *   value={picked}
  *   onValueChange={setPicked}
  *   onCreate={({ label, emoji }) => createTag({ label, emoji })}
+ *   onReorder={setOrder}
  * />
  * ```
  */
@@ -145,6 +153,7 @@ export const TagPicker = React.forwardRef<HTMLButtonElement, TagPickerProps>(fun
     onRename,
     onColourChange,
     onDelete,
+    onReorder,
     variant = "popover",
     open: openProp,
     defaultOpen = false,
@@ -186,6 +195,7 @@ export const TagPicker = React.forwardRef<HTMLButtonElement, TagPickerProps>(fun
       onRename={onRename}
       onColourChange={onColourChange}
       onDelete={onDelete}
+      onReorder={onReorder}
       variant={variant}
       label={label}
       inputRef={inputRef}

@@ -63,6 +63,13 @@ function StatefulPicker({
         onDelete={(tagValue) =>
           setOptions((current) => current.filter((option) => option.value !== tagValue))
         }
+        onReorder={(order) =>
+          setOptions((current) =>
+            order
+              .map((v) => current.find((option) => option.value === v))
+              .filter((option): option is TagPickerOption => option !== undefined),
+          )
+        }
       />
     </div>
   );
@@ -109,5 +116,10 @@ export const Sheet: Story = {
 
 /** Editing tags from each row's ⋯ menu. */
 export const Edit: Story = {
+  render: (args) => <StatefulPicker {...args} initial={["whale"]} defaultOpen />,
+};
+
+/** Reordering tags by drag. */
+export const Reorder: Story = {
   render: (args) => <StatefulPicker {...args} initial={["whale"]} defaultOpen />,
 };

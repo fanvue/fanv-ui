@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
+import type { ReorderActions } from "../../utils/useReorderDrag";
 import type { TagPickerOption } from "./TagField";
 import { editButton } from "./TagPicker.testUtils";
 import { TagPickerRow } from "./TagPickerRow";
@@ -25,6 +26,16 @@ const MENU = {
   onDelete: () => {},
 };
 
+const REORDER: ReorderActions = {
+  registerItem: vi.fn(),
+  registerGhost: vi.fn(),
+  startDrag: vi.fn(() => true),
+  updateDrag: vi.fn(),
+  endDrag: vi.fn(),
+  moveItem: vi.fn(),
+  instructionsId: "move-instructions",
+};
+
 function renderRow(props: Partial<Parameters<typeof TagPickerRow>[0]> = {}) {
   const handlers = { onChoose: vi.fn(), onHover: vi.fn(), onMenuOpenChange: vi.fn() };
   render(
@@ -35,6 +46,7 @@ function renderRow(props: Partial<Parameters<typeof TagPickerRow>[0]> = {}) {
         isActive={false}
         isSheet={false}
         createLabel="Create"
+        showHandle={false}
         onMenuClosed={() => {}}
         {...handlers}
         {...props}
@@ -52,9 +64,14 @@ describe("TagPickerRow", () => {
   });
 
   it("shows the Create row with the new tag and no tag actions", () => {
-    renderRow({ row: { kind: "create", name: { label: "Orca" } }, menu: MENU });
+    renderRow({
+      row: { kind: "create", name: { label: "Orca" } },
+      menu: MENU,
+      showHandle: true,
+      reorder: REORDER,
+    });
     expect(screen.getByRole("option")).toHaveTextContent("CreateOrca");
-    expect(editButton("Whale")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
 
   it("opens the tag menu from ⋯ without picking the tag", async () => {
@@ -62,5 +79,19 @@ describe("TagPickerRow", () => {
     await userEvent.setup().click(editButton("Whale") as HTMLElement);
     expect(onMenuOpenChange).toHaveBeenCalledWith(true);
     expect(onChoose).not.toHaveBeenCalled();
+  });
+
+  it("hides the drag handle from assistive technology", () => {
+    renderRow({ showHandle: true, reorder: REORDER });
+    expect(screen.getByRole("option", { name: "Whale" })).toBeInTheDocument();
+    const handle = document.querySelector("[data-reorder-value='whale'] svg")?.parentElement;
+    expect(handle).toHaveAttribute("aria-hidden", "true");
+    expect(screen.queryByRole("button", { name: /Move/ })).not.toBeInTheDocument();
+  });
+
+  it("only lets the drag handle take hits on devices that can hover", () => {
+    renderRow({ showHandle: true, reorder: REORDER });
+    const handle = document.querySelector("[data-reorder-value='whale'] svg")?.parentElement;
+    expect(handle).toHaveClass("pointer-events-none", "[@media(hover:hover)]:pointer-events-auto");
   });
 });

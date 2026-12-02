@@ -1,6 +1,7 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import * as React from "react";
+import { vi } from "vitest";
 import type { TagPickerOption } from "./TagField";
 import { TagPicker, type TagPickerProps } from "./TagPicker";
 
@@ -46,6 +47,24 @@ export const activeOption = () => {
   const id = input().getAttribute("aria-activedescendant");
   return id ? document.getElementById(id) : null;
 };
+
+export function mockRect(element: Element, top: number, height = 32) {
+  vi.spyOn(element, "getBoundingClientRect").mockReturnValue({
+    top,
+    bottom: top + height,
+    height,
+    left: 0,
+    right: 300,
+    width: 300,
+    x: 0,
+    y: top,
+    toJSON: () => ({}),
+  } as DOMRect);
+}
+
+/** The rows that can be dragged. */
+export const reorderRows = () =>
+  Array.from(listbox().querySelectorAll<HTMLElement>("[data-reorder-value]"));
 
 /**
  * The ⋯ control on the row of the named tag, or `null` when the row has none. It is hidden from
