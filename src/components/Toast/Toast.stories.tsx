@@ -98,3 +98,13 @@ export const LongContent: Story = {
     open: true,
   },
 };
+
+/** Close it to see it leave downwards, the reverse of its slide-in. A swipe still sends it right. */
+export const ExitDown: Story = {
+  args: {
+    variant: "success",
+    title: "Removed from favourites",
+    exitDirection: "down",
+    open: true,
+  },
+};
