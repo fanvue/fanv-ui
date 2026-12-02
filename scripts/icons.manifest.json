@@ -51,6 +51,16 @@
       "hasFilled": true
     },
     {
+      "name": "ArchiveIcon",
+      "sizes": [16, 24, 32],
+      "hasFilled": true
+    },
+    {
+      "name": "ArrowDiagonalBottomIcon",
+      "sizes": [16, 24, 32],
+      "hasFilled": true
+    },
+    {
       "name": "ArrowDownIcon",
       "sizes": [16, 24, 32],
       "hasFilled": false
@@ -61,7 +71,22 @@
       "hasFilled": false
     },
     {
+      "name": "ArrowLinkIcon",
+      "sizes": [16, 24, 32],
+      "hasFilled": false
+    },
+    {
       "name": "ArrowRightIcon",
+      "sizes": [16, 24, 32],
+      "hasFilled": false
+    },
+    {
+      "name": "ArrowSortDownIcon",
+      "sizes": [16, 24, 32],
+      "hasFilled": false
+    },
+    {
+      "name": "ArrowSortUpIcon",
       "sizes": [16, 24, 32],
       "hasFilled": false
     },
@@ -74,6 +99,16 @@
       "name": "AtSignIcon",
       "sizes": [16, 24, 32],
       "hasFilled": false
+    },
+    {
+      "name": "AudioMuteIcon",
+      "sizes": [16, 24, 32],
+      "hasFilled": true
+    },
+    {
+      "name": "AudioUpIcon",
+      "sizes": [16, 24, 32],
+      "hasFilled": true
     },
     {
       "name": "AutoMessageIcon",
@@ -141,6 +176,11 @@
       "hasFilled": true
     },
     {
+      "name": "CheckoutLinkIcon",
+      "sizes": [16, 24, 32],
+      "hasFilled": true
+    },
+    {
       "name": "ChevronDownIcon",
       "sizes": [16, 24, 32],
       "hasFilled": false
@@ -162,6 +202,11 @@
     },
     {
       "name": "ClockIcon",
+      "sizes": [16, 24, 32],
+      "hasFilled": true
+    },
+    {
+      "name": "CloseCircleIcon",
       "sizes": [16, 24, 32],
       "hasFilled": true
     },
@@ -196,6 +241,11 @@
       "hasFilled": true
     },
     {
+      "name": "Copy2Icon",
+      "sizes": [16, 24, 32],
+      "hasFilled": true
+    },
+    {
       "name": "CopyIcon",
       "sizes": [16, 24, 32],
       "hasFilled": true
@@ -214,6 +264,11 @@
       "name": "DenseGridViewIcon",
       "sizes": [16, 24, 32],
       "hasFilled": false
+    },
+    {
+      "name": "DesktopIcon",
+      "sizes": [16, 24, 32],
+      "hasFilled": true
     },
     {
       "name": "DiamondIcon",
@@ -251,6 +306,11 @@
       "hasFilled": true
     },
     {
+      "name": "DragIcon",
+      "sizes": [16, 24, 32],
+      "hasFilled": false
+    },
+    {
       "name": "EditIcon",
       "sizes": [16, 24, 32],
       "hasFilled": true
@@ -277,6 +337,11 @@
     },
     {
       "name": "EyeOffIcon",
+      "sizes": [16, 24, 32],
+      "hasFilled": true
+    },
+    {
+      "name": "FingerPrintIcon",
       "sizes": [16, 24, 32],
       "hasFilled": true
     },
@@ -316,12 +381,32 @@
       "hasFilled": true
     },
     {
+      "name": "Gif2Icon",
+      "sizes": [16, 24, 32],
+      "hasFilled": true
+    },
+    {
       "name": "GifIcon",
       "sizes": [16, 24, 32],
       "hasFilled": true
     },
     {
       "name": "GiftIcon",
+      "sizes": [16, 24, 32],
+      "hasFilled": true
+    },
+    {
+      "name": "Grid4Icon",
+      "sizes": [16, 24, 32],
+      "hasFilled": true
+    },
+    {
+      "name": "Grid9Icon",
+      "sizes": [16, 24, 32],
+      "hasFilled": true
+    },
+    {
+      "name": "GridListIcon",
       "sizes": [16, 24, 32],
       "hasFilled": true
     },
@@ -456,6 +541,11 @@
       "hasFilled": false
     },
     {
+      "name": "MobileIcon",
+      "sizes": [16, 24, 32],
+      "hasFilled": true
+    },
+    {
       "name": "MoonIcon",
       "sizes": [16, 24, 32],
       "hasFilled": true
@@ -482,6 +572,16 @@
     },
     {
       "name": "PauseIcon",
+      "sizes": [16, 24, 32],
+      "hasFilled": true
+    },
+    {
+      "name": "PercentageSquareIcon",
+      "sizes": [16, 24, 32],
+      "hasFilled": true
+    },
+    {
+      "name": "Phone2Icon",
       "sizes": [16, 24, 32],
       "hasFilled": true
     },
@@ -516,6 +616,11 @@
       "hasFilled": true
     },
     {
+      "name": "PositionIcon",
+      "sizes": [16, 24, 32],
+      "hasFilled": true
+    },
+    {
       "name": "PrivacyIcon",
       "sizes": [16, 24, 32],
       "hasFilled": true
@@ -534,6 +639,11 @@
       "name": "ReceiveMoneyIcon",
       "sizes": [16, 24, 32],
       "hasFilled": false
+    },
+    {
+      "name": "ReduceIcon",
+      "sizes": [16, 24, 32],
+      "hasFilled": true
     },
     {
       "name": "RefreshArrowIcon",
@@ -566,12 +676,27 @@
       "hasFilled": false
     },
     {
+      "name": "ReverseLeftIcon",
+      "sizes": [16, 24, 32],
+      "hasFilled": false
+    },
+    {
+      "name": "ReverseRightIcon",
+      "sizes": [16, 24, 32],
+      "hasFilled": false
+    },
+    {
       "name": "SearchIcon",
       "sizes": [16, 24, 32],
       "hasFilled": true
     },
     {
       "name": "SendIcon",
+      "sizes": [16, 24, 32],
+      "hasFilled": true
+    },
+    {
+      "name": "Settings2Icon",
       "sizes": [16, 24, 32],
       "hasFilled": true
     },
@@ -586,7 +711,17 @@
       "hasFilled": true
     },
     {
+      "name": "ShieldOnIcon",
+      "sizes": [16, 24, 32],
+      "hasFilled": true
+    },
+    {
       "name": "ShortsIcon",
+      "sizes": [16, 24, 32],
+      "hasFilled": true
+    },
+    {
+      "name": "SortIcon",
       "sizes": [16, 24, 32],
       "hasFilled": true
     },
@@ -597,6 +732,11 @@
     },
     {
       "name": "StarIcon",
+      "sizes": [16, 24, 32],
+      "hasFilled": true
+    },
+    {
+      "name": "StarSlashIcon",
       "sizes": [16, 24, 32],
       "hasFilled": true
     },

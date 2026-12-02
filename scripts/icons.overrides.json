@@ -1,0 +1,11 @@
+{
+  "previousArtworkRef": "ui-v3.55.0",
+  "keep": ["AIDisclosureIcon", "CopyIcon", "GifIcon", "InfoIcon", "ReceiveMoneyIcon"],
+  "deprecated": {
+    "CogIcon": "Settings2Icon",
+    "CrossCircleIcon": "CloseCircleIcon",
+    "DenseGridViewIcon": "Grid9Icon",
+    "GridViewIcon": "Grid4Icon",
+    "ListViewIcon": "GridListIcon"
+  }
+}

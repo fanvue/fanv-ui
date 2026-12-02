@@ -12,6 +12,7 @@
  * Re-runs overwrite generated files.
  */
 
+import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -23,6 +24,14 @@ const REPO_ROOT = path.resolve(__dirname, "..");
 const RAW_DIR = path.join(REPO_ROOT, ".icon-migration/raw-svgs");
 const OUT_DIR = path.join(REPO_ROOT, "src/components/Icons");
 const MANIFEST_PATH = path.join(__dirname, "icons.manifest.json");
+// `keep`: icons whose last generated component is kept as is, whatever Figma
+// now has for them (or if Figma no longer has them).
+// `deprecated`: icons kept for backwards compatibility after leaving Figma,
+// mapped to their replacement component, or null if there is none.
+// `previousArtworkRef`: a release tag. Each redrawn icon also carries its
+// artwork from that tag, shown until an IconArtworkProvider selects "latest".
+// Remove it to drop the previous artwork.
+const OVERRIDES_PATH = path.join(__dirname, "icons.overrides.json");
 
 const NAME_OVERRIDES = {
   Ai: "AI",
@@ -34,6 +43,12 @@ const NAME_OVERRIDES = {
 // Icons whose `filled` prop defaults to true. Recorded in the manifest so the
 // test generator requests the outlined variant explicitly.
 const DEFAULTS_FILLED = new Set(["VerifiedIcon"]);
+
+function deprecationTag(replacement) {
+  return replacement
+    ? ` * @deprecated Removed from the Figma icon set. Use {@link ${replacement}} instead.`
+    : " * @deprecated Removed from the Figma icon set, with no direct replacement.";
+}
 
 function toPascalCase(name) {
   return name
@@ -48,6 +63,87 @@ function toComponentName(iconName) {
   return `${base}Icon`;
 }
 
+const isWhite = (color) => ["white", "#fff", "#ffffff"].includes(color?.toLowerCase());
+
+function strokePath(d, color, width, clip) {
+  // Figma omits stroke-width when it is SVG's default of 1.
+  const sw = width === undefined ? 1 : Number(width);
+  // A white or near-white stroke is a gap cut through the shapes under it, not a line.
+  if (isLight(color)) return { d, sw, ko: true };
+  const op = toneOpacity(color);
+  return { d, sw, ...(clip && { clip }), ...(op < 1 && { op }) };
+}
+
+/** Relative lightness of a #rgb / #rrggbb / white colour, 0 (black) to 1 (white). */
+function lightness(color) {
+  if (isWhite(color)) return 1;
+  const hex = color?.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i)?.[1];
+  if (!hex) return 0;
+  const full = hex.length === 3 ? [...hex].map((c) => c + c).join("") : hex;
+  const [r, g, b] = [0, 2, 4].map((i) => Number.parseInt(full.slice(i, i + 2), 16) / 255);
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+const isLight = (color) => lightness(color) >= 0.85;
+
+// Figma draws icons in #121212. A lighter grey is a secondary tone, rendered as
+// currentColor at the opacity that gives the same grey on a white background.
+const INK_LIGHTNESS = lightness("#121212");
+function toneOpacity(color) {
+  const l = lightness(color);
+  if (l <= INK_LIGHTNESS + 0.02) return 1;
+  return Math.round(((1 - l) / (1 - INK_LIGHTNESS)) * 100) / 100;
+}
+
+function resolveUses(svg) {
+  const defs = new Map(
+    [...svg.matchAll(/<path\b[^>]*\bid="([^"]+)"[^>]*\bd="([^"]+)"[^>]*\/?>/gi)].map((m) => [
+      m[1],
+      m[2],
+    ]),
+  );
+  return svg.replace(
+    /<use\b([^>]*?)\b(?:xlink:)?href="#([^"]+)"([^>]*?)\/?>/gi,
+    (tag, before, id, after) =>
+      defs.has(id) ? `<path d="${defs.get(id)}"${before}${after}/>` : tag,
+  );
+}
+
+/**
+ * Figma exports an inside-aligned stroke as a double-width stroke masked by
+ * its own shape (drawn from a different start point, so the two paths differ
+ * as text). Maps each single-shape mask id to the path it holds.
+ */
+function insideStrokeMasks(svg) {
+  const masks = new Map();
+  for (const m of svg.matchAll(
+    /<mask\b[^>]*\bid="([^"]+)"[^>]*>\s*<path\b[^>]*\bd="([^"]+)"[^>]*\/?>\s*<\/mask>/gi,
+  )) {
+    masks.set(m[1], m[2]);
+  }
+  return masks;
+}
+
+const rectAttr = (attrs, name) => Number(attrs.match(new RegExp(`\\b${name}="([^"]+)"`))?.[1] ?? 0);
+
+/**
+ * SVGO's convertShapeToPath leaves rounded rects alone, and Figma exports
+ * rounded frames as <rect rx>. Rewrite them as paths so the extractor sees them.
+ */
+function roundedRectsToPaths(svg) {
+  return svg.replace(/<rect\b([^>]*?)\/?>/gi, (tag, attrs) => {
+    const w = rectAttr(attrs, "width");
+    const h = rectAttr(attrs, "height");
+    const x = rectAttr(attrs, "x");
+    const y = rectAttr(attrs, "y");
+    const r = Math.min(rectAttr(attrs, "rx") || rectAttr(attrs, "ry"), w / 2, h / 2);
+    if (!(r > 0 && w > 0 && h > 0)) return tag;
+    const d = `M${x + r} ${y}h${w - 2 * r}a${r} ${r} 0 0 1 ${r} ${r}v${h - 2 * r}a${r} ${r} 0 0 1 ${-r} ${r}h${-(w - 2 * r)}a${r} ${r} 0 0 1 ${-r} ${-r}v${-(h - 2 * r)}a${r} ${r} 0 0 1 ${r} ${-r}z`;
+    const rest = attrs.replace(/\b(x|y|width|height|rx|ry)="[^"]*"/gi, "");
+    return `<path d="${d}"${rest}/>`;
+  });
+}
+
 /**
  * Extract drawable <path> elements from an SVG, skipping anything inside
  * <defs>, <mask>, <clipPath> (Figma wraps every export in a luminance mask
@@ -56,12 +152,17 @@ function toComponentName(iconName) {
  * Returns objects of shape `{ d, sw?, eo? }`:
  * - `sw` set → stroked outline (Figma emits these for center-aligned strokes;
  *   svg_simplify_stroke=true only flattens inside/outside alignments).
+ * - `ko` set → a white stroke, rendered as a cut-out through the other paths.
+ * - `clip` set → an inside-aligned stroke, clipped to that shape.
+ * - `op` set → a grey secondary tone, drawn at that opacity.
  * - `eo` set → fill-rule=evenodd compound path (used to combine a foreground
  *   shape with white-fill "knockout" subpaths to produce transparent cutouts).
  * - Otherwise → plain fill.
  */
 function extractDrawablePaths(svg) {
-  const stripped = svg
+  const resolved = resolveUses(roundedRectsToPaths(svg));
+  const insideMasks = insideStrokeMasks(resolved);
+  const stripped = resolved
     .replace(/<defs\b[^>]*>[\s\S]*?<\/defs>/gi, "")
     .replace(/<mask\b[^>]*>[\s\S]*?<\/mask>/gi, "")
     .replace(/<clipPath\b[^>]*>[\s\S]*?<\/clipPath>/gi, "");
@@ -75,17 +176,18 @@ function extractDrawablePaths(svg) {
     // Figma's REST exporter occasionally emits the same path twice as siblings
     // (a stroke-as-fill artefact for inside/outside-aligned strokes). Monochrome
     // icons never legitimately overlap identical fills, so drop exact duplicates.
-    if (seen.has(d)) continue;
-    seen.add(d);
     const strokeMatch = tag.match(/\bstroke="(?!none)([^"]+)"/i);
+    const key = `${strokeMatch ? "stroke" : "fill"}:${d}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
     const widthMatch = tag.match(/\bstroke-width="([^"]+)"/i);
-    if (strokeMatch && widthMatch) {
-      strokes.push({ d, sw: Number(widthMatch[1]) });
+    if (strokeMatch) {
+      const maskId = tag.match(/\bmask="url\(#([^)]+)\)"/)?.[1];
+      strokes.push(strokePath(d, strokeMatch[1], widthMatch?.[1], insideMasks.get(maskId)));
       continue;
     }
     const fillMatch = tag.match(/\bfill="([^"]+)"/i);
-    const fill = fillMatch?.[1].toLowerCase();
-    const knockout = fill === "white" || fill === "#fff" || fill === "#ffffff";
+    const knockout = isWhite(fillMatch?.[1]);
     fills.push({ d, knockout });
   }
 
@@ -134,11 +236,14 @@ function formatPath(p) {
   const extras = [];
   if (p.sw !== undefined) extras.push(`sw: ${p.sw}`);
   if (p.eo) extras.push("eo: true");
+  if (p.ko) extras.push("ko: true");
+  if (p.clip) extras.push(`clip: ${JSON.stringify(p.clip)}`);
+  if (p.op !== undefined) extras.push(`op: ${p.op}`);
   const tail = extras.length ? `, ${extras.join(", ")}` : "";
   return `      { d: ${JSON.stringify(p.d)}${tail} },`;
 }
 
-function renderComponent(iconName, variants) {
+function renderComponent(iconName, variants, { deprecated, previousRef }) {
   const componentName = toComponentName(iconName);
   const defaultsFilled = DEFAULTS_FILLED.has(componentName);
   const sizes = [...new Set(Object.keys(variants).map((k) => Number(k.split("-")[0])))].sort(
@@ -172,6 +277,12 @@ function renderComponent(iconName, variants) {
     .filter(Boolean)
     .join("\n");
 
+  const previousBody = previousRef && loadPreviousVariants(componentName, previousRef);
+  const gated = previousBody && !sameVariants(previousBody, variantBody);
+  const variantProps = gated
+    ? "variants={VARIANTS} previousVariants={PREVIOUS_VARIANTS}"
+    : "variants={VARIANTS}";
+
   const body = `import * as React from "react";
 import { BaseIcon } from "./BaseIcon";
 import type { BaseIconProps, IconVariants } from "./types";
@@ -179,13 +290,22 @@ import type { BaseIconProps, IconVariants } from "./types";
 const VARIANTS: IconVariants = {
 ${variantBody}
 };
-
+${
+  gated
+    ? `
+// Artwork from ${previousRef}, drawn unless an IconArtworkProvider selects "latest".
+const PREVIOUS_VARIANTS: IconVariants = {
+${previousBody}
+};
+`
+    : ""
+}
 /** Props for {@link ${componentName}}. See {@link BaseIconProps} for the shared shape. */
 export type ${componentName}Props = BaseIconProps;
 
 /**
  * ${iconName} icon. Renders at sizes 16, 24, or 32 px${hasFilled ? " with outlined and filled variants" : ""}.${defaultsFilled ? "\n * Defaults to the filled variant." : ""}
- *
+ *${deprecated ? `\n${deprecationTag(deprecated.replacement)}\n *` : ""}
  * @example
  * \`\`\`tsx
  * <${componentName} size={24}${hasFilled && !defaultsFilled ? " filled" : ""} />
@@ -195,9 +315,9 @@ export const ${componentName} = React.forwardRef<SVGSVGElement, ${componentName}
 ${
   defaultsFilled
     ? `  ({ filled = true, ...props }, ref) => (
-    <BaseIcon ref={ref} variants={VARIANTS} filled={filled} {...props} />
+    <BaseIcon ref={ref} ${variantProps} filled={filled} {...props} />
   ),`
-    : "  (props, ref) => <BaseIcon ref={ref} variants={VARIANTS} {...props} />,"
+    : `  (props, ref) => <BaseIcon ref={ref} ${variantProps} {...props} />,`
 }
 );
 
@@ -205,6 +325,79 @@ ${componentName}.displayName = "${componentName}";
 `;
 
   return { source: body, hasFilled, sizes, defaultsFilled };
+}
+
+/**
+ * The VARIANTS body of a component as it was at a git ref (a release tag), or
+ * null when the icon did not exist there.
+ */
+function loadPreviousVariants(componentName, ref) {
+  const file = `src/components/Icons/${componentName}.tsx`;
+  const result = spawnSync("git", ["show", `${ref}:${file}`], { cwd: REPO_ROOT, encoding: "utf8" });
+  if (result.status !== 0) return null;
+  return result.stdout.match(/const VARIANTS: IconVariants = \{\n([\s\S]*?)\n\};\n/)?.[1] ?? null;
+}
+
+// Both bodies are object literals this generator wrote, so compare them as data:
+// Biome formatting makes the committed text differ from the fresh output.
+const parseVariants = (body) => new Function(`return {${body}};`)();
+const sameVariants = (a, b) =>
+  JSON.stringify(parseVariants(a)) === JSON.stringify(parseVariants(b));
+
+function writeComponentFile(outPath, source) {
+  fs.writeFileSync(outPath, source);
+  // On case-insensitive filesystems (macOS default), writing to `AI2Icon.tsx`
+  // when `Ai2Icon.tsx` exists keeps the lowercase filename. Force-rename via
+  // a tmp path to normalize casing. try/finally so a partial failure leaves
+  // the file at a known location instead of stranding `*.__casefix__`.
+  const tmpPath = `${outPath}.__casefix__`;
+  try {
+    fs.renameSync(outPath, tmpPath);
+    fs.renameSync(tmpPath, outPath);
+  } catch (err) {
+    if (fs.existsSync(tmpPath)) {
+      try {
+        fs.renameSync(tmpPath, outPath);
+      } catch {
+        /* swallow — original error is more relevant */
+      }
+    }
+    throw err;
+  }
+}
+
+function readJson(filePath, fallback) {
+  return fs.existsSync(filePath) ? JSON.parse(fs.readFileSync(filePath, "utf8")) : fallback;
+}
+
+function keepIcon(componentName, previousEntries) {
+  const filePath = path.join(OUT_DIR, `${componentName}.tsx`);
+  const previous = previousEntries.get(componentName);
+  if (!fs.existsSync(filePath) || !previous) {
+    throw new Error(`Icon ${componentName} has no generated component to keep`);
+  }
+  return previous;
+}
+
+/**
+ * A deprecated icon that is no longer in Figma keeps its last generated
+ * component, with the deprecation added to its JSDoc. Returns its manifest entry.
+ */
+function keepRemovedIcon(componentName, replacement, previousEntries) {
+  const previous = keepIcon(componentName, previousEntries);
+  const filePath = path.join(OUT_DIR, `${componentName}.tsx`);
+  const source = fs.readFileSync(filePath, "utf8");
+  if (!source.includes("@deprecated")) {
+    const marker = " *\n * @example\n";
+    if (!source.includes(marker)) {
+      throw new Error(`Could not find the JSDoc of ${componentName} to deprecate it`);
+    }
+    fs.writeFileSync(
+      filePath,
+      source.replace(marker, ` *\n${deprecationTag(replacement)}\n${marker}`),
+    );
+  }
+  return previous;
 }
 
 async function main() {
@@ -219,32 +412,30 @@ async function main() {
 
   console.log(`Found ${iconDirs.length} icon directories`);
 
+  const {
+    keep = [],
+    deprecated: deprecatedIcons = {},
+    previousArtworkRef: previousRef,
+  } = readJson(OVERRIDES_PATH, {});
+  const kept = new Set(keep);
+  const previousEntries = new Map(
+    readJson(MANIFEST_PATH, { icons: [] }).icons.map((i) => [i.name, i]),
+  );
+
   const manifestEntries = [];
   let written = 0;
   for (const iconName of iconDirs) {
-    const variants = loadIconVariants(iconName);
     const componentName = toComponentName(iconName);
-    const { source, hasFilled, sizes, defaultsFilled } = renderComponent(iconName, variants);
+    if (kept.has(componentName)) continue;
+    const variants = loadIconVariants(iconName);
+    const deprecated =
+      componentName in deprecatedIcons ? { replacement: deprecatedIcons[componentName] } : null;
+    const { source, hasFilled, sizes, defaultsFilled } = renderComponent(iconName, variants, {
+      deprecated,
+      previousRef,
+    });
     const outPath = path.join(OUT_DIR, `${componentName}.tsx`);
-    fs.writeFileSync(outPath, source);
-    // On case-insensitive filesystems (macOS default), writing to `AI2Icon.tsx`
-    // when `Ai2Icon.tsx` exists keeps the lowercase filename. Force-rename via
-    // a tmp path to normalize casing. try/finally so a partial failure leaves
-    // the file at a known location instead of stranding `*.__casefix__`.
-    const tmpPath = `${outPath}.__casefix__`;
-    try {
-      fs.renameSync(outPath, tmpPath);
-      fs.renameSync(tmpPath, outPath);
-    } catch (err) {
-      if (fs.existsSync(tmpPath)) {
-        try {
-          fs.renameSync(tmpPath, outPath);
-        } catch {
-          /* swallow — original error is more relevant */
-        }
-      }
-      throw err;
-    }
+    writeComponentFile(outPath, source);
     manifestEntries.push({
       name: componentName,
       sizes,
@@ -254,6 +445,13 @@ async function main() {
     written++;
   }
 
+  manifestEntries.push(...keep.map((n) => keepIcon(n, previousEntries)));
+  const regenerated = new Set(manifestEntries.map((e) => e.name));
+  const removedFromFigma = Object.entries(deprecatedIcons).filter(([n]) => !regenerated.has(n));
+  manifestEntries.push(
+    ...removedFromFigma.map(([n, replacement]) => keepRemovedIcon(n, replacement, previousEntries)),
+  );
+
   manifestEntries.sort((a, b) => a.name.localeCompare(b.name));
   fs.writeFileSync(MANIFEST_PATH, `${JSON.stringify({ icons: manifestEntries }, null, 2)}\n`);
 
@@ -261,7 +459,6 @@ async function main() {
   console.log(`Wrote manifest to ${MANIFEST_PATH}`);
 
   // Apply Biome's canonical formatting so re-runs stay lint-clean.
-  const { spawnSync } = await import("node:child_process");
   const result = spawnSync("pnpm", ["biome", "check", OUT_DIR, MANIFEST_PATH, "--write"], {
     cwd: REPO_ROOT,
     stdio: "inherit",
