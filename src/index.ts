@@ -578,6 +578,8 @@ export type { SpinnerIconProps } from "./components/Icons/SpinnerIcon";
 export { SpinnerIcon } from "./components/Icons/SpinnerIcon";
 export type { StarIconProps } from "./components/Icons/StarIcon";
 export { StarIcon } from "./components/Icons/StarIcon";
+export type { StarSlashIconProps } from "./components/Icons/StarSlashIcon";
+export { StarSlashIcon } from "./components/Icons/StarSlashIcon";
 export type { StopIconProps } from "./components/Icons/StopIcon";
 export { StopIcon } from "./components/Icons/StopIcon";
 export { SuccessIcon } from "./components/Icons/SuccessIcon";

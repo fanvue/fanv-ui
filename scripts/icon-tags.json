@@ -143,6 +143,7 @@
   "ShortsIcon": ["shorts", "reels", "clip", "vertical", "video"],
   "SpinnerIcon": ["spinner", "loading", "progress"],
   "StarIcon": ["star", "favorite", "rating"],
+  "StarSlashIcon": ["star", "unfavourite", "remove favourite"],
   "StopIcon": ["stop", "halt", "end"],
   "SuccessIcon": ["success", "check", "done"],
   "SunIcon": ["sun", "light", "day", "theme"],
