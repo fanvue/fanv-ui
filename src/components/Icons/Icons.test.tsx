@@ -52,6 +52,7 @@ import { CrossCircleIcon } from "./CrossCircleIcon";
 import { CrossIcon } from "./CrossIcon";
 import { CrownIcon } from "./CrownIcon";
 import { DenseGridViewIcon } from "./DenseGridViewIcon";
+import { DesktopIcon } from "./DesktopIcon";
 import { DiamondIcon } from "./DiamondIcon";
 import { DiscordIcon } from "./DiscordIcon";
 import { DiscountIcon } from "./DiscountIcon";
@@ -119,6 +120,7 @@ import { OpenIcon } from "./OpenIcon";
 import { Pause2Icon } from "./Pause2Icon";
 import { PauseIcon } from "./PauseIcon";
 import { PeopleIcon } from "./PeopleIcon";
+import { Phone2Icon } from "./Phone2Icon";
 import { PhoneIcon } from "./PhoneIcon";
 import { PhoneOffIcon } from "./PhoneOffIcon";
 import { Pin2Icon } from "./Pin2Icon";
@@ -192,6 +194,7 @@ const legacyIcons = [
   { name: "CheckIcon", Component: CheckIcon },
   { name: "CheckOutlineIcon", Component: CheckOutlineIcon },
   { name: "CrossIcon", Component: CrossIcon },
+  { name: "DesktopIcon", Component: DesktopIcon, hasFilled: true },
   { name: "EmojiIcon", Component: EmojiIcon },
   { name: "ErrorCircleIcon", Component: ErrorCircleIcon },
   { name: "ErrorIcon", Component: ErrorIcon },
@@ -204,6 +207,7 @@ const legacyIcons = [
   { name: "LockerOnIcon", Component: LockerOnIcon },
   { name: "OpenIcon", Component: OpenIcon },
   { name: "PeopleIcon", Component: PeopleIcon },
+  { name: "Phone2Icon", Component: Phone2Icon, hasFilled: true },
   { name: "PlusIcon", Component: PlusIcon },
   { name: "SpinnerIcon", Component: SpinnerIcon },
   { name: "SuccessIcon", Component: SuccessIcon },
