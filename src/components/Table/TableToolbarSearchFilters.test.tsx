@@ -161,7 +161,8 @@ describe("TableToolbarSearch filters", () => {
   it("hides the filters below md until the row is measured, mobile-first", () => {
     renderSearch({ filters: makeFilters() });
 
-    const row = screen.getByRole("button", { name: "Remove Platform filter" }).closest(".gap-2");
+    const shownTag = screen.getAllByTestId("tag").find((tag) => !tag.closest("[inert]"));
+    const row = shownTag?.parentElement;
     expect(row).toHaveClass("hidden", "md:flex");
     expect(row).not.toHaveClass("flex");
   });
