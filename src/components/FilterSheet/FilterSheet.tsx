@@ -80,21 +80,20 @@ export const FilterSheet = React.forwardRef<HTMLDivElement, FilterSheetProps>(
     ref,
   ) => {
     const panelRef = React.useRef<HTMLDivElement | null>(null);
-    const bodyRef = React.useRef<HTMLDivElement>(null);
     const [moreBelow, setMoreBelow] = React.useState(false);
-    const updateMoreBelow = React.useCallback(() => {
-      const body = bodyRef.current;
-      if (body) setMoreBelow(body.scrollHeight - body.scrollTop - body.clientHeight > 1);
-    }, []);
-    React.useEffect(() => {
-      const body = bodyRef.current;
-      if (!open || !body) return;
-      updateMoreBelow();
-      const observer = new ResizeObserver(updateMoreBelow);
+    const observerRef = React.useRef<ResizeObserver | null>(null);
+    const watchBody = React.useCallback((body: HTMLDivElement | null) => {
+      observerRef.current?.disconnect();
+      observerRef.current = null;
+      if (!body) return;
+      const update = () => setMoreBelow(body.scrollHeight - body.scrollTop - body.clientHeight > 1);
+      update();
+      body.onscroll = update;
+      const observer = new ResizeObserver(update);
       observer.observe(body);
       if (body.firstElementChild) observer.observe(body.firstElementChild);
-      return () => observer.disconnect();
-    }, [open, updateMoreBelow]);
+      observerRef.current = observer;
+    }, []);
     const setPanel = React.useCallback(
       (node: HTMLDivElement | null) => {
         panelRef.current = node;
@@ -116,8 +115,7 @@ export const FilterSheet = React.forwardRef<HTMLDivElement, FilterSheetProps>(
             <DialogTitle>{title}</DialogTitle>
           </DialogHeader>
           <DialogBody
-            ref={bodyRef}
-            onScroll={updateMoreBelow}
+            ref={watchBody}
             className={cn(
               "pt-1 pb-0 sm:pt-3",
               moreBelow &&
