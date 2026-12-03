@@ -1,6 +1,6 @@
 import * as React from "react";
 import { cn } from "@/utils/cn";
-import { DropdownMenuVariantContext } from "../DropdownMenu/context";
+import { DropdownMenuVariantContext, ToggleOpenContext } from "../DropdownMenu/context";
 import { DropdownMenuItem } from "../DropdownMenu/DropdownMenuItem";
 import { ChevronRightIcon } from "../Icons/ChevronRightIcon";
 import { RefreshArrowIcon } from "../Icons/RefreshArrowIcon";
@@ -277,7 +277,7 @@ export function useSearchFilterOptions({
           ref={listRef}
           id={listId}
           aria-label={label}
-          className="data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=open]:slide-in-from-top-1 flex w-(--radix-popper-anchor-width) min-w-64 flex-col p-1 data-[state=closed]:animate-out data-[state=open]:animate-in motion-reduce:data-[state=closed]:animate-none motion-reduce:data-[state=open]:animate-none"
+          className="data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=open]:slide-in-from-top-1 flex w-(--radix-popper-anchor-width) flex-col p-1 data-[state=closed]:animate-out data-[state=open]:animate-in motion-reduce:data-[state=closed]:animate-none motion-reduce:data-[state=open]:animate-none"
           onOpenAutoFocus={(event) => event.preventDefault()}
           onEscapeKeyDown={() => {
             refocusInput.current = listRef.current?.contains(document.activeElement) ?? false;
@@ -300,21 +300,27 @@ export function useSearchFilterOptions({
             }
           }}
         >
-          <DropdownMenuVariantContext.Provider value="sheet">
-            <div role="listbox" aria-label={label} className="flex flex-col">
-              {options.map((option) => (
-                <DropdownMenuItem
-                  key={option.id}
-                  count={option.value}
-                  aria-label={option.value ? `${option.label}, ${option.value}` : undefined}
-                  trailingIcon={<ChevronRightIcon />}
-                  onSelect={() => pick(option.onSelect)}
-                >
-                  {option.label}
-                </DropdownMenuItem>
-              ))}
-            </div>
-          </DropdownMenuVariantContext.Provider>
+          <ToggleOpenContext.Provider value={null}>
+            <DropdownMenuVariantContext.Provider value="sheet">
+              <div role="listbox" aria-label={label} className="flex flex-col">
+                {options.map((option) => (
+                  <DropdownMenuItem
+                    key={option.id}
+                    count={
+                      option.value && (
+                        <span className="block max-w-40 truncate">{option.value}</span>
+                      )
+                    }
+                    aria-label={option.value ? `${option.label}, ${option.value}` : undefined}
+                    trailingIcon={<ChevronRightIcon />}
+                    onSelect={() => pick(option.onSelect)}
+                  >
+                    {option.label}
+                  </DropdownMenuItem>
+                ))}
+              </div>
+            </DropdownMenuVariantContext.Provider>
+          </ToggleOpenContext.Provider>
           {clearLabel && onClear && (
             <Link
               asChild
