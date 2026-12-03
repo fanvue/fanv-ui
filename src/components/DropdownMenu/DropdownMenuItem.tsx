@@ -358,7 +358,7 @@ export const DropdownMenuItem = React.forwardRef<
           {...restProps}
           {...sheetSpecificProps}
           role={restProps.role ?? "option"}
-          aria-selected={selected}
+          aria-selected={(restProps.role ?? "option") === "option" ? selected : undefined}
           data-selected={selected ? "" : undefined}
           className={itemClassName}
           onClick={(event: React.MouseEvent<HTMLButtonElement>) => {
