@@ -3737,10 +3737,17 @@ function FilterMenuDemo() {
 function FilterSheetDemo() {
   const [open, setOpen] = useState(false);
   const [platforms, setPlatforms] = useState<string[]>([]);
+  const [draft, setDraft] = useState<string[]>([]);
   return (
     <div id="filtersheet" className="flex scroll-mt-20 flex-col gap-4">
       <h2 className="typography-header-heading-sm mb-4">Filter sheet</h2>
-      <Button variant="secondary" onClick={() => setOpen(true)}>
+      <Button
+        variant="secondary"
+        onClick={() => {
+          setDraft(platforms);
+          setOpen(true);
+        }}
+      >
         Platform
       </Button>
       <FilterSheet
@@ -3748,14 +3755,16 @@ function FilterSheetDemo() {
         onOpenChange={setOpen}
         title="Platform"
         resetLabel="Reset"
-        onReset={() => setPlatforms([])}
-        resetDisabled={platforms.length === 0}
+        onReset={() => setDraft([])}
+        resetDisabled={draft.length === 0}
+        confirmLabel="Confirm"
+        onConfirm={() => setPlatforms(draft)}
       >
         <FilterSheetCheckList
           aria-label="Platform"
           options={FILTER_MENU_PLATFORMS}
-          value={platforms}
-          onValueChange={setPlatforms}
+          value={draft}
+          onValueChange={setDraft}
         />
       </FilterSheet>
     </div>

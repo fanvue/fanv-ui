@@ -10,38 +10,84 @@ const PLATFORMS = [
   { value: "tiktok", label: "TikTok" },
 ];
 
-function PlatformSheet({ onReset = vi.fn() }: { onReset?: () => void }) {
-  const [picked, setPicked] = React.useState<string[]>(["instagram"]);
+function PlatformSheet({
+  onReset = vi.fn(),
+  onConfirm = vi.fn(),
+}: {
+  onReset?: () => void;
+  onConfirm?: (value: string[]) => void;
+}) {
+  const [open, setOpen] = React.useState(true);
+  const [applied, setApplied] = React.useState<string[]>(["instagram"]);
+  const [draft, setDraft] = React.useState<string[]>(applied);
   return (
-    <FilterSheet
-      open
-      onOpenChange={() => {}}
-      title="Platform"
-      resetLabel="Reset"
-      onReset={() => {
-        onReset();
-        setPicked([]);
-      }}
-      resetDisabled={picked.length === 0}
-      closeLabel="Close"
-    >
-      <FilterSheetCheckList
-        aria-label="Platform"
-        options={PLATFORMS}
-        value={picked}
-        onValueChange={setPicked}
-      />
-    </FilterSheet>
+    <>
+      <p data-testid="applied">{applied.join(",")}</p>
+      <FilterSheet
+        open={open}
+        onOpenChange={(next) => {
+          if (!next) setDraft(applied);
+          setOpen(next);
+        }}
+        title="Platform"
+        resetLabel="Reset"
+        onReset={() => {
+          onReset();
+          setDraft([]);
+        }}
+        resetDisabled={draft.length === 0}
+        confirmLabel="Confirm"
+        onConfirm={() => {
+          onConfirm(draft);
+          setApplied(draft);
+        }}
+        closeLabel="Close"
+      >
+        <FilterSheetCheckList
+          aria-label="Platform"
+          options={PLATFORMS}
+          value={draft}
+          onValueChange={setDraft}
+        />
+      </FilterSheet>
+    </>
   );
 }
 
 describe("FilterSheet", () => {
-  it("names the sheet after the filter and puts Reset beside the close button", () => {
+  it("names the sheet after the filter, with Reset and Confirm at the bottom", () => {
     render(<PlatformSheet />);
     const sheet = screen.getByRole("dialog", { name: "Platform" });
 
     expect(within(sheet).getByRole("button", { name: "Reset" })).toBeEnabled();
+    expect(within(sheet).getByRole("button", { name: "Confirm" })).toBeEnabled();
     expect(within(sheet).getByRole("button", { name: "Close" })).toBeInTheDocument();
+  });
+
+  it("applies the picks only on Confirm, then closes", async () => {
+    const user = userEvent.setup();
+    const onConfirm = vi.fn();
+    render(<PlatformSheet onConfirm={onConfirm} />);
+
+    await user.click(screen.getByRole("checkbox", { name: "TikTok" }));
+    expect(screen.getByTestId("applied")).toHaveTextContent(/^instagram$/);
+    await user.click(screen.getByRole("button", { name: "Confirm" }));
+
+    expect(onConfirm).toHaveBeenCalledWith(["instagram", "tiktok"]);
+    expect(screen.getByTestId("applied")).toHaveTextContent("instagram,tiktok");
+    expect(screen.queryByRole("dialog", { name: "Platform" })).not.toBeInTheDocument();
+  });
+
+  it("drops the picks when closed without Confirm", async () => {
+    const user = userEvent.setup();
+    const onConfirm = vi.fn();
+    render(<PlatformSheet onConfirm={onConfirm} />);
+
+    await user.click(screen.getByRole("checkbox", { name: "TikTok" }));
+    await user.click(screen.getByRole("button", { name: "Close" }));
+
+    expect(onConfirm).not.toHaveBeenCalled();
+    expect(screen.getByTestId("applied")).toHaveTextContent(/^instagram$/);
   });
 
   it("ticks and unticks options and reports the new values", async () => {
@@ -95,12 +141,14 @@ describe("FilterSheet", () => {
         title="Tags"
         resetLabel="Reset"
         onReset={vi.fn()}
+        confirmLabel="Confirm"
+        onConfirm={vi.fn()}
       >
         <p>Options</p>
       </FilterSheet>,
     );
 
-    await user.click(screen.getByRole("button", { name: "Close drawer" }));
+    await user.click(screen.getByRole("button", { name: "Close" }));
 
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });
@@ -155,6 +203,8 @@ describe("FilterSheet", () => {
           title="Platform"
           resetLabel="Reset"
           onReset={vi.fn()}
+          confirmLabel="Confirm"
+          onConfirm={vi.fn()}
           aria-describedby="platform-hint"
         >
           <p>Options</p>

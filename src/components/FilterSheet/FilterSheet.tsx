@@ -3,37 +3,50 @@ import { cn } from "@/utils/cn";
 import { toggleValue } from "@/utils/toggleValue";
 import { Button } from "../Button/Button";
 import { Checkbox } from "../Checkbox/Checkbox";
-import { Drawer, DrawerContent, DrawerHeader, DrawerTitle } from "../Drawer/Drawer";
+import {
+  Dialog,
+  DialogBody,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "../Dialog/Dialog";
 import type { FilterMenuOption } from "../FilterMenu/FilterMenu";
 
 export interface FilterSheetProps
   extends Omit<React.HTMLAttributes<HTMLDivElement>, "title" | "children"> {
   /** Whether the sheet is open. */
   open: boolean;
-  /** Called when the sheet asks to open or close, e.g. from × or Escape. */
+  /** Called when the sheet asks to open or close, e.g. from ×, Escape or Confirm. */
   onOpenChange: (open: boolean) => void;
   /** The filter's name, shown as the sheet title, e.g. "Platform". */
   title: string;
-  /** Label of the Reset action. Translated by the caller. */
+  /** Label of the Reset button. Translated by the caller. */
   resetLabel: string;
-  /** Called when Reset is pressed. The sheet stays open; close it from here if you want to. */
+  /** Called when Reset is pressed. Clear the draft here; the sheet stays open. */
   onReset: () => void;
-  /** Greys out Reset, e.g. while the filter is at its default. @default false */
+  /** Greys out Reset, e.g. while the draft is at its default. @default false */
   resetDisabled?: boolean;
-  /** Accessible label of the × button. @default "Close drawer" */
+  /** Label of the Confirm button. Translated by the caller. */
+  confirmLabel: string;
+  /** Called when Confirm is pressed. Apply the draft here; the sheet then closes. */
+  onConfirm: () => void;
+  /** Accessible label of the × button. @default "Close" */
   closeLabel?: string;
   /**
    * The filter's controls, such as a {@link FilterSheetCheckList} or a `DateRangePanel` (from
-   * `@fanvue/ui/date-picker`). They scroll when taller than the sheet.
+   * `@fanvue/ui/date-picker`), bound to the caller's draft. They scroll when taller than the
+   * sheet.
    */
   children: React.ReactNode;
 }
 
 /**
- * A bottom sheet for one filter on small screens: the filter's name, Reset and × in one header
- * row, and the filter's controls below. Picks apply as they are made, so there is no Apply step.
- * Opening focuses the panel rather than Reset, and Reset moves focus to the panel, since it can
- * disable itself. Escape and the overlay come from `Drawer`. The ref goes to the sheet panel.
+ * One filter in a dialog that shows as the v2 mobile card on small screens: the filter's name and
+ * × on top, its controls in the middle, and Reset and Confirm at the bottom. Picks apply on
+ * Confirm, so keep a draft of the value while the sheet is open: Confirm calls `onConfirm` and
+ * closes, while ×, Escape and the overlay close without it, so drop the draft then. Reset moves
+ * focus to the panel, since it can disable itself. The ref goes to the panel.
  *
  * The sheet has no trigger of its own, so on close focus does not return to what opened it. Pass
  * `onCloseAutoFocus`, call `event.preventDefault()` and focus the opener yourself.
@@ -41,9 +54,10 @@ export interface FilterSheetProps
  * @example
  * ```tsx
  * <FilterSheet open={open} onOpenChange={setOpen} title="Platform" resetLabel="Reset"
- *   onReset={() => setPlatforms([])} resetDisabled={platforms.length === 0}>
- *   <FilterSheetCheckList aria-label="Platform" options={platforms} value={picked}
- *     onValueChange={setPicked} />
+ *   onReset={() => setDraft([])} resetDisabled={draft.length === 0} confirmLabel="Confirm"
+ *   onConfirm={() => setPlatforms(draft)}>
+ *   <FilterSheetCheckList aria-label="Platform" options={platforms} value={draft}
+ *     onValueChange={setDraft} />
  * </FilterSheet>
  * ```
  */
@@ -56,6 +70,8 @@ export const FilterSheet = React.forwardRef<HTMLDivElement, FilterSheetProps>(
       resetLabel,
       onReset,
       resetDisabled = false,
+      confirmLabel,
+      onConfirm,
       closeLabel,
       children,
       ...props
@@ -72,37 +88,40 @@ export const FilterSheet = React.forwardRef<HTMLDivElement, FilterSheetProps>(
       [ref],
     );
     return (
-      <Drawer open={open} onOpenChange={onOpenChange}>
-        <DrawerContent
+      <Dialog open={open} onOpenChange={onOpenChange}>
+        <DialogContent
           aria-describedby={undefined}
           {...props}
           ref={setPanel}
-          position="bottom"
-          variant="sheet"
-          onOpenAutoFocus={(event) => {
-            event.preventDefault();
-            panelRef.current?.focus();
-          }}
+          size="sm"
+          mobilePresentation="card"
         >
-          <DrawerHeader closeLabel={closeLabel}>
-            <div className="flex items-center justify-between gap-2">
-              <DrawerTitle>{title}</DrawerTitle>
-              <Button
-                variant="tertiary"
-                size="32"
-                disabled={resetDisabled}
-                onClick={() => {
-                  onReset();
-                  panelRef.current?.focus();
-                }}
-              >
-                {resetLabel}
-              </Button>
-            </div>
-          </DrawerHeader>
-          <div className="min-h-0 flex-1 overflow-y-auto">{children}</div>
-        </DrawerContent>
-      </Drawer>
+          <DialogHeader closeLabel={closeLabel}>
+            <DialogTitle>{title}</DialogTitle>
+          </DialogHeader>
+          <DialogBody>{children}</DialogBody>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              disabled={resetDisabled}
+              onClick={() => {
+                onReset();
+                panelRef.current?.focus();
+              }}
+            >
+              {resetLabel}
+            </Button>
+            <Button
+              onClick={() => {
+                onConfirm();
+                onOpenChange(false);
+              }}
+            >
+              {confirmLabel}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     );
   },
 );
@@ -125,30 +144,39 @@ function FilterSheetCheckListInner<V extends string>(
   { options, value, onValueChange, className, ...props }: FilterSheetCheckListProps<V>,
   ref: React.ForwardedRef<HTMLFieldSetElement>,
 ) {
+  const baseId = React.useId();
   return (
     <fieldset
       {...props}
       ref={ref}
-      className={cn("m-0 flex min-w-0 flex-col gap-4 border-0 px-4 pt-0 pb-6", className)}
+      className={cn("m-0 flex min-w-0 flex-col border-0 p-0 md:gap-4", className)}
     >
       {options.map((option) => (
-        <Checkbox
+        <label
           key={option.value}
-          size="16"
-          label={option.label}
-          checked={value.includes(option.value)}
-          onCheckedChange={(checked) =>
-            onValueChange(toggleValue(value, option.value, checked === true))
-          }
-        />
+          htmlFor={`${baseId}-${option.value}-box`}
+          className="typography-body-default-16px-semibold flex min-h-10 cursor-pointer items-center gap-2 text-content-primary md:min-h-0"
+        >
+          <Checkbox
+            id={`${baseId}-${option.value}-box`}
+            size="16"
+            aria-labelledby={`${baseId}-${option.value}`}
+            checked={value.includes(option.value)}
+            onCheckedChange={(checked) =>
+              onValueChange(toggleValue(value, option.value, checked === true))
+            }
+          />
+          <span id={`${baseId}-${option.value}`}>{option.label}</span>
+        </label>
       ))}
     </fieldset>
   );
 }
 
 /**
- * A list of tick boxes for a {@link FilterSheet}, where several can be ticked. Each tick calls
- * `onValueChange` at once. It holds no state: pass `value` back in.
+ * A list of tick boxes for a {@link FilterSheet}, where several can be ticked. Each row is a
+ * 40px tap target on small screens. Each tick calls `onValueChange` at once, so bind it to the
+ * sheet's draft. It holds no state: pass `value` back in.
  *
  * @example
  * ```tsx

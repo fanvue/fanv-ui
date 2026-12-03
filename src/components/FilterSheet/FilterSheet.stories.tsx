@@ -33,27 +33,39 @@ export const Default: Story = {
     title: "Platform",
     resetLabel: "Reset",
     onReset: () => {},
+    confirmLabel: "Confirm",
+    onConfirm: () => {},
     children: null,
   },
   render: function DefaultStory() {
     const [open, setOpen] = React.useState(true);
-    const [picked, setPicked] = React.useState<string[]>(["instagram", "youtube"]);
+    const [applied, setApplied] = React.useState<string[]>(["instagram", "youtube"]);
+    const [draft, setDraft] = React.useState<string[]>(applied);
     return (
       <>
-        <Button onClick={() => setOpen(true)}>Platform</Button>
+        <Button
+          onClick={() => {
+            setDraft(applied);
+            setOpen(true);
+          }}
+        >
+          Platform
+        </Button>
         <FilterSheet
           open={open}
           onOpenChange={setOpen}
           title="Platform"
           resetLabel="Reset"
-          onReset={() => setPicked([])}
-          resetDisabled={picked.length === 0}
+          onReset={() => setDraft([])}
+          resetDisabled={draft.length === 0}
+          confirmLabel="Confirm"
+          onConfirm={() => setApplied(draft)}
         >
           <FilterSheetCheckList
             aria-label="Platform"
             options={PLATFORMS}
-            value={picked}
-            onValueChange={setPicked}
+            value={draft}
+            onValueChange={setDraft}
           />
         </FilterSheet>
       </>
@@ -86,6 +98,8 @@ export const LongListNothingPicked: Story = {
           resetLabel="Reset"
           onReset={() => setPicked([])}
           resetDisabled={picked.length === 0}
+          confirmLabel="Confirm"
+          onConfirm={() => {}}
         >
           <FilterSheetCheckList
             aria-label="Tags"
