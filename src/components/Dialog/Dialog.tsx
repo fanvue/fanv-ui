@@ -7,6 +7,8 @@ import { IconButton } from "../IconButton/IconButton";
 import { ArrowLeftIcon } from "../Icons/ArrowLeftIcon";
 import { CloseIcon } from "../Icons/CloseIcon";
 import { withMorphPanel } from "../MorphPanel/MorphPanel";
+import { DialogAsideLayout } from "./DialogAsideLayout";
+import { CHROME } from "./dialogChrome";
 
 /** Props for the {@link Dialog} root component. */
 export interface DialogProps extends React.ComponentPropsWithoutRef<typeof DialogPrimitive.Root> {
@@ -126,6 +128,20 @@ export interface DialogContentProps
   /** Props forwarded to the default {@link DialogOverlay} when `overlay` is `true`. */
   overlayProps?: DialogOverlayProps;
   /**
+   * Companion panel hung 40px off the right edge of the dialog card, top-aligned with
+   * it, while the card itself stays centred on the screen — for context that belongs
+   * to the flow but not to the form, such as the list of items being created. It is a
+   * 370px Surface Primary card with a Border Primary edge. It sits inside the dialog,
+   * so it shares its focus trap and clicking it does not dismiss the dialog. It shows
+   * from 1360px wide (1440px for `size="lg"`), the narrowest screens with room for it
+   * beside a centred card; below that give its content another entry point. Ignored
+   * when `size` is `"full"`. When set, `className` styles the card rather than the
+   * outer frame.
+   */
+  aside?: React.ReactNode;
+  /** Accessible name of the `aside` landmark, such as the title of the list it holds. */
+  asideLabel?: string;
+  /**
    * Edge treatment of the card.
    * - `"default"` — the neutral modal stroke
    * - `"ai"` — the v2 Create Post card: Surface Primary, no shadow, and a 0.5px stroke
@@ -149,11 +165,6 @@ export interface DialogContentProps
    */
   step?: number;
 }
-
-const ACCENT_CLASSES: Record<DialogContentAccent, string> = {
-  default: "border border-modal-stroke bg-modal-background shadow-blur-menu backdrop-blur-[4px]",
-  ai: "fv-ai-modal-stroke",
-};
 
 const SIZE_CLASSES: Record<Exclude<DialogContentSize, "full">, string> = {
   sm: "sm:max-w-[400px]",
@@ -216,6 +227,8 @@ export const DialogContent = React.forwardRef<
       showMobileHandle = true,
       mobilePresentation = "sheet",
       overlayProps,
+      aside,
+      asideLabel,
       accent = "default",
       step,
       style,
@@ -226,6 +239,8 @@ export const DialogContent = React.forwardRef<
   ) => {
     const closeRef = React.useRef<HTMLButtonElement>(null);
     const isFull = size === "full";
+    const hasAside = !!aside && !isFull;
+    const chrome = CHROME[accent];
     const contentProps = useDragToDismiss(
       {
         enabled: !isFull && mobilePresentation === "sheet",
@@ -256,7 +271,7 @@ export const DialogContent = React.forwardRef<
           isFull
             ? FULL_CLASSES
             : cn(
-                ACCENT_CLASSES[accent],
+                hasAside ? chrome.maxSm : chrome.all,
                 mobilePresentation === "card"
                   ? cn(
                       "dialog-max-h-dynamic inset-x-2 bottom-[calc(0.5rem+env(safe-area-inset-bottom,0px))] rounded-xl p-4",
@@ -274,10 +289,12 @@ export const DialogContent = React.forwardRef<
                       "sm:data-[state=open]:slide-in-from-bottom-0 sm:data-[state=open]:zoom-in-95",
                       "sm:data-[state=closed]:slide-out-to-bottom-0 sm:data-[state=closed]:zoom-out-95",
                     ),
-                "sm:dialog-max-h-dynamic sm:inset-auto sm:top-1/2 sm:left-1/2 sm:w-full sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-lg sm:p-6",
-                SIZE_CLASSES[size],
+                "sm:dialog-max-h-dynamic sm:inset-auto sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2",
+                hasAside
+                  ? "sm:w-max sm:max-w-[calc(100vw-2rem)] sm:overflow-visible sm:rounded-lg sm:p-0"
+                  : cn("sm:w-full sm:rounded-lg sm:p-6", SIZE_CLASSES[size]),
               ),
-          className,
+          !hasAside && className,
         )}
         {...contentProps}
       >
@@ -289,7 +306,19 @@ export const DialogContent = React.forwardRef<
             className="mb-3 h-1 w-8 shrink-0 self-center rounded-full bg-icons-tertiary sm:hidden"
           />
         )}
-        {withMorphPanel(step, children)}
+        {hasAside ? (
+          <DialogAsideLayout
+            aside={aside}
+            asideLabel={asideLabel}
+            wide={size === "lg"}
+            step={step}
+            cardClassName={cn(chrome.sm, SIZE_CLASSES[size], className)}
+          >
+            {children}
+          </DialogAsideLayout>
+        ) : (
+          withMorphPanel(step, children)
+        )}
       </DialogPrimitive.Content>
     );
     const overlayElement = overlay ? <DialogOverlay {...overlayProps} /> : null;

@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import * as React from "react";
 import { describe, expect, it, vi } from "vitest";
@@ -15,6 +15,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "./Dialog";
+import { CHROME } from "./dialogChrome";
 
 function renderDialog(
   contentProps?: Partial<React.ComponentPropsWithoutRef<typeof DialogContent>>,
@@ -569,6 +570,11 @@ describe("Dialog", () => {
       expect(await axe(document.body)).toHaveNoViolations();
     });
 
+    it("has no accessibility violations with an aside", async () => {
+      renderDialog({ aside: <p>Items in this flow</p>, asideLabel: "Items in this flow" });
+      expect(await axe(document.body)).toHaveNoViolations();
+    });
+
     it("has accessible dialog role", () => {
       renderDialog();
       const dialog = screen.getByRole("dialog");
@@ -743,6 +749,119 @@ describe("Dialog", () => {
     });
   });
 
+  describe("DialogContent aside", () => {
+    it("names the aside landmark with asideLabel", () => {
+      renderDialog({
+        aside: <p>Step list</p>,
+        asideLabel: "Posts in this session",
+      });
+
+      const aside = screen.getByRole("complementary", {
+        name: "Posts in this session",
+      });
+      expect(aside).toHaveTextContent("Step list");
+    });
+
+    it.each([
+      ["md", "min-[1360px]:flex", "min-[1440px]:flex"],
+      ["lg", "min-[1440px]:flex", "min-[1360px]:flex"],
+    ] as const)("shows a %s card's aside only where it fits beside the card", (size, shown, other) => {
+      renderDialog({ aside: <p>Step list</p>, size });
+
+      const aside = screen.getByRole("dialog").querySelector('[data-slot="dialog-aside"]');
+      expect(aside).toHaveClass("hidden", shown);
+      expect(aside).not.toHaveClass(other);
+    });
+
+    it("renders the aside inside the dialog, next to the card", () => {
+      renderDialog({ aside: <p>Step list</p> });
+
+      const dialog = screen.getByRole("dialog");
+      expect(within(dialog).getByText("Step list")).toBeInTheDocument();
+      expect(within(dialog).getByText("Test Dialog")).toBeInTheDocument();
+      expect(dialog.querySelector('[data-slot="dialog-card"]')).toContainElement(
+        screen.getByText("Test Dialog"),
+      );
+      expect(dialog.querySelector('[data-slot="dialog-aside"]')).toContainElement(
+        screen.getByText("Step list"),
+      );
+    });
+
+    it("keeps the dialog open when the aside is clicked", async () => {
+      const onOpenChange = vi.fn();
+      render(
+        <Dialog defaultOpen onOpenChange={onOpenChange}>
+          <DialogContent aside={<button type="button">Post 2</button>}>
+            <DialogHeader>
+              <DialogTitle>Test Dialog</DialogTitle>
+            </DialogHeader>
+          </DialogContent>
+        </Dialog>,
+      );
+
+      await userEvent.click(screen.getByRole("button", { name: "Post 2" }));
+
+      expect(screen.getByRole("dialog")).toBeInTheDocument();
+      expect(onOpenChange).not.toHaveBeenCalledWith(false);
+    });
+
+    it("puts className on the card when there is an aside", () => {
+      renderDialog({ aside: <p>Step list</p>, className: "custom-card" });
+
+      const dialog = screen.getByRole("dialog");
+      expect(dialog).not.toHaveClass("custom-card");
+      expect(dialog.querySelector('[data-slot="dialog-card"]')).toHaveClass("custom-card");
+    });
+
+    it("hangs the aside off the card's right edge, so the card stays centred", () => {
+      renderDialog({ aside: <p>Step list</p> });
+
+      const aside = screen.getByRole("dialog").querySelector('[data-slot="dialog-aside"]');
+      expect(aside).toHaveClass("absolute", "top-0", "left-full", "ml-10", "w-[370px]");
+      expect(aside).toHaveClass("bg-surface-primary", "border-border-primary");
+      expect(screen.getByRole("dialog")).toHaveClass("sm:w-max");
+    });
+
+    it("animates the steps inside the card, leaving the aside out of the step panel", () => {
+      renderDialog({ aside: <p>Posts in this session</p>, step: 0 });
+
+      const card = document.querySelector("[data-slot='dialog-card']");
+      const panel = document.querySelector("[data-morph-panel]");
+      expect(panel).not.toBeNull();
+      expect(card?.contains(panel)).toBe(true);
+      expect(panel?.contains(screen.getByText("Test Dialog"))).toBe(true);
+      expect(panel?.contains(screen.getByText("Posts in this session"))).toBe(false);
+    });
+
+    it("keeps the card clipping with the ai accent, so steps stay inside it", () => {
+      renderDialog({ aside: <p>Posts in this session</p>, accent: "ai", step: 0 });
+
+      const card = document.querySelector("[data-slot='dialog-card']") as HTMLElement;
+      expect(card).toHaveClass("sm:fv-ai-modal-stroke", "sm:overflow-hidden");
+      expect(card.className).not.toMatch(/overflow-visible/);
+      expect(card.contains(document.querySelector("[data-morph-panel]"))).toBe(true);
+    });
+
+    it("puts the accent chrome on the card from sm up and on the frame below sm", () => {
+      renderDialog({ aside: <p>Items in this flow</p>, accent: "ai" });
+
+      const frame = screen.getByRole("dialog");
+      const card = document.querySelector("[data-slot='dialog-card']") as HTMLElement;
+      expect(card).toHaveClass("sm:fv-ai-modal-stroke");
+      expect(card).not.toHaveClass("max-sm:fv-ai-modal-stroke");
+      expect(frame).toHaveClass("max-sm:fv-ai-modal-stroke");
+      expect(frame).not.toHaveClass("sm:fv-ai-modal-stroke");
+      expect(frame).not.toHaveClass("fv-ai-modal-stroke");
+    });
+
+    it("ignores the aside when the size is full", () => {
+      renderDialog({ aside: <p>Step list</p>, size: "full" });
+
+      expect(screen.getByText("Test Dialog")).toBeInTheDocument();
+      expect(screen.queryByText("Step list")).not.toBeInTheDocument();
+    });
+  });
+
   describe("size attribute", () => {
     it("exposes its size as data-size", () => {
       renderDialog({ size: "full" });
@@ -793,6 +912,16 @@ describe("Dialog", () => {
       renderDialog();
       expect(screen.getByRole("dialog")).toBeInTheDocument();
       expect(document.querySelector("[data-morph-panel]")).toBeNull();
+    });
+  });
+
+  describe("card chrome", () => {
+    it.each(
+      Object.entries(CHROME),
+    )("spells the %s chrome the same at every breakpoint", (_accent, chrome) => {
+      const tokens = chrome.all.split(" ");
+      expect(chrome.sm).toBe(tokens.map((token) => `sm:${token}`).join(" "));
+      expect(chrome.maxSm).toBe(tokens.map((token) => `max-sm:${token}`).join(" "));
     });
   });
 });
