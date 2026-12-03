@@ -132,7 +132,7 @@ function getTriggerSurfaceClasses(
         : [
             FOCUS_RING_CLASSES,
             !disabled && [
-              "hover:not-focus-visible:shadow-[inset_0_0_0_1px_var(--color-border-input-hover)] data-[state=open]:shadow-[inset_0_0_0_1px_var(--color-border-input-hover)]",
+              "hover:not-focus-visible:not-data-[state=open]:shadow-[inset_0_0_0_1px_var(--color-border-input-hover)] data-[state=open]:shadow-[inset_0_0_0_1px_var(--color-border-input-hover)]",
               "theme-v2:focus-visible:shadow-[inset_0_0_0_1px_var(--color-border-selected)] theme-v2:data-[state=open]:shadow-[inset_0_0_0_1px_var(--color-border-selected)]",
             ],
           ],

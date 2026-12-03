@@ -46,7 +46,7 @@ describe("Select surface", () => {
     );
     expect(trigger).not.toHaveClass("focus-visible:shadow-focus-ring");
     expect(trigger).not.toHaveClass(
-      "hover:not-focus-visible:shadow-[inset_0_0_0_1px_var(--color-border-input-hover)]",
+      "hover:not-focus-visible:not-data-[state=open]:shadow-[inset_0_0_0_1px_var(--color-border-input-hover)]",
     );
     expect(trigger).not.toHaveClass("theme-v2:shadow-none");
   });
@@ -65,7 +65,7 @@ describe("Select surface", () => {
     );
   });
 
-  it("rings an elevated select on focus, on hover while unfocused and when open, and not when disabled", () => {
+  it("rings an elevated select on focus, when open and on hover otherwise, and not when disabled", () => {
     const { unmount } = render(
       <Select aria-label="Audience" surface="elevated">
         <SelectContent>
@@ -75,7 +75,7 @@ describe("Select surface", () => {
     );
     expect(screen.getByRole("combobox")).toHaveClass(
       "focus-visible:shadow-focus-ring",
-      "hover:not-focus-visible:shadow-[inset_0_0_0_1px_var(--color-border-input-hover)]",
+      "hover:not-focus-visible:not-data-[state=open]:shadow-[inset_0_0_0_1px_var(--color-border-input-hover)]",
       "data-[state=open]:shadow-[inset_0_0_0_1px_var(--color-border-input-hover)]",
       "theme-v2:focus-visible:shadow-[inset_0_0_0_1px_var(--color-border-selected)]",
       "theme-v2:data-[state=open]:shadow-[inset_0_0_0_1px_var(--color-border-selected)]",
@@ -91,7 +91,7 @@ describe("Select surface", () => {
     const disabledTrigger = screen.getByRole("combobox");
     expect(disabledTrigger).toHaveClass("bg-inputs-inputs-elevated");
     expect(disabledTrigger).not.toHaveClass(
-      "hover:not-focus-visible:shadow-[inset_0_0_0_1px_var(--color-border-input-hover)]",
+      "hover:not-focus-visible:not-data-[state=open]:shadow-[inset_0_0_0_1px_var(--color-border-input-hover)]",
     );
     expect(disabledTrigger).not.toHaveClass(
       "data-[state=open]:shadow-[inset_0_0_0_1px_var(--color-border-input-hover)]",
