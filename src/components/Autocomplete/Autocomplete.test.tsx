@@ -82,6 +82,14 @@ describe("Autocomplete", () => {
       expect(container.querySelector(".min-h-10")).toBeInTheDocument();
     });
 
+    it("sets 40px text in Body Small (14px) and 48px text in Body Default (16px)", () => {
+      const { unmount } = renderAutocomplete({ size: "40" });
+      expect(screen.getByRole("combobox")).toHaveClass("typography-body-small-14px-regular");
+      unmount();
+      renderAutocomplete({ size: "48" });
+      expect(screen.getByRole("combobox")).toHaveClass("typography-body-default-16px-regular");
+    });
+
     it("applies size 32", () => {
       const { container } = renderAutocomplete({ size: "32" });
       expect(container.querySelector(".min-h-8")).toBeInTheDocument();
