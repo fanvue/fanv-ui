@@ -237,7 +237,7 @@ export const Chip = React.forwardRef<HTMLButtonElement, ChipProps>(
         ) : (
           <>
             {dottedBorder}
-            <span className="flex min-w-0 items-center gap-0.5 overflow-hidden px-3">
+            <span className="flex min-w-0 items-center gap-2 overflow-hidden px-3">
               {leftDot && (
                 <span className="size-2 shrink-0 rounded-full bg-current" aria-hidden="true" />
               )}
