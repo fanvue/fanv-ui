@@ -46,7 +46,8 @@ export interface FilterSheetProps
  * × on top, its controls in the middle, and Reset and Confirm at the bottom. Picks apply on
  * Confirm, so keep a draft of the value while the sheet is open: Confirm calls `onConfirm` and
  * closes, while ×, Escape and the overlay close without it, so drop the draft then. Reset moves
- * focus to the panel, since it can disable itself. The ref goes to the panel.
+ * focus to the panel, since it can disable itself. While more controls sit below the fold, the
+ * list fades out at the bottom. The ref goes to the panel.
  *
  * The sheet has no trigger of its own, so on close focus does not return to what opened it. Pass
  * `onCloseAutoFocus`, call `event.preventDefault()` and focus the opener yourself.
@@ -79,6 +80,21 @@ export const FilterSheet = React.forwardRef<HTMLDivElement, FilterSheetProps>(
     ref,
   ) => {
     const panelRef = React.useRef<HTMLDivElement | null>(null);
+    const bodyRef = React.useRef<HTMLDivElement>(null);
+    const [moreBelow, setMoreBelow] = React.useState(false);
+    const updateMoreBelow = React.useCallback(() => {
+      const body = bodyRef.current;
+      if (body) setMoreBelow(body.scrollHeight - body.scrollTop - body.clientHeight > 1);
+    }, []);
+    React.useEffect(() => {
+      const body = bodyRef.current;
+      if (!open || !body) return;
+      updateMoreBelow();
+      const observer = new ResizeObserver(updateMoreBelow);
+      observer.observe(body);
+      if (body.firstElementChild) observer.observe(body.firstElementChild);
+      return () => observer.disconnect();
+    }, [open, updateMoreBelow]);
     const setPanel = React.useCallback(
       (node: HTMLDivElement | null) => {
         panelRef.current = node;
@@ -99,7 +115,17 @@ export const FilterSheet = React.forwardRef<HTMLDivElement, FilterSheetProps>(
           <DialogHeader closeLabel={closeLabel}>
             <DialogTitle>{title}</DialogTitle>
           </DialogHeader>
-          <DialogBody className="pt-1 pb-0 sm:pt-3">{children}</DialogBody>
+          <DialogBody
+            ref={bodyRef}
+            onScroll={updateMoreBelow}
+            className={cn(
+              "pt-1 pb-0 sm:pt-3",
+              moreBelow &&
+                "[mask-image:linear-gradient(to_bottom,black_calc(100%-2rem),transparent)]",
+            )}
+          >
+            {children}
+          </DialogBody>
           <DialogFooter className="pt-3 sm:pt-5">
             <Button
               variant="outline"
