@@ -302,13 +302,15 @@ export function useSearchFilterOptions({
         >
           <ToggleOpenContext.Provider value={null}>
             <DropdownMenuVariantContext.Provider value="sheet">
-              <div role="listbox" aria-label={label} className="flex flex-col">
+              <div className="flex flex-col">
                 {options.map((option) => (
                   <DropdownMenuItem
                     key={option.id}
+                    role="button"
+                    className="@container"
                     count={
                       option.value && (
-                        <span className="block max-w-40 truncate">{option.value}</span>
+                        <span className="block max-w-[45cqw] truncate">{option.value}</span>
                       )
                     }
                     aria-label={option.value ? `${option.label}, ${option.value}` : undefined}
