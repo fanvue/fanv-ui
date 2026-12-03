@@ -185,6 +185,14 @@ describe("TextArea", () => {
       );
     });
 
+    it("keeps 40px text at 16px on touch screens, where iOS zooms into smaller inputs", () => {
+      render(<TextArea label="Test" size="40" />);
+      expect(screen.getByRole("textbox")).toHaveClass(
+        "pointer-coarse:typography-body-default-16px-regular",
+        "pointer-coarse:autofill-body-lg",
+      );
+    });
+
     it('applies correct classes for size="32"', () => {
       render(<TextArea label="Test" size="32" />);
       const textarea = screen.getByRole("textbox");

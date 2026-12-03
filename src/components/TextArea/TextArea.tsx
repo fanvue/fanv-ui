@@ -1,6 +1,8 @@
 import * as React from "react";
 import { cn } from "../../utils/cn";
 import {
+  FIELD_40_AUTOFILL_CLASSES,
+  FIELD_40_TEXT_CLASSES,
   INPUT_FIELD_DISABLED_CLASSES,
   INPUT_FIELD_V2_FOCUS_CLASSES,
 } from "../../utils/inputFieldClasses";
@@ -47,7 +49,7 @@ const CONTAINER_MIN_HEIGHT: Record<TextAreaSize, string> = {
 
 const TEXTAREA_SIZE_CLASSES: Record<TextAreaSize, string> = {
   "48": "py-3 typography-body-default-16px-regular autofill-body-lg",
-  "40": "py-2 typography-body-small-14px-regular autofill-body-md",
+  "40": `py-2 ${FIELD_40_TEXT_CLASSES} ${FIELD_40_AUTOFILL_CLASSES}`,
   "32": "py-2 typography-body-small-14px-regular autofill-body-md",
 };
 

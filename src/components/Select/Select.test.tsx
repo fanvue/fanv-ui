@@ -81,6 +81,13 @@ describe("Select", () => {
       expect(screen.getByRole("combobox")).toHaveClass("typography-body-default-16px-regular");
     });
 
+    it("keeps 40px text at 16px on touch screens, like the text fields beside it", () => {
+      renderSelect({ size: "40" });
+      expect(screen.getByRole("combobox")).toHaveClass(
+        "pointer-coarse:typography-body-default-16px-regular",
+      );
+    });
+
     it("applies size 32", () => {
       const { container } = renderSelect({ size: "32" });
       expect(container.querySelector(".h-8")).toBeInTheDocument();

@@ -2,6 +2,8 @@ import * as React from "react";
 import { CheckOutlineIcon } from "@/index";
 import { cn } from "../../utils/cn";
 import {
+  FIELD_40_AUTOFILL_CLASSES,
+  FIELD_40_TEXT_CLASSES,
   INPUT_FIELD_DISABLED_CLASSES,
   INPUT_FIELD_V2_FOCUS_CLASSES,
 } from "../../utils/inputFieldClasses";
@@ -69,13 +71,13 @@ const CONTAINER_GAP: Record<TextFieldSize, string> = {
 
 const INPUT_TYPOGRAPHY: Record<TextFieldSize, string> = {
   "48": "typography-body-default-16px-regular autofill-body-lg",
-  "40": "typography-body-small-14px-regular autofill-body-md",
+  "40": `${FIELD_40_TEXT_CLASSES} ${FIELD_40_AUTOFILL_CLASSES}`,
   "32": "typography-body-small-14px-regular autofill-body-md",
 };
 
 const SIDE_LABEL_TYPOGRAPHY: Record<TextFieldSize, string> = {
   "48": "typography-body-default-16px-regular",
-  "40": "typography-body-small-14px-regular",
+  "40": FIELD_40_TEXT_CLASSES,
   "32": "typography-body-small-14px-regular",
 };
 

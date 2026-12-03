@@ -74,6 +74,17 @@ describe("TextField", () => {
       expect(screen.getByText("$")).toHaveClass("typography-body-default-16px-regular");
     });
 
+    it("keeps 40px text at 16px on touch screens, where iOS zooms into smaller inputs", () => {
+      render(<TextField aria-label="Test" size="40" leftLabel="$" />);
+      expect(screen.getByRole("textbox")).toHaveClass(
+        "pointer-coarse:typography-body-default-16px-regular",
+        "pointer-coarse:autofill-body-lg",
+      );
+      expect(screen.getByText("$")).toHaveClass(
+        "pointer-coarse:typography-body-default-16px-regular",
+      );
+    });
+
     it("applies size 32 when specified", () => {
       const { container } = render(<TextField aria-label="Test" size="32" />);
       const inputContainer = container.querySelector('[class*="h-8"]');

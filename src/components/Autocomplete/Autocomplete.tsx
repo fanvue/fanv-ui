@@ -3,6 +3,7 @@ import * as React from "react";
 import { cn } from "@/utils/cn";
 import { FLOATING_CONTENT_COLLISION_PADDING } from "@/utils/floatingContentCollisionPadding";
 import {
+  FIELD_40_TEXT_CLASSES,
   INPUT_FIELD_DISABLED_CLASSES,
   INPUT_FIELD_V2_FOCUS_CLASSES,
 } from "@/utils/inputFieldClasses";
@@ -144,7 +145,7 @@ const CONTAINER_HEIGHT: Record<AutocompleteSize, string> = {
 
 const INPUT_SIZE_CLASSES: Record<AutocompleteSize, string> = {
   "48": "typography-body-default-16px-regular",
-  "40": "typography-body-small-14px-regular",
+  "40": FIELD_40_TEXT_CLASSES,
   "32": "typography-body-small-14px-regular",
 };
 
