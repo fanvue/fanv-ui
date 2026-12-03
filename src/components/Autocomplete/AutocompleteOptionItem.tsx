@@ -1,14 +1,13 @@
 import type * as React from "react";
 import { cn } from "@/utils/cn";
-import { FIELD_40_TEXT_CLASSES } from "@/utils/inputFieldClasses";
 import { CheckIcon } from "../Icons/CheckIcon";
 import type { AutocompleteOption, AutocompleteSize } from "./Autocomplete";
 import { CREATE_PREFIX, getLabel } from "./constants";
 
-/** Option text per field size, the same as the field's own text. */
+/** Option text per field size. Options aren't inputs, so a 40px field's keep Body Small on touch screens, like Select's. */
 const OPTION_TYPOGRAPHY: Record<AutocompleteSize, string> = {
   "48": "typography-body-default-16px-regular",
-  "40": FIELD_40_TEXT_CLASSES,
+  "40": "typography-body-small-14px-regular",
   "32": "typography-body-small-14px-regular",
 };
 

@@ -90,7 +90,7 @@ describe("Autocomplete", () => {
       expect(screen.getByRole("combobox")).toHaveClass("typography-body-default-16px-regular");
     });
 
-    it("keeps 40px text and options at 16px on touch screens", async () => {
+    it("keeps 40px text at 16px on touch screens, and its options at 14px like Select's", async () => {
       const user = userEvent.setup();
       renderAutocomplete({ size: "40" });
       expect(screen.getByRole("combobox")).toHaveClass(
@@ -99,7 +99,8 @@ describe("Autocomplete", () => {
       await user.type(screen.getByRole("combobox"), "a");
 
       const option = within(screen.getByRole("listbox")).getByRole("option", { name: "Apple" });
-      expect(option).toHaveClass("pointer-coarse:typography-body-default-16px-regular");
+      expect(option).toHaveClass("typography-body-small-14px-regular");
+      expect(option).not.toHaveClass("pointer-coarse:typography-body-default-16px-regular");
     });
 
     it.each([
