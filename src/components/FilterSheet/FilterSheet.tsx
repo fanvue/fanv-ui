@@ -99,8 +99,8 @@ export const FilterSheet = React.forwardRef<HTMLDivElement, FilterSheetProps>(
           <DialogHeader closeLabel={closeLabel}>
             <DialogTitle>{title}</DialogTitle>
           </DialogHeader>
-          <DialogBody className="pb-0">{children}</DialogBody>
-          <DialogFooter className="pt-4">
+          <DialogBody className="pt-1 pb-0 sm:pt-3">{children}</DialogBody>
+          <DialogFooter className="pt-3 sm:pt-5">
             <Button
               variant="outline"
               disabled={resetDisabled}
@@ -150,13 +150,13 @@ function FilterSheetCheckListInner<V extends string>(
     <fieldset
       {...props}
       ref={ref}
-      className={cn("m-0 flex min-w-0 flex-col border-0 p-0 md:gap-4", className)}
+      className={cn("m-0 flex min-w-0 flex-col border-0 p-0 sm:gap-4", className)}
     >
       {options.map((option, index) => (
         <label
           key={option.value}
           htmlFor={`${baseId}-${index}-box`}
-          className="typography-body-default-16px-semibold flex min-h-10 cursor-pointer items-center gap-2 text-content-primary md:min-h-0"
+          className="typography-body-default-16px-semibold flex min-h-10 cursor-pointer items-center gap-2 text-content-primary sm:min-h-0"
         >
           <Checkbox
             id={`${baseId}-${index}-box`}
@@ -176,7 +176,7 @@ function FilterSheetCheckListInner<V extends string>(
 
 /**
  * A list of tick boxes for a {@link FilterSheet}, where several can be ticked. Each row is a
- * 40px tap target on small screens. Each tick calls `onValueChange` at once, so bind it to the
+ * 40px tap target below the `sm` breakpoint, where the sheet shows as the mobile card. Each tick calls `onValueChange` at once, so bind it to the
  * sheet's draft. It holds no state: pass `value` back in.
  *
  * @example
