@@ -99,8 +99,8 @@ export const FilterSheet = React.forwardRef<HTMLDivElement, FilterSheetProps>(
           <DialogHeader closeLabel={closeLabel}>
             <DialogTitle>{title}</DialogTitle>
           </DialogHeader>
-          <DialogBody>{children}</DialogBody>
-          <DialogFooter>
+          <DialogBody className="pb-0">{children}</DialogBody>
+          <DialogFooter className="pt-4">
             <Button
               variant="outline"
               disabled={resetDisabled}
