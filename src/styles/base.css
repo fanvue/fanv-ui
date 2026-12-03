@@ -59,7 +59,7 @@
  * Add more as needed when new input components use different typography.
  */
 
-/* typography-body-default-16px-regular: used by TextField/TextArea size 48 and 40 */
+/* typography-body-default-16px-regular: used by TextField/TextArea/PhoneField size 48 */
 @utility autofill-body-lg {
   &:-webkit-autofill,
   &:autofill {
@@ -71,7 +71,7 @@
   }
 }
 
-/* typography-body-small-14px-regular: used by TextField/TextArea size 32 */
+/* typography-body-small-14px-regular: used by TextField/TextArea/PhoneField size 40 and 32 */
 @utility autofill-body-md {
   &:-webkit-autofill,
   &:autofill {
@@ -195,6 +195,28 @@
       linear-gradient(#000 0 0);
     mask-composite: exclude;
   }
+}
+
+/*
+ * Edge of a dialog driven by an AI feature (the v2 Create Post card): Surface Primary
+ * inside a 0.5px stroke, grey from the top left turning brand green towards the bottom
+ * right. The stroke is a second background layer clipped to the border box, so the
+ * card keeps clipping its content. Figma paints the grey start as a raw #707070 in
+ * both themes, with no variable behind it, so it is a custom property here until it
+ * becomes a token.
+ * Figma: https://www.figma.com/design/Iq9ctjP7rhIKI3PGSbduNL/Fanvue-Exploration?node-id=10227-181520
+ */
+@utility fv-ai-modal-stroke {
+  --fv-ai-modal-stroke-start: #707070;
+  border: 0.5px solid transparent;
+  background:
+    linear-gradient(var(--color-surface-primary), var(--color-surface-primary)) padding-box,
+    linear-gradient(
+        155deg,
+        var(--fv-ai-modal-stroke-start) 32%,
+        var(--color-brand-primary-default) 143%
+      )
+      border-box;
 }
 
 /*

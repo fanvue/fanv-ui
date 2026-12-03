@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { useState } from "react";
+import { expect, within } from "storybook/test";
 import { NON_VISUAL_STORY_PARAMETERS } from "../../storybook";
 import { SwitchField } from "./SwitchField";
 
@@ -17,7 +18,7 @@ const meta = {
   argTypes: {
     size: {
       control: "select",
-      options: ["default", "small"],
+      options: ["default", "small", "xsmall"],
     },
     orientation: {
       control: "select",
@@ -98,6 +99,43 @@ export const UncontrolledExample: Story = {
       <SwitchField label="Dark mode" helperText="Default checked" defaultChecked />
     </div>
   ),
+};
+
+/**
+ * `size="xsmall"` with a label only, with helper text and with an info tooltip. The
+ * switch is centred on the label row in each.
+ */
+export const ExtraSmall: Story = {
+  render: () => (
+    <div className="flex w-[320px] flex-col gap-6">
+      <SwitchField size="xsmall" label="Free preview" labelWeight="regular" checked={true} />
+      <SwitchField
+        size="xsmall"
+        label="Free preview"
+        labelWeight="regular"
+        helperText="Fans see this before they pay"
+        checked={false}
+      />
+      <SwitchField
+        size="xsmall"
+        label="Free preview"
+        labelWeight="regular"
+        infoText="Fans see this before they pay"
+        checked={true}
+      />
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    for (const toggle of within(canvasElement).getAllByRole("switch")) {
+      const row = canvasElement.querySelector(`label[for="${toggle.id}"]`)?.parentElement;
+      const toggleBox = toggle.getBoundingClientRect();
+      const rowBox = row?.getBoundingClientRect();
+      await expect(toggleBox.top + toggleBox.height / 2).toBeCloseTo(
+        (rowBox?.top ?? 0) + (rowBox?.height ?? 0) / 2,
+        0,
+      );
+    }
+  },
 };
 
 export const AllVariants: Story = {

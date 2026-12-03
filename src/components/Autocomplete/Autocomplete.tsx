@@ -144,7 +144,7 @@ const CONTAINER_HEIGHT: Record<AutocompleteSize, string> = {
 
 const INPUT_SIZE_CLASSES: Record<AutocompleteSize, string> = {
   "48": "typography-body-default-16px-regular",
-  "40": "typography-body-default-16px-regular",
+  "40": "typography-body-small-14px-regular",
   "32": "typography-body-small-14px-regular",
 };
 
@@ -380,6 +380,7 @@ export const Autocomplete = React.forwardRef<HTMLInputElement, AutocompleteProps
                 onMouseEnter={ac.setActiveIndex}
                 renderOption={renderOption}
                 renderGroupHeading={renderGroupHeading}
+                size={size}
               />
             </div>
           </Popover.Content>

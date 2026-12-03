@@ -1,5 +1,6 @@
 import * as React from "react";
 import { cn } from "../../utils/cn";
+import { ReorderDropIndicator } from "../../utils/reorderParts";
 import { defaultReorderAnnouncement, useReorderDrag } from "../../utils/useReorderDrag";
 import { DropdownMenuVariantContext } from "./context";
 import {
@@ -155,17 +156,7 @@ export const DropdownMenuReorderGroup = React.forwardRef<
         <ReorderActionsContext.Provider value={actions}>
           <ReorderLiftedContext.Provider value={lifted}>{children}</ReorderLiftedContext.Provider>
         </ReorderActionsContext.Provider>
-        {indicatorTop !== undefined && (
-          <div
-            aria-hidden="true"
-            data-reorder-indicator=""
-            className="pointer-events-none absolute inset-x-3 z-10 flex -translate-y-1/2 items-center"
-            style={{ top: indicatorTop }}
-          >
-            <span className="size-2 shrink-0 rounded-full bg-content-primary" />
-            <span className="h-0.5 min-w-0 flex-1 rounded-full bg-content-primary" />
-          </div>
-        )}
+        <ReorderDropIndicator top={indicatorTop} />
         <span id={actions.instructionsId} className="sr-only">
           {instructions}
         </span>

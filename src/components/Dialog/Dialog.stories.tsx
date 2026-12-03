@@ -11,6 +11,7 @@ import { ArrowRightIcon } from "../Icons/ArrowRightIcon";
 import { CheckIcon } from "../Icons/CheckIcon";
 import { CloseIcon } from "../Icons/CloseIcon";
 import { LockerIcon } from "../Icons/LockerIcon";
+import { Pill } from "../Pill/Pill";
 import { SearchField } from "../SearchField/SearchField";
 import { TextArea } from "../TextArea/TextArea";
 import { TextField } from "../TextField/TextField";
@@ -252,6 +253,36 @@ export const AllStatesV2: Story = {
       </div>
     </div>
   ),
+};
+
+/** `accent="ai"` draws the v2 Create Post card: Surface Primary with a stroke turning from grey to brand green. */
+export const AIAccent: Story = {
+  name: "AI Accent",
+  parameters: {
+    design: {
+      type: "figma",
+      url: "https://www.figma.com/design/Iq9ctjP7rhIKI3PGSbduNL/Fanvue-Exploration?node-id=10227-181520",
+    },
+  },
+  render: () => (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button>Open Dialog</Button>
+      </DialogTrigger>
+      <DialogContent accent="ai">
+        <DialogHeader>
+          <DialogTitle>New Post</DialogTitle>
+        </DialogHeader>
+        <DialogBody>
+          <TextArea placeholder="Write a caption..." aria-label="Caption" fullWidth />
+        </DialogBody>
+        <DialogFooter>
+          <Button>Create</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  ),
+  play: openDialog,
 };
 
 export const WithTrigger: Story = {
@@ -1047,6 +1078,35 @@ export const CustomOverlay: Story = {
   play: openDialog,
 };
 
+/** `overlayProps={{ variant: "heavy" }}` darkens and blurs the page, for focused flows such as a composer. */
+export const HeavyOverlay: Story = {
+  parameters: {
+    design: {
+      type: "figma",
+      url: "https://www.figma.com/design/Iq9ctjP7rhIKI3PGSbduNL/Fanvue-Exploration?node-id=10227-181520",
+    },
+  },
+  render: () => (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button>Open Dialog</Button>
+      </DialogTrigger>
+      <DialogContent overlayProps={{ variant: "heavy" }}>
+        <DialogHeader>
+          <DialogTitle>New Post</DialogTitle>
+        </DialogHeader>
+        <DialogBody>
+          <TextArea placeholder="Write a caption..." aria-label="Caption" fullWidth />
+        </DialogBody>
+        <DialogFooter>
+          <Button>Create</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  ),
+  play: openDialog,
+};
+
 export const RemoveMembers: Story = {
   name: "Remove Members",
   render: () => (
@@ -1139,6 +1199,80 @@ export const FullScreenMedia: Story = {
     </Dialog>
   ),
   play: openDialog,
+};
+
+/**
+ * `aside` hangs a companion panel 40px off the card's right edge while the card stays
+ * centred, for context such as the list of items being created. It shows from 1360px
+ * wide (1440px for the `lg` size).
+ */
+export const WithAside: Story = {
+  parameters: {
+    layout: "fullscreen",
+    chromatic: {
+      modes: {
+        "light-1440": { theme: "light", viewport: 1440 },
+        "dark-1440": { theme: "dark", viewport: 1440 },
+      },
+    },
+    design: {
+      type: "figma",
+      url: "https://www.figma.com/design/Iq9ctjP7rhIKI3PGSbduNL/Fanvue-Exploration?node-id=10227-181520",
+    },
+  },
+  render: () => (
+    <div className="h-screen w-screen p-8">
+      <Dialog defaultOpen>
+        <DialogTrigger asChild>
+          <Button>Open dialog</Button>
+        </DialogTrigger>
+        <DialogContent
+          accent="ai"
+          className="sm:max-w-[500px]"
+          asideLabel="Items in this flow"
+          aside={
+            <div className="flex flex-col gap-6">
+              <p className="typography-body-small-14px-regular text-content-tertiary">
+                Items in this flow
+              </p>
+              <div className="flex flex-col gap-4">
+                <div className="flex items-center justify-between">
+                  <span className="typography-body-default-16px-semibold text-content-primary">
+                    Item 1
+                  </span>
+                  <Pill variant="green">Done</Pill>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="typography-body-default-16px-semibold text-content-primary">
+                    Current item
+                  </span>
+                  <Button size="24" variant="secondary">
+                    In progress
+                  </Button>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="typography-body-default-16px-regular text-content-secondary">
+                    Add an item (max 10)
+                  </span>
+                  <Button size="24">Add</Button>
+                </div>
+              </div>
+            </div>
+          }
+        >
+          <DialogHeader>
+            <DialogTitle>New item</DialogTitle>
+          </DialogHeader>
+          <DialogBody>
+            <TextArea placeholder="Describe the item..." aria-label="Description" />
+          </DialogBody>
+          <DialogFooter>
+            <Button>Create</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  ),
 };
 
 function MultiStepDialog() {
