@@ -971,6 +971,35 @@ export const CustomOverlay: Story = {
   play: openDialog,
 };
 
+/** `overlayProps={{ variant: "heavy" }}` darkens and blurs the page, for focused flows such as a composer. */
+export const HeavyOverlay: Story = {
+  parameters: {
+    design: {
+      type: "figma",
+      url: "https://www.figma.com/design/Iq9ctjP7rhIKI3PGSbduNL/Fanvue-Exploration?node-id=10227-181520",
+    },
+  },
+  render: () => (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button>Open Dialog</Button>
+      </DialogTrigger>
+      <DialogContent overlayProps={{ variant: "heavy" }}>
+        <DialogHeader>
+          <DialogTitle>New Post</DialogTitle>
+        </DialogHeader>
+        <DialogBody>
+          <TextArea placeholder="Write a caption..." aria-label="Caption" fullWidth />
+        </DialogBody>
+        <DialogFooter>
+          <Button>Create</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  ),
+  play: openDialog,
+};
+
 export const RemoveMembers: Story = {
   name: "Remove Members",
   render: () => (
