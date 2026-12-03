@@ -274,6 +274,8 @@ import {
   TabsTrigger,
   Tag,
   TagIcon,
+  TagPicker,
+  type TagPickerOption,
   TaskIcon,
   TextArea,
   TextField,
@@ -2884,6 +2886,48 @@ function DemographicsDemo() {
   );
 }
 
+const TAG_PICKER_OPTIONS: TagPickerOption[] = [
+  { value: "whale", label: "Whale", emoji: "🐳", colour: "blue" },
+  { value: "top", label: "Top spender", emoji: "💎", colour: "purple" },
+  { value: "owl", label: "Night owl" },
+  { value: "tipper", label: "Big tipper", emoji: "💰", colour: "amber" },
+];
+
+function TagPickerDemo() {
+  const [options, setOptions] = React.useState(TAG_PICKER_OPTIONS);
+  const [value, setValue] = React.useState(["whale"]);
+  return (
+    <div id="tag-picker" className="flex scroll-mt-20 flex-col gap-4">
+      <h2 className="typography-header-heading-sm mb-4">TagPicker</h2>
+      <div className="w-80">
+        <TagPicker
+          label="Tags"
+          options={options}
+          value={value}
+          onValueChange={setValue}
+          onCreate={({ label, emoji }) => {
+            const option = { value: `${label}-${options.length}`, label, emoji };
+            setOptions((current) => [...current, option]);
+            setValue((current) => [...current, option.value]);
+          }}
+          onColourChange={(tagValue, colour) =>
+            setOptions((current) =>
+              current.map((option) => (option.value === tagValue ? { ...option, colour } : option)),
+            )
+          }
+          onReorder={(order) =>
+            setOptions((current) =>
+              order
+                .map((v) => current.find((option) => option.value === v))
+                .filter((option): option is TagPickerOption => option !== undefined),
+            )
+          }
+        />
+      </div>
+    </div>
+  );
+}
+
 function TagDemo() {
   return (
     <div id="tag" className="flex scroll-mt-20 flex-col gap-4">
@@ -4096,6 +4140,10 @@ function SwitchDemo() {
         <Switch aria-label="Toggle disabled checked" disabled defaultChecked />
         <Switch aria-label="Toggle small disabled" size="small" disabled />
         <Switch aria-label="Toggle small disabled checked" size="small" disabled defaultChecked />
+        <Switch aria-label="Toggle xsmall" size="xsmall" />
+        <Switch aria-label="Toggle xsmall checked" size="xsmall" defaultChecked />
+        <Switch aria-label="Toggle xsmall disabled" size="xsmall" disabled />
+        <Switch aria-label="Toggle xsmall disabled checked" size="xsmall" disabled defaultChecked />
       </div>
     </div>
   );
@@ -4115,6 +4163,13 @@ function SwitchFieldDemo() {
           label="Notifications"
           helperText="Receive push notifications"
           infoText="Info text"
+        />
+        <SwitchField label="Free preview" labelWeight="regular" size="xsmall" defaultChecked />
+        <SwitchField
+          label="Free preview"
+          labelWeight="regular"
+          size="xsmall"
+          helperText="Fans see this before they pay"
         />
         <SwitchField label="Notifications" orientation="left" />
         <SwitchField label="Notifications" orientation="left" defaultChecked />
@@ -6447,6 +6502,7 @@ function App() {
     { id: "tabs", label: "Tabs" },
     { id: "table", label: "Table" },
     { id: "tag", label: "Tag" },
+    { id: "tag-picker", label: "TagPicker" },
     { id: "textarea", label: "Text Area" },
     { id: "textfield", label: "Text Field" },
     { id: "toast", label: "Toast" },
@@ -6625,6 +6681,7 @@ function App() {
             {/* Pill */}
             <PillDemo />
             <TagDemo />
+            <TagPickerDemo />
             <UserItemTrailingDemo />
             <TrendPillDemo />
             <AnimatedNumberDemo />

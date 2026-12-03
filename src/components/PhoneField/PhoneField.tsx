@@ -47,13 +47,13 @@ const CONTAINER_PADDING_X: Record<PhoneFieldSize, string> = {
 
 const INPUT_TYPOGRAPHY: Record<PhoneFieldSize, string> = {
   "48": "typography-body-default-16px-regular autofill-body-lg",
-  "40": "typography-body-default-16px-regular autofill-body-lg",
+  "40": "typography-body-small-14px-regular autofill-body-md",
   "32": "typography-body-small-14px-regular autofill-body-md",
 };
 
 const PREFIX_TYPOGRAPHY: Record<PhoneFieldSize, string> = {
   "48": "typography-body-default-16px-regular",
-  "40": "typography-body-default-16px-regular",
+  "40": "typography-body-small-14px-regular",
   "32": "typography-body-small-14px-regular",
 };
 

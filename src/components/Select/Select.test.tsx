@@ -73,6 +73,14 @@ describe("Select", () => {
       expect(container.querySelector(".h-10")).toBeInTheDocument();
     });
 
+    it("sets 40px text in Body Small (14px) and 48px text in Body Default (16px)", () => {
+      const { unmount } = renderSelect({ size: "40" });
+      expect(screen.getByRole("combobox")).toHaveClass("typography-body-small-14px-regular");
+      unmount();
+      renderSelect({ size: "48" });
+      expect(screen.getByRole("combobox")).toHaveClass("typography-body-default-16px-regular");
+    });
+
     it("applies size 32", () => {
       const { container } = renderSelect({ size: "32" });
       expect(container.querySelector(".h-8")).toBeInTheDocument();

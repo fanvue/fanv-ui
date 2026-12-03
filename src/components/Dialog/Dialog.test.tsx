@@ -530,6 +530,34 @@ describe("Dialog", () => {
     });
   });
 
+  describe("DialogOverlay variant", () => {
+    it("dims and blurs the page when heavy", () => {
+      renderDialog({ overlayProps: { variant: "heavy" } });
+
+      const overlay = document.querySelector('[data-variant="heavy"]');
+      expect(overlay).toHaveClass("bg-background-overlay-heavy", "backdrop-blur-[20px]");
+      expect(overlay).not.toHaveClass("bg-background-overlay-default");
+    });
+
+    it("keeps the standard dim by default", () => {
+      renderDialog();
+
+      const overlay = document.querySelector("[data-variant]");
+      expect(overlay).toHaveAttribute("data-variant", "default");
+      expect(overlay).toHaveClass("bg-background-overlay-default");
+      expect(overlay).not.toHaveClass("bg-background-overlay-heavy");
+      expect(overlay).not.toHaveClass("backdrop-blur-[20px]");
+    });
+
+    it("merges overlayProps.className on top of the heavy variant", () => {
+      renderDialog({ overlayProps: { variant: "heavy", className: "bg-black/80" } });
+
+      const overlay = document.querySelector('[data-variant="heavy"]');
+      expect(overlay).toHaveClass("bg-black/80", "backdrop-blur-[20px]");
+      expect(overlay).not.toHaveClass("bg-background-overlay-heavy");
+    });
+  });
+
   describe("accessibility", () => {
     it("has no accessibility violations", async () => {
       const { container } = renderDialog();

@@ -218,6 +218,7 @@ export type {
   DialogFooterProps,
   DialogHeaderProps,
   DialogOverlayProps,
+  DialogOverlayVariant,
   DialogProps,
   DialogTitleProps,
   DialogTriggerProps,
@@ -949,6 +950,17 @@ export type {
   TagVariant,
 } from "./components/Tag/Tag";
 export { Tag } from "./components/Tag/Tag";
+export type { ParsedTagName } from "./components/TagPicker/parseTagName";
+export { parseTagName } from "./components/TagPicker/parseTagName";
+export type { TagFieldProps, TagPickerOption } from "./components/TagPicker/TagField";
+export { TagField } from "./components/TagPicker/TagField";
+export type {
+  TagPickerLabels,
+  TagPickerMoveDetail,
+  TagPickerProps,
+  TagPickerVariant,
+} from "./components/TagPicker/TagPicker";
+export { TagPicker } from "./components/TagPicker/TagPicker";
 export type {
   TextAreaProps,
   TextAreaSize,

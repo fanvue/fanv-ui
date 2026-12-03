@@ -45,8 +45,20 @@ export const DialogClose = DialogPrimitive.Close;
 /** Props for the {@link DialogClose} component. */
 export type DialogCloseProps = React.ComponentPropsWithoutRef<typeof DialogPrimitive.Close>;
 
+/** Strength of the {@link DialogOverlay} backdrop. */
+export type DialogOverlayVariant = "default" | "heavy";
+
 export interface DialogOverlayProps
-  extends React.ComponentPropsWithoutRef<typeof DialogPrimitive.Overlay> {}
+  extends React.ComponentPropsWithoutRef<typeof DialogPrimitive.Overlay> {
+  /**
+   * - `"default"` — the standard dim
+   * - `"heavy"` — a darker dim that also blurs the page, for focused flows such as
+   *   a composer, where the page behind should recede
+   *
+   * @default "default"
+   */
+  variant?: DialogOverlayVariant;
+}
 
 /**
  * Semi-transparent backdrop rendered behind the dialog content.
@@ -55,11 +67,15 @@ export interface DialogOverlayProps
 export const DialogOverlay = React.forwardRef<
   React.ComponentRef<typeof DialogPrimitive.Overlay>,
   DialogOverlayProps
->(({ className, style, ...props }, ref) => (
+>(({ className, style, variant = "default", ...props }, ref) => (
   <DialogPrimitive.Overlay
     ref={ref}
+    data-variant={variant}
     className={cn(
-      "data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 fixed inset-0 bg-background-overlay-default data-[state=closed]:animate-out data-[state=open]:animate-in",
+      "data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 fixed inset-0 data-[state=closed]:animate-out data-[state=open]:animate-in",
+      variant === "heavy"
+        ? "bg-background-overlay-heavy backdrop-blur-[20px]"
+        : "bg-background-overlay-default",
       className,
     )}
     style={{ zIndex: "var(--fanvue-ui-portal-z-index, 50)", ...style }}
