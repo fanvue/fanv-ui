@@ -31,7 +31,7 @@ describe("Select surface", () => {
     expect(trigger).not.toHaveClass("bg-inputs-inputs-elevated");
   });
 
-  it("keeps the elevated error ring and drops the hover ring", () => {
+  it("keeps the elevated error ring outside the focus ring and drops the hover ring", () => {
     render(
       <Select aria-label="Audience" surface="elevated" error>
         <SelectContent>
@@ -40,9 +40,13 @@ describe("Select surface", () => {
       </Select>,
     );
     const trigger = screen.getByRole("combobox");
-    expect(trigger).toHaveClass("shadow-[inset_0_0_0_1px_var(--color-error-content)]");
+    expect(trigger).toHaveClass(
+      "shadow-[inset_0_0_0_1px_var(--color-error-content)]",
+      "focus-visible:shadow-[inset_0_0_0_1px_var(--color-error-content),inset_0_0_0_3px_var(--fv-focus-ring-color)]",
+    );
+    expect(trigger).not.toHaveClass("focus-visible:shadow-focus-ring");
     expect(trigger).not.toHaveClass(
-      "hover:shadow-[inset_0_0_0_1px_var(--color-border-input-hover)]",
+      "hover:not-focus-visible:shadow-[inset_0_0_0_1px_var(--color-border-input-hover)]",
     );
     expect(trigger).not.toHaveClass("theme-v2:shadow-none");
   });
@@ -61,7 +65,7 @@ describe("Select surface", () => {
     );
   });
 
-  it("rings an open elevated select in every palette, and not when disabled", () => {
+  it("rings an elevated select on focus, on hover while unfocused and when open, and not when disabled", () => {
     const { unmount } = render(
       <Select aria-label="Audience" surface="elevated">
         <SelectContent>
@@ -70,6 +74,8 @@ describe("Select surface", () => {
       </Select>,
     );
     expect(screen.getByRole("combobox")).toHaveClass(
+      "focus-visible:shadow-focus-ring",
+      "hover:not-focus-visible:shadow-[inset_0_0_0_1px_var(--color-border-input-hover)]",
       "data-[state=open]:shadow-[inset_0_0_0_1px_var(--color-border-input-hover)]",
       "theme-v2:focus-visible:shadow-[inset_0_0_0_1px_var(--color-border-selected)]",
       "theme-v2:data-[state=open]:shadow-[inset_0_0_0_1px_var(--color-border-selected)]",
@@ -85,7 +91,7 @@ describe("Select surface", () => {
     const disabledTrigger = screen.getByRole("combobox");
     expect(disabledTrigger).toHaveClass("bg-inputs-inputs-elevated");
     expect(disabledTrigger).not.toHaveClass(
-      "hover:shadow-[inset_0_0_0_1px_var(--color-border-input-hover)]",
+      "hover:not-focus-visible:shadow-[inset_0_0_0_1px_var(--color-border-input-hover)]",
     );
     expect(disabledTrigger).not.toHaveClass(
       "data-[state=open]:shadow-[inset_0_0_0_1px_var(--color-border-input-hover)]",

@@ -97,7 +97,16 @@ export interface SelectProps extends Omit<SelectPrimitive.SelectProps, "dir"> {
   id?: string;
 }
 
-/** Fill, border and state classes of the trigger for its variant and surface. */
+const FOCUS_RING_CLASSES = "focus-visible:shadow-focus-ring";
+
+/**
+ * Focus of an elevated trigger in error: the 1px error ring outside the 2px focus ring,
+ * as on the bordered surface. Both are box shadows, so they share one value.
+ */
+const ELEVATED_ERROR_FOCUS_CLASSES =
+  "focus-visible:shadow-[inset_0_0_0_1px_var(--color-error-content),inset_0_0_0_3px_var(--fv-focus-ring-color)]";
+
+/** Fill, border, focus and state classes of the trigger for its variant and surface. */
 function getTriggerSurfaceClasses(
   isFilled: boolean,
   surface: SelectSurface,
@@ -107,6 +116,7 @@ function getTriggerSurfaceClasses(
   if (isFilled) {
     return [
       "justify-center bg-background-secondary text-content-tertiary",
+      FOCUS_RING_CLASSES,
       error ? "border-error-content" : "border-transparent",
       !disabled && !error && "hover:bg-neutral-alphas-100 data-[state=open]:bg-neutral-alphas-100",
     ];
@@ -117,16 +127,20 @@ function getTriggerSurfaceClasses(
       error
         ? [
             "shadow-[inset_0_0_0_1px_var(--color-error-content)]",
-            disabled && "theme-v2:shadow-none",
+            disabled ? "theme-v2:shadow-none" : ELEVATED_ERROR_FOCUS_CLASSES,
           ]
-        : !disabled && [
-            "hover:shadow-[inset_0_0_0_1px_var(--color-border-input-hover)] data-[state=open]:shadow-[inset_0_0_0_1px_var(--color-border-input-hover)]",
-            "theme-v2:focus-visible:shadow-[inset_0_0_0_1px_var(--color-border-selected)] theme-v2:data-[state=open]:shadow-[inset_0_0_0_1px_var(--color-border-selected)]",
+        : [
+            FOCUS_RING_CLASSES,
+            !disabled && [
+              "hover:not-focus-visible:shadow-[inset_0_0_0_1px_var(--color-border-input-hover)] data-[state=open]:shadow-[inset_0_0_0_1px_var(--color-border-input-hover)]",
+              "theme-v2:focus-visible:shadow-[inset_0_0_0_1px_var(--color-border-selected)] theme-v2:data-[state=open]:shadow-[inset_0_0_0_1px_var(--color-border-selected)]",
+            ],
           ],
     ];
   }
   return [
     "justify-between bg-inputs-inputs-primary",
+    FOCUS_RING_CLASSES,
     error ? "border-error-content" : "border-border-input",
     !disabled &&
       !error && [
@@ -209,7 +223,7 @@ export const Select = React.forwardRef<
               aria-describedby={bottomText ? helperTextId : undefined}
               aria-invalid={error || undefined}
               className={cn(
-                "flex w-full cursor-pointer items-center rounded-sm border outline-none focus-visible:shadow-focus-ring motion-safe:transition-colors",
+                "flex w-full cursor-pointer items-center rounded-sm border outline-none motion-safe:transition-colors",
                 TRIGGER_HEIGHT[size],
                 isFilled ? "px-2" : TRIGGER_PADDING_X[size],
                 TRIGGER_GAP[size],
