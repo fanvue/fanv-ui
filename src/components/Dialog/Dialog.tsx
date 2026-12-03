@@ -8,6 +8,7 @@ import { ArrowLeftIcon } from "../Icons/ArrowLeftIcon";
 import { CloseIcon } from "../Icons/CloseIcon";
 import { withMorphPanel } from "../MorphPanel/MorphPanel";
 import { DialogAsideLayout } from "./DialogAsideLayout";
+import { DialogGraphicHeaderLayout } from "./DialogGraphicHeaderLayout";
 import { CHROME } from "./dialogChrome";
 
 /** Props for the {@link Dialog} root component. */
@@ -353,6 +354,11 @@ export interface DialogHeaderProps extends React.HTMLAttributes<HTMLDivElement> 
   /** Accessible label for the close button. @default "Close" */
   closeLabel?: string;
   /**
+   * Controls placed before the close button, 16px from it — for a secondary action
+   * that belongs to the whole dialog, such as handing the flow to an AI agent.
+   */
+  actions?: React.ReactNode;
+  /**
    * Description rendered full width below the title, under the back and close buttons.
    * Use it instead of a `DialogDescription` child, not with one: a dialog takes one
    * description. It wraps inside the header element, so `className`, `ref` and other
@@ -406,6 +412,7 @@ export const DialogHeader = React.forwardRef<HTMLDivElement, DialogHeaderProps>(
       onBack,
       backLabel = "Go back",
       closeLabel = "Close",
+      actions,
       description,
       graphic,
       ...props
@@ -446,30 +453,24 @@ export const DialogHeader = React.forwardRef<HTMLDivElement, DialogHeaderProps>(
       </DialogPrimitive.Close>
     );
 
+    const actionsSlot = actions ? (
+      <div className="flex shrink-0 items-center gap-2">{actions}</div>
+    ) : null;
+
     if (graphic) {
       return (
-        <div
+        <DialogGraphicHeaderLayout
           ref={ref}
-          data-layout="graphic"
-          className={cn("flex shrink-0 flex-col items-center gap-4 text-center", className)}
+          graphic={graphic}
+          backButton={backButton}
+          actionsSlot={actionsSlot}
+          closeButton={closeButton}
+          descriptionNode={description && <DialogDescription>{description}</DialogDescription>}
+          className={className}
           {...props}
         >
-          <div className="flex w-full flex-col items-center">
-            {(backButton || closeButton) && (
-              <div className="flex w-full items-start justify-between">
-                {backButton || <span />}
-                {closeButton}
-              </div>
-            )}
-            <div data-slot="dialog-graphic" className="flex size-20 items-center justify-center">
-              {graphic}
-            </div>
-          </div>
-          <div className="flex w-full min-w-0 flex-col gap-1">
-            {children}
-            {description && <DialogDescription>{description}</DialogDescription>}
-          </div>
-        </div>
+          {children}
+        </DialogGraphicHeaderLayout>
       );
     }
 
@@ -491,6 +492,7 @@ export const DialogHeader = React.forwardRef<HTMLDivElement, DialogHeaderProps>(
         <div className={cn("flex min-w-0 flex-1 flex-col gap-1.5", description && "py-1")}>
           {children}
         </div>
+        {actionsSlot}
         {closeButton}
         {description && <DialogDescription className="basis-full">{description}</DialogDescription>}
       </div>

@@ -6,6 +6,7 @@ import { Avatar } from "../Avatar/Avatar";
 import { Button } from "../Button/Button";
 import { Chip } from "../Chip/Chip";
 import { IconButton } from "../IconButton/IconButton";
+import { AIIcon } from "../Icons/AIIcon";
 import { ArrowRightIcon } from "../Icons/ArrowRightIcon";
 import { CheckIcon } from "../Icons/CheckIcon";
 import { CloseIcon } from "../Icons/CloseIcon";
@@ -366,6 +367,81 @@ export const WithBackButton: Story = {
             <Button variant="secondary">Cancel</Button>
           </DialogClose>
           <Button>Accept</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  ),
+  play: openDialog,
+};
+
+/** `actions` on `DialogHeader` sit before the close button, for an action that belongs to the whole dialog. */
+export const WithHeaderActions: Story = {
+  parameters: {
+    design: {
+      type: "figma",
+      url: "https://www.figma.com/design/Iq9ctjP7rhIKI3PGSbduNL/Fanvue-Exploration?node-id=10227-181520",
+    },
+  },
+  render: () => (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button>Open Dialog</Button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader
+          actions={
+            <Button variant="ai" size="32" leftIcon={<AIIcon size={16} />}>
+              Schedule with Agent
+            </Button>
+          }
+        >
+          <DialogTitle>New Post</DialogTitle>
+        </DialogHeader>
+        <DialogBody>
+          <TextArea placeholder="Write a caption..." aria-label="Caption" fullWidth />
+        </DialogBody>
+        <DialogFooter>
+          <Button>Create</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  ),
+  play: openDialog,
+};
+
+/** Header actions on a 375px screen: the title wraps beside them, and they stay on its first line. */
+export const WithHeaderActionsMobile: Story = {
+  name: "With Header Actions (375px)",
+  tags: ["!autodocs"],
+  parameters: {
+    viewport: { defaultViewport: "mobile1" },
+    chromatic: {
+      modes: {
+        "light-mobile": { theme: "light", viewport: 375 },
+        "dark-mobile": { theme: "dark", viewport: 375 },
+      },
+    },
+  },
+  render: () => (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button>Open Dialog</Button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader
+          actions={
+            <Button variant="ai" size="32" leftIcon={<AIIcon size={16} />}>
+              Agent
+            </Button>
+          }
+        >
+          <DialogTitle>Create a new post for your subscribers</DialogTitle>
+        </DialogHeader>
+        <DialogBody>
+          <TextArea placeholder="Write a caption..." aria-label="Caption" fullWidth />
+        </DialogBody>
+        <DialogFooter>
+          <Button>Create</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

@@ -618,6 +618,94 @@ describe("Dialog", () => {
     });
   });
 
+  describe("DialogHeader actions", () => {
+    it("renders the actions before the close button", () => {
+      renderDialog(undefined, { actions: <Button>Schedule with Agent</Button> });
+
+      const action = screen.getByRole("button", { name: "Schedule with Agent" });
+      const close = screen.getByRole("button", { name: "Close" });
+      expect(action.compareDocumentPosition(close) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    });
+
+    it("puts the actions before the close button, above the graphic, in a graphic header", () => {
+      renderDialog(undefined, {
+        actions: <Button>Schedule with Agent</Button>,
+        graphic: <svg role="img" aria-label="Shield" />,
+      });
+
+      const action = screen.getByRole("button", { name: "Schedule with Agent" });
+      const close = screen.getByRole("button", { name: "Close" });
+      const graphic = screen.getByRole("img", { name: "Shield" });
+      expect(action.closest("[data-layout='graphic']")).toBe(
+        graphic.closest("[data-layout='graphic']"),
+      );
+      expect(action.compareDocumentPosition(close) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(
+        close.compareDocumentPosition(graphic) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+    });
+
+    it("keeps the actions on the title row, above a description", () => {
+      renderDialog(undefined, {
+        actions: <Button>Schedule with Agent</Button>,
+        description: "Posts go out when you schedule them",
+      });
+
+      const action = screen.getByRole("button", { name: "Schedule with Agent" });
+      const close = screen.getByRole("button", { name: "Close" });
+      const description = screen.getByText("Posts go out when you schedule them");
+      expect(action.compareDocumentPosition(close) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(
+        close.compareDocumentPosition(description) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+    });
+
+    it("orders back, title, actions and close", () => {
+      renderDialog(undefined, { onBack: () => {}, actions: <Button>Schedule with Agent</Button> });
+
+      const back = screen.getByRole("button", { name: "Go back" });
+      const title = screen.getByText("Test Dialog");
+      const action = screen.getByRole("button", { name: "Schedule with Agent" });
+      const close = screen.getByRole("button", { name: "Close" });
+      expect(back.compareDocumentPosition(title) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(title.compareDocumentPosition(action) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      expect(action.compareDocumentPosition(close) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    });
+
+    it("keeps the actions in the top row of a graphic header with a description", () => {
+      renderDialog(undefined, {
+        actions: <Button>Schedule with Agent</Button>,
+        graphic: <svg role="img" aria-label="Shield" />,
+        description: "Posts go out when you schedule them",
+      });
+
+      const action = screen.getByRole("button", { name: "Schedule with Agent" });
+      const graphic = screen.getByRole("img", { name: "Shield" });
+      const description = screen.getByText("Posts go out when you schedule them");
+      expect(
+        action.compareDocumentPosition(graphic) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+      expect(
+        graphic.compareDocumentPosition(description) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+    });
+
+    it("shows the actions without a close button when showClose is false", () => {
+      renderDialog(undefined, { showClose: false, actions: <Button>Schedule with Agent</Button> });
+
+      expect(screen.getByRole("button", { name: "Schedule with Agent" })).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: "Close" })).not.toBeInTheDocument();
+    });
+
+    it("renders nothing for a falsy actions value, not a stray 0", () => {
+      renderDialog(undefined, { actions: 0 });
+
+      const close = screen.getByRole("button", { name: "Close" });
+      expect(close.parentElement).not.toHaveTextContent("0");
+      expect(screen.getByText("Test Dialog")).toBeInTheDocument();
+    });
+  });
+
   // Defends against the Android Chrome synthetic-click that can land on a
   // click-based Radix trigger at the end of a scroll-drag.
   describe("touch tap gate", () => {

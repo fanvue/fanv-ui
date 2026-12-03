@@ -5681,6 +5681,7 @@ function DialogDemo() {
   const [graphicOpen, setGraphicOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [scrollOpen, setScrollOpen] = useState(false);
+  const [actionsOpen, setActionsOpen] = useState(false);
   const [asideOpen, setAsideOpen] = useState(false);
 
   return (
@@ -5708,6 +5709,26 @@ function DialogDemo() {
               </DialogClose>
               <Button>CTA</Button>
             </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        <Dialog open={actionsOpen} onOpenChange={setActionsOpen}>
+          <DialogTrigger asChild>
+            <Button variant="secondary">Header action</Button>
+          </DialogTrigger>
+          <DialogContent>
+            <DialogHeader
+              actions={
+                <Button variant="secondary" size="32">
+                  Action
+                </Button>
+              }
+            >
+              <DialogTitle>Title goes here</DialogTitle>
+            </DialogHeader>
+            <DialogBody>
+              <DialogDescription>The header action sits before the close button.</DialogDescription>
+            </DialogBody>
           </DialogContent>
         </Dialog>
 
