@@ -85,6 +85,9 @@ DialogOverlay.displayName = "DialogOverlay";
 /** Size preset of {@link DialogContent}. */
 export type DialogContentSize = "sm" | "md" | "lg" | "full";
 
+/** Edge treatment of a {@link DialogContent} card; see {@link DialogContentProps.accent}. */
+export type DialogContentAccent = "default" | "ai";
+
 export interface DialogContentProps
   extends React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> {
   /**
@@ -123,6 +126,17 @@ export interface DialogContentProps
   /** Props forwarded to the default {@link DialogOverlay} when `overlay` is `true`. */
   overlayProps?: DialogOverlayProps;
   /**
+   * Edge treatment of the card.
+   * - `"default"` — the neutral modal stroke
+   * - `"ai"` — the v2 Create Post card: Surface Primary, no shadow, and a 0.5px stroke
+   *   turning from grey to brand green, for flows driven by an AI feature
+   *
+   * Ignored when `size` is `"full"`.
+   *
+   * @default "default"
+   */
+  accent?: DialogContentAccent;
+  /**
    * Which view of a multi-step dialog is showing, in navigation order: a higher step is deeper.
    * When set, the children sit in a {@link MorphPanel}, so changing it morphs the dialog to the new
    * view's height and slides the view in from the right going deeper or from the left going back.
@@ -135,6 +149,11 @@ export interface DialogContentProps
    */
   step?: number;
 }
+
+const ACCENT_CLASSES: Record<DialogContentAccent, string> = {
+  default: "border border-modal-stroke bg-modal-background shadow-blur-menu backdrop-blur-[4px]",
+  ai: "fv-ai-modal-stroke",
+};
 
 const SIZE_CLASSES: Record<Exclude<DialogContentSize, "full">, string> = {
   sm: "sm:max-w-[400px]",
@@ -197,6 +216,7 @@ export const DialogContent = React.forwardRef<
       showMobileHandle = true,
       mobilePresentation = "sheet",
       overlayProps,
+      accent = "default",
       step,
       style,
       onOpenAutoFocus,
@@ -236,7 +256,7 @@ export const DialogContent = React.forwardRef<
           isFull
             ? FULL_CLASSES
             : cn(
-                "border border-modal-stroke bg-modal-background shadow-blur-menu backdrop-blur-[4px]",
+                ACCENT_CLASSES[accent],
                 mobilePresentation === "card"
                   ? cn(
                       "dialog-max-h-dynamic inset-x-2 bottom-[calc(0.5rem+env(safe-area-inset-bottom,0px))] rounded-xl p-4",
