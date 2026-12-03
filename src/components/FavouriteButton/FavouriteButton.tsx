@@ -16,20 +16,23 @@ export interface FavouriteButtonProps
   size?: FavouriteButtonSize;
 }
 
-const ON_HOVER = "hidden [@media(hover:hover)]:group-hover:block";
-const OFF_HOVER = "[@media(hover:hover)]:group-hover:hidden";
+// Only an enabled button previews the change, and only on its own hover: a named group
+// keeps a hovered parent row from triggering it.
+const ON_HOVER = "hidden [@media(hover:hover)]:group-enabled/favourite:group-hover/favourite:block";
+const OFF_HOVER = "[@media(hover:hover)]:group-enabled/favourite:group-hover/favourite:hidden";
 
 /**
  * A star toggle that favourites an item, built on the tertiary {@link IconButton}.
  * An outline star fills when favourited. On devices that hover, the icon
  * previews the change: a filled star before favouriting, a filled crossed-out
- * star before unfavouriting. Always give it an `aria-label` that names the action.
+ * star before unfavouriting. Give it an `aria-label` that names the item and stays
+ * the same in both states; `aria-pressed` tells assistive tech whether it is on.
  *
  * @example
  * ```tsx
  * <FavouriteButton
  *   favourited={isFavourite}
- *   aria-label={isFavourite ? "Remove from favourites" : "Add to favourites"}
+ *   aria-label="Favourite"
  *   onClick={toggle}
  * />
  * ```
@@ -41,17 +44,17 @@ export const FavouriteButton = React.forwardRef<HTMLButtonElement, FavouriteButt
       variant="tertiary"
       size={size}
       aria-pressed={favourited}
-      className={cn("group", className)}
+      className={cn("group/favourite", className)}
       icon={
         favourited ? (
           <>
-            <StarIcon filled className={cn("text-icons-primary", OFF_HOVER)} />
-            <StarSlashIcon filled className={cn("text-icons-primary", ON_HOVER)} />
+            <StarIcon filled className={OFF_HOVER} />
+            <StarSlashIcon filled className={ON_HOVER} />
           </>
         ) : (
           <>
-            <StarIcon className={cn("text-icons-primary", OFF_HOVER)} />
-            <StarIcon filled className={cn("text-icons-primary", ON_HOVER)} />
+            <StarIcon className={OFF_HOVER} />
+            <StarIcon filled className={ON_HOVER} />
           </>
         )
       }

@@ -2626,7 +2626,7 @@ function FavouriteButtonDemo() {
         <FavouriteButton
           favourited={favourited}
           size="40"
-          aria-label={favourited ? "Remove from favourites" : "Add to favourites"}
+          aria-label="Favourite"
           onClick={() => setFavourited((value) => !value)}
         />
       </div>

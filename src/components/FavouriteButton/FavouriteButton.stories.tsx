@@ -35,15 +35,18 @@ export const Size40: Story = {
   args: { favourited: true, size: "40", "aria-label": "Remove from favourites" },
 };
 
+export const Disabled: Story = {
+  args: { favourited: true, disabled: true, "aria-label": "Favourite" },
+};
+
 export const Interactive: Story = {
-  args: { favourited: false, "aria-label": "Add to favourites" },
+  args: { favourited: false, "aria-label": "Favourite" },
   render: (args) => {
     const [favourited, setFavourited] = useState(args.favourited);
     return (
       <FavouriteButton
         {...args}
         favourited={favourited}
-        aria-label={favourited ? "Remove from favourites" : "Add to favourites"}
         onClick={() => setFavourited((value) => !value)}
       />
     );

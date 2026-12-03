@@ -1240,7 +1240,7 @@ const icons: IconEntry[] = [
     name: "StarSlashIcon",
     component: StarSlashIcon,
     animated: null,
-    tags: ["star", "unfavourite", "remove favourite"],
+    tags: ["star", "slash", "favorite", "unfavourite", "remove favourite"],
     propBased: true,
   },
   {
