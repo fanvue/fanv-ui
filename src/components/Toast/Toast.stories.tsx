@@ -1,4 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
+import { useState } from "react";
+import { Button } from "../Button/Button";
 import { Toast, ToastProvider, ToastViewport } from "./Toast";
 
 const meta: Meta<typeof Toast> = {
@@ -18,6 +20,7 @@ const meta: Meta<typeof Toast> = {
       options: ["info", "warning", "success", "error", "messageToast"],
     },
     showClose: { control: "boolean" },
+    exitDirection: { control: "radio", options: ["right", "down"] },
   },
   decorators: [
     (Story) => (
@@ -105,6 +108,16 @@ export const ExitDown: Story = {
     variant: "success",
     title: "Removed from favourites",
     exitDirection: "down",
-    open: true,
+  },
+  render: (args) => {
+    const [open, setOpen] = useState(true);
+    return (
+      <>
+        <Button variant="secondary" size="32" onClick={() => setOpen(true)}>
+          Show toast
+        </Button>
+        <Toast {...args} open={open} onOpenChange={setOpen} />
+      </>
+    );
   },
 };

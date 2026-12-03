@@ -36,7 +36,10 @@ export interface ToastProps
   avatarFallback?: string;
   /**
    * Where the toast goes when it closes by timeout or its close button. `"down"` reverses its
-   * slide-in. A swipe always dismisses it to the right. @default "right"
+   * slide-in. A swipe dismisses it to the right with either value. Use `"down"` for a viewport
+   * that shows one toast at a time: in a stack, a toast leaving downwards passes over the
+   * toasts below it.
+   * @default "right"
    */
   exitDirection?: "right" | "down";
 }
