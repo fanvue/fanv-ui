@@ -307,7 +307,7 @@ export function useSearchFilterOptions({
                   <DropdownMenuItem
                     key={option.id}
                     role="button"
-                    className="@container"
+                    className="@container hover:bg-interaction-hover focus-visible:bg-interaction-hover focus-visible:shadow-focus-ring"
                     count={
                       option.value && (
                         <span className="block max-w-[45cqw] truncate">{option.value}</span>
