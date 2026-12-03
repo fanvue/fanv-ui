@@ -90,7 +90,7 @@ describe("Autocomplete", () => {
       expect(screen.getByRole("combobox")).toHaveClass("typography-body-default-16px-regular");
     });
 
-    it("keeps 40px text and options at 16px on touch screens, where iOS zooms into smaller inputs", async () => {
+    it("keeps 40px text and options at 16px on touch screens", async () => {
       const user = userEvent.setup();
       renderAutocomplete({ size: "40" });
       expect(screen.getByRole("combobox")).toHaveClass(
