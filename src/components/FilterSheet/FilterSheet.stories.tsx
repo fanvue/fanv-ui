@@ -87,25 +87,33 @@ export const LongListNothingPicked: Story = {
   },
   render: function LongListStory() {
     const [open, setOpen] = React.useState(true);
-    const [picked, setPicked] = React.useState<string[]>([]);
+    const [applied, setApplied] = React.useState<string[]>([]);
+    const [draft, setDraft] = React.useState<string[]>([]);
     return (
       <>
-        <Button onClick={() => setOpen(true)}>Tags</Button>
+        <Button
+          onClick={() => {
+            setDraft(applied);
+            setOpen(true);
+          }}
+        >
+          Tags
+        </Button>
         <FilterSheet
           open={open}
           onOpenChange={setOpen}
           title="Tags"
           resetLabel="Reset"
-          onReset={() => setPicked([])}
-          resetDisabled={picked.length === 0}
+          onReset={() => setDraft([])}
+          resetDisabled={draft.length === 0}
           confirmLabel="Confirm"
-          onConfirm={() => {}}
+          onConfirm={() => setApplied(draft)}
         >
           <FilterSheetCheckList
             aria-label="Tags"
             options={TAGS}
-            value={picked}
-            onValueChange={setPicked}
+            value={draft}
+            onValueChange={setDraft}
           />
         </FilterSheet>
       </>

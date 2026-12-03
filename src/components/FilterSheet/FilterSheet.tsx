@@ -113,6 +113,7 @@ export const FilterSheet = React.forwardRef<HTMLDivElement, FilterSheetProps>(
             </Button>
             <Button
               onClick={() => {
+                if (!open) return;
                 onConfirm();
                 onOpenChange(false);
               }}
@@ -151,22 +152,22 @@ function FilterSheetCheckListInner<V extends string>(
       ref={ref}
       className={cn("m-0 flex min-w-0 flex-col border-0 p-0 md:gap-4", className)}
     >
-      {options.map((option) => (
+      {options.map((option, index) => (
         <label
           key={option.value}
-          htmlFor={`${baseId}-${option.value}-box`}
+          htmlFor={`${baseId}-${index}-box`}
           className="typography-body-default-16px-semibold flex min-h-10 cursor-pointer items-center gap-2 text-content-primary md:min-h-0"
         >
           <Checkbox
-            id={`${baseId}-${option.value}-box`}
+            id={`${baseId}-${index}-box`}
             size="16"
-            aria-labelledby={`${baseId}-${option.value}`}
+            aria-labelledby={`${baseId}-${index}-label`}
             checked={value.includes(option.value)}
             onCheckedChange={(checked) =>
               onValueChange(toggleValue(value, option.value, checked === true))
             }
           />
-          <span id={`${baseId}-${option.value}`}>{option.label}</span>
+          <span id={`${baseId}-${index}-label`}>{option.label}</span>
         </label>
       ))}
     </fieldset>
