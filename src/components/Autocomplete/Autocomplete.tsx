@@ -380,6 +380,7 @@ export const Autocomplete = React.forwardRef<HTMLInputElement, AutocompleteProps
                 onMouseEnter={ac.setActiveIndex}
                 renderOption={renderOption}
                 renderGroupHeading={renderGroupHeading}
+                size={size}
               />
             </div>
           </Popover.Content>
