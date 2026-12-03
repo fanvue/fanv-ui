@@ -8,6 +8,7 @@ import { ArrowLeftIcon } from "../Icons/ArrowLeftIcon";
 import { CloseIcon } from "../Icons/CloseIcon";
 import { withMorphPanel } from "../MorphPanel/MorphPanel";
 import { DialogAsideLayout } from "./DialogAsideLayout";
+import { DialogGraphicHeaderLayout } from "./DialogGraphicHeaderLayout";
 import { CHROME } from "./dialogChrome";
 
 /** Props for the {@link Dialog} root component. */
@@ -458,35 +459,18 @@ export const DialogHeader = React.forwardRef<HTMLDivElement, DialogHeaderProps>(
 
     if (graphic) {
       return (
-        <div
+        <DialogGraphicHeaderLayout
           ref={ref}
-          data-layout="graphic"
-          className={cn("flex shrink-0 flex-col items-center gap-4 text-center", className)}
+          graphic={graphic}
+          backButton={backButton}
+          actionsSlot={actionsSlot}
+          closeButton={closeButton}
+          descriptionNode={description && <DialogDescription>{description}</DialogDescription>}
+          className={className}
           {...props}
         >
-          <div className="flex w-full flex-col items-center">
-            {(backButton || actionsSlot || closeButton) && (
-              <div className="flex w-full items-start justify-between">
-                {backButton || <span />}
-                {actionsSlot ? (
-                  <div className="flex items-start gap-4">
-                    {actionsSlot}
-                    {closeButton}
-                  </div>
-                ) : (
-                  closeButton
-                )}
-              </div>
-            )}
-            <div data-slot="dialog-graphic" className="flex size-20 items-center justify-center">
-              {graphic}
-            </div>
-          </div>
-          <div className="flex w-full min-w-0 flex-col gap-1">
-            {children}
-            {description && <DialogDescription>{description}</DialogDescription>}
-          </div>
-        </div>
+          {children}
+        </DialogGraphicHeaderLayout>
       );
     }
 
