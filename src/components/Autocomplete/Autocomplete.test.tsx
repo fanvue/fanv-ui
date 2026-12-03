@@ -102,6 +102,17 @@ describe("Autocomplete", () => {
       expect(option).toHaveClass("pointer-coarse:typography-body-default-16px-regular");
     });
 
+    it.each([
+      ["32", "typography-body-small-14px-regular"],
+      ["48", "typography-body-default-16px-regular"],
+    ] as const)("keeps %spx text at its own size on touch screens", (size, typography) => {
+      renderAutocomplete({ size });
+      expect(screen.getByRole("combobox")).toHaveClass(typography);
+      expect(screen.getByRole("combobox")).not.toHaveClass(
+        "pointer-coarse:typography-body-default-16px-regular",
+      );
+    });
+
     it("applies size 32", () => {
       const { container } = renderAutocomplete({ size: "32" });
       expect(container.querySelector(".min-h-8")).toBeInTheDocument();

@@ -85,6 +85,17 @@ describe("TextField", () => {
       );
     });
 
+    it.each([
+      ["32", "typography-body-small-14px-regular"],
+      ["48", "typography-body-default-16px-regular"],
+    ] as const)("keeps %spx text at its own size on touch screens", (size, typography) => {
+      render(<TextField aria-label="Test" size={size} />);
+      expect(screen.getByRole("textbox")).toHaveClass(typography);
+      expect(screen.getByRole("textbox")).not.toHaveClass(
+        "pointer-coarse:typography-body-default-16px-regular",
+      );
+    });
+
     it("applies size 32 when specified", () => {
       const { container } = render(<TextField aria-label="Test" size="32" />);
       const inputContainer = container.querySelector('[class*="h-8"]');

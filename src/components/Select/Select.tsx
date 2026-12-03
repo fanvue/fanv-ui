@@ -6,7 +6,7 @@ import {
   FLOATING_CONTENT_SURFACE_CLASS,
   FLOATING_CONTENT_Z_INDEX,
 } from "@/utils/floatingContentSurface";
-import { FIELD_40_TEXT_CLASSES } from "../../utils/inputFieldClasses";
+import { FIELD_40_TEXT_CLASSES } from "@/utils/inputFieldClasses";
 import { CheckIcon } from "../Icons/CheckIcon";
 import { ChevronDownIcon } from "../Icons/ChevronDownIcon";
 import { IconDefaultsContext, NO_ICON_DEFAULTS } from "../Icons/IconDefaults";

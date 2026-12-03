@@ -104,7 +104,7 @@ export const Sizes: Story = {
   ),
 };
 
-/** An open 40px field: the options use Body Small (14px), like the field's own text. */
+/** An open 40px field: the options use the field's own text, Body Small (14px), or 16px on touch screens. */
 export const Size40Open: Story = {
   name: "Size 40 (open)",
   args: {

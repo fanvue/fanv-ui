@@ -16,7 +16,9 @@ export const INPUT_FIELD_DISABLED_CLASSES =
 
 /**
  * Text of a 40px field: Body Small (14px), or Body Default (16px) on touch screens,
- * where iOS zooms into any focused input under 16px.
+ * where iOS zooms into any focused input under 16px. The Select trigger and the
+ * Autocomplete options take it too, to match the inputs beside them.
+ * `pointer-coarse:` needs Tailwind 4.1 or later.
  */
 export const FIELD_40_TEXT_CLASSES =
   "typography-body-small-14px-regular pointer-coarse:typography-body-default-16px-regular";

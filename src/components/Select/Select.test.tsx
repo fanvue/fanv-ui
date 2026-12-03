@@ -88,6 +88,17 @@ describe("Select", () => {
       );
     });
 
+    it.each([
+      ["32", "typography-body-small-14px-regular"],
+      ["48", "typography-body-default-16px-regular"],
+    ] as const)("keeps %spx text at its own size on touch screens", (size, typography) => {
+      renderSelect({ size });
+      expect(screen.getByRole("combobox")).toHaveClass(typography);
+      expect(screen.getByRole("combobox")).not.toHaveClass(
+        "pointer-coarse:typography-body-default-16px-regular",
+      );
+    });
+
     it("applies size 32", () => {
       const { container } = renderSelect({ size: "32" });
       expect(container.querySelector(".h-8")).toBeInTheDocument();
