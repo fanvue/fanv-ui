@@ -231,19 +231,19 @@ describe("TextArea", () => {
       render(<TextArea label="Test" maxRows={10} size="48" />);
       const textarea = screen.getByRole("textbox");
       // size 48: line-height 24px * 10 rows + padding 12px * 2 = 264px
-      expect(textarea).toHaveAttribute("style", "max-height: 264px;");
+      expect(textarea).toHaveAttribute("style", "max-height: calc(10lh + 24px);");
     });
 
     it("calculates maxHeight correctly for size 40", () => {
       render(<TextArea label="Test" maxRows={8} size="40" />);
       const textarea = screen.getByRole("textbox");
-      expect(textarea).toHaveAttribute("style", "max-height: 176px;");
+      expect(textarea).toHaveAttribute("style", "max-height: calc(8lh + 32px);");
     });
 
     it("calculates maxHeight correctly for size 32", () => {
       render(<TextArea label="Test" maxRows={6} size="32" />);
       const textarea = screen.getByRole("textbox");
-      expect(textarea).toHaveAttribute("style", "max-height: 124px;");
+      expect(textarea).toHaveAttribute("style", "max-height: calc(6lh + 16px);");
     });
 
     it("does not apply style when maxRows is not provided", () => {

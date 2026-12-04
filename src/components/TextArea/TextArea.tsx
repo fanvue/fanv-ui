@@ -127,15 +127,17 @@ function warnMissingAccessibleName(label?: string, ariaLabel?: string, ariaLabel
   }
 }
 
+/**
+ * Max height for `maxRows` rows plus the vertical padding. Rows are in `lh` so the cap follows
+ * the text's line height, which differs by size and, at 40px, on touch screens.
+ */
 function calculateMaxHeight(size: TextAreaSize, maxRows?: number): string | undefined {
   if (!maxRows) return undefined;
 
-  // Line height is 24px for body-default (size 48) and 18px for body-small (sizes 40 and 32)
-  const lineHeight = size === "48" ? 24 : 18;
   // py-2 = 8px, py-3 = 12px, py-4 = 16px
   const verticalPadding = size === "32" ? 8 : size === "40" ? 16 : 12;
 
-  return `${lineHeight * maxRows + verticalPadding * 2}px`;
+  return `calc(${maxRows}lh + ${verticalPadding * 2}px)`;
 }
 
 function useTextAreaValue(
