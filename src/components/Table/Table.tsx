@@ -10,6 +10,8 @@ import {
   ClearSearchFilters,
   SearchFilters,
   type TableToolbarSearchFilter,
+  type TableToolbarSearchFilterOption,
+  useSearchFilterOptions,
 } from "./TableToolbarSearchFilters";
 
 /**
@@ -158,6 +160,18 @@ export interface TableToolbarSearchProps
   clearFiltersLabel?: string;
   /** Called when "Clear all" is pressed. It shows only with `clearFiltersLabel` and an applied filter. */
   onClearFilters?: () => void;
+  /**
+   * Filters to list under the field when its input is clicked or tapped, or on Arrow Down, each
+   * with its current value. Focus alone does not open the list. With `onClearFilters` and an
+   * applied filter, a "Clear all" row ends the list. The field itself shows "Clear all" from `md`
+   * up, so pass `filterOptions` where the field has no room for filter buttons, such as phones.
+   * While the list is available the input is a combobox: `role`, `aria-haspopup`,
+   * `aria-expanded` and, while open, `aria-controls` are set by the field. Keep it defined (an
+   * empty array when none apply) so the input is not remounted as options come and go.
+   */
+  filterOptions?: readonly TableToolbarSearchFilterOption[];
+  /** Accessible name of the filter list. @default "Filters" */
+  filterOptionsLabel?: string;
 }
 
 /**
@@ -167,9 +181,10 @@ export interface TableToolbarSearchProps
  * Pass `filters` to show the applied filters before the input, at every width,
  * each with a × button. The filters that do not fit collapse into a "+N" tag, so
  * the toolbar never grows. Pass `onClearFilters` for a "Clear all" action after
- * the input from the `md` breakpoint up; on smaller screens offer it elsewhere.
- * Keep `filters` defined (an empty array when none apply) so the input is not
- * remounted as filters come and go.
+ * the input from the `md` breakpoint up; on smaller screens offer it elsewhere,
+ * such as in `filterOptions`, the list that opens under the field. Keep `filters`
+ * defined (an empty array when none apply) so the input is not remounted as
+ * filters come and go.
  */
 export const TableToolbarSearch = React.forwardRef<HTMLInputElement, TableToolbarSearchProps>(
   (
@@ -183,13 +198,21 @@ export const TableToolbarSearch = React.forwardRef<HTMLInputElement, TableToolba
       formatHiddenFilters,
       clearFiltersLabel,
       onClearFilters,
+      filterOptions,
+      filterOptionsLabel = "Filters",
       ...props
     },
     ref,
   ) => {
     const generatedId = React.useId();
     const inputId = filters ? (props.id ?? generatedId) : props.id;
-    return (
+    const options = useSearchFilterOptions({
+      options: filterOptions,
+      label: filterOptionsLabel,
+      clearLabel: filters && filters.length > 0 ? clearFiltersLabel : undefined,
+      onClear: onClearFilters,
+    });
+    return options.wrap(
       <label
         htmlFor={filters ? inputId : undefined}
         className={cn("flex h-6 w-full min-w-0 cursor-text items-center gap-2", className)}
@@ -201,7 +224,10 @@ export const TableToolbarSearch = React.forwardRef<HTMLInputElement, TableToolba
             id={inputId}
             type="search"
             value={value}
-            onChange={(event) => onValueChange(event.target.value)}
+            onChange={(event) => {
+              options.closeOptions();
+              onValueChange(event.target.value);
+            }}
             placeholder={placeholder}
             aria-label={props["aria-label"] ?? placeholder}
             className={cn(
@@ -209,6 +235,7 @@ export const TableToolbarSearch = React.forwardRef<HTMLInputElement, TableToolba
               filters && "min-w-24",
             )}
             {...props}
+            {...options.getInputProps({ onClick: props.onClick, onKeyDown: props.onKeyDown })}
           />
         </SearchFilters>
         {value !== "" && (
@@ -224,7 +251,7 @@ export const TableToolbarSearch = React.forwardRef<HTMLInputElement, TableToolba
         {clearFiltersLabel && onClearFilters && filters && filters.length > 0 && (
           <ClearSearchFilters label={clearFiltersLabel} onClick={onClearFilters} />
         )}
-      </label>
+      </label>,
     );
   },
 );

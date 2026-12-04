@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import * as React from "react";
+import { expect, userEvent, within } from "storybook/test";
 import { DownloadIcon } from "../Icons/DownloadIcon";
 import { PlusIcon } from "../Icons/PlusIcon";
 import { SettingsIcon } from "../Icons/SettingsIcon";
@@ -80,4 +81,57 @@ export const CrowdedToolbar: Story = {
   name: "Crowded toolbar with a query",
   args: { value: "", onValueChange: () => {}, clearLabel: "Clear search" },
   render: () => <ToolbarWithActions actions={3} initialQuery="bio" />,
+};
+
+export const WithFilterOptions: Story = {
+  name: "With filter options",
+  args: { value: "", onValueChange: () => {}, clearLabel: "Clear search" },
+  render: function WithFilterOptionsStory() {
+    const [query, setQuery] = React.useState("");
+    const [applied, setApplied] = React.useState(APPLIED.slice(0, 1));
+    const currentValue = (id: string) => applied.find((item) => item.id === id)?.value ?? "All";
+    return (
+      <div className="max-w-md">
+        <TableToolbar
+          search={
+            <TableToolbarSearch
+              value={query}
+              onValueChange={setQuery}
+              placeholder="Search and filter"
+              clearLabel="Clear search"
+              filters={applied.map(({ id, label, value }) => ({
+                id,
+                name: `${label} is`,
+                value,
+                removeLabel: `Remove ${label} filter`,
+                onRemove: () => setApplied((current) => current.filter((item) => item.id !== id)),
+              }))}
+              formatHiddenFilters={(count) => `${count} more filters`}
+              clearFiltersLabel="Clear all"
+              onClearFilters={() => setApplied([])}
+              filterOptionsLabel="Add a filter"
+              filterOptions={APPLIED.map((item) => ({
+                id: item.id,
+                label: item.label,
+                value: currentValue(item.id),
+                onSelect: () =>
+                  setApplied((current) =>
+                    current.some((applied) => applied.id === item.id)
+                      ? current
+                      : [...current, item],
+                  ),
+              }))}
+            />
+          }
+        />
+      </div>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    await userEvent.click(
+      within(canvasElement).getByRole("combobox", { name: "Search and filter" }),
+    );
+    const list = await within(document.body).findByRole("dialog", { name: "Add a filter" });
+    await expect(within(list).getByRole("button", { name: "Tag All" })).toBeInTheDocument();
+  },
 };
