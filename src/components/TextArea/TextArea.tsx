@@ -49,7 +49,7 @@ const CONTAINER_MIN_HEIGHT: Record<TextAreaSize, string> = {
 
 const TEXTAREA_SIZE_CLASSES: Record<TextAreaSize, string> = {
   "48": "py-3 typography-body-default-16px-regular autofill-body-lg",
-  "40": `py-2 ${FIELD_40_TEXT_CLASSES} ${FIELD_40_AUTOFILL_CLASSES}`,
+  "40": `py-4 ${FIELD_40_TEXT_CLASSES} ${FIELD_40_AUTOFILL_CLASSES}`,
   "32": "py-2 typography-body-small-14px-regular autofill-body-md",
 };
 
@@ -67,7 +67,7 @@ const PADDING_RIGHT_WITH_CLEAR: Record<TextAreaSize, string> = {
 
 const CLEAR_BUTTON_RIGHT: Record<TextAreaSize, string> = {
   "48": "right-4 top-3",
-  "40": "right-4 top-2",
+  "40": "right-4 top-4",
   "32": "right-3 top-2",
 };
 
@@ -129,15 +129,17 @@ function warnMissingAccessibleName(label?: string, ariaLabel?: string, ariaLabel
   }
 }
 
+/**
+ * Max height for `maxRows` rows plus the vertical padding. Rows are in `lh` so the cap follows
+ * the text's line height, which differs by size and, at 40px, on touch screens.
+ */
 function calculateMaxHeight(size: TextAreaSize, maxRows?: number): string | undefined {
   if (!maxRows) return undefined;
 
-  // Line height is 24px for body-1 (sizes 48 and 40) and 20px for body-2 (size 32)
-  const lineHeight = size === "32" ? 20 : 24;
-  // py-2 = 8px, py-3 = 12px
-  const verticalPadding = size === "32" ? 8 : size === "40" ? 8 : 12;
+  // py-2 = 8px, py-3 = 12px, py-4 = 16px
+  const verticalPadding = size === "32" ? 8 : size === "40" ? 16 : 12;
 
-  return `${lineHeight * maxRows + verticalPadding * 2}px`;
+  return `calc(${maxRows}lh + ${verticalPadding * 2}px)`;
 }
 
 function useTextAreaValue(
