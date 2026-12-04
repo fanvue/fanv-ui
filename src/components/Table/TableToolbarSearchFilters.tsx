@@ -339,21 +339,30 @@ export function useSearchFilterOptions({
           <ToggleOpenContext.Provider value={null}>
             <DropdownMenuVariantContext.Provider value="sheet">
               <div className="flex flex-col">
-                {options.map((option) => (
+                {options.map((option, index) => (
                   <DropdownMenuItem
                     key={option.id}
                     role="button"
                     className="@container hover:bg-interaction-hover focus-visible:bg-interaction-hover focus-visible:shadow-focus-ring"
                     count={
                       option.value && (
-                        <span className="block max-w-[45cqw] truncate">{option.value}</span>
+                        <span
+                          id={`${listId}-${index}-value`}
+                          className="block max-w-[45cqw] truncate"
+                        >
+                          {option.value}
+                        </span>
                       )
                     }
-                    aria-label={option.value ? `${option.label}, ${option.value}` : undefined}
+                    aria-labelledby={
+                      option.value
+                        ? `${listId}-${index}-label ${listId}-${index}-value`
+                        : `${listId}-${index}-label`
+                    }
                     trailingIcon={<ChevronRightIcon />}
                     onSelect={() => pick(option.onSelect)}
                   >
-                    {option.label}
+                    <span id={`${listId}-${index}-label`}>{option.label}</span>
                   </DropdownMenuItem>
                 ))}
               </div>
