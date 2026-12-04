@@ -1,5 +1,36 @@
 # Changelog
 
+## [3.56.0](https://github.com/fanvue/fanv-ui/compare/ui-v3.55.0...ui-v3.56.0) (2026-12-04)
+
+
+### Features
+
+* **Autocomplete:** set the options of 40px and 32px fields in Body Small (14px) (DES-1066) ([#883](https://github.com/fanvue/fanv-ui/issues/883)) ([28a1a3f](https://github.com/fanvue/fanv-ui/commit/28a1a3f6dfe2e63e914f5cebfde0df14f842a743))
+* **Chip:** put 8px between the icon and the label, per V2 Chips ([fb76cc9](https://github.com/fanvue/fanv-ui/commit/fb76cc97ec9e2fddc02997deb883f8a06206bb72))
+* **Chip:** put 8px between the label and its icon or dot, per V2 Chips (DES-1066) ([#876](https://github.com/fanvue/fanv-ui/issues/876)) ([fb76cc9](https://github.com/fanvue/fanv-ui/commit/fb76cc97ec9e2fddc02997deb883f8a06206bb72))
+* **Dialog:** add an ai accent (DES-1066) ([#881](https://github.com/fanvue/fanv-ui/issues/881)) ([dff022c](https://github.com/fanvue/fanv-ui/commit/dff022c9c0e88f10e7b96370bc47e69029e708ea))
+* **Dialog:** add an aside panel (DES-1066) ([#882](https://github.com/fanvue/fanv-ui/issues/882)) ([29d8fc2](https://github.com/fanvue/fanv-ui/commit/29d8fc2698d45350a15dbd4e00eb344fca7264fc))
+* **DialogHeader:** add actions (DES-1066) ([#880](https://github.com/fanvue/fanv-ui/issues/880)) ([679b7c7](https://github.com/fanvue/fanv-ui/commit/679b7c784ec1198f9017dd862f3bf45f5c5c5190))
+* **DialogOverlay:** add a heavy variant (DES-1066) ([#879](https://github.com/fanvue/fanv-ui/issues/879)) ([1824a75](https://github.com/fanvue/fanv-ui/commit/1824a75f54b831792e0810531d1da4c9e1aefa1f))
+* **FilterSheet:** add FilterSheet and FilterSheetCheckList ([#886](https://github.com/fanvue/fanv-ui/issues/886)) ([52959d7](https://github.com/fanvue/fanv-ui/commit/52959d7830bbf2bb3e9b60c0cce135126fc83cdc))
+* **Switch:** add an xsmall size, matching V2 Toggle (DES-1066) ([#877](https://github.com/fanvue/fanv-ui/issues/877)) ([3fb0458](https://github.com/fanvue/fanv-ui/commit/3fb0458b96aa586a7cd96fcc22c8b5552267008c))
+* **Table:** list filter options under the toolbar search ([#894](https://github.com/fanvue/fanv-ui/issues/894)) ([bcef244](https://github.com/fanvue/fanv-ui/commit/bcef244dbd424b2835de096e87ad84f0c41c7926))
+* **Table:** show search filters on phones ([#893](https://github.com/fanvue/fanv-ui/issues/893)) ([9aeb9bc](https://github.com/fanvue/fanv-ui/commit/9aeb9bc169e571a6d1a4a01878acaefb71cbd3fd))
+* **Tag:** add selected and removeTarget ([#843](https://github.com/fanvue/fanv-ui/issues/843)) ([c0d2afa](https://github.com/fanvue/fanv-ui/commit/c0d2afa4f3ffca54abd8abaf8cf58a02258f5808))
+* **TagField:** add TagField and parseTagName ([#844](https://github.com/fanvue/fanv-ui/issues/844)) ([9e8fe5a](https://github.com/fanvue/fanv-ui/commit/9e8fe5aa549f58e3dbf4d6685ac16e761d63ac50))
+* **TagPicker:** add a Notion-style tag picker ([#861](https://github.com/fanvue/fanv-ui/issues/861)) ([a594841](https://github.com/fanvue/fanv-ui/commit/a594841d73163303c2ef03475a5b08e6ef274f52))
+* **TagPicker:** add the ⋯ tag menu ([#845](https://github.com/fanvue/fanv-ui/issues/845)) ([c014cfc](https://github.com/fanvue/fanv-ui/commit/c014cfcfa44ea8b63ebf214552a358514df2e791))
+* **TagPicker:** drag to reorder tags ([#862](https://github.com/fanvue/fanv-ui/issues/862)) ([0177d56](https://github.com/fanvue/fanv-ui/commit/0177d56e013746fea218a93ef7161d1a921bcc17))
+* **TagPicker:** reorder mode with keyboard moves ([#872](https://github.com/fanvue/fanv-ui/issues/872)) ([b89a52a](https://github.com/fanvue/fanv-ui/commit/b89a52a271ab53e70a1c08aaa286b0665f134852))
+* **TextField, Select, TextArea, Autocomplete, PhoneField:** set 40px fields in Body Small (14px) (DES-1066) ([#874](https://github.com/fanvue/fanv-ui/issues/874)) ([4dcb5d4](https://github.com/fanvue/fanv-ui/commit/4dcb5d46867da932a9f2664ba2f11f042b6935ce))
+
+
+### Bug Fixes
+
+* **deps:** raise the ws override to 8.23.0 for GHSA-37g9-w4hg-h9qr ([#887](https://github.com/fanvue/fanv-ui/issues/887)) ([5721cca](https://github.com/fanvue/fanv-ui/commit/5721ccad4546a506f6bcd66f68cf5cd5e794f21b))
+* **fields:** 16px text at 40px on touch, requires Tailwind 4.1 (DES-1066) ([#892](https://github.com/fanvue/fanv-ui/issues/892)) ([7a042eb](https://github.com/fanvue/fanv-ui/commit/7a042eb15bffcafb226f2d73a5adb2e8adc6bdd8))
+* **TextArea:** 16px padding at 40px and the real line height in maxRows ([#895](https://github.com/fanvue/fanv-ui/issues/895)) ([57475a6](https://github.com/fanvue/fanv-ui/commit/57475a62db54419fdcbe63bebd40867525b0f9d9))
+
 ## [3.55.0](https://github.com/fanvue/fanv-ui/compare/ui-v3.54.0...ui-v3.55.0) (2026-12-01)
 
 
