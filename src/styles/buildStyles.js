@@ -91,6 +91,8 @@ const LEGACY_COLOR_ALIASES = {
   "--color-buttons-navigation-highlight": "--color-buttons-navigation-selected",
   "--color-inputs-inputs-off": "--color-inputs-inputs-disabled",
   "--color-messages-background-receiver-2": "--color-messages-background-receiver-stroke",
+  "--color-tag-hover-overlay": "--color-neutral-alphas-100",
+  "--color-tag-selected-overlay": "--color-neutral-alphas-200",
 };
 
 /**

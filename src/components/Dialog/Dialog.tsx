@@ -6,6 +6,10 @@ import { useSuppressClickAfterDrag } from "../../utils/useSuppressClickAfterDrag
 import { IconButton } from "../IconButton/IconButton";
 import { ArrowLeftIcon } from "../Icons/ArrowLeftIcon";
 import { CloseIcon } from "../Icons/CloseIcon";
+import { withMorphPanel } from "../MorphPanel/MorphPanel";
+import { DialogAsideLayout } from "./DialogAsideLayout";
+import { DialogGraphicHeaderLayout } from "./DialogGraphicHeaderLayout";
+import { CHROME } from "./dialogChrome";
 
 /** Props for the {@link Dialog} root component. */
 export interface DialogProps extends React.ComponentPropsWithoutRef<typeof DialogPrimitive.Root> {
@@ -42,8 +46,20 @@ export const DialogClose = DialogPrimitive.Close;
 /** Props for the {@link DialogClose} component. */
 export type DialogCloseProps = React.ComponentPropsWithoutRef<typeof DialogPrimitive.Close>;
 
+/** Strength of the {@link DialogOverlay} backdrop. */
+export type DialogOverlayVariant = "default" | "heavy";
+
 export interface DialogOverlayProps
-  extends React.ComponentPropsWithoutRef<typeof DialogPrimitive.Overlay> {}
+  extends React.ComponentPropsWithoutRef<typeof DialogPrimitive.Overlay> {
+  /**
+   * - `"default"` — the standard dim
+   * - `"heavy"` — a darker dim that also blurs the page, for focused flows such as
+   *   a composer, where the page behind should recede
+   *
+   * @default "default"
+   */
+  variant?: DialogOverlayVariant;
+}
 
 /**
  * Semi-transparent backdrop rendered behind the dialog content.
@@ -52,11 +68,15 @@ export interface DialogOverlayProps
 export const DialogOverlay = React.forwardRef<
   React.ComponentRef<typeof DialogPrimitive.Overlay>,
   DialogOverlayProps
->(({ className, style, ...props }, ref) => (
+>(({ className, style, variant = "default", ...props }, ref) => (
   <DialogPrimitive.Overlay
     ref={ref}
+    data-variant={variant}
     className={cn(
-      "data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 fixed inset-0 bg-background-overlay-default data-[state=closed]:animate-out data-[state=open]:animate-in",
+      "data-[state=open]:fade-in-0 data-[state=closed]:fade-out-0 fixed inset-0 data-[state=closed]:animate-out data-[state=open]:animate-in",
+      variant === "heavy"
+        ? "bg-background-overlay-heavy backdrop-blur-[20px]"
+        : "bg-background-overlay-default",
       className,
     )}
     style={{ zIndex: "var(--fanvue-ui-portal-z-index, 50)", ...style }}
@@ -67,6 +87,9 @@ DialogOverlay.displayName = "DialogOverlay";
 
 /** Size preset of {@link DialogContent}. */
 export type DialogContentSize = "sm" | "md" | "lg" | "full";
+
+/** Edge treatment of a {@link DialogContent} card; see {@link DialogContentProps.accent}. */
+export type DialogContentAccent = "default" | "ai";
 
 export interface DialogContentProps
   extends React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> {
@@ -97,15 +120,51 @@ export interface DialogContentProps
   /**
    * How the dialog presents below the `sm` breakpoint.
    * - `"sheet"` — bottom sheet pinned to the viewport bottom edge (default)
-   * - `"card"` — floating card per the v2-modal confirmation spec, anchored 16px from
-   *   the sides and the bottom (clear of the safe area): 24px padding, 32px radius on
-   *   all corners, no pull handle
+   * - `"card"` — floating card per the v2-modal spec: 8px from the sides and the bottom
+   *   (plus the safe-area inset), 16px padding, 32px radius on all corners, no pull handle
    *
    * @default "sheet"
    */
   mobilePresentation?: "sheet" | "card";
   /** Props forwarded to the default {@link DialogOverlay} when `overlay` is `true`. */
   overlayProps?: DialogOverlayProps;
+  /**
+   * Companion panel hung 40px off the right edge of the dialog card, top-aligned with
+   * it, while the card itself stays centred on the screen — for context that belongs
+   * to the flow but not to the form, such as the list of items being created. It is a
+   * 370px Surface Primary card with a Border Primary edge. It sits inside the dialog,
+   * so it shares its focus trap and clicking it does not dismiss the dialog. It shows
+   * from 1360px wide (1440px for `size="lg"`), the narrowest screens with room for it
+   * beside a centred card; below that give its content another entry point. Ignored
+   * when `size` is `"full"`. When set, `className` styles the card rather than the
+   * outer frame.
+   */
+  aside?: React.ReactNode;
+  /** Accessible name of the `aside` landmark, such as the title of the list it holds. */
+  asideLabel?: string;
+  /**
+   * Edge treatment of the card.
+   * - `"default"` — the neutral modal stroke
+   * - `"ai"` — the v2 Create Post card: Surface Primary, no shadow, and a 0.5px stroke
+   *   turning from grey to brand green, for flows driven by an AI feature
+   *
+   * Ignored when `size` is `"full"`.
+   *
+   * @default "default"
+   */
+  accent?: DialogContentAccent;
+  /**
+   * Which view of a multi-step dialog is showing, in navigation order: a higher step is deeper.
+   * When set, the children sit in a {@link MorphPanel}, so changing it morphs the dialog to the new
+   * view's height and slides the view in from the right going deeper or from the left going back.
+   * Children keep their state across steps, and focus moves to the new view's heading. Leave it
+   * unset for a dialog with one view.
+   *
+   * Keep it a number for as long as the dialog is open: switching between a number and `undefined`
+   * adds or removes the panel and remounts the children. Reset it after the close animation rather
+   * than in `onOpenChange(false)`, or the dialog plays a step transition as it closes.
+   */
+  step?: number;
 }
 
 const SIZE_CLASSES: Record<Exclude<DialogContentSize, "full">, string> = {
@@ -128,6 +187,7 @@ const FULL_CLASSES =
  * render a floating card anchored near the bottom instead (used for small confirmation dialogs).
  * On larger viewports it renders centered with full border radius.
  * `size="full"` skips both and fills the viewport with no chrome.
+ * Give a multi-step dialog a `step` to animate between its views (see {@link MorphPanel}).
  * The panel carries its size as `data-size`, for styling its children.
  *
  * It animates in and out. While the closing animation plays the panel stays
@@ -168,6 +228,10 @@ export const DialogContent = React.forwardRef<
       showMobileHandle = true,
       mobilePresentation = "sheet",
       overlayProps,
+      aside,
+      asideLabel,
+      accent = "default",
+      step,
       style,
       onOpenAutoFocus,
       ...props
@@ -176,6 +240,8 @@ export const DialogContent = React.forwardRef<
   ) => {
     const closeRef = React.useRef<HTMLButtonElement>(null);
     const isFull = size === "full";
+    const hasAside = !!aside && !isFull;
+    const chrome = CHROME[accent];
     const contentProps = useDragToDismiss(
       {
         enabled: !isFull && mobilePresentation === "sheet",
@@ -206,13 +272,14 @@ export const DialogContent = React.forwardRef<
           isFull
             ? FULL_CLASSES
             : cn(
-                "border border-modal-stroke bg-modal-background shadow-blur-menu backdrop-blur-[4px]",
+                hasAside ? chrome.maxSm : chrome.all,
                 mobilePresentation === "card"
-                  ? // Floating confirmation card (v2-modal): 16px from the sides and the bottom, 32px radius
-                    cn(
-                      "dialog-max-h-dynamic inset-x-4 bottom-[calc(1rem+env(safe-area-inset-bottom,0px))] rounded-xl p-6",
-                      "data-[state=open]:zoom-in-95 data-[state=closed]:zoom-out-95",
-                      "sm:inset-x-auto",
+                  ? cn(
+                      "dialog-max-h-dynamic inset-x-2 bottom-[calc(0.5rem+env(safe-area-inset-bottom,0px))] rounded-xl p-4",
+                      "data-[state=open]:slide-in-from-bottom-4 data-[state=open]:zoom-in-95",
+                      "data-[state=closed]:slide-out-to-bottom-4 data-[state=closed]:zoom-out-95",
+                      "sm:inset-x-auto sm:bottom-auto",
+                      "sm:data-[state=open]:slide-in-from-bottom-0 sm:data-[state=closed]:slide-out-to-bottom-0",
                     )
                   : // Bottom sheet pinned to the viewport bottom edge
                     cn(
@@ -223,10 +290,12 @@ export const DialogContent = React.forwardRef<
                       "sm:data-[state=open]:slide-in-from-bottom-0 sm:data-[state=open]:zoom-in-95",
                       "sm:data-[state=closed]:slide-out-to-bottom-0 sm:data-[state=closed]:zoom-out-95",
                     ),
-                "sm:dialog-max-h-dynamic sm:inset-auto sm:top-1/2 sm:left-1/2 sm:w-full sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-lg sm:p-6",
-                SIZE_CLASSES[size],
+                "sm:dialog-max-h-dynamic sm:inset-auto sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2",
+                hasAside
+                  ? "sm:w-max sm:max-w-[calc(100vw-2rem)] sm:overflow-visible sm:rounded-lg sm:p-0"
+                  : cn("sm:w-full sm:rounded-lg sm:p-6", SIZE_CLASSES[size]),
               ),
-          className,
+          !hasAside && className,
         )}
         {...contentProps}
       >
@@ -238,7 +307,19 @@ export const DialogContent = React.forwardRef<
             className="mb-3 h-1 w-8 shrink-0 self-center rounded-full bg-icons-tertiary sm:hidden"
           />
         )}
-        {children}
+        {hasAside ? (
+          <DialogAsideLayout
+            aside={aside}
+            asideLabel={asideLabel}
+            wide={size === "lg"}
+            step={step}
+            cardClassName={cn(chrome.sm, SIZE_CLASSES[size], className)}
+          >
+            {children}
+          </DialogAsideLayout>
+        ) : (
+          withMorphPanel(step, children)
+        )}
       </DialogPrimitive.Content>
     );
     const overlayElement = overlay ? <DialogOverlay {...overlayProps} /> : null;
@@ -273,18 +354,33 @@ export interface DialogHeaderProps extends React.HTMLAttributes<HTMLDivElement> 
   /** Accessible label for the close button. @default "Close" */
   closeLabel?: string;
   /**
+   * Controls placed before the close button, 16px from it — for a secondary action
+   * that belongs to the whole dialog, such as handing the flow to an AI agent.
+   */
+  actions?: React.ReactNode;
+  /**
+   * Description rendered full width below the title, under the back and close buttons.
+   * Use it instead of a `DialogDescription` child, not with one: a dialog takes one
+   * description. It wraps inside the header element, so `className`, `ref` and other
+   * props cover it too. With `graphic`, it renders centred below the title instead.
+   */
+  description?: React.ReactNode;
+  /**
    * Illustration shown centred in an 80px slot above the title. When set, the header
    * centres the title and description, and the back and close buttons sit in a row
    * above the illustration. Use it for dialogs led by an illustration; leave it unset
    * when the body is the visual, such as a list or a QR code. Hide a decorative graphic
    * from screen readers (`aria-hidden` or `alt=""`); give a meaningful one a name.
+   * In a dialog with a `step`, a header with a graphic moves with the body between steps
+   * rather than holding still.
    */
   graphic?: React.ReactNode;
 }
 
 /**
  * Header bar for the dialog. Renders the title with an optional back arrow
- * and close button.
+ * and close button. In a dialog with a `step`, it holds still while the body
+ * moves between steps (see {@link MorphPanel}).
  *
  * @example
  * ```tsx
@@ -294,6 +390,10 @@ export interface DialogHeaderProps extends React.HTMLAttributes<HTMLDivElement> 
  *
  * <DialogHeader showBack onBack={() => setStep(0)}>
  *   <DialogTitle>Step 2</DialogTitle>
+ * </DialogHeader>
+ *
+ * <DialogHeader description="You can add them again anytime.">
+ *   <DialogTitle>Remove a friend</DialogTitle>
  * </DialogHeader>
  *
  * <DialogHeader graphic={<img src={shield} alt="" />}>
@@ -312,12 +412,26 @@ export const DialogHeader = React.forwardRef<HTMLDivElement, DialogHeaderProps>(
       onBack,
       backLabel = "Go back",
       closeLabel = "Close",
+      actions,
+      description,
       graphic,
       ...props
     },
     ref,
   ) => {
     const shouldShowBack = showBack ?? !!onBack;
+    const hasChildDescription =
+      description != null &&
+      React.Children.toArray(children).some(
+        (child) => React.isValidElement(child) && child.type === DialogDescription,
+      );
+    React.useEffect(() => {
+      if (process.env.NODE_ENV !== "production" && hasChildDescription) {
+        console.warn(
+          "DialogHeader: pass the description as the `description` prop or as a `DialogDescription` child, not both. Two descriptions share one id, so screen readers announce only one.",
+        );
+      }
+    }, [hasChildDescription]);
     const backButton = shouldShowBack && (
       <IconButton
         variant="secondary"
@@ -339,27 +453,24 @@ export const DialogHeader = React.forwardRef<HTMLDivElement, DialogHeaderProps>(
       </DialogPrimitive.Close>
     );
 
+    const actionsSlot = actions ? (
+      <div className="flex shrink-0 items-center gap-2">{actions}</div>
+    ) : null;
+
     if (graphic) {
       return (
-        <div
+        <DialogGraphicHeaderLayout
           ref={ref}
-          data-layout="graphic"
-          className={cn("flex shrink-0 flex-col items-center gap-4 text-center", className)}
+          graphic={graphic}
+          backButton={backButton}
+          actionsSlot={actionsSlot}
+          closeButton={closeButton}
+          descriptionNode={description && <DialogDescription>{description}</DialogDescription>}
+          className={className}
           {...props}
         >
-          <div className="flex w-full flex-col items-center">
-            {(backButton || closeButton) && (
-              <div className="flex w-full items-start justify-between">
-                {backButton || <span />}
-                {closeButton}
-              </div>
-            )}
-            <div data-slot="dialog-graphic" className="flex size-20 items-center justify-center">
-              {graphic}
-            </div>
-          </div>
-          <div className="flex w-full min-w-0 flex-col gap-1">{children}</div>
-        </div>
+          {children}
+        </DialogGraphicHeaderLayout>
       );
     }
 
@@ -369,12 +480,21 @@ export const DialogHeader = React.forwardRef<HTMLDivElement, DialogHeaderProps>(
         // items-start (not items-center) so the back/close buttons align to the
         // title's first line; otherwise they float to the vertical center of a
         // multi-line title + description column.
-        className={cn("flex shrink-0 items-start justify-end gap-4", className)}
+        className={cn(
+          "flex shrink-0 items-start justify-end gap-4",
+          description && "flex-wrap gap-y-2",
+          className,
+        )}
+        data-morph-static=""
         {...props}
       >
         {backButton}
-        <div className="flex min-w-0 flex-1 flex-col gap-1.5">{children}</div>
+        <div className={cn("flex min-w-0 flex-1 flex-col gap-1.5", description && "py-1")}>
+          {children}
+        </div>
+        {actionsSlot}
         {closeButton}
+        {description && <DialogDescription className="basis-full">{description}</DialogDescription>}
       </div>
     );
   },

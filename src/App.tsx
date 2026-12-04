@@ -274,6 +274,8 @@ import {
   TabsTrigger,
   Tag,
   TagIcon,
+  TagPicker,
+  type TagPickerOption,
   TaskIcon,
   TextArea,
   TextField,
@@ -1795,6 +1797,38 @@ function AccordionDemo() {
   );
 }
 
+function DrawerViewsDemo() {
+  const [step, setStep] = useState(0);
+  return (
+    <Drawer onOpenChange={() => setStep(0)}>
+      <DrawerTrigger asChild>
+        <Button>Sheet with views</Button>
+      </DrawerTrigger>
+      <DrawerContent position="bottom" variant="sheet" step={step}>
+        <DrawerHeader onBack={step > 0 ? () => setStep(0) : undefined}>
+          <DrawerTitle>{step === 0 ? "Tags" : "Tag options"}</DrawerTitle>
+          <DrawerDescription>
+            {step === 0
+              ? "The sheet turns into a deeper view in place."
+              : "Back slides the previous view in from the left."}
+          </DrawerDescription>
+        </DrawerHeader>
+        <DrawerFooter>
+          {step === 0 ? (
+            <Button className="w-full" onClick={() => setStep(1)}>
+              Tag options
+            </Button>
+          ) : (
+            <DrawerClose asChild>
+              <Button className="w-full">Done</Button>
+            </DrawerClose>
+          )}
+        </DrawerFooter>
+      </DrawerContent>
+    </Drawer>
+  );
+}
+
 function DrawerDemo() {
   return (
     <div id="drawer" className="flex scroll-mt-20 flex-col gap-4">
@@ -1897,6 +1931,8 @@ function DrawerDemo() {
             </DrawerFooter>
           </DrawerContent>
         </Drawer>
+
+        <DrawerViewsDemo />
 
         <Drawer>
           <DrawerTrigger asChild>
@@ -2850,6 +2886,48 @@ function DemographicsDemo() {
   );
 }
 
+const TAG_PICKER_OPTIONS: TagPickerOption[] = [
+  { value: "whale", label: "Whale", emoji: "🐳", colour: "blue" },
+  { value: "top", label: "Top spender", emoji: "💎", colour: "purple" },
+  { value: "owl", label: "Night owl" },
+  { value: "tipper", label: "Big tipper", emoji: "💰", colour: "amber" },
+];
+
+function TagPickerDemo() {
+  const [options, setOptions] = React.useState(TAG_PICKER_OPTIONS);
+  const [value, setValue] = React.useState(["whale"]);
+  return (
+    <div id="tag-picker" className="flex scroll-mt-20 flex-col gap-4">
+      <h2 className="typography-header-heading-sm mb-4">TagPicker</h2>
+      <div className="w-80">
+        <TagPicker
+          label="Tags"
+          options={options}
+          value={value}
+          onValueChange={setValue}
+          onCreate={({ label, emoji }) => {
+            const option = { value: `${label}-${options.length}`, label, emoji };
+            setOptions((current) => [...current, option]);
+            setValue((current) => [...current, option.value]);
+          }}
+          onColourChange={(tagValue, colour) =>
+            setOptions((current) =>
+              current.map((option) => (option.value === tagValue ? { ...option, colour } : option)),
+            )
+          }
+          onReorder={(order) =>
+            setOptions((current) =>
+              order
+                .map((v) => current.find((option) => option.value === v))
+                .filter((option): option is TagPickerOption => option !== undefined),
+            )
+          }
+        />
+      </div>
+    </div>
+  );
+}
+
 function TagDemo() {
   return (
     <div id="tag" className="flex scroll-mt-20 flex-col gap-4">
@@ -2872,6 +2950,16 @@ function TagDemo() {
             ),
           )}
           <Tag size={size}>+2</Tag>
+          <Tag
+            size={size}
+            variant="purple"
+            leadingIcon="💎"
+            selected
+            onRemove={() => {}}
+            removeLabel="Remove Top spender"
+          >
+            Top spender
+          </Tag>
         </div>
       ))}
     </div>
@@ -4052,6 +4140,10 @@ function SwitchDemo() {
         <Switch aria-label="Toggle disabled checked" disabled defaultChecked />
         <Switch aria-label="Toggle small disabled" size="small" disabled />
         <Switch aria-label="Toggle small disabled checked" size="small" disabled defaultChecked />
+        <Switch aria-label="Toggle xsmall" size="xsmall" />
+        <Switch aria-label="Toggle xsmall checked" size="xsmall" defaultChecked />
+        <Switch aria-label="Toggle xsmall disabled" size="xsmall" disabled />
+        <Switch aria-label="Toggle xsmall disabled checked" size="xsmall" disabled defaultChecked />
       </div>
     </div>
   );
@@ -4071,6 +4163,13 @@ function SwitchFieldDemo() {
           label="Notifications"
           helperText="Receive push notifications"
           infoText="Info text"
+        />
+        <SwitchField label="Free preview" labelWeight="regular" size="xsmall" defaultChecked />
+        <SwitchField
+          label="Free preview"
+          labelWeight="regular"
+          size="xsmall"
+          helperText="Fans see this before they pay"
         />
         <SwitchField label="Notifications" orientation="left" />
         <SwitchField label="Notifications" orientation="left" defaultChecked />
@@ -5599,6 +5698,8 @@ function DialogDemo() {
   const [graphicOpen, setGraphicOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [scrollOpen, setScrollOpen] = useState(false);
+  const [actionsOpen, setActionsOpen] = useState(false);
+  const [asideOpen, setAsideOpen] = useState(false);
 
   return (
     <div id="dialog" className="flex scroll-mt-20 flex-col gap-4">
@@ -5628,11 +5729,58 @@ function DialogDemo() {
           </DialogContent>
         </Dialog>
 
+        <Dialog open={actionsOpen} onOpenChange={setActionsOpen}>
+          <DialogTrigger asChild>
+            <Button variant="secondary">Header action</Button>
+          </DialogTrigger>
+          <DialogContent>
+            <DialogHeader
+              actions={
+                <Button variant="secondary" size="32">
+                  Action
+                </Button>
+              }
+            >
+              <DialogTitle>Title goes here</DialogTitle>
+            </DialogHeader>
+            <DialogBody>
+              <DialogDescription>The header action sits before the close button.</DialogDescription>
+            </DialogBody>
+          </DialogContent>
+        </Dialog>
+
+        <Dialog open={asideOpen} onOpenChange={setAsideOpen}>
+          <DialogTrigger asChild>
+            <Button variant="secondary">With aside</Button>
+          </DialogTrigger>
+          <DialogContent
+            accent="ai"
+            asideLabel="Items in this flow"
+            aside={
+              <p className="typography-body-small-14px-regular text-content-tertiary">
+                Items in this flow. The aside shows from 1360px wide.
+              </p>
+            }
+          >
+            <DialogHeader>
+              <DialogTitle>Title goes here</DialogTitle>
+            </DialogHeader>
+            <DialogBody>
+              <DialogDescription>
+                The card stays centred and the aside hangs off it.
+              </DialogDescription>
+            </DialogBody>
+            <DialogFooter>
+              <Button>CTA</Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
         <Dialog open={destructiveOpen} onOpenChange={setDestructiveOpen}>
           <DialogTrigger asChild>
             <Button variant="secondary">Destructive</Button>
           </DialogTrigger>
-          <DialogContent size="sm">
+          <DialogContent size="sm" mobilePresentation="card">
             <DialogHeader>
               <DialogTitle>Remove member?</DialogTitle>
             </DialogHeader>
@@ -6392,6 +6540,7 @@ function App() {
     { id: "tabs", label: "Tabs" },
     { id: "table", label: "Table" },
     { id: "tag", label: "Tag" },
+    { id: "tag-picker", label: "TagPicker" },
     { id: "textarea", label: "Text Area" },
     { id: "textfield", label: "Text Field" },
     { id: "toast", label: "Toast" },
@@ -6570,6 +6719,7 @@ function App() {
             {/* Pill */}
             <PillDemo />
             <TagDemo />
+            <TagPickerDemo />
             <UserItemTrailingDemo />
             <TrendPillDemo />
             <AnimatedNumberDemo />

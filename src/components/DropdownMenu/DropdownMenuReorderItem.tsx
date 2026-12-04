@@ -1,16 +1,10 @@
 import * as React from "react";
-import { createPortal } from "react-dom";
 import { cn } from "../../utils/cn";
 import { capturePointer } from "../../utils/pointerCapture";
+import { ReorderGhost } from "../../utils/reorderParts";
 import { MenuRowIcon } from "../Icons/MenuRowIcon";
 import { DropdownMenuVariantContext } from "./context";
-import {
-  DragHandleDots,
-  type ReorderActions,
-  ReorderActionsContext,
-  type ReorderLifted,
-  ReorderLiftedContext,
-} from "./reorderShared";
+import { DragHandleDots, ReorderActionsContext, ReorderLiftedContext } from "./reorderShared";
 
 const INTERACTIVE_CONTROL_SELECTOR = 'button, a[href], input, select, textarea, [role="button"]';
 
@@ -46,45 +40,6 @@ function ReorderRowContent({
       <span className="min-w-0 flex-1 truncate">{children}</span>
       {trailing != null && <span className="shrink-0">{trailing}</span>}
     </>
-  );
-}
-
-// The floating copy of a lifted row. Anchored at the viewport origin and moved
-// with a transform (see the group's positionGhost) so each pointer move is
-// compositor work only.
-function ReorderGhost({
-  lifted,
-  registerGhost,
-  container,
-  children,
-}: {
-  lifted: ReorderLifted;
-  registerGhost: ReorderActions["registerGhost"];
-  container: Element;
-  children: React.ReactNode;
-}) {
-  return createPortal(
-    <div
-      aria-hidden="true"
-      data-reorder-ghost=""
-      ref={registerGhost}
-      className="pointer-events-none fixed top-0 left-0 will-change-transform"
-      style={{ width: lifted.width, zIndex: lifted.zIndex }}
-    >
-      {/*
-       * The design draws the floating copy as frosted glass — a translucent
-       * surface with a heavy backdrop blur and no drop shadow (the same
-       * treatment the panel itself gets) — so what the ghost passes over
-       * smears through it.
-       */}
-      <div className="overflow-hidden rounded-sm bg-surface-primary/65 backdrop-blur-[20px]">
-        <div className="typography-body-small-14px-regular flex min-h-10 items-center gap-2 bg-neutral-alphas-100 py-2 pr-6 pl-3 text-content-primary">
-          <DragHandleDots className="size-4 shrink-0 text-icons-tertiary" />
-          {children}
-        </div>
-      </div>
-    </div>,
-    container,
   );
 }
 
@@ -245,7 +200,9 @@ export const DropdownMenuReorderItem = React.forwardRef<
             lifted={liftedHere}
             registerGhost={actions.registerGhost}
             container={elementRef.current?.ownerDocument.body ?? document.body}
+            className="typography-body-small-14px-regular flex min-h-10 items-center gap-2 py-2 pr-6 pl-3 text-content-primary"
           >
+            <DragHandleDots className="size-4 shrink-0 text-icons-tertiary" />
             {rowContent}
           </ReorderGhost>
         )}

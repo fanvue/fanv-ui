@@ -17,7 +17,7 @@ const meta = {
   argTypes: {
     size: {
       control: "select",
-      options: ["default", "small"],
+      options: ["default", "small", "xsmall"],
     },
     checked: {
       control: "boolean",
@@ -91,6 +91,17 @@ export const AllVariants: Story = {
           <Switch size="small" checked={false} aria-label="Off" />
           <Switch size="small" disabled checked={true} aria-label="Disabled on" />
           <Switch size="small" disabled checked={false} aria-label="Disabled off" />
+        </div>
+      </div>
+      <div className="flex flex-col gap-3">
+        <span className="typography-body-small-14px-semibold text-content-secondary">
+          Extra Small Size
+        </span>
+        <div className="flex items-center gap-4">
+          <Switch size="xsmall" checked={true} aria-label="On" />
+          <Switch size="xsmall" checked={false} aria-label="Off" />
+          <Switch size="xsmall" disabled checked={true} aria-label="Disabled on" />
+          <Switch size="xsmall" disabled checked={false} aria-label="Disabled off" />
         </div>
       </div>
     </div>

@@ -104,6 +104,40 @@ export const Sizes: Story = {
   ),
 };
 
+/** An open 40px field: the options use Body Small (14px), like the field's own text. */
+export const Size40Open: Story = {
+  name: "Size 40 (open)",
+  args: {
+    size: "40",
+    label: "Country",
+    placeholder: "Search countries...",
+    options: COUNTRIES,
+    defaultValue: "ca",
+    emptyText: "No results",
+  },
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    await userEvent.click(within(canvasElement).getByRole("combobox"));
+    await expect(await within(document.body).findByRole("listbox")).toBeVisible();
+  },
+};
+
+/** An open 32px field: the options use Body Small (14px), like the field's own text. */
+export const Size32Open: Story = {
+  name: "Size 32 (open)",
+  args: {
+    size: "32",
+    label: "Country",
+    placeholder: "Search countries...",
+    options: COUNTRIES,
+    defaultValue: "ca",
+    emptyText: "No results",
+  },
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    await userEvent.click(within(canvasElement).getByRole("combobox"));
+    await expect(await within(document.body).findByRole("listbox")).toBeVisible();
+  },
+};
+
 export const ErrorState: Story = {
   args: {
     label: "Country",

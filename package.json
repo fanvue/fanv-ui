@@ -1,6 +1,6 @@
 {
   "name": "@fanvue/ui",
-  "version": "3.54.0",
+  "version": "3.55.0",
   "description": "React component library built with Tailwind CSS for Fanvue ecosystem",
   "publishConfig": {
     "registry": "https://registry.npmjs.org",
@@ -205,7 +205,7 @@
       "nanoid@^3": "^3.3.18",
       "nanoid@^5": "^5.1.16",
       "tmp": ">=0.2.7",
-      "ws": ">=8.20.1",
+      "ws": ">=8.23.0",
       "qs": ">=6.16.0",
       "esbuild": ">=0.28.1",
       "vite": "^7.3.7",
@@ -216,7 +216,7 @@
   "size-limit": [
     {
       "path": "dist/index.mjs",
-      "limit": "230 KB",
+      "limit": "235 KB",
       "ignore": [
         "@radix-ui/*",
         "clsx",
