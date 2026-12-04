@@ -166,3 +166,52 @@ test.describe("TableToolbarSearch filter overflow", () => {
     await expect.poll(toolbar.toolbarHeight).toBe(40);
   });
 });
+
+test.describe("TableToolbarSearch filters on a phone", () => {
+  for (const width of [375, 320]) {
+    test(`fits +N, the input and the toolbar actions without overlap at ${width}px`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 812 });
+      await page.goto(getStoryUrl("Table-TableToolbarSearchFilters", "WithToolbarActions"));
+      await expect(page.getByTestId("toolbar-frame")).toBeVisible();
+      await page.evaluate(() => document.fonts.ready);
+
+      const shown = page
+        .getByRole("button", { name: /^Remove .+ filter$|^\d+ more filters$/ })
+        .filter({ visible: true });
+      await expect(page.getByRole("button", { name: "3 more filters" })).toBeVisible();
+      await expect(page.getByRole("button", { name: "Clear all" })).toBeHidden();
+
+      const box = async (locator: ReturnType<typeof page.locator>) => {
+        const rect = await locator.boundingBox();
+        if (!rect) throw new Error("not laid out");
+        return rect;
+      };
+      const lastShown = await box(shown.last());
+      const input = await box(page.getByRole("searchbox", { name: "Search" }));
+      const view = await box(page.getByRole("button", { name: "View" }));
+
+      expect(lastShown.x + lastShown.width).toBeLessThanOrEqual(input.x);
+      expect(input.x + input.width).toBeLessThanOrEqual(view.x);
+    });
+  }
+
+  test("shows nothing rather than overlap when not even +N fits", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 812 });
+    await page.goto(getStoryUrl("Table-TableToolbarSearchFilters", "CrowdedToolbar"));
+    await expect(page.getByTestId("toolbar-frame")).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+
+    const input = await page.getByRole("searchbox", { name: "Search" }).boundingBox();
+    const firstAction = await page.getByRole("button", { name: "Export" }).boundingBox();
+    if (!input || !firstAction) throw new Error("not laid out");
+    expect(input.x + input.width).toBeLessThanOrEqual(firstAction.x);
+
+    await expect(
+      page
+        .getByRole("button", { name: /^Remove .+ filter$|^\d+ more filters$/ })
+        .filter({ visible: true }),
+    ).toHaveCount(0);
+  });
+});

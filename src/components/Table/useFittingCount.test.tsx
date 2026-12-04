@@ -42,6 +42,13 @@ describe("useFittingCount", () => {
     expect(screen.getByRole("status")).toHaveTextContent("null");
   });
 
+  it("returns -1, not null, when the items are measured but not even the indicator fits", () => {
+    mockRects(() => 60);
+    render(<Probe />);
+
+    expect(screen.getByRole("status")).toHaveTextContent("-1");
+  });
+
   it("returns the item count when every item fits", () => {
     mockRects(() => 1000);
     render(<Probe />);

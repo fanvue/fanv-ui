@@ -4384,6 +4384,10 @@ function TableDemo() {
   const [tableQuery, setTableQuery] = useState("");
   const [tablePageSize, setTablePageSize] = useState(10);
   const [pageLg, setPageLg] = useState(1);
+  const [tableFilters, setTableFilters] = useState([
+    { id: "platform", name: "Platform is", value: "Instagram" },
+    { id: "status", name: "Status is", value: "Active" },
+  ]);
 
   return (
     <div id="table" className="flex scroll-mt-20 flex-col gap-4">
@@ -4466,6 +4470,15 @@ function TableDemo() {
                 onValueChange={setTableQuery}
                 placeholder="Search"
                 clearLabel="Clear search"
+                filters={tableFilters.map((filter) => ({
+                  ...filter,
+                  removeLabel: `Remove ${filter.name} filter`,
+                  onRemove: () =>
+                    setTableFilters((current) => current.filter((f) => f.id !== filter.id)),
+                }))}
+                formatHiddenFilters={(count) => `${count} more filters`}
+                clearFiltersLabel="Clear all"
+                onClearFilters={() => setTableFilters([])}
               />
             }
           >
