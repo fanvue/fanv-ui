@@ -4,7 +4,7 @@ import { CheckIcon } from "../Icons/CheckIcon";
 import type { AutocompleteOption, AutocompleteSize } from "./Autocomplete";
 import { CREATE_PREFIX, getLabel } from "./constants";
 
-/** Option text per field size: Body Default beside a 48px field, Body Small beside a 40px or 32px one. */
+/** Option text per field size. Options aren't inputs, so a 40px field's keep Body Small on touch screens, like Select's. */
 const OPTION_TYPOGRAPHY: Record<AutocompleteSize, string> = {
   "48": "typography-body-default-16px-regular",
   "40": "typography-body-small-14px-regular",
