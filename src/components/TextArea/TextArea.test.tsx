@@ -185,6 +185,25 @@ describe("TextArea", () => {
       );
     });
 
+    it("keeps 40px text at 16px on touch screens", () => {
+      render(<TextArea label="Test" size="40" />);
+      expect(screen.getByRole("textbox")).toHaveClass(
+        "pointer-coarse:typography-body-default-16px-regular",
+        "pointer-coarse:autofill-body-lg",
+      );
+    });
+
+    it.each([
+      ["32", "typography-body-small-14px-regular"],
+      ["48", "typography-body-default-16px-regular"],
+    ] as const)("keeps %spx text at its own size on touch screens", (size, typography) => {
+      render(<TextArea label="Test" size={size} />);
+      expect(screen.getByRole("textbox")).toHaveClass(typography);
+      expect(screen.getByRole("textbox")).not.toHaveClass(
+        "pointer-coarse:typography-body-default-16px-regular",
+      );
+    });
+
     it('applies correct classes for size="32"', () => {
       render(<TextArea label="Test" size="32" />);
       const textarea = screen.getByRole("textbox");

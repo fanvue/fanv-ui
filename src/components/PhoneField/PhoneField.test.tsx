@@ -34,6 +34,32 @@ describe("PhoneField", () => {
       expect(screen.getByText("+39")).toHaveClass("typography-body-default-16px-regular");
     });
 
+    it("keeps 40px text at 16px on touch screens", () => {
+      render(<PhoneField label="Phone" size="40" dialCode="+39" />);
+      expect(screen.getByRole("textbox")).toHaveClass(
+        "pointer-coarse:typography-body-default-16px-regular",
+        "pointer-coarse:autofill-body-lg",
+      );
+      expect(screen.getByText("+39")).toHaveClass(
+        "pointer-coarse:typography-body-default-16px-regular",
+      );
+    });
+
+    it.each([
+      ["32", "typography-body-small-14px-regular"],
+      ["48", "typography-body-default-16px-regular"],
+    ] as const)("keeps %spx text at its own size on touch screens", (size, typography) => {
+      render(<PhoneField label="Phone" size={size} dialCode="+39" />);
+      expect(screen.getByRole("textbox")).toHaveClass(typography);
+      expect(screen.getByRole("textbox")).not.toHaveClass(
+        "pointer-coarse:typography-body-default-16px-regular",
+      );
+      expect(screen.getByText("+39")).toHaveClass(typography);
+      expect(screen.getByText("+39")).not.toHaveClass(
+        "pointer-coarse:typography-body-default-16px-regular",
+      );
+    });
+
     it("associates the label with the input", () => {
       render(<PhoneField id="phone" label="Phone number" />);
       const input = screen.getByRole("textbox");

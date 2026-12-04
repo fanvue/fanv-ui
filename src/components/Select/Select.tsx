@@ -6,6 +6,7 @@ import {
   FLOATING_CONTENT_SURFACE_CLASS,
   FLOATING_CONTENT_Z_INDEX,
 } from "@/utils/floatingContentSurface";
+import { FIELD_40_TEXT_CLASSES } from "@/utils/inputFieldClasses";
 import { CheckIcon } from "../Icons/CheckIcon";
 import { ChevronDownIcon } from "../Icons/ChevronDownIcon";
 import { IconDefaultsContext, NO_ICON_DEFAULTS } from "../Icons/IconDefaults";
@@ -52,7 +53,7 @@ const TRIGGER_GAP: Record<SelectSize, string> = {
 
 const TRIGGER_TYPOGRAPHY: Record<SelectSize, string> = {
   "48": "typography-body-default-16px-regular",
-  "40": "typography-body-small-14px-regular",
+  "40": FIELD_40_TEXT_CLASSES,
   "32": "typography-body-small-14px-regular",
 };
 
