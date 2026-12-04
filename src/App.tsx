@@ -135,6 +135,8 @@ import {
   FacebookIcon,
   FanFollowerCount,
   FilterMenu,
+  FilterSheet,
+  FilterSheetCheckList,
   FlagIcon,
   FlameIcon,
   FolderIcon,
@@ -3776,6 +3778,43 @@ function FilterMenuDemo() {
   );
 }
 
+function FilterSheetDemo() {
+  const [open, setOpen] = useState(false);
+  const [platforms, setPlatforms] = useState<string[]>([]);
+  const [draft, setDraft] = useState<string[]>([]);
+  return (
+    <div id="filtersheet" className="flex scroll-mt-20 flex-col gap-4">
+      <h2 className="typography-header-heading-sm mb-4">Filter sheet</h2>
+      <Button
+        variant="secondary"
+        onClick={() => {
+          setDraft(platforms);
+          setOpen(true);
+        }}
+      >
+        Platform
+      </Button>
+      <FilterSheet
+        open={open}
+        onOpenChange={setOpen}
+        title="Platform"
+        resetLabel="Reset"
+        onReset={() => setDraft([])}
+        resetDisabled={draft.length === 0}
+        confirmLabel="Confirm"
+        onConfirm={() => setPlatforms(draft)}
+      >
+        <FilterSheetCheckList
+          aria-label="Platform"
+          options={FILTER_MENU_PLATFORMS}
+          value={draft}
+          onValueChange={setDraft}
+        />
+      </FilterSheet>
+    </div>
+  );
+}
+
 function FanFollowerCountDemo() {
   return (
     <div id="fan-follower-count" className="flex scroll-mt-20 flex-col gap-4">
@@ -6503,6 +6542,7 @@ function App() {
     { id: "empty-state", label: "Empty State" },
     { id: "dropdownmenu", label: "Dropdown menu" },
     { id: "filtermenu", label: "Filter menu" },
+    { id: "filtersheet", label: "Filter sheet" },
     { id: "drawer", label: "Drawer" },
     { id: "iconbutton", label: "Icon Button" },
     { id: "audiorecordbutton", label: "Audio Record Button" },
@@ -6784,6 +6824,8 @@ function App() {
             <DropdownMenuDemo />
 
             <FilterMenuDemo />
+
+            <FilterSheetDemo />
 
             {/* Drawer */}
             <DrawerDemo />
