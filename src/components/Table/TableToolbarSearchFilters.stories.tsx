@@ -141,35 +141,47 @@ const LONG_FILTERS = [
   { id: "tag", label: "Tag", value: "Launch" },
 ];
 
-/** On a phone the first filter is cut to the room left, and "+1" counts the filter after it. */
+/**
+ * On a phone the first filter is cut to the room left, and "+1" counts the filter after it. The
+ * toolbar is fixed at 343px, a 375px phone less the padded layout, so the play asserts the same
+ * layout at any viewport, and only the 375px Chromatic mode is captured.
+ */
 export const LongFilterOnPhone: Story = {
   name: "Long filter on a phone",
   args: { value: "", onValueChange: () => {}, clearLabel: "Clear search" },
   parameters: {
     viewport: { defaultViewport: "mobile1" },
-    chromatic: { modes: { "light-mobile": { theme: "light", viewport: 375 } } },
+    chromatic: {
+      modes: {
+        light: { disable: true },
+        dark: { disable: true },
+        "light-mobile-320": { disable: true },
+      },
+    },
   },
   render: function LongFilterOnPhoneStory() {
     const [query, setQuery] = React.useState("");
     return (
-      <TableToolbar
-        search={
-          <TableToolbarSearch
-            value={query}
-            onValueChange={setQuery}
-            placeholder="Search"
-            clearLabel="Clear search"
-            filters={LONG_FILTERS.map(({ id, label, value }) => ({
-              id,
-              name: `${label} is`,
-              value,
-              removeLabel: `Remove ${label} filter`,
-              onRemove: () => {},
-            }))}
-            formatHiddenFilters={(count) => `${count} more filters`}
-          />
-        }
-      />
+      <div className="w-[343px]">
+        <TableToolbar
+          search={
+            <TableToolbarSearch
+              value={query}
+              onValueChange={setQuery}
+              placeholder="Search"
+              clearLabel="Clear search"
+              filters={LONG_FILTERS.map(({ id, label, value }) => ({
+                id,
+                name: `${label} is`,
+                value,
+                removeLabel: `Remove ${label} filter`,
+                onRemove: () => {},
+              }))}
+              formatHiddenFilters={(count) => `${count} more filters`}
+            />
+          }
+        />
+      </div>
     );
   },
   play: async ({ canvasElement }) => {
