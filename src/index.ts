@@ -211,12 +211,14 @@ export { Demographics } from "./components/Demographics/Demographics";
 export type {
   DialogBodyProps,
   DialogCloseProps,
+  DialogContentAccent,
   DialogContentProps,
   DialogContentSize,
   DialogDescriptionProps,
   DialogFooterProps,
   DialogHeaderProps,
   DialogOverlayProps,
+  DialogOverlayVariant,
   DialogProps,
   DialogTitleProps,
   DialogTriggerProps,
@@ -309,6 +311,11 @@ export type { FanFollowerCountProps } from "./components/FanFollowerCount/FanFol
 export { FanFollowerCount } from "./components/FanFollowerCount/FanFollowerCount";
 export type { FilterMenuOption, FilterMenuProps } from "./components/FilterMenu/FilterMenu";
 export { FilterMenu } from "./components/FilterMenu/FilterMenu";
+export type {
+  FilterSheetCheckListProps,
+  FilterSheetProps,
+} from "./components/FilterSheet/FilterSheet";
+export { FilterSheet, FilterSheetCheckList } from "./components/FilterSheet/FilterSheet";
 export type { FloatingActionButtonProps } from "./components/FloatingActionButton/FloatingActionButton";
 export { FloatingActionButton } from "./components/FloatingActionButton/FloatingActionButton";
 export type {
@@ -948,6 +955,17 @@ export type {
   TagVariant,
 } from "./components/Tag/Tag";
 export { Tag } from "./components/Tag/Tag";
+export type { ParsedTagName } from "./components/TagPicker/parseTagName";
+export { parseTagName } from "./components/TagPicker/parseTagName";
+export type { TagFieldProps, TagPickerOption } from "./components/TagPicker/TagField";
+export { TagField } from "./components/TagPicker/TagField";
+export type {
+  TagPickerLabels,
+  TagPickerMoveDetail,
+  TagPickerProps,
+  TagPickerVariant,
+} from "./components/TagPicker/TagPicker";
+export { TagPicker } from "./components/TagPicker/TagPicker";
 export type {
   TextAreaProps,
   TextAreaSize,

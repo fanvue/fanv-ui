@@ -18,6 +18,9 @@ export interface TableToolbarSearchFilter {
   removeLabel: string;
 }
 
+const ENTER_CLASS =
+  "motion-safe:fade-in-0 motion-safe:zoom-in-95 motion-safe:animate-in motion-safe:duration-150";
+
 function SearchFilter({
   filter,
   className,
@@ -65,15 +68,17 @@ interface SearchFiltersSlotProps {
 
 /**
  * The input keeps at least 96px. A filter is shown whole or counted in the "+N" tag, never cut, so
- * when none fits only "+N" shows. "+N" opens a popover listing the hidden filters. The ruler's `right-26` is the input's `min-w-24`, set in
- * `TableToolbarSearch`, plus the wrapper's `gap-2`: change them together.
+ * when none fits only "+N" shows. "+N" opens a popover listing the hidden filters. The ruler's
+ * `right-26` is the input's `min-w-24`, set in `TableToolbarSearch`, plus the wrapper's `gap-2`:
+ * change them together.
  */
 function SearchFiltersSlot({ filters, formatHiddenFilters, children }: SearchFiltersSlotProps) {
   const wrapperRef = React.useRef<HTMLDivElement>(null);
   const rulerRef = React.useRef<HTMLDivElement>(null);
   const refocusInput = React.useRef(false);
   const fittingCount = useFittingCount(rulerRef, filters.length);
-  const visibleCount = Math.min(fittingCount ?? filters.length, filters.length);
+  const nothingFits = fittingCount === -1;
+  const visibleCount = nothingFits ? 0 : Math.min(fittingCount ?? filters.length, filters.length);
   const hiddenCount = filters.length - visibleCount;
 
   React.useEffect(() => {
@@ -89,7 +94,7 @@ function SearchFiltersSlot({ filters, formatHiddenFilters, children }: SearchFil
         ref={rulerRef}
         aria-hidden
         inert
-        className="pointer-events-none invisible absolute top-0 right-26 left-0 hidden h-0 overflow-hidden md:block"
+        className="pointer-events-none invisible absolute top-0 right-26 left-0 h-0 overflow-hidden"
       >
         <div className="flex w-max items-center gap-2">
           {filters.map((filter) => (
@@ -98,10 +103,15 @@ function SearchFiltersSlot({ filters, formatHiddenFilters, children }: SearchFil
           <Tag>{`+${Math.max(filters.length - 1, 1)}`}</Tag>
         </div>
       </div>
-      {filters.length > 0 && (
-        <div className="hidden min-w-0 items-center gap-2 md:flex">
+      {filters.length > 0 && !nothingFits && (
+        <div
+          className={cn(
+            "flex min-w-0 items-center gap-2",
+            fittingCount === null && "hidden md:flex",
+          )}
+        >
           {filters.slice(0, visibleCount).map((filter) => (
-            <SearchFilter key={filter.id} filter={filter} />
+            <SearchFilter key={filter.id} filter={filter} className={ENTER_CLASS} />
           ))}
           {hiddenCount > 0 && (
             <HiddenFilters
@@ -138,7 +148,9 @@ function HiddenFilters({
           aria-label={label}
           className="relative isolate inline-flex shrink-0 cursor-pointer rounded-2xs border-none bg-transparent p-0 outline-hidden before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:rounded-[inherit] before:bg-tag-hover-overlay before:opacity-0 hover:before:opacity-100 focus-visible:shadow-focus-ring"
         >
-          <Tag aria-hidden={label ? true : undefined}>{`+${filters.length}`}</Tag>
+          <Tag key={filters.length} aria-hidden={label ? true : undefined} className={ENTER_CLASS}>
+            {`+${filters.length}`}
+          </Tag>
         </button>
       </PopoverTrigger>
       <PopoverContent
@@ -162,7 +174,7 @@ function HiddenFilters({
   );
 }
 
-/** The "Clear all" text action after the search input, hidden below `md` like the filters. */
+/** The "Clear all" text action after the search input, from the `md` breakpoint up. */
 export function ClearSearchFilters({ label, onClick }: { label: string; onClick: () => void }) {
   return (
     <button

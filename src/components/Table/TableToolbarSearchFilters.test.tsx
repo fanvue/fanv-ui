@@ -149,6 +149,24 @@ describe("TableToolbarSearch filters", () => {
     expect(screen.getByRole("button", { name: "3 more filters" })).toBeInTheDocument();
   });
 
+  it("shows no filter and no +N tag when not even +N fits beside the input", () => {
+    mockLayout(100);
+    renderSearch({ filters: makeFilters(), formatHiddenFilters });
+
+    expect(screen.queryAllByRole("button", { name: /^Remove .+ filter$/ })).toHaveLength(0);
+    expect(screen.queryByRole("button", { name: /more filters/ })).not.toBeInTheDocument();
+    expect(searchbox()).toBeInTheDocument();
+  });
+
+  it("hides the filters below md until the row is measured, mobile-first", () => {
+    renderSearch({ filters: makeFilters() });
+
+    const shownTag = screen.getAllByTestId("tag").find((tag) => !tag.closest("[inert]"));
+    const row = shownTag?.parentElement;
+    expect(row).toHaveClass("hidden", "md:flex");
+    expect(row).not.toHaveClass("flex");
+  });
+
   it("reads the +N tag as its visible text when formatHiddenFilters is not passed", () => {
     mockLayout(300);
     renderSearch({ filters: makeFilters() });

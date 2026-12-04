@@ -47,7 +47,7 @@ const CONTAINER_MIN_HEIGHT: Record<TextAreaSize, string> = {
 
 const TEXTAREA_SIZE_CLASSES: Record<TextAreaSize, string> = {
   "48": "py-3 typography-body-default-16px-regular autofill-body-lg",
-  "40": "py-2 typography-body-default-16px-regular autofill-body-lg",
+  "40": "py-2 typography-body-small-14px-regular autofill-body-md",
   "32": "py-2 typography-body-small-14px-regular autofill-body-md",
 };
 

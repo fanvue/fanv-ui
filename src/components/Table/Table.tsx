@@ -139,10 +139,10 @@ export interface TableToolbarSearchProps
   /** Accessible name of the clear button. */
   clearLabel: string;
   /**
-   * Applied filters, shown between the search icon and the input from the `md` breakpoint up. Array
-   * order is the priority: the leading filters that fit are shown and the rest collapse into a "+N"
-   * tag. Keep it defined (an empty array when none apply) so the input is not remounted as filters
-   * come and go.
+   * Applied filters, shown between the search icon and the input at every width. Array order is
+   * the priority: the leading filters that fit are shown and the rest collapse into a "+N"
+   * tag. When not even "+N" fits beside the input, no filters show. Keep it defined (an empty
+   * array when none apply) so the input is not remounted as filters come and go.
    */
   filters?: readonly TableToolbarSearchFilter[];
   /**
@@ -151,7 +151,10 @@ export interface TableToolbarSearchProps
    * its visible text.
    */
   formatHiddenFilters?: (count: number) => string;
-  /** Label of the "Clear all" action. It shows only with `onClearFilters` and an applied filter. */
+  /**
+   * Label of the "Clear all" action. It shows from the `md` breakpoint up, with `onClearFilters`
+   * and an applied filter.
+   */
   clearFiltersLabel?: string;
   /** Called when "Clear all" is pressed. It shows only with `clearFiltersLabel` and an applied filter. */
   onClearFilters?: () => void;
@@ -161,11 +164,12 @@ export interface TableToolbarSearchProps
  * Borderless search field for the left slot of {@link TableToolbar}:
  * 16px search icon, 12px text and a clear button once there is a query.
  *
- * Pass `filters` to show the applied filters before the input from the `md`
- * breakpoint up, each with a × button, and `onClearFilters` for a "Clear all"
- * action after it. The ones that do not fit collapse into a "+N" tag, so the
- * toolbar never grows. Keep `filters` defined (an empty array when none apply)
- * so the input is not remounted as filters come and go.
+ * Pass `filters` to show the applied filters before the input, at every width,
+ * each with a × button. The filters that do not fit collapse into a "+N" tag, so
+ * the toolbar never grows. Pass `onClearFilters` for a "Clear all" action after
+ * the input from the `md` breakpoint up; on smaller screens offer it elsewhere.
+ * Keep `filters` defined (an empty array when none apply) so the input is not
+ * remounted as filters come and go.
  */
 export const TableToolbarSearch = React.forwardRef<HTMLInputElement, TableToolbarSearchProps>(
   (

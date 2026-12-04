@@ -2,7 +2,8 @@ import * as React from "react";
 
 function countFitting(available: DOMRect, items: DOMRect[], indicator?: DOMRect): number | null {
   const last = items.at(-1);
-  if (available.width <= 0 || !last || !indicator) return null;
+  if (!last || !indicator || indicator.width <= 0) return null;
+  if (available.width < indicator.width) return -1;
   if (last.right - available.left <= available.width) return items.length;
   const reserved = indicator.left - last.right + indicator.width;
   return items.findIndex((item) => item.right - available.left + reserved > available.width);
@@ -10,7 +11,8 @@ function countFitting(available: DOMRect, items: DOMRect[], indicator?: DOMRect)
 
 /**
  * Returns how many leading items fit in a row, or `null` while the row cannot be measured (SSR,
- * jsdom, `display: none`), in which case the caller shows them all.
+ * jsdom, `display: none`), in which case the caller shows them all. It returns -1 when the row is
+ * narrower than the indicator itself, so the caller can show nothing rather than overlap.
  *
  * `rulerRef` is an invisible element as wide as the space the items may take. Its only child is a
  * replica row holding every item at its natural width, followed by the widest overflow indicator

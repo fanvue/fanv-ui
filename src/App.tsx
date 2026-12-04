@@ -135,6 +135,8 @@ import {
   FacebookIcon,
   FanFollowerCount,
   FilterMenu,
+  FilterSheet,
+  FilterSheetCheckList,
   FlagIcon,
   FlameIcon,
   FolderIcon,
@@ -274,6 +276,8 @@ import {
   TabsTrigger,
   Tag,
   TagIcon,
+  TagPicker,
+  type TagPickerOption,
   TaskIcon,
   TextArea,
   TextField,
@@ -2884,6 +2888,48 @@ function DemographicsDemo() {
   );
 }
 
+const TAG_PICKER_OPTIONS: TagPickerOption[] = [
+  { value: "whale", label: "Whale", emoji: "🐳", colour: "blue" },
+  { value: "top", label: "Top spender", emoji: "💎", colour: "purple" },
+  { value: "owl", label: "Night owl" },
+  { value: "tipper", label: "Big tipper", emoji: "💰", colour: "amber" },
+];
+
+function TagPickerDemo() {
+  const [options, setOptions] = React.useState(TAG_PICKER_OPTIONS);
+  const [value, setValue] = React.useState(["whale"]);
+  return (
+    <div id="tag-picker" className="flex scroll-mt-20 flex-col gap-4">
+      <h2 className="typography-header-heading-sm mb-4">TagPicker</h2>
+      <div className="w-80">
+        <TagPicker
+          label="Tags"
+          options={options}
+          value={value}
+          onValueChange={setValue}
+          onCreate={({ label, emoji }) => {
+            const option = { value: `${label}-${options.length}`, label, emoji };
+            setOptions((current) => [...current, option]);
+            setValue((current) => [...current, option.value]);
+          }}
+          onColourChange={(tagValue, colour) =>
+            setOptions((current) =>
+              current.map((option) => (option.value === tagValue ? { ...option, colour } : option)),
+            )
+          }
+          onReorder={(order) =>
+            setOptions((current) =>
+              order
+                .map((v) => current.find((option) => option.value === v))
+                .filter((option): option is TagPickerOption => option !== undefined),
+            )
+          }
+        />
+      </div>
+    </div>
+  );
+}
+
 function TagDemo() {
   return (
     <div id="tag" className="flex scroll-mt-20 flex-col gap-4">
@@ -3732,6 +3778,43 @@ function FilterMenuDemo() {
   );
 }
 
+function FilterSheetDemo() {
+  const [open, setOpen] = useState(false);
+  const [platforms, setPlatforms] = useState<string[]>([]);
+  const [draft, setDraft] = useState<string[]>([]);
+  return (
+    <div id="filtersheet" className="flex scroll-mt-20 flex-col gap-4">
+      <h2 className="typography-header-heading-sm mb-4">Filter sheet</h2>
+      <Button
+        variant="secondary"
+        onClick={() => {
+          setDraft(platforms);
+          setOpen(true);
+        }}
+      >
+        Platform
+      </Button>
+      <FilterSheet
+        open={open}
+        onOpenChange={setOpen}
+        title="Platform"
+        resetLabel="Reset"
+        onReset={() => setDraft([])}
+        resetDisabled={draft.length === 0}
+        confirmLabel="Confirm"
+        onConfirm={() => setPlatforms(draft)}
+      >
+        <FilterSheetCheckList
+          aria-label="Platform"
+          options={FILTER_MENU_PLATFORMS}
+          value={draft}
+          onValueChange={setDraft}
+        />
+      </FilterSheet>
+    </div>
+  );
+}
+
 function FanFollowerCountDemo() {
   return (
     <div id="fan-follower-count" className="flex scroll-mt-20 flex-col gap-4">
@@ -4096,6 +4179,10 @@ function SwitchDemo() {
         <Switch aria-label="Toggle disabled checked" disabled defaultChecked />
         <Switch aria-label="Toggle small disabled" size="small" disabled />
         <Switch aria-label="Toggle small disabled checked" size="small" disabled defaultChecked />
+        <Switch aria-label="Toggle xsmall" size="xsmall" />
+        <Switch aria-label="Toggle xsmall checked" size="xsmall" defaultChecked />
+        <Switch aria-label="Toggle xsmall disabled" size="xsmall" disabled />
+        <Switch aria-label="Toggle xsmall disabled checked" size="xsmall" disabled defaultChecked />
       </div>
     </div>
   );
@@ -4115,6 +4202,13 @@ function SwitchFieldDemo() {
           label="Notifications"
           helperText="Receive push notifications"
           infoText="Info text"
+        />
+        <SwitchField label="Free preview" labelWeight="regular" size="xsmall" defaultChecked />
+        <SwitchField
+          label="Free preview"
+          labelWeight="regular"
+          size="xsmall"
+          helperText="Fans see this before they pay"
         />
         <SwitchField label="Notifications" orientation="left" />
         <SwitchField label="Notifications" orientation="left" defaultChecked />
@@ -4329,6 +4423,10 @@ function TableDemo() {
   const [tableQuery, setTableQuery] = useState("");
   const [tablePageSize, setTablePageSize] = useState(10);
   const [pageLg, setPageLg] = useState(1);
+  const [tableFilters, setTableFilters] = useState([
+    { id: "platform", name: "Platform is", value: "Instagram" },
+    { id: "status", name: "Status is", value: "Active" },
+  ]);
 
   return (
     <div id="table" className="flex scroll-mt-20 flex-col gap-4">
@@ -4411,6 +4509,15 @@ function TableDemo() {
                 onValueChange={setTableQuery}
                 placeholder="Search"
                 clearLabel="Clear search"
+                filters={tableFilters.map((filter) => ({
+                  ...filter,
+                  removeLabel: `Remove ${filter.name} filter`,
+                  onRemove: () =>
+                    setTableFilters((current) => current.filter((f) => f.id !== filter.id)),
+                }))}
+                formatHiddenFilters={(count) => `${count} more filters`}
+                clearFiltersLabel="Clear all"
+                onClearFilters={() => setTableFilters([])}
               />
             }
           >
@@ -5626,6 +5733,8 @@ function DialogDemo() {
   const [graphicOpen, setGraphicOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [scrollOpen, setScrollOpen] = useState(false);
+  const [actionsOpen, setActionsOpen] = useState(false);
+  const [asideOpen, setAsideOpen] = useState(false);
 
   return (
     <div id="dialog" className="flex scroll-mt-20 flex-col gap-4">
@@ -5650,6 +5759,53 @@ function DialogDemo() {
               <DialogClose asChild>
                 <Button variant="secondary">CTA</Button>
               </DialogClose>
+              <Button>CTA</Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        <Dialog open={actionsOpen} onOpenChange={setActionsOpen}>
+          <DialogTrigger asChild>
+            <Button variant="secondary">Header action</Button>
+          </DialogTrigger>
+          <DialogContent>
+            <DialogHeader
+              actions={
+                <Button variant="secondary" size="32">
+                  Action
+                </Button>
+              }
+            >
+              <DialogTitle>Title goes here</DialogTitle>
+            </DialogHeader>
+            <DialogBody>
+              <DialogDescription>The header action sits before the close button.</DialogDescription>
+            </DialogBody>
+          </DialogContent>
+        </Dialog>
+
+        <Dialog open={asideOpen} onOpenChange={setAsideOpen}>
+          <DialogTrigger asChild>
+            <Button variant="secondary">With aside</Button>
+          </DialogTrigger>
+          <DialogContent
+            accent="ai"
+            asideLabel="Items in this flow"
+            aside={
+              <p className="typography-body-small-14px-regular text-content-tertiary">
+                Items in this flow. The aside shows from 1360px wide.
+              </p>
+            }
+          >
+            <DialogHeader>
+              <DialogTitle>Title goes here</DialogTitle>
+            </DialogHeader>
+            <DialogBody>
+              <DialogDescription>
+                The card stays centred and the aside hangs off it.
+              </DialogDescription>
+            </DialogBody>
+            <DialogFooter>
               <Button>CTA</Button>
             </DialogFooter>
           </DialogContent>
@@ -6386,6 +6542,7 @@ function App() {
     { id: "empty-state", label: "Empty State" },
     { id: "dropdownmenu", label: "Dropdown menu" },
     { id: "filtermenu", label: "Filter menu" },
+    { id: "filtersheet", label: "Filter sheet" },
     { id: "drawer", label: "Drawer" },
     { id: "iconbutton", label: "Icon Button" },
     { id: "audiorecordbutton", label: "Audio Record Button" },
@@ -6419,6 +6576,7 @@ function App() {
     { id: "tabs", label: "Tabs" },
     { id: "table", label: "Table" },
     { id: "tag", label: "Tag" },
+    { id: "tag-picker", label: "TagPicker" },
     { id: "textarea", label: "Text Area" },
     { id: "textfield", label: "Text Field" },
     { id: "toast", label: "Toast" },
@@ -6597,6 +6755,7 @@ function App() {
             {/* Pill */}
             <PillDemo />
             <TagDemo />
+            <TagPickerDemo />
             <UserItemTrailingDemo />
             <TrendPillDemo />
             <AnimatedNumberDemo />
@@ -6665,6 +6824,8 @@ function App() {
             <DropdownMenuDemo />
 
             <FilterMenuDemo />
+
+            <FilterSheetDemo />
 
             {/* Drawer */}
             <DrawerDemo />
