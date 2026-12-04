@@ -29,13 +29,16 @@ const ENTER_CLASS =
 function SearchFilter({
   filter,
   className,
+  maxWidth,
 }: {
   filter: TableToolbarSearchFilter;
   className?: string;
+  maxWidth?: number;
 }) {
   return (
     <Tag
-      className={cn("shrink-0", className)}
+      className={cn(maxWidth === undefined && "shrink-0", className)}
+      style={maxWidth === undefined ? undefined : { maxWidth }}
       onRemove={filter.onRemove}
       removeLabel={filter.removeLabel}
     >
@@ -72,8 +75,10 @@ interface SearchFiltersSlotProps {
 }
 
 /**
- * The input keeps at least 96px. A filter is shown whole or counted in the "+N" tag, never cut, so
- * when none fits only "+N" shows. "+N" opens a popover listing the hidden filters. The ruler's
+ * The input keeps at least 96px. Filters that fit show whole. The next one shows cut to the room
+ * left, its value ending in an ellipsis, when that room holds its name and the ×, and the rest
+ * count in the "+N" tag. When the room is smaller, that filter counts in "+N" too, and when not
+ * even "+N" fits, nothing shows. "+N" opens a popover listing the hidden filters. The ruler's
  * `right-26` is the input's `min-w-24`, set in `TableToolbarSearch`, plus the wrapper's `gap-2`:
  * change them together.
  */
@@ -81,9 +86,11 @@ function SearchFiltersSlot({ filters, formatHiddenFilters, children }: SearchFil
   const wrapperRef = React.useRef<HTMLDivElement>(null);
   const rulerRef = React.useRef<HTMLDivElement>(null);
   const refocusInput = React.useRef(false);
-  const fittingCount = useFittingCount(rulerRef, filters.length);
-  const nothingFits = fittingCount === -1;
-  const visibleCount = nothingFits ? 0 : Math.min(fittingCount ?? filters.length, filters.length);
+  const fitting = useFittingCount(rulerRef, filters.length);
+  const nothingFits = fitting?.count === -1;
+  const wholeCount = nothingFits ? 0 : Math.min(fitting?.count ?? filters.length, filters.length);
+  const truncatedWidth = fitting?.truncatedWidth;
+  const visibleCount = truncatedWidth === undefined ? wholeCount : wholeCount + 1;
   const hiddenCount = filters.length - visibleCount;
 
   React.useEffect(() => {
@@ -110,13 +117,15 @@ function SearchFiltersSlot({ filters, formatHiddenFilters, children }: SearchFil
       </div>
       {filters.length > 0 && !nothingFits && (
         <div
-          className={cn(
-            "flex min-w-0 items-center gap-2",
-            fittingCount === null && "hidden md:flex",
-          )}
+          className={cn("flex min-w-0 items-center gap-2", fitting === null && "hidden md:flex")}
         >
-          {filters.slice(0, visibleCount).map((filter) => (
-            <SearchFilter key={filter.id} filter={filter} className={ENTER_CLASS} />
+          {filters.slice(0, visibleCount).map((filter, index) => (
+            <SearchFilter
+              key={filter.id}
+              filter={filter}
+              className={ENTER_CLASS}
+              maxWidth={index === wholeCount ? truncatedWidth : undefined}
+            />
           ))}
           {hiddenCount > 0 && (
             <HiddenFilters

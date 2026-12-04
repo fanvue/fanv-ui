@@ -135,3 +135,46 @@ export const WithFilterOptions: Story = {
     await expect(within(list).getByRole("button", { name: "Tag All" })).toBeInTheDocument();
   },
 };
+
+const LONG_FILTERS = [
+  { id: "platform", label: "Platform", value: "Instagram, TikTok, YouTube, Snapchat" },
+  { id: "tag", label: "Tag", value: "Launch" },
+];
+
+/** On a phone the first filter is cut to the room left, and "+1" counts the filter after it. */
+export const LongFilterOnPhone: Story = {
+  name: "Long filter on a phone",
+  args: { value: "", onValueChange: () => {}, clearLabel: "Clear search" },
+  parameters: {
+    viewport: { defaultViewport: "mobile1" },
+    chromatic: { modes: { "light-mobile": { theme: "light", viewport: 375 } } },
+  },
+  render: function LongFilterOnPhoneStory() {
+    const [query, setQuery] = React.useState("");
+    return (
+      <TableToolbar
+        search={
+          <TableToolbarSearch
+            value={query}
+            onValueChange={setQuery}
+            placeholder="Search"
+            clearLabel="Clear search"
+            filters={LONG_FILTERS.map(({ id, label, value }) => ({
+              id,
+              name: `${label} is`,
+              value,
+              removeLabel: `Remove ${label} filter`,
+              onRemove: () => {},
+            }))}
+            formatHiddenFilters={(count) => `${count} more filters`}
+          />
+        }
+      />
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await expect(canvas.getByRole("button", { name: "Remove Platform filter" })).toBeVisible();
+    await expect(canvas.getByRole("button", { name: "1 more filters" })).toBeVisible();
+  },
+};
