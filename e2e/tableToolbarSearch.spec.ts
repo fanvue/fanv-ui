@@ -142,6 +142,7 @@ test.describe("TableToolbarSearch filter overflow", () => {
 
   test("reaches +N with Tab, opens it with Enter and returns to it on Escape", async ({ page }) => {
     const toolbar = await openAt(page, NARROW);
+    await expect(toolbar.hiddenFilters).toHaveAccessibleName("2 more filters");
 
     await page.keyboard.press("Tab");
     await page.keyboard.press("Tab");
