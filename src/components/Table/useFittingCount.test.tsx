@@ -5,7 +5,7 @@ import { useFittingCount } from "./useFittingCount";
 
 function Probe() {
   const rulerRef = React.useRef<HTMLDivElement>(null);
-  const count = useFittingCount(rulerRef, 3);
+  const fitting = useFittingCount(rulerRef, 3);
   return (
     <div ref={rulerRef} data-testid="ruler">
       <div>
@@ -14,7 +14,7 @@ function Probe() {
         <span />
         <span />
       </div>
-      <output>{String(count)}</output>
+      <output>{String(fitting === null ? null : fitting.count)}</output>
     </div>
   );
 }
