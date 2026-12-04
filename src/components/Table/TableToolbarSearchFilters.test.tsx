@@ -372,6 +372,34 @@ describe("TableToolbarSearch filter options", () => {
     expect(screen.getByRole("dialog", { name: "Add a filter" })).toBe(list);
   });
 
+  it("opens the list and moves focus to the first row on Arrow Down from the input", async () => {
+    const user = userEvent.setup();
+    render(<Controlled filterOptions={makeOptions()} />);
+
+    act(() => combobox().focus());
+    await user.keyboard("{ArrowDown}");
+
+    await screen.findByRole("dialog", { name: "Add a filter" });
+    expect(screen.getByRole("button", { name: "Date, Last 7 days" })).toHaveFocus();
+  });
+
+  it("moves focus to a remaining row, then the input, when the focused row's option goes", async () => {
+    const user = userEvent.setup();
+    const [date, platform] = makeOptions();
+    const { rerender } = render(<Controlled filterOptions={[date, platform]} />);
+
+    await user.click(combobox());
+    await screen.findByRole("dialog", { name: "Add a filter" });
+    await user.keyboard("{ArrowDown}");
+    expect(screen.getByRole("button", { name: "Date, Last 7 days" })).toHaveFocus();
+
+    rerender(<Controlled filterOptions={[platform]} />);
+    expect(screen.getByRole("button", { name: "Platform" })).toHaveFocus();
+
+    rerender(<Controlled filterOptions={[]} />);
+    expect(screen.getByRole("searchbox", { name: "Search" })).toHaveFocus();
+  });
+
   it("calls the picked option's onSelect and closes the list", async () => {
     const user = userEvent.setup();
     const date = { id: "date", label: "Date", onSelect: vi.fn() };

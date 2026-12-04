@@ -230,6 +230,8 @@ export function useSearchFilterOptions({
   const listRef = React.useRef<HTMLDivElement>(null);
   const listId = React.useId();
   const refocusInput = React.useRef(false);
+  const focusFirstRowOnOpen = React.useRef(false);
+  const rowHasFocus = React.useRef(false);
   const enabled = !!options && (options.length > 0 || (!!clearLabel && !!onClear));
   if (!enabled && open) setOpen(false);
   const focusInput = () => anchorRef.current?.querySelector("input")?.focus();
@@ -252,12 +254,24 @@ export function useSearchFilterOptions({
             if (event.key === "ArrowDown") {
               event.preventDefault();
               if (open) listRef.current?.querySelector<HTMLButtonElement>("button")?.focus();
-              else setOpen(true);
+              else {
+                focusFirstRowOnOpen.current = true;
+                setOpen(true);
+              }
             }
             onKeyDown?.(event);
           },
         }
       : { onClick, onKeyDown };
+
+  React.useLayoutEffect(() => {
+    const list = listRef.current;
+    if (!options || !rowHasFocus.current || list?.contains(document.activeElement)) return;
+    rowHasFocus.current = false;
+    const firstRow = list?.querySelector<HTMLButtonElement>("button");
+    if (firstRow) firstRow.focus();
+    else anchorRef.current?.querySelector("input")?.focus();
+  }, [options]);
 
   const pick = (action: () => void) => {
     focusInput();
@@ -278,7 +292,20 @@ export function useSearchFilterOptions({
           id={listId}
           aria-label={label}
           className="data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=open]:slide-in-from-top-1 flex w-(--radix-popper-anchor-width) min-w-48 flex-col p-1 data-[state=closed]:animate-out data-[state=open]:animate-in motion-reduce:data-[state=closed]:animate-none motion-reduce:data-[state=open]:animate-none"
-          onOpenAutoFocus={(event) => event.preventDefault()}
+          onOpenAutoFocus={(event) => {
+            event.preventDefault();
+            if (!focusFirstRowOnOpen.current) return;
+            focusFirstRowOnOpen.current = false;
+            listRef.current?.querySelector<HTMLButtonElement>("button")?.focus();
+          }}
+          onFocus={() => {
+            rowHasFocus.current = true;
+          }}
+          onBlur={(event) => {
+            if (event.relatedTarget && !listRef.current?.contains(event.relatedTarget)) {
+              rowHasFocus.current = false;
+            }
+          }}
           onEscapeKeyDown={() => {
             refocusInput.current = listRef.current?.contains(document.activeElement) ?? false;
           }}
