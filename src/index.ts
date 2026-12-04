@@ -802,6 +802,7 @@ export type {
   SelectProps,
   SelectSeparatorProps,
   SelectSize,
+  SelectSurface,
 } from "./components/Select/Select";
 export {
   Select,
@@ -977,6 +978,7 @@ export { TextArea } from "./components/TextArea/TextArea";
 export type {
   TextFieldProps,
   TextFieldSize,
+  TextFieldSurface,
 } from "./components/TextField/TextField";
 export { TextField } from "./components/TextField/TextField";
 export type {

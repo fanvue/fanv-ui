@@ -517,4 +517,72 @@ describe("TextField", () => {
       expect(consoleWarnSpy).not.toHaveBeenCalled();
     });
   });
+
+  describe("TextField surface", () => {
+    const container = () => screen.getByRole("textbox").closest("div.relative") as HTMLElement;
+
+    it("uses the elevated input surface with no resting border", () => {
+      render(<TextField aria-label="Price" surface="elevated" />);
+      expect(container()).toHaveClass("bg-inputs-inputs-elevated", "border-0");
+      expect(container()).not.toHaveClass("border-border-input");
+      expect(container()).not.toHaveClass("bg-inputs-inputs-primary");
+    });
+
+    it("uses the primary input surface by default", () => {
+      render(<TextField aria-label="Price" />);
+      expect(container()).toHaveClass("bg-inputs-inputs-primary", "border-border-input");
+      expect(container()).not.toHaveClass("bg-inputs-inputs-elevated");
+    });
+
+    it("keeps the elevated error ring outside the focus ring, as the primary border does", () => {
+      render(<TextField aria-label="Price" surface="elevated" error />);
+      expect(container()).toHaveClass(
+        "shadow-[inset_0_0_0_1px_var(--color-error-content)]",
+        "after:inset-px",
+      );
+      expect(container()).not.toHaveClass("after:inset-0");
+      expect(container()).not.toHaveClass(
+        "after:shadow-[inset_0_0_0_1px_var(--color-error-content)]",
+      );
+      expect(container()).not.toHaveClass(
+        "hover:not-has-focus-visible:after:shadow-[inset_0_0_0_1px_var(--color-border-input-hover)]",
+      );
+      expect(container()).not.toHaveClass("theme-v2:shadow-none");
+    });
+
+    it("drops the elevated error ring when disabled under theme-v2, as the primary border does", () => {
+      render(<TextField aria-label="Price" surface="elevated" error disabled />);
+      expect(container()).toHaveClass(
+        "shadow-[inset_0_0_0_1px_var(--color-error-content)]",
+        "theme-v2:shadow-none",
+      );
+    });
+
+    it("rings an enabled elevated field on focus, and on hover only while it is not focused", () => {
+      render(<TextField aria-label="Price" surface="elevated" />);
+      expect(container()).toHaveClass(
+        "hover:not-has-focus-visible:after:shadow-[inset_0_0_0_1px_var(--color-border-input-hover)]",
+        "theme-v2:has-focus-visible:after:shadow-[inset_0_0_0_1px_var(--color-border-selected)]",
+        "after:inset-0",
+      );
+      expect(container()).not.toHaveClass(
+        "hover:after:shadow-[inset_0_0_0_1px_var(--color-border-input-hover)]",
+      );
+    });
+
+    it("shows no hover ring on a disabled elevated field", () => {
+      render(<TextField aria-label="Price" surface="elevated" disabled />);
+      expect(container()).toHaveClass("bg-inputs-inputs-elevated");
+      expect(container()).not.toHaveClass(
+        "hover:not-has-focus-visible:after:shadow-[inset_0_0_0_1px_var(--color-border-input-hover)]",
+      );
+    });
+
+    it("has no accessibility violations on the elevated surface", async () => {
+      const { container: root } = render(
+        <TextField label="Price" surface="elevated" helperText="In USD" />,
+      );
+      expect(await axe(root)).toHaveNoViolations();
+    });
+  });
 });

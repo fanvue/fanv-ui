@@ -16,11 +16,14 @@ import { MenuRowIcon } from "../Icons/MenuRowIcon";
 export type SelectSize = "48" | "40" | "32";
 
 /**
- * Trigger surface. `"default"` is the bordered input field; `"filled"` is the
+ * Trigger style. `"default"` is the bordered input field; `"filled"` is the
  * V2 Table Tab Actions pill: a `background-secondary` fill with no border and a
  * centred `content-tertiary` label, for filters that sit beside a table or chart.
  */
 export type SelectVariant = "default" | "filled";
+
+/** Trigger surface of a {@link Select}; see {@link SelectProps.surface}. */
+export type SelectSurface = "primary" | "elevated";
 
 type SelectContextValue = {
   size: SelectSize;
@@ -68,8 +71,17 @@ export interface SelectProps extends Omit<SelectPrimitive.SelectProps, "dir"> {
   helperText?: string;
   /** Height of the select field in pixels. @default "48" */
   size?: SelectSize;
-  /** Trigger surface. See {@link SelectVariant}. @default "default" */
+  /** Trigger style. See {@link SelectVariant}. @default "default" */
   variant?: SelectVariant;
+  /**
+   * Trigger surface for the default variant.
+   * - `"primary"` — the page surface with an input border
+   * - `"elevated"` — `Inputs Elevated` with no resting border, for a select on a card
+   *   or modal whose own surface matches the primary input
+   *
+   * @default "primary"
+   */
+  surface?: SelectSurface;
   /** Whether the field is in an error state. @default false */
   error?: boolean;
   /** Error message displayed below the trigger. Shown instead of `helperText` when `error` is `true`. */
@@ -84,6 +96,59 @@ export interface SelectProps extends Omit<SelectPrimitive.SelectProps, "dir"> {
   className?: string;
   /** HTML `id` applied to the trigger button. Auto-generated if omitted. */
   id?: string;
+}
+
+const FOCUS_RING_CLASSES = "focus-visible:shadow-focus-ring";
+
+/**
+ * Focus of an elevated trigger in error: the 1px error ring outside the 2px focus ring,
+ * as on the bordered surface. Both are box shadows, so they share one value.
+ */
+const ELEVATED_ERROR_FOCUS_CLASSES =
+  "focus-visible:shadow-[inset_0_0_0_1px_var(--color-error-content),inset_0_0_0_3px_var(--fv-focus-ring-color)]";
+
+/** Fill, border, focus and state classes of the trigger for its variant and surface. */
+function getTriggerSurfaceClasses(
+  isFilled: boolean,
+  surface: SelectSurface,
+  error: boolean,
+  disabled: boolean | undefined,
+) {
+  if (isFilled) {
+    return [
+      "justify-center bg-background-secondary text-content-tertiary",
+      FOCUS_RING_CLASSES,
+      error ? "border-error-content" : "border-transparent",
+      !disabled && !error && "hover:bg-neutral-alphas-100 data-[state=open]:bg-neutral-alphas-100",
+    ];
+  }
+  if (surface === "elevated") {
+    return [
+      "justify-between border-0 bg-inputs-inputs-elevated",
+      error
+        ? [
+            "shadow-[inset_0_0_0_1px_var(--color-error-content)]",
+            disabled ? "theme-v2:shadow-none" : ELEVATED_ERROR_FOCUS_CLASSES,
+          ]
+        : [
+            FOCUS_RING_CLASSES,
+            !disabled && [
+              "hover:not-focus-visible:not-data-[state=open]:shadow-[inset_0_0_0_1px_var(--color-border-input-hover)] data-[state=open]:shadow-[inset_0_0_0_1px_var(--color-border-input-hover)]",
+              "theme-v2:focus-visible:shadow-[inset_0_0_0_1px_var(--color-border-selected)] theme-v2:data-[state=open]:shadow-[inset_0_0_0_1px_var(--color-border-selected)]",
+            ],
+          ],
+    ];
+  }
+  return [
+    "justify-between bg-inputs-inputs-primary",
+    FOCUS_RING_CLASSES,
+    error ? "border-error-content" : "border-border-input",
+    !disabled &&
+      !error && [
+        "hover:border-border-input-hover data-[state=open]:border-border-input-hover",
+        "theme-v2:focus-visible:border-border-selected theme-v2:focus-visible:shadow-none theme-v2:data-[state=open]:border-border-selected",
+      ],
+  ];
 }
 
 /**
@@ -112,6 +177,7 @@ export const Select = React.forwardRef<
       helperText,
       size = "48",
       variant = "default",
+      surface = "primary",
       error = false,
       errorMessage,
       placeholder,
@@ -158,27 +224,12 @@ export const Select = React.forwardRef<
               aria-describedby={bottomText ? helperTextId : undefined}
               aria-invalid={error || undefined}
               className={cn(
-                "flex w-full cursor-pointer items-center rounded-sm border outline-none focus-visible:shadow-focus-ring motion-safe:transition-colors",
+                "flex w-full cursor-pointer items-center rounded-sm border outline-none motion-safe:transition-colors",
                 TRIGGER_HEIGHT[size],
                 isFilled ? "px-2" : TRIGGER_PADDING_X[size],
                 TRIGGER_GAP[size],
                 TRIGGER_TYPOGRAPHY[size],
-                isFilled
-                  ? "justify-center bg-background-secondary text-content-tertiary"
-                  : "justify-between bg-inputs-inputs-primary",
-                error
-                  ? "border-error-content"
-                  : isFilled
-                    ? "border-transparent"
-                    : "border-border-input",
-                !disabled &&
-                  !error &&
-                  (isFilled
-                    ? "hover:bg-neutral-alphas-100 data-[state=open]:bg-neutral-alphas-100"
-                    : [
-                        "hover:border-border-input-hover data-[state=open]:border-border-input-hover",
-                        "theme-v2:focus-visible:border-border-selected theme-v2:focus-visible:shadow-none theme-v2:data-[state=open]:border-border-selected",
-                      ]),
+                getTriggerSurfaceClasses(isFilled, surface, error, disabled),
                 disabled && "cursor-not-allowed opacity-50",
               )}
             >
