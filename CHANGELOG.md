@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.57.0](https://github.com/fanvue/fanv-ui/compare/ui-v3.56.0...ui-v3.57.0) (2026-12-04)
+
+
+### Features
+
+* **TextField, Select:** add an elevated surface (DES-1066) ([#878](https://github.com/fanvue/fanv-ui/issues/878)) ([d6c319c](https://github.com/fanvue/fanv-ui/commit/d6c319cb3981496375a6caf3eeb337b20bd54d55))
+
 ## [3.56.0](https://github.com/fanvue/fanv-ui/compare/ui-v3.55.0...ui-v3.56.0) (2026-12-04)
 
 
