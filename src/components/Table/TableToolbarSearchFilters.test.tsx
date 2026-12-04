@@ -400,6 +400,45 @@ describe("TableToolbarSearch filter options", () => {
     expect(screen.getByRole("searchbox", { name: "Search" })).toHaveFocus();
   });
 
+  it("leaves focus alone after Escape when the options change later", async () => {
+    const user = userEvent.setup();
+    const options = makeOptions();
+    const { rerender } = render(
+      <>
+        <Controlled filterOptions={options} />
+        <button type="button">Elsewhere</button>
+      </>,
+    );
+
+    await user.click(combobox());
+    await screen.findByRole("dialog", { name: "Add a filter" });
+    await user.keyboard("{ArrowDown}");
+    await user.keyboard("{Escape}");
+    act(() => screen.getByRole("button", { name: "Elsewhere" }).focus());
+    rerender(
+      <>
+        <Controlled filterOptions={[...options]} />
+        <button type="button">Elsewhere</button>
+      </>,
+    );
+
+    expect(screen.getByRole("button", { name: "Elsewhere" })).toHaveFocus();
+  });
+
+  it("moves focus to the input when the focused Clear all goes with the last filter", async () => {
+    const user = userEvent.setup();
+    const props = { clearFiltersLabel: "Clear all", onClearFilters: vi.fn(), filterOptions: [] };
+    const { rerender } = render(<Controlled filters={makeFilters()} {...props} />);
+
+    await user.click(combobox());
+    const list = await screen.findByRole("dialog", { name: "Add a filter" });
+    await user.keyboard("{ArrowDown}");
+    expect(within(list).getByRole("button", { name: "Clear all" })).toHaveFocus();
+    rerender(<Controlled filters={[]} {...props} />);
+
+    expect(screen.getByRole("searchbox", { name: "Search" })).toHaveFocus();
+  });
+
   it("calls the picked option's onSelect and closes the list", async () => {
     const user = userEvent.setup();
     const date = { id: "date", label: "Date", onSelect: vi.fn() };

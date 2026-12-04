@@ -264,14 +264,23 @@ export function useSearchFilterOptions({
         }
       : { onClick, onKeyDown };
 
+  const hasClearRow = !!clearLabel && !!onClear;
   React.useLayoutEffect(() => {
+    const focusWasInList = rowHasFocus.current;
     const list = listRef.current;
-    if (!options || !rowHasFocus.current || list?.contains(document.activeElement)) return;
+    if (!focusWasInList || list?.contains(document.activeElement)) return;
     rowHasFocus.current = false;
-    const firstRow = list?.querySelector<HTMLButtonElement>("button");
+    if (!open) {
+      if (document.activeElement === document.body) {
+        anchorRef.current?.querySelector("input")?.focus();
+      }
+      return;
+    }
+    const firstRow =
+      options?.length || hasClearRow ? list?.querySelector<HTMLButtonElement>("button") : null;
     if (firstRow) firstRow.focus();
     else anchorRef.current?.querySelector("input")?.focus();
-  }, [options]);
+  }, [open, options, hasClearRow]);
 
   const pick = (action: () => void) => {
     focusInput();
