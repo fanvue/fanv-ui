@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.57.1](https://github.com/fanvue/fanv-ui/compare/ui-v3.57.0...ui-v3.57.1) (2026-12-05)
+
+
+### Bug Fixes
+
+* **TableToolbarSearch:** cut the next filter to the room left before folding into +N ([#897](https://github.com/fanvue/fanv-ui/issues/897)) ([0036d28](https://github.com/fanvue/fanv-ui/commit/0036d28d420cc77de8bab6629469dcd681d303ad))
+
 ## [3.57.0](https://github.com/fanvue/fanv-ui/compare/ui-v3.56.0...ui-v3.57.0) (2026-12-04)
 
 
