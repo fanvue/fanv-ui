@@ -86,6 +86,7 @@ export const CrowdedToolbar: Story = {
 export const WithFilterOptions: Story = {
   name: "With filter options",
   args: { value: "", onValueChange: () => {}, clearLabel: "Clear search" },
+  parameters: { chromatic: { cropToViewport: true } },
   render: function WithFilterOptionsStory() {
     const [query, setQuery] = React.useState("");
     const [applied, setApplied] = React.useState(APPLIED.slice(0, 1));
