@@ -4,51 +4,17 @@ import * as React from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
 import { TableToolbarSearch, type TableToolbarSearchProps } from "./Table";
-import type {
-  TableToolbarSearchFilter,
-  TableToolbarSearchFilterOption,
-} from "./TableToolbarSearchFilters";
+import type { TableToolbarSearchFilterOption } from "./TableToolbarSearchFilters";
+import {
+  formatHiddenFilters,
+  makeFilters,
+  mockLayout,
+  renderSearch,
+  searchbox,
+} from "./TableToolbarSearchFilters.testUtils";
 
 interface TableToolbarSearchPropsCanBeExtended extends TableToolbarSearchProps {
   extra?: string;
-}
-
-function makeFilters(): TableToolbarSearchFilter[] {
-  return ["Platform", "Tag", "Date"].map((label) => ({
-    id: label,
-    name: `${label} is`,
-    value: "Any",
-    onRemove: vi.fn(),
-    removeLabel: `Remove ${label} filter`,
-  }));
-}
-
-function renderSearch(props: Partial<TableToolbarSearchProps> = {}) {
-  return render(
-    <TableToolbarSearch
-      value=""
-      onValueChange={() => {}}
-      placeholder="Search"
-      clearLabel="Clear search"
-      {...props}
-    />,
-  );
-}
-
-const searchbox = () => screen.getByRole<HTMLInputElement>("searchbox", { name: "Search" });
-
-const formatHiddenFilters = (count: number) => `${count} more filters`;
-
-function mockLayout(availableWidth: number) {
-  vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (
-    this: HTMLElement,
-  ) {
-    const ruler = this.closest("[inert]");
-    if (!ruler) return new DOMRect();
-    if (ruler === this) return new DOMRect(0, 0, availableWidth, 24);
-    const index = Array.from(this.parentElement?.children ?? []).indexOf(this);
-    return new DOMRect(index * 130, 0, 120, 24);
-  });
 }
 
 describe("TableToolbarSearch filters", () => {
