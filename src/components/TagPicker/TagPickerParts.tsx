@@ -15,7 +15,9 @@ import { MoreIcon } from "../Icons/MoreIcon";
 import { ReorganiseIcon } from "../Icons/ReorganiseIcon";
 import { Tag } from "../Tag/Tag";
 import type { TagPickerOption } from "./TagField";
+import { TagMenu, type TagMenuHandle } from "./TagMenu";
 import type { TagPickerLabels } from "./TagPicker";
+import type { TagPickerRowMenu } from "./TagPickerRow";
 
 /** The frosted copy of a lifted tag. The reorder engine moves it with a transform. */
 export function DragGhost({
@@ -53,11 +55,13 @@ export function PickerActions({
   labels,
   isSheet,
   onReorderMode,
+  onOpenOptions,
 }: {
   show: boolean;
   labels: TagPickerLabels;
   isSheet: boolean;
   onReorderMode: () => void;
+  onOpenOptions: () => void;
 }) {
   if (!show) return null;
   const trigger = (
@@ -66,9 +70,12 @@ export function PickerActions({
       size={isSheet ? "32" : "24"}
       icon={<MoreIcon size={16} />}
       aria-label={labels.actionsLabel}
+      data-tag-options-trigger=""
+      onClick={isSheet ? onOpenOptions : undefined}
       className="shrink-0"
     />
   );
+  if (isSheet) return trigger;
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>{trigger}</DropdownMenuTrigger>
@@ -87,21 +94,101 @@ export function PickerActions({
 export function SheetHeader({
   title,
   closeLabel,
+  back,
   actions,
 }: {
   title: string;
   closeLabel: string;
+  back?: { label: string; onBack: () => void };
   actions?: React.ReactNode;
 }) {
   return (
-    <DrawerHeader closeLabel={closeLabel} className="pb-0">
+    <DrawerHeader
+      closeLabel={closeLabel}
+      onBack={back?.onBack}
+      backLabel={back?.label}
+      className={back ? "pb-2" : "pb-0"}
+    >
       <div className="flex items-center gap-2">
-        <DrawerTitle className="typography-body-default-16px-regular min-w-0 flex-1 px-3">
+        <DrawerTitle
+          className={cn("typography-body-default-16px-regular min-w-0 flex-1", !back && "px-3")}
+        >
           {title}
         </DrawerTitle>
         {actions}
       </div>
     </DrawerHeader>
+  );
+}
+
+type SheetView = { kind: "options" } | { kind: "edit"; option: TagPickerOption };
+
+/** Which sheet sub-view replaces the tags, if any: a tag's Edit view, or Tag options. */
+export function sheetView(
+  isSheet: boolean,
+  options: TagPickerOption[],
+  menuFor: string | null,
+  showOptions: boolean,
+): SheetView | null {
+  if (!isSheet) return null;
+  const option = options.find((candidate) => candidate.value === menuFor);
+  if (option) return { kind: "edit", option };
+  return showOptions ? { kind: "options" } : null;
+}
+
+/** The sheet's Tag options or a tag's Edit view, with a back button to the tags. */
+export function SheetSubView({
+  view,
+  labels,
+  getMenu,
+  menuRef,
+  onBack,
+  onReorder,
+}: {
+  view: SheetView;
+  labels: TagPickerLabels;
+  getMenu: (option: TagPickerOption) => TagPickerRowMenu;
+  menuRef: React.Ref<TagMenuHandle>;
+  onBack: () => void;
+  onReorder: () => void;
+}) {
+  const back = { label: labels.backLabel, onBack };
+  if (view.kind === "options") {
+    return (
+      <>
+        <SheetHeader title={labels.actionsLabel} closeLabel={labels.closeLabel} back={back} />
+        <div className="px-4 pb-4">
+          <Button
+            variant="tertiary"
+            size="40"
+            fullWidth
+            leftIcon={<ReorganiseIcon size={16} filled />}
+            onClick={onReorder}
+            className="justify-start"
+          >
+            {labels.reorderLabel}
+          </Button>
+        </div>
+      </>
+    );
+  }
+  return (
+    <>
+      <SheetHeader
+        title={labels.getEditLabel(view.option)}
+        closeLabel={labels.closeLabel}
+        back={back}
+      />
+      <div className="min-h-0 overflow-y-auto px-4 pb-4">
+        <TagMenu
+          {...getMenu(view.option)}
+          option={view.option}
+          isSheet
+          menuRef={menuRef}
+          onClose={onBack}
+        />
+      </div>
+    </>
   );
 }
 
@@ -119,7 +206,28 @@ export function ReorderBar({
       <span className="typography-description-12px-regular min-w-0 flex-1 text-content-secondary">
         {labels.reorderHint}
       </span>
-      <Button variant="tertiary" size={isSheet ? "32" : "24"} onClick={onDone}>
+      {!isSheet && (
+        <Button variant="tertiary" size="24" onClick={onDone}>
+          {labels.doneLabel}
+        </Button>
+      )}
+    </div>
+  );
+}
+
+export function SheetDone({
+  show,
+  labels,
+  onDone,
+}: {
+  show: boolean;
+  labels: TagPickerLabels;
+  onDone: () => void;
+}) {
+  if (!show) return null;
+  return (
+    <div className="shrink-0 px-4 pt-2 pb-4">
+      <Button variant="primary" size="40" fullWidth onClick={onDone}>
         {labels.doneLabel}
       </Button>
     </div>
@@ -167,9 +275,6 @@ export function SearchBar({
         <input
           ref={ref}
           type="text"
-          role="combobox"
-          aria-expanded="true"
-          aria-autocomplete="list"
           autoComplete="off"
           placeholder={picked.length === 0 ? labels.searchPlaceholder : undefined}
           className="typography-body-small-14px-regular h-6 min-w-8 flex-1 bg-transparent text-content-primary outline-hidden placeholder:text-content-tertiary"
