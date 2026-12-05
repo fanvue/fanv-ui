@@ -210,6 +210,7 @@ import { ShortsIcon } from "../components/Icons/ShortsIcon";
 import { SoundIcon } from "../components/Icons/SoundIcon";
 import { SpinnerIcon } from "../components/Icons/SpinnerIcon";
 import { StarIcon } from "../components/Icons/StarIcon";
+import { StarSlashIcon } from "../components/Icons/StarSlashIcon";
 import { StopIcon } from "../components/Icons/StopIcon";
 import { SuccessIcon } from "../components/Icons/SuccessIcon";
 import { SunIcon } from "../components/Icons/SunIcon";
@@ -1233,6 +1234,13 @@ const icons: IconEntry[] = [
     component: StarIcon,
     animated: null,
     tags: ["star", "favorite", "rating"],
+    propBased: true,
+  },
+  {
+    name: "StarSlashIcon",
+    component: StarSlashIcon,
+    animated: null,
+    tags: ["star", "slash", "favorite", "unfavourite", "remove favourite"],
     propBased: true,
   },
   {

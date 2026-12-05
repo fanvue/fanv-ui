@@ -309,6 +309,11 @@ export type {
 export { EmptyState } from "./components/EmptyState/EmptyState";
 export type { FanFollowerCountProps } from "./components/FanFollowerCount/FanFollowerCount";
 export { FanFollowerCount } from "./components/FanFollowerCount/FanFollowerCount";
+export type {
+  FavouriteButtonProps,
+  FavouriteButtonSize,
+} from "./components/FavouriteButton/FavouriteButton";
+export { FavouriteButton } from "./components/FavouriteButton/FavouriteButton";
 export type { FilterMenuOption, FilterMenuProps } from "./components/FilterMenu/FilterMenu";
 export { FilterMenu } from "./components/FilterMenu/FilterMenu";
 export type {
@@ -585,6 +590,8 @@ export type { SpinnerIconProps } from "./components/Icons/SpinnerIcon";
 export { SpinnerIcon } from "./components/Icons/SpinnerIcon";
 export type { StarIconProps } from "./components/Icons/StarIcon";
 export { StarIcon } from "./components/Icons/StarIcon";
+export type { StarSlashIconProps } from "./components/Icons/StarSlashIcon";
+export { StarSlashIcon } from "./components/Icons/StarSlashIcon";
 export type { StopIconProps } from "./components/Icons/StopIcon";
 export { StopIcon } from "./components/Icons/StopIcon";
 export { SuccessIcon } from "./components/Icons/SuccessIcon";

@@ -134,6 +134,7 @@ import {
   EyeSlashIcon,
   FacebookIcon,
   FanFollowerCount,
+  FavouriteButton,
   FilterMenu,
   FilterSheet,
   FilterSheetCheckList,
@@ -2622,6 +2623,25 @@ function SubscribeButtonDemo() {
 
       <div className="w-80">
         <SubscribeButton variant="brand" fullWidth price="$9.99/mo" discount="$19.99" />
+      </div>
+    </div>
+  );
+}
+
+function FavouriteButtonDemo() {
+  const [favourited, setFavourited] = useState(false);
+  return (
+    <div id="favouritebutton" className="flex scroll-mt-20 flex-col gap-4">
+      <h2 className="typography-header-heading-sm mb-4">Favourite Button</h2>
+      <div className="flex flex-wrap items-center gap-4">
+        <FavouriteButton favourited={false} aria-label="Add to favourites" />
+        <FavouriteButton favourited aria-label="Remove from favourites" />
+        <FavouriteButton
+          favourited={favourited}
+          size="40"
+          aria-label="Favourite"
+          onClick={() => setFavourited((value) => !value)}
+        />
       </div>
     </div>
   );
@@ -6568,6 +6588,7 @@ function App() {
     { id: "filtersheet", label: "Filter sheet" },
     { id: "drawer", label: "Drawer" },
     { id: "iconbutton", label: "Icon Button" },
+    { id: "favouritebutton", label: "Favourite Button" },
     { id: "audiorecordbutton", label: "Audio Record Button" },
     { id: "icons", label: "Icons" },
     { id: "infobox", label: "InfoBox" },
@@ -6768,6 +6789,8 @@ function App() {
 
             {/* Icon Button */}
             <IconButtonDemo />
+
+            <FavouriteButtonDemo />
 
             {/* Button Icon Group */}
             <ButtonIconGroupDemo />
