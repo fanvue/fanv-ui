@@ -150,7 +150,6 @@ export const LongFilterOnPhone: Story = {
   name: "Long filter on a phone",
   args: { value: "", onValueChange: () => {}, clearLabel: "Clear search" },
   parameters: {
-    viewport: { defaultViewport: "mobile1" },
     chromatic: {
       modes: {
         light: { disable: true },
@@ -177,7 +176,7 @@ export const LongFilterOnPhone: Story = {
                 removeLabel: `Remove ${label} filter`,
                 onRemove: () => {},
               }))}
-              formatHiddenFilters={(count) => `${count} more filters`}
+              formatHiddenFilters={(count) => `${count} more ${count === 1 ? "filter" : "filters"}`}
             />
           }
         />
@@ -186,7 +185,12 @@ export const LongFilterOnPhone: Story = {
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByRole("button", { name: "Remove Platform filter" })).toBeVisible();
-    await expect(canvas.getByRole("button", { name: "1 more filters" })).toBeVisible();
+    const remove = canvas.getByRole("button", { name: "Remove Platform filter" });
+    await expect(remove).toBeVisible();
+    await expect(canvas.getByRole("button", { name: "1 more filter" })).toBeVisible();
+    const tag = remove.closest<HTMLElement>("[data-testid='tag']");
+    await expect(tag).not.toHaveClass("shrink-0");
+    const text = tag?.querySelector<HTMLElement>(".truncate");
+    await expect(text && text.scrollWidth > text.clientWidth).toBe(true);
   },
 };

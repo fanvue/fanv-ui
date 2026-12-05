@@ -4,51 +4,17 @@ import * as React from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
 import { TableToolbarSearch, type TableToolbarSearchProps } from "./Table";
-import type {
-  TableToolbarSearchFilter,
-  TableToolbarSearchFilterOption,
-} from "./TableToolbarSearchFilters";
+import type { TableToolbarSearchFilterOption } from "./TableToolbarSearchFilters";
+import {
+  formatHiddenFilters,
+  makeFilters,
+  mockLayout,
+  renderSearch,
+  searchbox,
+} from "./TableToolbarSearchFilters.testUtils";
 
 interface TableToolbarSearchPropsCanBeExtended extends TableToolbarSearchProps {
   extra?: string;
-}
-
-function makeFilters(): TableToolbarSearchFilter[] {
-  return ["Platform", "Tag", "Date"].map((label) => ({
-    id: label,
-    name: `${label} is`,
-    value: "Any",
-    onRemove: vi.fn(),
-    removeLabel: `Remove ${label} filter`,
-  }));
-}
-
-function renderSearch(props: Partial<TableToolbarSearchProps> = {}) {
-  return render(
-    <TableToolbarSearch
-      value=""
-      onValueChange={() => {}}
-      placeholder="Search"
-      clearLabel="Clear search"
-      {...props}
-    />,
-  );
-}
-
-const searchbox = () => screen.getByRole<HTMLInputElement>("searchbox", { name: "Search" });
-
-const formatHiddenFilters = (count: number) => `${count} more filters`;
-
-function mockLayout(availableWidth: number) {
-  vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (
-    this: HTMLElement,
-  ) {
-    const ruler = this.closest("[inert]");
-    if (!ruler) return new DOMRect();
-    if (ruler === this) return new DOMRect(0, 0, availableWidth, 24);
-    const index = Array.from(this.parentElement?.children ?? []).indexOf(this);
-    return new DOMRect(index * 130, 0, 120, 24);
-  });
 }
 
 describe("TableToolbarSearch filters", () => {
@@ -146,38 +112,6 @@ describe("TableToolbarSearch filters", () => {
 
   it("counts every filter in +N, cutting none, when not even the first fits", () => {
     mockLayout(150);
-    renderSearch({ filters: makeFilters(), formatHiddenFilters });
-
-    expect(screen.queryAllByRole("button", { name: /^Remove .+ filter$/ })).toHaveLength(0);
-    expect(screen.getByRole("button", { name: "3 more filters" })).toBeInTheDocument();
-  });
-
-  it("cuts the first filter to the room left, keeping its full name, when it does not fit whole", () => {
-    mockLayout(240);
-    renderSearch({ filters: makeFilters(), formatHiddenFilters });
-
-    const remove = screen.getByRole("button", { name: "Remove Platform filter" });
-    const tag = remove.closest<HTMLElement>("[data-testid='tag']");
-    expect(tag).toHaveStyle({ maxWidth: "110px" });
-    expect(tag).toHaveTextContent("Platform is Any");
-    expect(screen.queryByRole("button", { name: "Remove Tag filter" })).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "2 more filters" })).toBeInTheDocument();
-  });
-
-  it("shows the filters that fit whole, then cuts the next one and counts the rest in +N", () => {
-    mockLayout(370);
-    renderSearch({ filters: makeFilters(), formatHiddenFilters });
-
-    const whole = screen.getByRole("button", { name: "Remove Platform filter" });
-    const cut = screen.getByRole("button", { name: "Remove Tag filter" });
-    expect(whole.closest("[data-testid='tag']")).not.toHaveAttribute("style");
-    expect(cut.closest("[data-testid='tag']")).toHaveStyle({ maxWidth: "110px" });
-    expect(screen.queryByRole("button", { name: "Remove Date filter" })).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "1 more filters" })).toBeInTheDocument();
-  });
-
-  it("folds the filter into +N when the room left is under the floor for a cut filter", () => {
-    mockLayout(230);
     renderSearch({ filters: makeFilters(), formatHiddenFilters });
 
     expect(screen.queryAllByRole("button", { name: /^Remove .+ filter$/ })).toHaveLength(0);

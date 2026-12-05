@@ -39,6 +39,7 @@ function SearchFilter({
     <Tag
       className={cn(maxWidth === undefined && "shrink-0", className)}
       style={maxWidth === undefined ? undefined : { maxWidth }}
+      title={maxWidth === undefined ? undefined : `${filter.name} ${filter.value}`}
       onRemove={filter.onRemove}
       removeLabel={filter.removeLabel}
     >
@@ -76,8 +77,8 @@ interface SearchFiltersSlotProps {
 
 /**
  * The input keeps at least 96px. Filters that fit show whole. The next one shows cut to the room
- * left, its value ending in an ellipsis, when that room holds its name and the ×, and the rest
- * count in the "+N" tag. When the room is smaller, that filter counts in "+N" too, and when not
+ * left, its text ending in an ellipsis, when that room holds the × and a few characters (a long
+ * name can be cut too), and the rest count in the "+N" tag. When the room is smaller, that filter counts in "+N" too, and when not
  * even "+N" fits, nothing shows. "+N" opens a popover listing the hidden filters. The ruler's
  * `right-26` is the input's `min-w-24`, set in `TableToolbarSearch`, plus the wrapper's `gap-2`:
  * change them together.

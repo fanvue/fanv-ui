@@ -1,8 +1,9 @@
 import * as React from "react";
 
 /**
- * Narrowest a truncated item may be: the tag's padding and remove button (32px) plus a short name
- * and an ellipsis. Narrower than this, an item folds into the overflow indicator instead.
+ * Narrowest a truncated item may be: the tag's padding and remove button (32px) plus a few
+ * characters and an ellipsis. At this width a long name can be cut too. Narrower than this, an item
+ * folds into the overflow indicator instead.
  */
 const MIN_TRUNCATED_WIDTH = 104;
 
