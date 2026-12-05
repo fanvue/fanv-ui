@@ -32,6 +32,8 @@ export type ListViewIconProps = BaseIconProps;
 /**
  * List view icon. Renders at sizes 16, 24, or 32 px.
  *
+ * @deprecated Removed from the Figma icon set. Use {@link GridListIcon} instead.
+ *
  * @example
  * ```tsx
  * <ListViewIcon size={24} />

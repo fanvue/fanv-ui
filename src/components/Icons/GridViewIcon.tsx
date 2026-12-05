@@ -32,6 +32,8 @@ export type GridViewIconProps = BaseIconProps;
 /**
  * Grid view icon. Renders at sizes 16, 24, or 32 px.
  *
+ * @deprecated Removed from the Figma icon set. Use {@link Grid4Icon} instead.
+ *
  * @example
  * ```tsx
  * <GridViewIcon size={24} />

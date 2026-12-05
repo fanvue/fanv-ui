@@ -131,6 +131,13 @@ Two generated sets, both driven from `scripts/`:
 - **Static icons** come from Figma. `pnpm icons:sync` writes
   `src/components/Icons/`, `scripts/icons.manifest.json`, the tests, the story,
   and the export block in `src/index.ts`.
+  `scripts/icons.overrides.json` steers the sync: `keep` lists icons left as
+  they are whatever Figma has, `deprecated` keeps icons removed from Figma
+  exported with a `@deprecated` note pointing at their replacement, and
+  `previousArtworkRef` names the release whose artwork redrawn icons also carry.
+  Redrawn icons draw that previous artwork until an `IconArtworkProvider`
+  selects `"latest"`, so consumers can switch behind their own feature flag.
+  Remove `previousArtworkRef` and re-run the sync to drop the old artwork.
 - **Animated icons** come from the [lucide-animated](https://lucide-animated.com)
   registry (MIT), on the optional `@fanvue/ui/animated-icons` subpath with
   `motion` as an optional peer — the same pattern as `./charts` + `recharts`, so

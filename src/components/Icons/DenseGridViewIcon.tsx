@@ -33,6 +33,8 @@ export type DenseGridViewIconProps = BaseIconProps;
  * Dense grid view icon (3×3 tiles) — the compact-grid counterpart of
  * {@link GridViewIcon}. Renders at sizes 16, 24, or 32 px.
  *
+ * @deprecated Removed from the Figma icon set. Use {@link Grid9Icon} instead.
+ *
  * @example
  * ```tsx
  * <DenseGridViewIcon size={24} />

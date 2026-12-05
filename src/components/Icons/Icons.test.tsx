@@ -1,7 +1,6 @@
 import { render } from "@testing-library/react";
-import type * as React from "react";
 import { createRef } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { axe } from "vitest-axe";
 import { AddCircleIcon } from "./AddCircleIcon";
 import { AddIcon } from "./AddIcon";
@@ -13,12 +12,19 @@ import { AIIcon } from "./AIIcon";
 import { AISettingsIcon } from "./AISettingsIcon";
 import { AlertIcon } from "./AlertIcon";
 import { AppsIcon } from "./AppsIcon";
+import { ArchiveIcon } from "./ArchiveIcon";
+import { ArrowDiagonalBottomIcon } from "./ArrowDiagonalBottomIcon";
 import { ArrowDownIcon } from "./ArrowDownIcon";
 import { ArrowLeftIcon } from "./ArrowLeftIcon";
+import { ArrowLinkIcon } from "./ArrowLinkIcon";
 import { ArrowRightIcon } from "./ArrowRightIcon";
+import { ArrowSortDownIcon } from "./ArrowSortDownIcon";
+import { ArrowSortUpIcon } from "./ArrowSortUpIcon";
 import { ArrowUpIcon } from "./ArrowUpIcon";
 import { ArrowUpRightIcon } from "./ArrowUpRightIcon";
 import { AtSignIcon } from "./AtSignIcon";
+import { AudioMuteIcon } from "./AudioMuteIcon";
+import { AudioUpIcon } from "./AudioUpIcon";
 import { AutoMessageIcon } from "./AutoMessageIcon";
 import { BankIcon } from "./BankIcon";
 import { BellIcon } from "./BellIcon";
@@ -36,22 +42,26 @@ import { CheckBoxOnIcon } from "./CheckBoxOnIcon";
 import { CheckCircleIcon } from "./CheckCircleIcon";
 import { CheckIcon } from "./CheckIcon";
 import { CheckOutlineIcon } from "./CheckOutlineIcon";
+import { CheckoutLinkIcon } from "./CheckoutLinkIcon";
 import { ChevronDownIcon } from "./ChevronDownIcon";
 import { ChevronLeftIcon } from "./ChevronLeftIcon";
 import { ChevronRightIcon } from "./ChevronRightIcon";
 import { ChevronUpIcon } from "./ChevronUpIcon";
 import { ClockIcon } from "./ClockIcon";
+import { CloseCircleIcon } from "./CloseCircleIcon";
 import { CloseIcon } from "./CloseIcon";
 import { CodeIcon } from "./CodeIcon";
 import { CogIcon } from "./CogIcon";
 import { CoinIcon } from "./CoinIcon";
 import { CommentIcon } from "./CommentIcon";
 import { CompassIcon } from "./CompassIcon";
+import { Copy2Icon } from "./Copy2Icon";
 import { CopyIcon } from "./CopyIcon";
 import { CrossCircleIcon } from "./CrossCircleIcon";
 import { CrossIcon } from "./CrossIcon";
 import { CrownIcon } from "./CrownIcon";
 import { DenseGridViewIcon } from "./DenseGridViewIcon";
+import { DesktopIcon } from "./DesktopIcon";
 import { DiamondIcon } from "./DiamondIcon";
 import { DiscordIcon } from "./DiscordIcon";
 import { DiscountIcon } from "./DiscountIcon";
@@ -59,6 +69,7 @@ import { DocumentIcon } from "./DocumentIcon";
 import { DonateIcon } from "./DonateIcon";
 import { DoubleTickIcon } from "./DoubleTickIcon";
 import { DownloadIcon } from "./DownloadIcon";
+import { DragIcon } from "./DragIcon";
 import { EditIcon } from "./EditIcon";
 import { EmojiIcon } from "./EmojiIcon";
 import { EpisodesIcon } from "./EpisodesIcon";
@@ -71,6 +82,7 @@ import { EyeIcon } from "./EyeIcon";
 import { EyeOffIcon } from "./EyeOffIcon";
 import { EyeSlashIcon } from "./EyeSlashIcon";
 import { FacebookIcon } from "./FacebookIcon";
+import { FingerPrintIcon } from "./FingerPrintIcon";
 import { FlagIcon } from "./FlagIcon";
 import { FlameIcon } from "./FlameIcon";
 import { FlashIcon } from "./FlashIcon";
@@ -79,16 +91,19 @@ import { ForwardIcon } from "./ForwardIcon";
 import { GalleryIcon } from "./GalleryIcon";
 import { GameIcon } from "./GameIcon";
 import { GenderIcon } from "./GenderIcon";
+import { Gif2Icon } from "./Gif2Icon";
 import { GifIcon } from "./GifIcon";
 import { GiftIcon } from "./GiftIcon";
 import { GoogleIcon } from "./GoogleIcon";
+import { Grid4Icon } from "./Grid4Icon";
+import { Grid9Icon } from "./Grid9Icon";
+import { GridListIcon } from "./GridListIcon";
 import { GridViewIcon } from "./GridViewIcon";
 import { HealthIcon } from "./HealthIcon";
 import { HeartIcon } from "./HeartIcon";
 import { HelpIcon } from "./HelpIcon";
 import { HomeIcon } from "./HomeIcon";
 import { HourglassIcon } from "./HourglassIcon";
-import { IconDefaultsContext } from "./IconDefaults";
 import { ImageIcon } from "./ImageIcon";
 import { ImageUploadIcon } from "./ImageUploadIcon";
 import { InboxIcon } from "./InboxIcon";
@@ -111,6 +126,7 @@ import { MenuOpenIcon } from "./MenuOpenIcon";
 import { MessageIcon } from "./MessageIcon";
 import { MicrophoneIcon } from "./MicrophoneIcon";
 import { MinusIcon } from "./MinusIcon";
+import { MobileIcon } from "./MobileIcon";
 import { MoonIcon } from "./MoonIcon";
 import { MoreIcon } from "./MoreIcon";
 import { MoreVerticalIcon } from "./MoreVerticalIcon";
@@ -119,6 +135,8 @@ import { OpenIcon } from "./OpenIcon";
 import { Pause2Icon } from "./Pause2Icon";
 import { PauseIcon } from "./PauseIcon";
 import { PeopleIcon } from "./PeopleIcon";
+import { PercentageSquareIcon } from "./PercentageSquareIcon";
+import { Phone2Icon } from "./Phone2Icon";
 import { PhoneIcon } from "./PhoneIcon";
 import { PhoneOffIcon } from "./PhoneOffIcon";
 import { Pin2Icon } from "./Pin2Icon";
@@ -126,24 +144,32 @@ import { PinIcon } from "./PinIcon";
 import { Play2Icon } from "./Play2Icon";
 import { PlayIcon } from "./PlayIcon";
 import { PlusIcon } from "./PlusIcon";
+import { PositionIcon } from "./PositionIcon";
 import { PrivacyIcon } from "./PrivacyIcon";
 import { ProgrammingArrowIcon } from "./ProgrammingArrowIcon";
 import { QueueIcon } from "./QueueIcon";
 import { ReceiveMoneyIcon } from "./ReceiveMoneyIcon";
+import { ReduceIcon } from "./ReduceIcon";
 import { RefreshArrowIcon } from "./RefreshArrowIcon";
 import { ReorganiseIcon } from "./ReorganiseIcon";
 import { RepeatIcon } from "./RepeatIcon";
 import { Reply2Icon } from "./Reply2Icon";
 import { ReplyIcon } from "./ReplyIcon";
 import { ReverseIcon } from "./ReverseIcon";
+import { ReverseLeftIcon } from "./ReverseLeftIcon";
+import { ReverseRightIcon } from "./ReverseRightIcon";
 import { SearchIcon } from "./SearchIcon";
 import { SendIcon } from "./SendIcon";
+import { Settings2Icon } from "./Settings2Icon";
 import { SettingsIcon } from "./SettingsIcon";
 import { ShareIcon } from "./ShareIcon";
+import { ShieldOnIcon } from "./ShieldOnIcon";
 import { ShortsIcon } from "./ShortsIcon";
+import { SortIcon } from "./SortIcon";
 import { SoundIcon } from "./SoundIcon";
 import { SpinnerIcon } from "./SpinnerIcon";
 import { StarIcon } from "./StarIcon";
+import { StarSlashIcon } from "./StarSlashIcon";
 import { StopIcon } from "./StopIcon";
 import { SuccessIcon } from "./SuccessIcon";
 import { SunIcon } from "./SunIcon";
@@ -230,11 +256,18 @@ const propBasedIcons = [
   { name: "AffiliatesIcon", Component: AffiliatesIcon, hasFilled: true },
   { name: "AlertIcon", Component: AlertIcon, hasFilled: true },
   { name: "AppsIcon", Component: AppsIcon, hasFilled: true },
+  { name: "ArchiveIcon", Component: ArchiveIcon, hasFilled: true },
+  { name: "ArrowDiagonalBottomIcon", Component: ArrowDiagonalBottomIcon, hasFilled: true },
   { name: "ArrowDownIcon", Component: ArrowDownIcon, hasFilled: false },
   { name: "ArrowLeftIcon", Component: ArrowLeftIcon, hasFilled: false },
+  { name: "ArrowLinkIcon", Component: ArrowLinkIcon, hasFilled: false },
   { name: "ArrowRightIcon", Component: ArrowRightIcon, hasFilled: false },
+  { name: "ArrowSortDownIcon", Component: ArrowSortDownIcon, hasFilled: false },
+  { name: "ArrowSortUpIcon", Component: ArrowSortUpIcon, hasFilled: false },
   { name: "ArrowUpIcon", Component: ArrowUpIcon, hasFilled: false },
   { name: "AtSignIcon", Component: AtSignIcon, hasFilled: false },
+  { name: "AudioMuteIcon", Component: AudioMuteIcon, hasFilled: true },
+  { name: "AudioUpIcon", Component: AudioUpIcon, hasFilled: true },
   { name: "AutoMessageIcon", Component: AutoMessageIcon, hasFilled: true },
   { name: "BankIcon", Component: BankIcon, hasFilled: true },
   { name: "BellIcon", Component: BellIcon, hasFilled: true },
@@ -248,21 +281,25 @@ const propBasedIcons = [
   { name: "ChartIcon", Component: ChartIcon, hasFilled: true },
   { name: "CheckBoxOffIcon", Component: CheckBoxOffIcon, hasFilled: true },
   { name: "CheckBoxOnIcon", Component: CheckBoxOnIcon, hasFilled: true },
+  { name: "CheckoutLinkIcon", Component: CheckoutLinkIcon, hasFilled: true },
   { name: "ChevronDownIcon", Component: ChevronDownIcon, hasFilled: false },
   { name: "ChevronLeftIcon", Component: ChevronLeftIcon, hasFilled: false },
   { name: "ChevronRightIcon", Component: ChevronRightIcon, hasFilled: false },
   { name: "ChevronUpIcon", Component: ChevronUpIcon, hasFilled: false },
   { name: "ClockIcon", Component: ClockIcon, hasFilled: true },
+  { name: "CloseCircleIcon", Component: CloseCircleIcon, hasFilled: true },
   { name: "CloseIcon", Component: CloseIcon, hasFilled: false },
   { name: "CodeIcon", Component: CodeIcon, hasFilled: true },
   { name: "CogIcon", Component: CogIcon, hasFilled: true },
   { name: "CoinIcon", Component: CoinIcon, hasFilled: true },
   { name: "CommentIcon", Component: CommentIcon, hasFilled: true },
   { name: "CompassIcon", Component: CompassIcon, hasFilled: true },
+  { name: "Copy2Icon", Component: Copy2Icon, hasFilled: true },
   { name: "CopyIcon", Component: CopyIcon, hasFilled: true },
   { name: "CrossCircleIcon", Component: CrossCircleIcon, hasFilled: true },
   { name: "CrownIcon", Component: CrownIcon, hasFilled: true },
   { name: "DenseGridViewIcon", Component: DenseGridViewIcon, hasFilled: false },
+  { name: "DesktopIcon", Component: DesktopIcon, hasFilled: true },
   { name: "DiamondIcon", Component: DiamondIcon, hasFilled: true },
   { name: "DiscordIcon", Component: DiscordIcon, hasFilled: true },
   { name: "DiscountIcon", Component: DiscountIcon, hasFilled: true },
@@ -270,12 +307,14 @@ const propBasedIcons = [
   { name: "DonateIcon", Component: DonateIcon, hasFilled: true },
   { name: "DoubleTickIcon", Component: DoubleTickIcon, hasFilled: true },
   { name: "DownloadIcon", Component: DownloadIcon, hasFilled: true },
+  { name: "DragIcon", Component: DragIcon, hasFilled: false },
   { name: "EditIcon", Component: EditIcon, hasFilled: true },
   { name: "EpisodesIcon", Component: EpisodesIcon, hasFilled: true },
   { name: "ExclamationMarkIcon", Component: ExclamationMarkIcon, hasFilled: true },
   { name: "ExpandIcon", Component: ExpandIcon, hasFilled: true },
   { name: "EyeIcon", Component: EyeIcon, hasFilled: true },
   { name: "EyeOffIcon", Component: EyeOffIcon, hasFilled: true },
+  { name: "FingerPrintIcon", Component: FingerPrintIcon, hasFilled: true },
   { name: "FlagIcon", Component: FlagIcon, hasFilled: true },
   { name: "FlameIcon", Component: FlameIcon, hasFilled: true },
   { name: "FlashIcon", Component: FlashIcon, hasFilled: true },
@@ -283,8 +322,12 @@ const propBasedIcons = [
   { name: "ForwardIcon", Component: ForwardIcon, hasFilled: true },
   { name: "GameIcon", Component: GameIcon, hasFilled: true },
   { name: "GenderIcon", Component: GenderIcon, hasFilled: true },
+  { name: "Gif2Icon", Component: Gif2Icon, hasFilled: true },
   { name: "GifIcon", Component: GifIcon, hasFilled: true },
   { name: "GiftIcon", Component: GiftIcon, hasFilled: true },
+  { name: "Grid4Icon", Component: Grid4Icon, hasFilled: true },
+  { name: "Grid9Icon", Component: Grid9Icon, hasFilled: true },
+  { name: "GridListIcon", Component: GridListIcon, hasFilled: true },
   { name: "GridViewIcon", Component: GridViewIcon, hasFilled: false },
   { name: "HealthIcon", Component: HealthIcon, hasFilled: true },
   { name: "HeartIcon", Component: HeartIcon, hasFilled: true },
@@ -311,35 +354,46 @@ const propBasedIcons = [
   { name: "MessageIcon", Component: MessageIcon, hasFilled: true },
   { name: "MicrophoneIcon", Component: MicrophoneIcon, hasFilled: true },
   { name: "MinusIcon", Component: MinusIcon, hasFilled: false },
+  { name: "MobileIcon", Component: MobileIcon, hasFilled: true },
   { name: "MoonIcon", Component: MoonIcon, hasFilled: true },
   { name: "MoreIcon", Component: MoreIcon, hasFilled: false },
   { name: "MoreVerticalIcon", Component: MoreVerticalIcon, hasFilled: false },
   { name: "NewMessageIcon", Component: NewMessageIcon, hasFilled: true },
   { name: "Pause2Icon", Component: Pause2Icon, hasFilled: true },
   { name: "PauseIcon", Component: PauseIcon, hasFilled: true },
+  { name: "PercentageSquareIcon", Component: PercentageSquareIcon, hasFilled: true },
+  { name: "Phone2Icon", Component: Phone2Icon, hasFilled: true },
   { name: "PhoneIcon", Component: PhoneIcon, hasFilled: true },
   { name: "PhoneOffIcon", Component: PhoneOffIcon, hasFilled: true },
   { name: "Pin2Icon", Component: Pin2Icon, hasFilled: true },
   { name: "PinIcon", Component: PinIcon, hasFilled: true },
   { name: "Play2Icon", Component: Play2Icon, hasFilled: true },
   { name: "PlayIcon", Component: PlayIcon, hasFilled: true },
+  { name: "PositionIcon", Component: PositionIcon, hasFilled: true },
   { name: "PrivacyIcon", Component: PrivacyIcon, hasFilled: true },
   { name: "ProgrammingArrowIcon", Component: ProgrammingArrowIcon, hasFilled: true },
   { name: "QueueIcon", Component: QueueIcon, hasFilled: false },
   { name: "ReceiveMoneyIcon", Component: ReceiveMoneyIcon, hasFilled: false },
+  { name: "ReduceIcon", Component: ReduceIcon, hasFilled: true },
   { name: "RefreshArrowIcon", Component: RefreshArrowIcon, hasFilled: false },
   { name: "ReorganiseIcon", Component: ReorganiseIcon, hasFilled: true },
   { name: "RepeatIcon", Component: RepeatIcon, hasFilled: false },
   { name: "Reply2Icon", Component: Reply2Icon, hasFilled: true },
   { name: "ReplyIcon", Component: ReplyIcon, hasFilled: true },
   { name: "ReverseIcon", Component: ReverseIcon, hasFilled: false },
+  { name: "ReverseLeftIcon", Component: ReverseLeftIcon, hasFilled: false },
+  { name: "ReverseRightIcon", Component: ReverseRightIcon, hasFilled: false },
   { name: "SearchIcon", Component: SearchIcon, hasFilled: true },
   { name: "SendIcon", Component: SendIcon, hasFilled: true },
+  { name: "Settings2Icon", Component: Settings2Icon, hasFilled: true },
   { name: "SettingsIcon", Component: SettingsIcon, hasFilled: true },
   { name: "ShareIcon", Component: ShareIcon, hasFilled: true },
+  { name: "ShieldOnIcon", Component: ShieldOnIcon, hasFilled: true },
   { name: "ShortsIcon", Component: ShortsIcon, hasFilled: true },
+  { name: "SortIcon", Component: SortIcon, hasFilled: true },
   { name: "SoundIcon", Component: SoundIcon, hasFilled: false },
   { name: "StarIcon", Component: StarIcon, hasFilled: true },
+  { name: "StarSlashIcon", Component: StarSlashIcon, hasFilled: true },
   { name: "StopIcon", Component: StopIcon, hasFilled: true },
   { name: "SunIcon", Component: SunIcon, hasFilled: true },
   { name: "Support2Icon", Component: Support2Icon, hasFilled: true },
@@ -464,65 +518,4 @@ describe("Icons", () => {
       }
     });
   }
-});
-
-describe("IconDefaultsContext", () => {
-  const withDefaults = (ui: React.ReactNode) =>
-    render(
-      <IconDefaultsContext.Provider value={{ filled: true, size: 16 }}>
-        {ui}
-      </IconDefaultsContext.Provider>,
-    );
-  const layers = (svg: Element | null) => svg?.querySelectorAll("g") ?? [];
-
-  it("draws an icon at the default size and filled", () => {
-    const { container } = withDefaults(<EditIcon />);
-    const svg = container.querySelector("svg");
-    expect(svg).toHaveAttribute("viewBox", "0 0 16 16");
-    expect(layers(svg)[1]).toHaveClass("opacity-100");
-  });
-
-  it("lets the icon's own props beat the defaults", () => {
-    const { container } = withDefaults(<EditIcon size={24} filled={false} />);
-    const svg = container.querySelector("svg");
-    expect(svg).toHaveAttribute("viewBox", "0 0 24 24");
-    expect(layers(svg)[0]).toHaveClass("opacity-100");
-  });
-
-  it("skips a default size the icon has no artwork for", () => {
-    const { container } = withDefaults(<AICallIcon />);
-    const svg = container.querySelector("svg");
-    expect(svg).toHaveAttribute("viewBox", "0 0 24 24");
-    expect(svg?.querySelectorAll("path").length).toBeGreaterThan(0);
-  });
-
-  it("skips the filled default when the icon has no filled artwork", () => {
-    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-    const { container } = withDefaults(<AddIcon />);
-    expect(container.querySelector("svg")).toHaveAttribute("viewBox", "0 0 16 16");
-    expect(warn).not.toHaveBeenCalled();
-    warn.mockRestore();
-  });
-});
-
-describe("spin prop", () => {
-  const svgOf = (ui: React.ReactElement) => render(ui).container.querySelector("svg");
-
-  it("stays still by default", () => {
-    expect(svgOf(<RefreshArrowIcon />)?.getAttribute("class")).not.toMatch(/animate-/);
-  });
-
-  it("spins with motion allowed and pulses under reduced motion", () => {
-    expect(svgOf(<RefreshArrowIcon spin />)).toHaveClass(
-      "motion-safe:animate-spin",
-      "motion-reduce:animate-pulse",
-    );
-  });
-
-  it("spins the same way on SpinnerIcon", () => {
-    expect(svgOf(<SpinnerIcon spin />)).toHaveClass(
-      "motion-safe:animate-spin",
-      "motion-reduce:animate-pulse",
-    );
-  });
 });

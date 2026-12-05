@@ -56,6 +56,8 @@ export type CogIconProps = BaseIconProps;
 /**
  * Cog icon. Renders at sizes 16, 24, or 32 px with outlined and filled variants.
  *
+ * @deprecated Removed from the Figma icon set. Use {@link Settings2Icon} instead.
+ *
  * @example
  * ```tsx
  * <CogIcon size={24} filled />
