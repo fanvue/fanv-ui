@@ -93,7 +93,7 @@ interface AutocompleteBaseProps {
   /**
    * Custom content for each option row. Under the v2 palette a selected row rests on a
    * soft fill one tone off the list surface, and its text and icons keep their normal
-   * colours. The default row shows a trailing check; custom content draws its own.
+   * colours, with a trailing check after the custom content, so don't draw another one.
    */
   renderOption?: (
     option: AutocompleteOption,

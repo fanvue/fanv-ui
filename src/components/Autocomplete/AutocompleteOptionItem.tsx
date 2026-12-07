@@ -76,7 +76,17 @@ export function AutocompleteOptionItem({
       }}
     >
       {renderOption ? (
-        renderOption(option, { selected: isSelected, active: isActive })
+        <>
+          {renderOption(option, { selected: isSelected, active: isActive })}
+          {isSelected && (
+            <span
+              aria-hidden="true"
+              className="theme-v2:flex ml-auto hidden size-4 shrink-0 items-center justify-center"
+            >
+              <CheckIcon className="size-4 text-content-primary" />
+            </span>
+          )}
+        </>
       ) : (
         <>
           <span className="min-w-0 flex-1 truncate">{getLabel(option)}</span>

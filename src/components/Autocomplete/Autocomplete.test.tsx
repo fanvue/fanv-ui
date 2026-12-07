@@ -343,6 +343,25 @@ describe("Autocomplete", () => {
       expect(selected).toHaveClass("theme-v2:bg-menu-item-selected-hover");
     });
 
+    it("adds a v2-only trailing check after custom row content on the selected row", () => {
+      renderAutocomplete({
+        defaultOpen: true,
+        defaultValue: "banana",
+        renderOption: (option) => <span>{option.label}</span>,
+      });
+      const listbox = screen.getByRole("listbox");
+      const selected = within(listbox).getByRole("option", { name: "Banana" });
+      const check = selected.querySelector("svg");
+      expect(check).toHaveClass("text-content-primary");
+      const wrapper = check?.parentElement as HTMLElement;
+      expect(selected.lastElementChild).toBe(wrapper);
+      expect(wrapper).toHaveAttribute("aria-hidden", "true");
+      expect(wrapper).toHaveClass("hidden", "theme-v2:flex", "ml-auto");
+      expect(
+        within(listbox).getByRole("option", { name: "Apple" }).querySelector("svg"),
+      ).toBeNull();
+    });
+
     it("leaves unselected rows off the selected fill", () => {
       renderAutocomplete({ defaultOpen: true, defaultValue: "banana" });
       const listbox = screen.getByRole("listbox");
