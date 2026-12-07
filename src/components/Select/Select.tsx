@@ -400,21 +400,14 @@ function isRenderableNode(node: React.ReactNode): boolean {
 }
 
 /**
- * Under the v2 palette a selected option's `Menu Item Selected` fill is inverted, so its
- * content inverts too. Radix focuses and highlights the selected option as the list opens,
- * so keyboard users start from it. Until the person moves the pointer or presses a key in
+ * Under the v2 palette a selected option rests on the soft `Menu Item Selected` fill, and
+ * its content keeps its normal colours. Radix focuses and highlights the selected option
+ * as the list opens, so keyboard users start from it. Until the person moves the pointer or presses a key in
  * the list, the selected row keeps its own fill; after that a highlighted one moves to
  * `Menu Item Selected Hover` (see {@link SelectViewport}).
  */
 const CHECKED_V2_CLASSES =
-  "theme-v2:data-[state=checked]:text-content-primary-inverted theme-v2:data-[state=checked]:focus:bg-menu-item-selected theme-v2:data-[state=checked]:data-highlighted:bg-menu-item-selected theme-v2:group-data-[interacted]/select:data-[state=checked]:data-highlighted:bg-menu-item-selected-hover";
-
-/**
- * A selected option's description under the v2 palette: inverted, and
- * `Menu Item Selected Hover Secondary` while the row shows its hover fill.
- */
-const CHECKED_DESCRIPTION_V2_CLASSES =
-  "theme-v2:group-data-[state=checked]:text-content-secondary-inverted theme-v2:group-data-[interacted]/select:group-data-[state=checked]:group-data-highlighted:text-menu-item-selected-hover-secondary";
+  "theme-v2:data-[state=checked]:focus:bg-menu-item-selected theme-v2:data-[state=checked]:data-highlighted:bg-menu-item-selected theme-v2:group-data-[interacted]/select:data-[state=checked]:data-highlighted:bg-menu-item-selected-hover";
 
 /** A disabled selected option takes the library's Disabled state under the v2 palette, which has no fill. */
 const CHECKED_DISABLED_V2_CLASSES = "theme-v2:data-[state=checked]:bg-transparent";
@@ -426,10 +419,11 @@ const CHECKED_DISABLED_V2_CLASSES = "theme-v2:data-[state=checked]:bg-transparen
  * and the standard hover / selected / disabled states. The selected row rests on
  * `Buttons/Navigation/Hover` with a semibold label and a trailing check; hovering
  * it shows `Interaction/Hover` like any other row. Under the v2 palette the fill is
- * inverted, with inverted content, and a highlighted selected row moves to `Menu Item
- * Selected Hover`. Under the v2 palette the list opens with the selected row on its own
- * fill: the hover fill waits until the person moves the pointer or presses a key. Rows do not shrink, so a
- * two-line row stays whole when the list scrolls.
+ * a soft `Menu Item Selected` with content in its normal colours, and a highlighted
+ * selected row moves to `Menu Item Selected Hover`. Under the v2 palette the list opens
+ * with the selected row on its own fill: the hover fill waits until the person moves the
+ * pointer or presses a key. Rows do not shrink, so a two-line row stays whole when the
+ * list scrolls.
  *
  * @example
  * ```tsx
@@ -471,9 +465,7 @@ export const SelectItem = React.forwardRef<
       ) : (
         hasLeadingIcon && (
           // In the two-line row the icon centres on the 18px title line, as in DropdownMenuItem.
-          <MenuRowIcon alignToTitle={hasDescription} invertWhenSelected={!disabled}>
-            {leadingIcon}
-          </MenuRowIcon>
+          <MenuRowIcon alignToTitle={hasDescription}>{leadingIcon}</MenuRowIcon>
         )
       )}
 
@@ -486,7 +478,6 @@ export const SelectItem = React.forwardRef<
           <span
             className={cn(
               "truncate text-content-secondary group-data-[disabled]:text-content-disabled",
-              !disabled && CHECKED_DESCRIPTION_V2_CLASSES,
               ITEM_DESCRIPTION_TYPOGRAPHY[itemSize],
             )}
           >
@@ -505,12 +496,7 @@ export const SelectItem = React.forwardRef<
           hasDescription ? "h-4.5 self-start" : "h-4",
         )}
       >
-        <CheckIcon
-          className={cn(
-            "size-4 text-content-primary group-data-[disabled]:text-content-disabled",
-            !disabled && "theme-v2:text-icons-primary-inverted",
-          )}
-        />
+        <CheckIcon className="size-4 text-content-primary group-data-[disabled]:text-content-disabled" />
       </SelectPrimitive.ItemIndicator>
     </SelectPrimitive.Item>
   );

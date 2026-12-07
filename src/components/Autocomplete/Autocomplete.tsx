@@ -91,10 +91,9 @@ interface AutocompleteBaseProps {
   loadingText?: string;
   emptyText?: string;
   /**
-   * Custom content for each option row. Under the v2 palette a selected row is
-   * inverted: the content and icon tokens inside it switch to their inverted values,
-   * so text and icons follow. Anything that brings its own surface, such as a `Chip`
-   * or `Badge`, keeps its fill and should not rely on the row's text colour.
+   * Custom content for each option row. Under the v2 palette a selected row rests on a
+   * soft fill one tone off the list surface, and its text and icons keep their normal
+   * colours. The default row shows a trailing check; custom content draws its own.
    */
   renderOption?: (
     option: AutocompleteOption,

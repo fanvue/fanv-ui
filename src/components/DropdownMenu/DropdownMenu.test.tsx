@@ -721,7 +721,7 @@ describe("DropdownMenuItem", () => {
       expect(screen.getByText("Other")).not.toHaveClass("font-semibold");
     });
 
-    it("inverts the selected row and everything on it under the v2 palette, hover included", () => {
+    it("keeps the selected row's content in its normal colours under the v2 palette, hover included", () => {
       renderMenu(
         <>
           <DropdownMenuItem
@@ -739,23 +739,50 @@ describe("DropdownMenuItem", () => {
       const item = screen.getByTestId("item");
       expect(item).toHaveClass(
         "bg-menu-item-selected",
-        "theme-v2:text-content-primary-inverted",
         "theme-v2:data-[highlighted]:bg-menu-item-selected-hover",
       );
-      expect(item.className).not.toContain("surface-primary-inverted");
-      expect(item.querySelector('[data-icon="leading"]')?.parentElement).toHaveClass(
-        "theme-v2:group-data-[selected]:text-icons-primary-inverted",
-      );
-      expect(screen.getByText("Secondary line")).toHaveClass(
-        "theme-v2:group-data-[selected]:text-content-secondary-inverted",
-      );
-      expect(screen.getByText("3")).toHaveClass(
-        "theme-v2:group-data-[selected]:text-content-secondary-inverted",
-      );
+      expect(item.className).not.toContain("inverted");
+      const icon = item.querySelector('[data-icon="leading"]')?.parentElement;
+      expect(icon).toHaveClass("text-icons-secondary");
+      expect(icon?.className).not.toContain("inverted");
+      expect(screen.getByText("Secondary line")).toHaveClass("text-content-secondary");
+      expect(screen.getByText("Secondary line").className).not.toContain("inverted");
+      expect(screen.getByText("3")).toHaveClass("text-content-tertiary");
+      expect(screen.getByText("3").className).not.toContain("inverted");
       expect(screen.getByTestId("other")).toHaveClass("data-[highlighted]:bg-interaction-hover");
       expect(screen.getByTestId("other")).not.toHaveClass(
         "theme-v2:data-[highlighted]:bg-menu-item-selected-hover",
       );
+    });
+
+    it("ends a selected row with a hidden check that only the v2 palette shows", () => {
+      renderMenu(
+        <>
+          <DropdownMenuItem
+            selected
+            data-testid="item"
+            count="3"
+            trailingIcon={<svg data-icon="trailing" />}
+            trailingAction={<span data-testid="action" />}
+          >
+            Item
+          </DropdownMenuItem>
+          <DropdownMenuItem data-testid="other" trailingIcon={<svg data-icon="other-trailing" />}>
+            Other
+          </DropdownMenuItem>
+        </>,
+      );
+      const item = screen.getByTestId("item");
+      const check = item.lastElementChild;
+      expect(check).toHaveAttribute("aria-hidden", "true");
+      expect(check).toHaveClass("hidden", "theme-v2:flex", "text-icons-primary");
+      expect(check?.querySelector("svg")).toHaveClass("size-4");
+      expect(check?.previousElementSibling).toBe(screen.getByTestId("action").parentElement);
+      const other = screen.getByTestId("other");
+      expect(other.lastElementChild).toBe(
+        other.querySelector('[data-icon="other-trailing"]')?.parentElement,
+      );
+      expect(other.querySelector(".theme-v2\\:flex")).toBeNull();
     });
 
     it("follows the library's Disabled state under the v2 palette when selected", () => {
@@ -935,13 +962,20 @@ describe("DropdownMenuItem", () => {
       expect(item).not.toHaveAttribute("aria-current");
     });
 
-    it("renders no check indicator on the selected item", () => {
+    it("keeps the selected item's check hidden outside the v2 palette", () => {
       renderMenu(
         <DropdownMenuItem selected data-testid="item">
           Item
         </DropdownMenuItem>,
       );
-      expect(screen.getByTestId("item").querySelector("svg")).not.toBeInTheDocument();
+      const svgs = screen.getByTestId("item").querySelectorAll("svg");
+      expect(svgs).toHaveLength(1);
+      const check = svgs[0]?.parentElement;
+      expect(check).toHaveClass("hidden");
+      const displays = (check?.className.split(" ") ?? []).filter((cls) =>
+        /^(?:[\w-]+:)*(?:flex|block|inline|inline-flex|grid)$/.test(cls),
+      );
+      expect(displays).toEqual(["theme-v2:flex"]);
     });
 
     it("renders a caller-supplied trailingIcon on a selected item", () => {
@@ -1381,7 +1415,7 @@ describe("DropdownMenuCheckboxItem", () => {
     }
   });
 
-  it("inverts a checked row, its box, tick and helper under the v2 palette, hover included", () => {
+  it("puts a checked row on the soft fill with its box, tick and helper in their normal colours under the v2 palette", () => {
     renderMenu(
       <DropdownMenuCheckboxItem checked helper="Secondary line">
         @sofiabloom
@@ -1391,20 +1425,19 @@ describe("DropdownMenuCheckboxItem", () => {
     expect(row).toHaveAttribute("data-state", "checked");
     expect(row).toHaveClass(
       "theme-v2:data-[state=checked]:bg-menu-item-selected",
-      "theme-v2:data-[state=checked]:text-content-primary-inverted",
       "theme-v2:data-[state=checked]:data-[highlighted]:bg-menu-item-selected-hover",
     );
-    expect(row.className).not.toContain("surface-primary-inverted");
+    expect(row.className).not.toContain("inverted");
     const tick = row.querySelector("svg");
-    expect(tick).toHaveClass("text-content-primary-inverted", "theme-v2:text-content-primary");
+    expect(tick).toHaveClass("text-content-primary-inverted");
+    expect(tick?.getAttribute("class")).not.toContain("theme-v2:");
     expect(tick?.parentElement).toHaveClass(
+      "border-icons-primary",
       "group-data-[state=checked]:bg-icons-primary",
-      "theme-v2:group-data-[state=checked]:bg-icons-primary-inverted",
-      "theme-v2:group-data-[state=checked]:border-icons-primary-inverted",
     );
-    expect(screen.getByText("Secondary line")).toHaveClass(
-      "theme-v2:group-data-[state=checked]:text-content-secondary-inverted",
-    );
+    expect(tick?.parentElement?.className).not.toContain("inverted");
+    expect(screen.getByText("Secondary line")).toHaveClass("text-content-secondary");
+    expect(screen.getByText("Secondary line").className).not.toContain("inverted");
   });
 
   it("follows the library's Disabled state under the v2 palette when checked", () => {
@@ -1548,7 +1581,7 @@ describe("DropdownMenuRadioItem", () => {
       );
     });
 
-    it("inverts the checked row, its indicator and helper under the v2 palette, hover included", () => {
+    it("puts the checked row on the soft fill with its indicator and helper in their normal colours under the v2 palette", () => {
       renderMenu(
         <DropdownMenuRadioGroup value="two">
           <DropdownMenuRadioItem value="two" helper="Secondary line">
@@ -1559,18 +1592,17 @@ describe("DropdownMenuRadioItem", () => {
       const checkedItem = screen.getByRole("menuitemradio", { name: /Two/ });
       expect(checkedItem).toHaveClass(
         "data-[state=checked]:bg-menu-item-selected",
-        "theme-v2:data-[state=checked]:text-content-primary-inverted",
+        "theme-v2:data-[state=checked]:bg-menu-item-selected",
         "theme-v2:data-[state=checked]:data-[highlighted]:bg-menu-item-selected-hover",
       );
-      expect(checkedItem.className).not.toContain("surface-primary-inverted");
+      expect(checkedItem.className).not.toContain("inverted");
       const dot = checkedItem.querySelector("span.rounded-full > span");
-      expect(dot).toHaveClass("bg-content-primary", "theme-v2:bg-icons-primary-inverted");
-      expect(dot?.parentElement).toHaveClass(
-        "theme-v2:group-data-[state=checked]:border-icons-primary-inverted",
-      );
-      expect(screen.getByText("Secondary line")).toHaveClass(
-        "theme-v2:group-data-[state=checked]:text-content-secondary-inverted",
-      );
+      expect(dot).toHaveClass("bg-content-primary");
+      expect(dot?.className).not.toContain("theme-v2:");
+      expect(dot?.parentElement).toHaveClass("border-icons-primary");
+      expect(dot?.parentElement?.className).not.toContain("inverted");
+      expect(screen.getByText("Secondary line")).toHaveClass("text-content-secondary");
+      expect(screen.getByText("Secondary line").className).not.toContain("inverted");
     });
 
     it("follows the library's Disabled state under the v2 palette when checked", () => {

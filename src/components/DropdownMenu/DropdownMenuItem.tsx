@@ -2,6 +2,7 @@ import * as DropdownMenuPrimitive from "@radix-ui/react-dropdown-menu";
 import { Slot, Slottable } from "@radix-ui/react-slot";
 import * as React from "react";
 import { cn } from "../../utils/cn";
+import { CheckIcon } from "../Icons/CheckIcon";
 import { MenuRowIcon } from "../Icons/MenuRowIcon";
 import { DropdownMenuVariantContext, ToggleOpenContext } from "./context";
 
@@ -126,7 +127,8 @@ export interface DropdownMenuItemProps
    * Marks the item as the current selection in a single-select menu. The row
    * rests on `Buttons/Navigation/Hover` with a semibold label; hover still shows
    * `Interaction/Hover`, because `data-[highlighted]` outranks the selected class.
-   * Under the v2 palette that fill is inverted, with inverted content, and a
+   * Under the v2 palette the fill is a soft `Menu Item Selected`, one tone off the menu
+   * surface, with content in its normal colours and a check at the row's far end. A
    * highlighted row moves to `Menu Item Selected Hover` so keyboard focus stays visible.
    * The row also gets `data-selected`, and `aria-current` unless the consumer
    * already sets `aria-checked`.
@@ -135,20 +137,8 @@ export interface DropdownMenuItemProps
   selected?: boolean;
 }
 
-/**
- * Under the v2 palette a selected row's `Menu Item Selected` fill is inverted, so its
- * content inverts too, and a highlighted row moves to `Menu Item Selected Hover`.
- */
-const SELECTED_V2_CLASSES =
-  "theme-v2:text-content-primary-inverted theme-v2:data-[highlighted]:bg-menu-item-selected-hover";
-
-/**
- * Secondary lines (description, count) on a selected row under the v2 palette: inverted,
- * and `Menu Item Selected Hover Secondary` while the row is highlighted, so they keep
- * contrast on the hover fill.
- */
-const SELECTED_SECONDARY_V2_CLASSES =
-  "theme-v2:group-data-[selected]:text-content-secondary-inverted theme-v2:group-data-[selected]:group-data-[highlighted]:text-menu-item-selected-hover-secondary";
+/** Under the v2 palette a highlighted selected row moves to `Menu Item Selected Hover`. */
+const SELECTED_V2_CLASSES = "theme-v2:data-[highlighted]:bg-menu-item-selected-hover";
 
 /** A disabled selected row takes the library's Disabled state under the v2 palette, which has no fill. */
 const SELECTED_DISABLED_V2_CLASSES = "theme-v2:bg-transparent";
@@ -258,7 +248,6 @@ export const DropdownMenuItem = React.forwardRef<
           ITEM_COUNT_TYPOGRAPHY[normalizedSize],
           destructive ? "text-error-content" : "text-content-tertiary",
           "group-data-[disabled]:text-content-disabled",
-          !disabled && SELECTED_SECONDARY_V2_CLASSES,
         )}
       >
         {count}
@@ -267,12 +256,7 @@ export const DropdownMenuItem = React.forwardRef<
 
     // Destructive rows keep the row's error colour on their icons.
     const renderIcon = (icon: React.ReactNode, className?: string) => (
-      <MenuRowIcon
-        inheritColor={destructive}
-        alignToTitle={hasDescription}
-        invertWhenSelected={!disabled}
-        className={className}
-      >
+      <MenuRowIcon inheritColor={destructive} alignToTitle={hasDescription} className={className}>
         {icon}
       </MenuRowIcon>
     );
@@ -291,6 +275,25 @@ export const DropdownMenuItem = React.forwardRef<
         )}
       >
         {trailingAction}
+      </span>
+    );
+
+    // The v2 palette marks the selected row with a check at its far end, after any
+    // trailing content. It is hidden outside v2, and aria-hidden because the row's
+    // `aria-current` or `aria-checked` already carries the selection.
+    const selectedCheckNode = selected && (
+      <span
+        key="selected-check"
+        aria-hidden="true"
+        className={cn(
+          "theme-v2:flex hidden shrink-0 items-center",
+          hasDescription && "h-4.5",
+          asChild && trailingIcon == null && trailingAction == null && "ms-auto",
+          destructive ? "text-error-content" : "text-icons-primary",
+          "group-disabled:text-icons-disabled group-aria-disabled:text-icons-disabled group-data-[disabled]:text-icons-disabled",
+        )}
+      >
+        <CheckIcon className="size-4" />
       </span>
     );
 
@@ -316,7 +319,7 @@ export const DropdownMenuItem = React.forwardRef<
             <span
               className={cn(
                 "typography-body-small-14px-regular truncate text-content-secondary",
-                disabled ? "theme-v2:text-content-disabled" : SELECTED_SECONDARY_V2_CLASSES,
+                disabled && "theme-v2:text-content-disabled",
               )}
             >
               {description}
@@ -330,6 +333,7 @@ export const DropdownMenuItem = React.forwardRef<
         {countNode}
         {trailingNode}
         {trailingActionNode}
+        {selectedCheckNode}
       </>
     );
 
@@ -387,6 +391,7 @@ export const DropdownMenuItem = React.forwardRef<
                 <Slottable key="children">{children}</Slottable>,
                 trailingNode,
                 trailingActionNode,
+                selectedCheckNode,
               ]
             : itemChildren}
         </Comp>
@@ -410,6 +415,7 @@ export const DropdownMenuItem = React.forwardRef<
             <Slottable>{children}</Slottable>
             {trailingNode}
             {trailingActionNode}
+            {selectedCheckNode}
           </Slot>
         </DropdownMenuPrimitive.Item>
       );

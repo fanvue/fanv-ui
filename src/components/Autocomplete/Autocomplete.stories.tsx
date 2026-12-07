@@ -531,7 +531,7 @@ export const PaletteV2: Story = {
 
 /**
  * The focused, open field under the v2 palette: the 1px focus stroke, the menu
- * surface and stroke, and the selected row on the inverted surface. Snapshotted
+ * surface and stroke, and the selected row on its soft fill with a trailing check. Snapshotted
  * with the v2 palette only.
  */
 export const PaletteV2Open: Story = {
@@ -565,11 +565,11 @@ export const PaletteV2CustomOption: Story = {
     await userEvent.click(within(canvasElement).getByRole("combobox"));
     const hint = await within(document.body).findByText("Selected");
     const probe = document.createElement("span");
-    probe.style.color = "var(--color-content-secondary-inverted)";
+    probe.style.color = "var(--color-content-secondary)";
     document.body.appendChild(probe);
-    const inverted = getComputedStyle(probe).color;
+    const secondary = getComputedStyle(probe).color;
     probe.remove();
-    // Custom content on the inverted selected row takes the inverted text colour.
-    await waitFor(() => expect(getComputedStyle(hint).color).toBe(inverted));
+    // Custom content on the selected row keeps its own text colour.
+    await waitFor(() => expect(getComputedStyle(hint).color).toBe(secondary));
   },
 };

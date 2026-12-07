@@ -863,7 +863,7 @@ export const SelectedRowsV2Palette: Story = {
     const menu = within(document.body);
     const fill = resolveColor("--color-menu-item-selected");
     const hoverFill = resolveColor("--color-menu-item-selected-hover");
-    const text = resolveColor("--color-content-primary-inverted");
+    const text = resolveColor("--color-content-primary");
     await expect(hoverFill).not.toBe(fill);
     const rows = [
       menu.getByRole("menuitem", { name: /Favourites/ }),
@@ -877,6 +877,11 @@ export const SelectedRowsV2Palette: Story = {
       await waitFor(() => expect(row).toHaveAttribute("data-highlighted"));
       await expect(getComputedStyle(row).backgroundColor).toBe(hoverFill);
       await expect(getComputedStyle(row).color).toBe(text);
+    }
+    for (const name of [/Favourites/, /Jane Doe/]) {
+      const check = menu.getByRole("menuitem", { name }).lastElementChild as HTMLElement;
+      await expect(check).toHaveAttribute("aria-hidden", "true");
+      await expect(getComputedStyle(check).display).toBe("flex");
     }
   },
   render: () => {
@@ -938,8 +943,8 @@ export const SelectedRowsV2Palette: Story = {
 };
 
 /**
- * In v2 dark, a highlighted selected row's secondary lines (helper, description) move to
- * `Menu Item Selected Hover Secondary`, so they keep contrast on the lighter hover fill.
+ * In v2 dark, a selected row's secondary lines (helper, description) stay in
+ * `Content/Secondary` on the soft fill, resting and highlighted alike.
  */
 export const SelectedRowsSecondaryV2Dark: Story = {
   name: "Selected rows secondary text (v2 dark)",
@@ -949,9 +954,8 @@ export const SelectedRowsSecondaryV2Dark: Story = {
   play: async (context) => {
     await openMenu(context);
     const menu = within(document.body);
-    const resting = resolveColor("--color-content-secondary-inverted");
+    const resting = resolveColor("--color-content-secondary");
     const highlighted = resolveColor("--color-menu-item-selected-hover-secondary");
-    await expect(highlighted).not.toBe(resting);
     const rows = [
       { row: menu.getByRole("menuitem", { name: /Jane Doe/ }), text: "Product designer" },
       { row: menu.getByRole("menuitemradio", { name: /Newest/ }), text: "Most recent first" },
