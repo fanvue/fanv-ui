@@ -24,15 +24,15 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const NotFavourited: Story = {
-  args: { favourited: false, "aria-label": "Add to favourites" },
+  args: { favourited: false, "aria-label": "Favourite" },
 };
 
 export const Favourited: Story = {
-  args: { favourited: true, "aria-label": "Remove from favourites" },
+  args: { favourited: true, "aria-label": "Favourite" },
 };
 
 export const Size40: Story = {
-  args: { favourited: true, size: "40", "aria-label": "Remove from favourites" },
+  args: { favourited: true, size: "40", "aria-label": "Favourite" },
 };
 
 export const Disabled: Story = {

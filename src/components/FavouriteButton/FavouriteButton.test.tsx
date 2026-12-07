@@ -56,6 +56,35 @@ describe("FavouriteButton", () => {
     );
   });
 
+  it("holds the new state after a pointer click until the pointer leaves", () => {
+    const { rerender } = render(<FavouriteButton favourited={false} aria-label="Favourite" />);
+    const button = screen.getByRole("button", { name: "Favourite" });
+    fireEvent.click(button, { detail: 1 });
+    rerender(<FavouriteButton favourited aria-label="Favourite" />);
+    const [restIcon, hoverIcon] = button.querySelectorAll("svg");
+    expect(pathsOf(restIcon)).toEqual(artworkOf(<StarIcon filled />));
+    expect(restIcon).not.toHaveClass(
+      "[@media(hover:hover)]:group-enabled/favourite:group-hover/favourite:hidden",
+    );
+    expect(hoverIcon?.getAttribute("class")).not.toContain("group-hover");
+
+    fireEvent.pointerLeave(button);
+    const [, previewIcon] = button.querySelectorAll("svg");
+    expect(previewIcon).toHaveClass(
+      "[@media(hover:hover)]:group-enabled/favourite:group-hover/favourite:block",
+    );
+  });
+
+  it("keeps the preview after a keyboard click", () => {
+    render(<FavouriteButton favourited={false} aria-label="Favourite" />);
+    const button = screen.getByRole("button", { name: "Favourite" });
+    fireEvent.click(button, { detail: 0 });
+    const [, hoverIcon] = button.querySelectorAll("svg");
+    expect(hoverIcon).toHaveClass(
+      "[@media(hover:hover)]:group-enabled/favourite:group-hover/favourite:block",
+    );
+  });
+
   it("uses the tertiary 32px button by default and allows 40", () => {
     const { rerender } = render(<FavouriteButton favourited={false} aria-label="Favourite" />);
     expect(screen.getByRole("button")).toHaveClass("size-8");
@@ -70,6 +99,7 @@ describe("FavouriteButton", () => {
     );
     fireEvent.click(screen.getByRole("button"));
     expect(onClick).toHaveBeenCalledTimes(1);
+    expect(onClick).toHaveBeenCalledWith(expect.objectContaining({ type: "click" }));
     rerender(
       <FavouriteButton favourited={false} aria-label="Favourite" onClick={onClick} disabled />,
     );

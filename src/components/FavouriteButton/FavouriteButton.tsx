@@ -38,29 +38,48 @@ const OFF_HOVER = "[@media(hover:hover)]:group-enabled/favourite:group-hover/fav
  * ```
  */
 export const FavouriteButton = React.forwardRef<HTMLButtonElement, FavouriteButtonProps>(
-  ({ favourited, size = "32", className, ...props }, ref) => (
-    <IconButton
-      ref={ref}
-      variant="tertiary"
-      size={size}
-      aria-pressed={favourited}
-      className={cn("group/favourite", className)}
-      icon={
-        favourited ? (
-          <>
-            <StarIcon filled className={OFF_HOVER} />
-            <StarSlashIcon filled className={ON_HOVER} />
-          </>
-        ) : (
-          <>
-            <StarIcon className={OFF_HOVER} />
-            <StarIcon filled className={ON_HOVER} />
-          </>
-        )
-      }
-      {...props}
-    />
-  ),
+  ({ favourited, size = "32", className, onClick, onPointerLeave, ...props }, ref) => {
+    // After a pointer click the state has flipped under the pointer, so the preview would
+    // show undoing it. Hold the new state until the pointer leaves.
+    const [previewHeld, setPreviewHeld] = React.useState(false);
+    const onHover = previewHeld ? "hidden" : ON_HOVER;
+    const offHover = previewHeld ? undefined : OFF_HOVER;
+
+    return (
+      <IconButton
+        ref={ref}
+        variant="tertiary"
+        size={size}
+        aria-pressed={favourited}
+        className={cn("group/favourite", className)}
+        onClick={(event) => {
+          // `detail` is 0 for a keyboard click, which leaves no pointer over the button.
+          if (event.detail > 0) {
+            setPreviewHeld(true);
+          }
+          onClick?.(event);
+        }}
+        onPointerLeave={(event) => {
+          setPreviewHeld(false);
+          onPointerLeave?.(event);
+        }}
+        icon={
+          favourited ? (
+            <>
+              <StarIcon filled className={offHover} />
+              <StarSlashIcon filled className={onHover} />
+            </>
+          ) : (
+            <>
+              <StarIcon className={offHover} />
+              <StarIcon filled className={onHover} />
+            </>
+          )
+        }
+        {...props}
+      />
+    );
+  },
 );
 
 FavouriteButton.displayName = "FavouriteButton";

@@ -2621,8 +2621,8 @@ function FavouriteButtonDemo() {
     <div id="favouritebutton" className="flex scroll-mt-20 flex-col gap-4">
       <h2 className="typography-header-heading-sm mb-4">Favourite Button</h2>
       <div className="flex flex-wrap items-center gap-4">
-        <FavouriteButton favourited={false} aria-label="Add to favourites" />
-        <FavouriteButton favourited aria-label="Remove from favourites" />
+        <FavouriteButton favourited={false} aria-label="Favourite" />
+        <FavouriteButton favourited aria-label="Favourite" />
         <FavouriteButton
           favourited={favourited}
           size="40"
