@@ -211,12 +211,14 @@ export { Demographics } from "./components/Demographics/Demographics";
 export type {
   DialogBodyProps,
   DialogCloseProps,
+  DialogContentAccent,
   DialogContentProps,
   DialogContentSize,
   DialogDescriptionProps,
   DialogFooterProps,
   DialogHeaderProps,
   DialogOverlayProps,
+  DialogOverlayVariant,
   DialogProps,
   DialogTitleProps,
   DialogTriggerProps,
@@ -309,6 +311,11 @@ export type { FanFollowerCountProps } from "./components/FanFollowerCount/FanFol
 export { FanFollowerCount } from "./components/FanFollowerCount/FanFollowerCount";
 export type { FilterMenuOption, FilterMenuProps } from "./components/FilterMenu/FilterMenu";
 export { FilterMenu } from "./components/FilterMenu/FilterMenu";
+export type {
+  FilterSheetCheckListProps,
+  FilterSheetProps,
+} from "./components/FilterSheet/FilterSheet";
+export { FilterSheet, FilterSheetCheckList } from "./components/FilterSheet/FilterSheet";
 export type { FloatingActionButtonProps } from "./components/FloatingActionButton/FloatingActionButton";
 export { FloatingActionButton } from "./components/FloatingActionButton/FloatingActionButton";
 export type {
@@ -799,6 +806,7 @@ export type {
   SelectProps,
   SelectSeparatorProps,
   SelectSize,
+  SelectSurface,
 } from "./components/Select/Select";
 export {
   Select,
@@ -927,7 +935,10 @@ export type { TableCardPaginationProps } from "./components/Table/TablePaginatio
 export { TableCardPagination } from "./components/Table/TablePagination";
 export type { TableRowLinkProps } from "./components/Table/TableRowLink";
 export { TableRowLink } from "./components/Table/TableRowLink";
-export type { TableToolbarSearchFilter } from "./components/Table/TableToolbarSearchFilters";
+export type {
+  TableToolbarSearchFilter,
+  TableToolbarSearchFilterOption,
+} from "./components/Table/TableToolbarSearchFilters";
 export type { TabsProps } from "./components/Tabs/Tabs";
 export { Tabs } from "./components/Tabs/Tabs";
 export type { TabsContentProps } from "./components/Tabs/TabsContent";
@@ -971,6 +982,7 @@ export { TextArea } from "./components/TextArea/TextArea";
 export type {
   TextFieldProps,
   TextFieldSize,
+  TextFieldSurface,
 } from "./components/TextField/TextField";
 export { TextField } from "./components/TextField/TextField";
 export type {

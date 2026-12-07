@@ -82,9 +82,63 @@ describe("Autocomplete", () => {
       expect(container.querySelector(".min-h-10")).toBeInTheDocument();
     });
 
+    it("sets 40px text in Body Small (14px) and 48px text in Body Default (16px)", () => {
+      const { unmount } = renderAutocomplete({ size: "40" });
+      expect(screen.getByRole("combobox")).toHaveClass("typography-body-small-14px-regular");
+      unmount();
+      renderAutocomplete({ size: "48" });
+      expect(screen.getByRole("combobox")).toHaveClass("typography-body-default-16px-regular");
+    });
+
+    it("keeps 40px text at 16px on touch screens, and its options at 14px like Select's", async () => {
+      const user = userEvent.setup();
+      renderAutocomplete({ size: "40" });
+      expect(screen.getByRole("combobox")).toHaveClass(
+        "pointer-coarse:typography-body-default-16px-regular",
+      );
+      await user.type(screen.getByRole("combobox"), "a");
+
+      const option = within(screen.getByRole("listbox")).getByRole("option", { name: "Apple" });
+      expect(option).toHaveClass("typography-body-small-14px-regular");
+      expect(option).not.toHaveClass("pointer-coarse:typography-body-default-16px-regular");
+    });
+
+    it.each([
+      ["32", "typography-body-small-14px-regular"],
+      ["48", "typography-body-default-16px-regular"],
+    ] as const)("keeps %spx text at its own size on touch screens", (size, typography) => {
+      renderAutocomplete({ size });
+      expect(screen.getByRole("combobox")).toHaveClass(typography);
+      expect(screen.getByRole("combobox")).not.toHaveClass(
+        "pointer-coarse:typography-body-default-16px-regular",
+      );
+    });
+
     it("applies size 32", () => {
       const { container } = renderAutocomplete({ size: "32" });
       expect(container.querySelector(".min-h-8")).toBeInTheDocument();
+    });
+
+    it.each([
+      ["48", "16px", "typography-body-default-16px-regular"],
+      ["40", "14px", "typography-body-small-14px-regular"],
+      ["32", "14px", "typography-body-small-14px-regular"],
+    ] as const)("sets the options of a %spx field in %s text", async (size, _px, typography) => {
+      const user = userEvent.setup();
+      renderAutocomplete({ size });
+      await user.type(screen.getByRole("combobox"), "a");
+
+      const option = within(screen.getByRole("listbox")).getByRole("option", { name: "Apple" });
+      expect(option).toHaveClass(typography);
+    });
+
+    it("sets the create row of a 40px field in 14px text", async () => {
+      const user = userEvent.setup();
+      renderAutocomplete({ size: "40", creatable: true });
+      await user.type(screen.getByRole("combobox"), "Kiwi");
+
+      const createRow = within(screen.getByRole("listbox")).getByRole("option", { name: /Kiwi/ });
+      expect(createRow).toHaveClass("typography-body-small-14px-regular");
     });
   });
 
