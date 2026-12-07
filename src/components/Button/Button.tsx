@@ -36,7 +36,10 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
    * @default false
    */
   negative?: boolean;
-  /** Icon element displayed before the label. */
+  /**
+   * Icon element displayed before the label. The `ai` variant shows the AI icon by
+   * default and keeps its full side padding with any icon, per V2 Button AI.
+   */
   leftIcon?: React.ReactNode;
   /** Icon element displayed after the label. */
   rightIcon?: React.ReactNode;
@@ -93,10 +96,12 @@ const ICON_WRAPPER_CLASS: Record<ButtonSize, string> = {
 /**
  * AI variant paints a flat fill over a fixed-angle gradient stroke. The fill is written
  * as a two-stop gradient of one colour because the border-box/padding-box clip trick
- * that draws the stroke requires both layers to be background images.
+ * that draws the stroke requires both layers to be background images. Per V2 Button AI:
+ * Buttons/AI/Default fill (AI/Hover on hover) inside a 1px stroke that runs Stroke-End →
+ * Stroke-Start → Stroke-End left to right, with no glow.
  */
 const AI_GRADIENT =
-  "[background-clip:padding-box,border-box] [background-image:linear-gradient(var(--color-buttons-ai-default),var(--color-buttons-ai-default)),linear-gradient(50deg,var(--color-buttons-ai-stroke-start)_11.87%,var(--color-buttons-ai-stroke-end)_112.39%)] [background-origin:border-box] hover:[background-image:linear-gradient(var(--color-buttons-ai-hover),var(--color-buttons-ai-hover)),linear-gradient(50deg,var(--color-buttons-ai-stroke-start)_11.87%,var(--color-buttons-ai-stroke-end)_112.39%)]";
+  "[background-clip:padding-box,border-box] [background-image:linear-gradient(var(--color-buttons-ai-default),var(--color-buttons-ai-default)),linear-gradient(90deg,var(--color-buttons-ai-stroke-end)_0%,var(--color-buttons-ai-stroke-start)_50%,var(--color-buttons-ai-stroke-end)_100%)] [background-origin:border-box] hover:[background-image:linear-gradient(var(--color-buttons-ai-hover),var(--color-buttons-ai-hover)),linear-gradient(90deg,var(--color-buttons-ai-stroke-end)_0%,var(--color-buttons-ai-stroke-start)_50%,var(--color-buttons-ai-stroke-end)_100%)]";
 
 const DISABLED_FILL = "bg-buttons-disabled-default text-content-disabled";
 const DISABLED_FILL_NEGATIVE = "bg-buttons-disabled-negative text-content-disabled";
@@ -183,7 +188,7 @@ const VARIANT_CLASSES: Record<ButtonVariant, VariantClasses> = {
     disabled: DISABLED_FILL,
   },
   ai: {
-    default: `border border-transparent text-content-primary shadow-ai-button-glow ${AI_GRADIENT}`,
+    default: `border border-transparent text-content-primary ${AI_GRADIENT}`,
     disabled: DISABLED_FILL,
   },
   link: {
@@ -383,11 +388,10 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     const isInteractionDisabled = isDisabled || loading;
     const iconSizeClass = variant === "ai" ? "[&>svg]:size-4" : ICON_WRAPPER_CLASS[size];
     const effectiveLeftIcon = leftIcon ?? (variant === "ai" ? <AIIcon filled /> : undefined);
-    const iconPaddingClasses = getIconPaddingClasses(
-      size,
-      Boolean(effectiveLeftIcon),
-      Boolean(rightIcon),
-    );
+    const iconPaddingClasses =
+      variant === "ai"
+        ? undefined
+        : getIconPaddingClasses(size, Boolean(effectiveLeftIcon), Boolean(rightIcon));
 
     const buttonSpecificProps = !asChild
       ? {

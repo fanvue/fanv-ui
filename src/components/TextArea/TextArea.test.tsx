@@ -169,7 +169,39 @@ describe("TextArea", () => {
     it('applies correct classes for size="40"', () => {
       render(<TextArea label="Test" size="40" />);
       const textarea = screen.getByRole("textbox");
-      expect(textarea).toHaveClass("py-2");
+      expect(textarea).toHaveClass("py-4");
+    });
+
+    it("sets 40px text in Body Small (14px) and 48px text in Body Default (16px)", () => {
+      const { rerender } = render(<TextArea label="Test" size="40" />);
+      expect(screen.getByRole("textbox")).toHaveClass(
+        "typography-body-small-14px-regular",
+        "autofill-body-md",
+      );
+      rerender(<TextArea label="Test" size="48" />);
+      expect(screen.getByRole("textbox")).toHaveClass(
+        "typography-body-default-16px-regular",
+        "autofill-body-lg",
+      );
+    });
+
+    it("keeps 40px text at 16px on touch screens", () => {
+      render(<TextArea label="Test" size="40" />);
+      expect(screen.getByRole("textbox")).toHaveClass(
+        "pointer-coarse:typography-body-default-16px-regular",
+        "pointer-coarse:autofill-body-lg",
+      );
+    });
+
+    it.each([
+      ["32", "typography-body-small-14px-regular"],
+      ["48", "typography-body-default-16px-regular"],
+    ] as const)("keeps %spx text at its own size on touch screens", (size, typography) => {
+      render(<TextArea label="Test" size={size} />);
+      expect(screen.getByRole("textbox")).toHaveClass(typography);
+      expect(screen.getByRole("textbox")).not.toHaveClass(
+        "pointer-coarse:typography-body-default-16px-regular",
+      );
     });
 
     it('applies correct classes for size="32"', () => {
@@ -218,21 +250,19 @@ describe("TextArea", () => {
       render(<TextArea label="Test" maxRows={10} size="48" />);
       const textarea = screen.getByRole("textbox");
       // size 48: line-height 24px * 10 rows + padding 12px * 2 = 264px
-      expect(textarea).toHaveAttribute("style", "max-height: 264px;");
+      expect(textarea).toHaveAttribute("style", "max-height: calc(10lh + 24px);");
     });
 
     it("calculates maxHeight correctly for size 40", () => {
       render(<TextArea label="Test" maxRows={8} size="40" />);
       const textarea = screen.getByRole("textbox");
-      // size 40: line-height 24px * 8 rows + padding 8px * 2 = 208px
-      expect(textarea).toHaveAttribute("style", "max-height: 208px;");
+      expect(textarea).toHaveAttribute("style", "max-height: calc(8lh + 32px);");
     });
 
     it("calculates maxHeight correctly for size 32", () => {
       render(<TextArea label="Test" maxRows={6} size="32" />);
       const textarea = screen.getByRole("textbox");
-      // size 32: line-height 20px * 6 rows + padding 8px * 2 = 136px
-      expect(textarea).toHaveAttribute("style", "max-height: 136px;");
+      expect(textarea).toHaveAttribute("style", "max-height: calc(6lh + 16px);");
     });
 
     it("does not apply style when maxRows is not provided", () => {

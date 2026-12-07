@@ -59,6 +59,47 @@ describe("TextField", () => {
       expect(inputContainer).toBeInTheDocument();
     });
 
+    it("sets 40px text in Body Small (14px) and 48px text in Body Default (16px)", () => {
+      const { rerender } = render(<TextField aria-label="Test" size="40" leftLabel="$" />);
+      expect(screen.getByRole("textbox")).toHaveClass(
+        "typography-body-small-14px-regular",
+        "autofill-body-md",
+      );
+      expect(screen.getByText("$")).toHaveClass("typography-body-small-14px-regular");
+      rerender(<TextField aria-label="Test" size="48" leftLabel="$" />);
+      expect(screen.getByRole("textbox")).toHaveClass(
+        "typography-body-default-16px-regular",
+        "autofill-body-lg",
+      );
+      expect(screen.getByText("$")).toHaveClass("typography-body-default-16px-regular");
+    });
+
+    it("keeps 40px text at 16px on touch screens", () => {
+      render(<TextField aria-label="Test" size="40" leftLabel="$" />);
+      expect(screen.getByRole("textbox")).toHaveClass(
+        "pointer-coarse:typography-body-default-16px-regular",
+        "pointer-coarse:autofill-body-lg",
+      );
+      expect(screen.getByText("$")).toHaveClass(
+        "pointer-coarse:typography-body-default-16px-regular",
+      );
+    });
+
+    it.each([
+      ["32", "typography-body-small-14px-regular"],
+      ["48", "typography-body-default-16px-regular"],
+    ] as const)("keeps %spx text at its own size on touch screens", (size, typography) => {
+      render(<TextField aria-label="Test" size={size} leftLabel="$" />);
+      expect(screen.getByRole("textbox")).toHaveClass(typography);
+      expect(screen.getByRole("textbox")).not.toHaveClass(
+        "pointer-coarse:typography-body-default-16px-regular",
+      );
+      expect(screen.getByText("$")).toHaveClass(typography);
+      expect(screen.getByText("$")).not.toHaveClass(
+        "pointer-coarse:typography-body-default-16px-regular",
+      );
+    });
+
     it("applies size 32 when specified", () => {
       const { container } = render(<TextField aria-label="Test" size="32" />);
       const inputContainer = container.querySelector('[class*="h-8"]');
@@ -474,6 +515,74 @@ describe("TextField", () => {
     it("does not warn when aria-labelledby is provided", () => {
       render(<TextField aria-labelledby="external-label" />);
       expect(consoleWarnSpy).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("TextField surface", () => {
+    const container = () => screen.getByRole("textbox").closest("div.relative") as HTMLElement;
+
+    it("uses the elevated input surface with no resting border", () => {
+      render(<TextField aria-label="Price" surface="elevated" />);
+      expect(container()).toHaveClass("bg-inputs-inputs-elevated", "border-0");
+      expect(container()).not.toHaveClass("border-border-input");
+      expect(container()).not.toHaveClass("bg-inputs-inputs-primary");
+    });
+
+    it("uses the primary input surface by default", () => {
+      render(<TextField aria-label="Price" />);
+      expect(container()).toHaveClass("bg-inputs-inputs-primary", "border-border-input");
+      expect(container()).not.toHaveClass("bg-inputs-inputs-elevated");
+    });
+
+    it("keeps the elevated error ring outside the focus ring, as the primary border does", () => {
+      render(<TextField aria-label="Price" surface="elevated" error />);
+      expect(container()).toHaveClass(
+        "shadow-[inset_0_0_0_1px_var(--color-error-content)]",
+        "after:inset-px",
+      );
+      expect(container()).not.toHaveClass("after:inset-0");
+      expect(container()).not.toHaveClass(
+        "after:shadow-[inset_0_0_0_1px_var(--color-error-content)]",
+      );
+      expect(container()).not.toHaveClass(
+        "hover:not-has-focus-visible:after:shadow-[inset_0_0_0_1px_var(--color-border-input-hover)]",
+      );
+      expect(container()).not.toHaveClass("theme-v2:shadow-none");
+    });
+
+    it("drops the elevated error ring when disabled under theme-v2, as the primary border does", () => {
+      render(<TextField aria-label="Price" surface="elevated" error disabled />);
+      expect(container()).toHaveClass(
+        "shadow-[inset_0_0_0_1px_var(--color-error-content)]",
+        "theme-v2:shadow-none",
+      );
+    });
+
+    it("rings an enabled elevated field on focus, and on hover only while it is not focused", () => {
+      render(<TextField aria-label="Price" surface="elevated" />);
+      expect(container()).toHaveClass(
+        "hover:not-has-focus-visible:after:shadow-[inset_0_0_0_1px_var(--color-border-input-hover)]",
+        "theme-v2:has-focus-visible:after:shadow-[inset_0_0_0_1px_var(--color-border-selected)]",
+        "after:inset-0",
+      );
+      expect(container()).not.toHaveClass(
+        "hover:after:shadow-[inset_0_0_0_1px_var(--color-border-input-hover)]",
+      );
+    });
+
+    it("shows no hover ring on a disabled elevated field", () => {
+      render(<TextField aria-label="Price" surface="elevated" disabled />);
+      expect(container()).toHaveClass("bg-inputs-inputs-elevated");
+      expect(container()).not.toHaveClass(
+        "hover:not-has-focus-visible:after:shadow-[inset_0_0_0_1px_var(--color-border-input-hover)]",
+      );
+    });
+
+    it("has no accessibility violations on the elevated surface", async () => {
+      const { container: root } = render(
+        <TextField label="Price" surface="elevated" helperText="In USD" />,
+      );
+      expect(await axe(root)).toHaveNoViolations();
     });
   });
 });
