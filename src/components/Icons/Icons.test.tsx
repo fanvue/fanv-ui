@@ -52,6 +52,7 @@ import { CrossCircleIcon } from "./CrossCircleIcon";
 import { CrossIcon } from "./CrossIcon";
 import { CrownIcon } from "./CrownIcon";
 import { DenseGridViewIcon } from "./DenseGridViewIcon";
+import { DesktopIcon } from "./DesktopIcon";
 import { DiamondIcon } from "./DiamondIcon";
 import { DiscordIcon } from "./DiscordIcon";
 import { DiscountIcon } from "./DiscountIcon";
@@ -119,6 +120,7 @@ import { OpenIcon } from "./OpenIcon";
 import { Pause2Icon } from "./Pause2Icon";
 import { PauseIcon } from "./PauseIcon";
 import { PeopleIcon } from "./PeopleIcon";
+import { Phone2Icon } from "./Phone2Icon";
 import { PhoneIcon } from "./PhoneIcon";
 import { PhoneOffIcon } from "./PhoneOffIcon";
 import { Pin2Icon } from "./Pin2Icon";
@@ -263,6 +265,7 @@ const propBasedIcons = [
   { name: "CrossCircleIcon", Component: CrossCircleIcon, hasFilled: true },
   { name: "CrownIcon", Component: CrownIcon, hasFilled: true },
   { name: "DenseGridViewIcon", Component: DenseGridViewIcon, hasFilled: false },
+  { name: "DesktopIcon", Component: DesktopIcon, hasFilled: true },
   { name: "DiamondIcon", Component: DiamondIcon, hasFilled: true },
   { name: "DiscordIcon", Component: DiscordIcon, hasFilled: true },
   { name: "DiscountIcon", Component: DiscountIcon, hasFilled: true },
@@ -317,6 +320,7 @@ const propBasedIcons = [
   { name: "NewMessageIcon", Component: NewMessageIcon, hasFilled: true },
   { name: "Pause2Icon", Component: Pause2Icon, hasFilled: true },
   { name: "PauseIcon", Component: PauseIcon, hasFilled: true },
+  { name: "Phone2Icon", Component: Phone2Icon, hasFilled: true },
   { name: "PhoneIcon", Component: PhoneIcon, hasFilled: true },
   { name: "PhoneOffIcon", Component: PhoneOffIcon, hasFilled: true },
   { name: "Pin2Icon", Component: Pin2Icon, hasFilled: true },

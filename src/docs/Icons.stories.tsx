@@ -119,6 +119,7 @@ import { CrossCircleIcon } from "../components/Icons/CrossCircleIcon";
 import { CrossIcon } from "../components/Icons/CrossIcon";
 import { CrownIcon } from "../components/Icons/CrownIcon";
 import { DenseGridViewIcon } from "../components/Icons/DenseGridViewIcon";
+import { DesktopIcon } from "../components/Icons/DesktopIcon";
 import { DiamondIcon } from "../components/Icons/DiamondIcon";
 import { DiscordIcon } from "../components/Icons/DiscordIcon";
 import { DiscountIcon } from "../components/Icons/DiscountIcon";
@@ -185,6 +186,7 @@ import { OpenIcon } from "../components/Icons/OpenIcon";
 import { Pause2Icon } from "../components/Icons/Pause2Icon";
 import { PauseIcon } from "../components/Icons/PauseIcon";
 import { PeopleIcon } from "../components/Icons/PeopleIcon";
+import { Phone2Icon } from "../components/Icons/Phone2Icon";
 import { PhoneIcon } from "../components/Icons/PhoneIcon";
 import { PhoneOffIcon } from "../components/Icons/PhoneOffIcon";
 import { Pin2Icon } from "../components/Icons/Pin2Icon";
@@ -614,6 +616,13 @@ const icons: IconEntry[] = [
     component: DenseGridViewIcon,
     animated: null,
     tags: ["grid", "dense", "compact", "view", "layout", "gallery"],
+    propBased: true,
+  },
+  {
+    name: "DesktopIcon",
+    component: DesktopIcon,
+    animated: null,
+    tags: ["desktop", "computer", "monitor", "laptop", "screen", "device", "web"],
     propBased: true,
   },
   {
@@ -1065,6 +1074,13 @@ const icons: IconEntry[] = [
     animated: AnimatedPeopleIcon,
     tags: ["people", "users", "group", "followers", "social"],
     propBased: false,
+  },
+  {
+    name: "Phone2Icon",
+    component: Phone2Icon,
+    animated: null,
+    tags: ["phone", "mobile", "smartphone", "device", "cell", "app"],
+    propBased: true,
   },
   {
     name: "PhoneIcon",

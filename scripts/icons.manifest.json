@@ -216,6 +216,11 @@
       "hasFilled": false
     },
     {
+      "name": "DesktopIcon",
+      "sizes": [16, 24, 32],
+      "hasFilled": true
+    },
+    {
       "name": "DiamondIcon",
       "sizes": [16, 24, 32],
       "hasFilled": true
@@ -482,6 +487,11 @@
     },
     {
       "name": "PauseIcon",
+      "sizes": [16, 24, 32],
+      "hasFilled": true
+    },
+    {
+      "name": "Phone2Icon",
       "sizes": [16, 24, 32],
       "hasFilled": true
     },
