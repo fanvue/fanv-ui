@@ -2,6 +2,8 @@ import * as React from "react";
 import { CheckOutlineIcon } from "@/index";
 import { cn } from "../../utils/cn";
 import {
+  FIELD_40_AUTOFILL_CLASSES,
+  FIELD_40_TEXT_CLASSES,
   INPUT_FIELD_DISABLED_CLASSES,
   INPUT_FIELD_V2_FOCUS_CLASSES,
 } from "../../utils/inputFieldClasses";
@@ -39,6 +41,15 @@ export interface TextFieldProps
    * control sits flush, and clicks on it do not steal focus from the input.
    */
   action?: React.ReactNode;
+  /**
+   * Field surface.
+   * - `"primary"` — the page surface with an input border
+   * - `"elevated"` — `Inputs Elevated` with no resting border, for fields placed on a
+   *   card or modal whose own surface matches the primary input
+   *
+   * @default "primary"
+   */
+  surface?: TextFieldSurface;
   /** Whether the text field stretches to fill its container width. @default false */
   fullWidth?: boolean;
 }
@@ -69,28 +80,49 @@ const CONTAINER_GAP: Record<TextFieldSize, string> = {
 
 const INPUT_TYPOGRAPHY: Record<TextFieldSize, string> = {
   "48": "typography-body-default-16px-regular autofill-body-lg",
-  "40": "typography-body-default-16px-regular autofill-body-lg",
+  "40": `${FIELD_40_TEXT_CLASSES} ${FIELD_40_AUTOFILL_CLASSES}`,
   "32": "typography-body-small-14px-regular autofill-body-md",
 };
 
 const SIDE_LABEL_TYPOGRAPHY: Record<TextFieldSize, string> = {
   "48": "typography-body-default-16px-regular",
-  "40": "typography-body-default-16px-regular",
+  "40": FIELD_40_TEXT_CLASSES,
   "32": "typography-body-small-14px-regular",
 };
+
+/** Surface of a {@link TextField}. */
+export type TextFieldSurface = "primary" | "elevated";
 
 function getContainerClassName(
   size: TextFieldSize,
   error: boolean,
   disabled?: boolean,
   hasAction?: boolean,
+  surface: TextFieldSurface = "primary",
 ) {
   return cn(
-    "relative flex items-center overflow-hidden rounded-sm border bg-inputs-inputs-primary after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] has-focus-visible:outline-none has-focus-visible:after:shadow-focus-ring motion-safe:transition-colors",
+    "relative flex items-center overflow-hidden rounded-sm border after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] has-focus-visible:outline-none has-focus-visible:after:shadow-focus-ring motion-safe:transition-colors",
     hasAction ? CONTAINER_PADDING_X_WITH_ACTION[size] : CONTAINER_PADDING_X[size],
     CONTAINER_GAP[size],
-    error ? "border-error-content" : ["border-border-input", INPUT_FIELD_V2_FOCUS_CLASSES],
-    !disabled && !error && "hover:border-border-input-hover",
+    surface === "elevated"
+      ? [
+          "border-0 bg-inputs-inputs-elevated",
+          error
+            ? [
+                "shadow-[inset_0_0_0_1px_var(--color-error-content)] after:inset-px",
+                disabled && "theme-v2:shadow-none",
+              ]
+            : [
+                "theme-v2:has-focus-visible:after:shadow-[inset_0_0_0_1px_var(--color-border-selected)]",
+                !disabled &&
+                  "hover:not-has-focus-visible:after:shadow-[inset_0_0_0_1px_var(--color-border-input-hover)]",
+              ],
+        ]
+      : [
+          "bg-inputs-inputs-primary",
+          error ? "border-error-content" : ["border-border-input", INPUT_FIELD_V2_FOCUS_CLASSES],
+          !disabled && !error && "hover:border-border-input-hover",
+        ],
     CONTAINER_HEIGHT[size],
     disabled && INPUT_FIELD_DISABLED_CLASSES,
   );
@@ -257,6 +289,7 @@ export const TextField = React.forwardRef<HTMLInputElement, TextFieldProps>(
       leftLabel,
       rightLabel,
       action,
+      surface,
       className,
       id,
       disabled,
@@ -321,7 +354,7 @@ export const TextField = React.forwardRef<HTMLInputElement, TextFieldProps>(
 
         {/* biome-ignore lint/a11y/noStaticElementInteractions: focus bridge delegates pointer clicks on adornments to the input */}
         <div
-          className={getContainerClassName(size, error, disabled, action != null)}
+          className={getContainerClassName(size, error, disabled, action != null, surface)}
           onMouseDown={handleContainerMouseDown}
         >
           <LeadingIcon size={leftIconSize} disabled={disabled}>

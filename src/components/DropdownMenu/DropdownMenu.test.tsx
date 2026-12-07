@@ -1666,6 +1666,26 @@ describe("DropdownMenu sheet variant", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
+  it("keeps the option role by default and uses a caller's role in the sheet", async () => {
+    const user = userEvent.setup();
+    render(
+      <DropdownMenu variant="sheet" defaultOpen={false}>
+        <DropdownMenuTrigger>trigger</DropdownMenuTrigger>
+        <DropdownMenuContent>
+          <DropdownMenuItem selected>Picked</DropdownMenuItem>
+          <DropdownMenuItem role="button" selected>
+            Action
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>,
+    );
+    await user.click(screen.getByText("trigger"));
+
+    expect(screen.getByRole("option", { name: "Picked" })).toHaveAttribute("aria-selected", "true");
+    const action = screen.getByRole("button", { name: "Action" });
+    expect(action).not.toHaveAttribute("aria-selected");
+  });
+
   it("does not close the sheet or fire selection when the item is disabled", async () => {
     const user = userEvent.setup();
     const onSelect = vi.fn();

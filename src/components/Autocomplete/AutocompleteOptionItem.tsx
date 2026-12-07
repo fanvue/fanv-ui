@@ -1,8 +1,15 @@
 import type * as React from "react";
 import { cn } from "@/utils/cn";
 import { CheckIcon } from "../Icons/CheckIcon";
-import type { AutocompleteOption } from "./Autocomplete";
+import type { AutocompleteOption, AutocompleteSize } from "./Autocomplete";
 import { CREATE_PREFIX, getLabel } from "./constants";
+
+/** Option text per field size. Options aren't inputs, so a 40px field's keep Body Small on touch screens, like Select's. */
+const OPTION_TYPOGRAPHY: Record<AutocompleteSize, string> = {
+  "48": "typography-body-default-16px-regular",
+  "40": "typography-body-small-14px-regular",
+  "32": "typography-body-small-14px-regular",
+};
 
 /** The selected row while it is the active row: `Menu Item Selected Hover`, so keyboard focus stays visible. */
 const SELECTED_ACTIVE_V2_CLASSES = "theme-v2:bg-menu-item-selected-hover";
@@ -32,6 +39,7 @@ export function AutocompleteOptionItem({
   onSelect,
   onMouseEnter,
   renderOption,
+  size,
 }: {
   option: AutocompleteOption;
   optionId: string;
@@ -44,6 +52,7 @@ export function AutocompleteOptionItem({
     option: AutocompleteOption,
     state: { selected: boolean; active: boolean },
   ) => React.ReactNode;
+  size: AutocompleteSize;
 }) {
   const isCreate = option.value.startsWith(CREATE_PREFIX);
 
@@ -56,7 +65,8 @@ export function AutocompleteOptionItem({
       aria-disabled={option.disabled || undefined}
       data-option-index={index}
       className={cn(
-        "typography-body-default-16px-regular relative flex w-full cursor-pointer select-none items-center gap-2 rounded-xs py-2 pr-2 pl-3 text-content-primary outline-none",
+        OPTION_TYPOGRAPHY[size],
+        "relative flex w-full cursor-pointer select-none items-center gap-2 rounded-xs py-2 pr-2 pl-3 text-content-primary outline-none",
         isActive && "bg-neutral-alphas-100",
         isSelected && SELECTED_V2_CLASSES,
         isSelected && isActive && SELECTED_ACTIVE_V2_CLASSES,
