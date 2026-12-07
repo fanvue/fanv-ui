@@ -122,7 +122,7 @@ const primitiveVarLines = (colorTokens) =>
 const ROLE_COLOR_TOKENS = {
   // Selected menu and Select rows. Under v2 the selected row takes a soft fill one tone
   // lifted from the menu surface (the modal background), and its content keeps its normal
-  // colours: gray-100 on the white light menu, gray-900 on the gray-950 dark menu.
+  // colours.
   "--color-menu-item-selected": {
     current: "--color-buttons-navigation-hover",
     v2: "--color-surface-secondary",

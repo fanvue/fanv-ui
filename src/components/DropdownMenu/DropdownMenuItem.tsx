@@ -278,9 +278,6 @@ export const DropdownMenuItem = React.forwardRef<
       </span>
     );
 
-    // The v2 palette marks the selected row with a check at its far end, after any
-    // trailing content. It is hidden outside v2, and aria-hidden because the row's
-    // `aria-current` or `aria-checked` already carries the selection.
     const selectedCheckNode = selected && (
       <span
         key="selected-check"

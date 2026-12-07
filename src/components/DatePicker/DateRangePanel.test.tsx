@@ -79,7 +79,8 @@ describe("DateRangePanel", () => {
       expect(row.className).not.toContain("inverted");
       const check = row.querySelector("svg");
       expect(check?.getAttribute("class")).not.toContain("text-");
-      expect(row.lastElementChild).toBe(check?.parentElement ?? check);
+      expect(check?.parentElement).not.toBe(row);
+      expect(row.lastElementChild).toBe(check?.parentElement);
     });
   });
 
