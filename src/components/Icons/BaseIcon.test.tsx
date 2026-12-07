@@ -4,10 +4,11 @@ import { describe, expect, it, vi } from "vitest";
 import { AddIcon } from "./AddIcon";
 import { AICallIcon } from "./AICallIcon";
 import { ArrowSortDownIcon } from "./ArrowSortDownIcon";
+import { BellOffIcon } from "./BellOffIcon";
 import { CloseCircleIcon } from "./CloseCircleIcon";
 import { EditIcon } from "./EditIcon";
 import { Grid4Icon } from "./Grid4Icon";
-import { IconArtworkProvider } from "./IconArtwork";
+import { type IconArtwork, IconArtworkProvider } from "./IconArtwork";
 import { IconDefaultsContext } from "./IconDefaults";
 import { RefreshArrowIcon } from "./RefreshArrowIcon";
 import { SpinnerIcon } from "./SpinnerIcon";
@@ -84,6 +85,21 @@ describe("knockout strokes", () => {
     expect(masked).toHaveAttribute("mask", `url(#${mask?.getAttribute("id")})`);
     expect(masked?.querySelectorAll("path")).toHaveLength(1);
   });
+
+  it("draws a shape that shares its outline with a knockout on top of the mask", () => {
+    const { container } = render(
+      <IconArtworkProvider artwork="latest">
+        <BellOffIcon size={24} filled />
+      </IconArtworkProvider>,
+    );
+    const filledLayer = container.querySelectorAll("svg > g")[1];
+    const knockout = filledLayer?.querySelector("mask path");
+    const onTop = filledLayer?.querySelectorAll(":scope > path");
+    expect(knockout).toHaveAttribute("stroke", "black");
+    expect(onTop).toHaveLength(1);
+    expect(onTop?.[0]).toHaveAttribute("fill", "currentColor");
+    expect(onTop?.[0]).toHaveAttribute("d", knockout?.getAttribute("d"));
+  });
 });
 
 describe("Figma stroke alignment and tones", () => {
@@ -120,6 +136,24 @@ describe("IconArtworkProvider", () => {
     );
     expect(withoutProvider).toEqual(previous);
     expect(latest).not.toEqual(previous);
+  });
+
+  it.each([
+    ["an unknown value", "bogus"],
+    ["undefined", undefined],
+  ])("draws the previous artwork when the provider is given %s", (_, value) => {
+    const previous = pathsOf(
+      <IconArtworkProvider artwork="previous">
+        <TrashIcon size={16} />
+      </IconArtworkProvider>,
+    );
+    const fallback = pathsOf(
+      <IconArtworkProvider artwork={value as unknown as IconArtwork}>
+        <TrashIcon size={16} />
+      </IconArtworkProvider>,
+    );
+    expect(previous.length).toBeGreaterThan(0);
+    expect(fallback).toEqual(previous);
   });
 
   it("draws the same artwork either way for an icon that was not redrawn", () => {

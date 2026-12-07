@@ -25,11 +25,11 @@ const RAW_DIR = path.join(REPO_ROOT, ".icon-migration/raw-svgs");
 const OUT_DIR = path.join(REPO_ROOT, "src/components/Icons");
 const MANIFEST_PATH = path.join(__dirname, "icons.manifest.json");
 // `keep`: icons whose last generated component is kept as is, whatever Figma
-// now has for them (or if Figma no longer has them).
+// has for them (or whether Figma has them at all).
 // `deprecated`: icons kept for backwards compatibility after leaving Figma,
 // mapped to their replacement component, or null if there is none.
 // `previousArtworkRef`: a release tag. Each redrawn icon also carries its
-// artwork from that tag, shown until an IconArtworkProvider selects "latest".
+// artwork from that tag, drawn unless an IconArtworkProvider selects "latest".
 // Remove it to drop the previous artwork.
 const OVERRIDES_PATH = path.join(__dirname, "icons.overrides.json");
 
@@ -333,9 +333,28 @@ ${componentName}.displayName = "${componentName}";
  */
 function loadPreviousVariants(componentName, ref) {
   const file = `src/components/Icons/${componentName}.tsx`;
+  const exists = spawnSync("git", ["cat-file", "-e", `${ref}:${file}`], { cwd: REPO_ROOT });
+  if (exists.status !== 0) return null;
   const result = spawnSync("git", ["show", `${ref}:${file}`], { cwd: REPO_ROOT, encoding: "utf8" });
-  if (result.status !== 0) return null;
-  return result.stdout.match(/const VARIANTS: IconVariants = \{\n([\s\S]*?)\n\};\n/)?.[1] ?? null;
+  if (result.status !== 0) {
+    throw new Error(`Could not read ${file} at ${ref}: ${result.stderr.trim()}`);
+  }
+  const body = result.stdout.match(/const VARIANTS: IconVariants = \{\n([\s\S]*?)\n\};\n/)?.[1];
+  if (!body) throw new Error(`Could not find VARIANTS in ${file} at ${ref}`);
+  return body;
+}
+
+/** Stops the sync when the previous artwork's ref is missing, as in a tagless or shallow clone. */
+function assertRefExists(ref) {
+  const result = spawnSync("git", ["rev-parse", "--verify", "--quiet", `${ref}^{commit}`], {
+    cwd: REPO_ROOT,
+  });
+  if (result.status !== 0) {
+    console.error(
+      `previousArtworkRef ${ref} is not in this clone. Run \`git fetch --tags\` first.`,
+    );
+    process.exit(1);
+  }
 }
 
 // Both bodies are object literals this generator wrote, so compare them as data:
@@ -380,7 +399,7 @@ function keepIcon(componentName, previousEntries) {
 }
 
 /**
- * A deprecated icon that is no longer in Figma keeps its last generated
+ * A deprecated icon that is missing from Figma keeps its last generated
  * component, with the deprecation added to its JSDoc. Returns its manifest entry.
  */
 function keepRemovedIcon(componentName, replacement, previousEntries) {
@@ -417,6 +436,7 @@ async function main() {
     deprecated: deprecatedIcons = {},
     previousArtworkRef: previousRef,
   } = readJson(OVERRIDES_PATH, {});
+  if (previousRef) assertRefExists(previousRef);
   const kept = new Set(keep);
   const previousEntries = new Map(
     readJson(MANIFEST_PATH, { icons: [] }).icons.map((i) => [i.name, i]),

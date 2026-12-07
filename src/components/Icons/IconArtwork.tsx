@@ -1,9 +1,9 @@
 import * as React from "react";
 
 /**
- * Which drawing an icon shows. `"previous"` is the artwork from before the
- * latest Figma sync, and `"latest"` is the current Figma artwork. Icons that
- * were not redrawn look the same either way.
+ * Which drawing an icon shows. `"previous"` draws the artwork pinned by the
+ * release named in `previousArtworkRef`, and `"latest"` draws the current Figma
+ * export. Icons that were not redrawn look the same either way.
  */
 export type IconArtwork = "previous" | "latest";
 

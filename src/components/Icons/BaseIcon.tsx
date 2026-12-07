@@ -87,7 +87,7 @@ const renderLayer = (paths: readonly IconPath[], size: number, idPrefix: string)
 
 const useArtworkVariants = (latest: IconVariants, previous?: IconVariants) => {
   const artwork = useIconArtwork();
-  return artwork === "previous" && previous ? previous : latest;
+  return artwork === "latest" || !previous ? latest : previous;
 };
 
 /**
