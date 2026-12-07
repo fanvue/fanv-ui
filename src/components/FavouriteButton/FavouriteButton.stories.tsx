@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { useState } from "react";
+import { expect, userEvent, within } from "storybook/test";
 import { FavouriteButton } from "./FavouriteButton";
 
 const meta = {
@@ -41,6 +42,14 @@ export const Disabled: Story = {
 
 export const Interactive: Story = {
   args: { favourited: false, "aria-label": "Favourite" },
+  play: async ({ canvasElement }) => {
+    const button = within(canvasElement).getByRole("button", { name: "Favourite" });
+    await expect(button).toHaveAttribute("aria-pressed", "false");
+    await userEvent.click(button);
+    await expect(button).toHaveAttribute("aria-pressed", "true");
+    await userEvent.click(button);
+    await expect(button).toHaveAttribute("aria-pressed", "false");
+  },
   render: (args) => {
     const [favourited, setFavourited] = useState(args.favourited);
     return (

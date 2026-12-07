@@ -7,8 +7,11 @@ import { StarSlashIcon } from "../Icons/StarSlashIcon";
 import { FavouriteButton } from "./FavouriteButton";
 
 describe("FavouriteButton", () => {
-  const isFilled = (svg: Element | undefined) =>
-    svg?.querySelectorAll("g")[1]?.classList.contains("opacity-100") ?? false;
+  const isFilled = (svg: Element | undefined) => {
+    const fill = svg?.querySelectorAll("g")[1];
+    if (!fill) throw new Error("Expected an icon with a fill layer");
+    return fill.classList.contains("opacity-100");
+  };
   /** The icon's artwork, so a test can tell which icon rendered. */
   const pathsOf = (svg: Element | null | undefined) =>
     Array.from(svg?.querySelectorAll("path") ?? [], (path) => path.getAttribute("d"));

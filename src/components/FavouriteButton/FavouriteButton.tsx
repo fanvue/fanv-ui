@@ -10,7 +10,10 @@ export type FavouriteButtonSize = "32" | "40";
 /** Props for the {@link FavouriteButton} component. */
 export interface FavouriteButtonProps
   extends Omit<IconButtonProps, "icon" | "variant" | "size" | "aria-pressed"> {
-  /** Whether the item is currently a favourite. Drives the icon and `aria-pressed`. */
+  /**
+   * Whether the item is currently a favourite. Drives the icon and `aria-pressed`.
+   * The button is controlled: it never flips this itself, so update it from `onClick`.
+   */
   favourited: boolean;
   /** Button size. @default "32" */
   size?: FavouriteButtonSize;
