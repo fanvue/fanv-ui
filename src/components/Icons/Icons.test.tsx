@@ -146,6 +146,7 @@ import { ShortsIcon } from "./ShortsIcon";
 import { SoundIcon } from "./SoundIcon";
 import { SpinnerIcon } from "./SpinnerIcon";
 import { StarIcon } from "./StarIcon";
+import { StarSlashIcon } from "./StarSlashIcon";
 import { StopIcon } from "./StopIcon";
 import { SuccessIcon } from "./SuccessIcon";
 import { SunIcon } from "./SunIcon";
@@ -344,6 +345,7 @@ const propBasedIcons = [
   { name: "ShortsIcon", Component: ShortsIcon, hasFilled: true },
   { name: "SoundIcon", Component: SoundIcon, hasFilled: false },
   { name: "StarIcon", Component: StarIcon, hasFilled: true },
+  { name: "StarSlashIcon", Component: StarSlashIcon, hasFilled: true },
   { name: "StopIcon", Component: StopIcon, hasFilled: true },
   { name: "SunIcon", Component: SunIcon, hasFilled: true },
   { name: "Support2Icon", Component: Support2Icon, hasFilled: true },

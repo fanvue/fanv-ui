@@ -611,6 +611,11 @@
       "hasFilled": true
     },
     {
+      "name": "StarSlashIcon",
+      "sizes": [16, 24, 32],
+      "hasFilled": true
+    },
+    {
       "name": "StopIcon",
       "sizes": [16, 24, 32],
       "hasFilled": true
