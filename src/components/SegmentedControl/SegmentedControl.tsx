@@ -314,8 +314,8 @@ function useAutoCollapse(
  * <SegmentedControl
  *   appearance="plain"
  *   options={[
- *     { label: "List view", value: "list", icon: <ListViewIcon size={16} /> },
- *     { label: "Grid view", value: "grid", icon: <GridViewIcon size={16} /> },
+ *     { label: "List view", value: "list", icon: <GridListIcon size={16} /> },
+ *     { label: "Grid view", value: "grid", icon: <Grid4Icon size={16} /> },
  *   ]}
  *   value={view}
  *   onChange={setView}
@@ -343,8 +343,8 @@ function useAutoCollapse(
  *   appearance="plain"
  *   collapsible
  *   options={[
- *     { label: "List view", value: "list", icon: <ListViewIcon size={16} /> },
- *     { label: "Grid view", value: "grid", icon: <GridViewIcon size={16} /> },
+ *     { label: "List view", value: "list", icon: <GridListIcon size={16} /> },
+ *     { label: "Grid view", value: "grid", icon: <Grid4Icon size={16} /> },
  *   ]}
  *   value={view}
  *   onChange={setView}
