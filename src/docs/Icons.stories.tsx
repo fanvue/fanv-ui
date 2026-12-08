@@ -1359,6 +1359,13 @@ const icons: IconEntry[] = [
   },
   { name: "StarSlashIcon", component: StarSlashIcon, animated: null, tags: [], propBased: true },
   {
+    name: "StarSlashIcon",
+    component: StarSlashIcon,
+    animated: null,
+    tags: ["star", "slash", "favorite", "unfavourite", "remove favourite"],
+    propBased: true,
+  },
+  {
     name: "StopIcon",
     component: StopIcon,
     animated: null,

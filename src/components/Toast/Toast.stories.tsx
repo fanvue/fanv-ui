@@ -1,4 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
+import { useState } from "react";
+import { Button } from "../Button/Button";
 import { Toast, ToastProvider, ToastViewport } from "./Toast";
 
 const meta: Meta<typeof Toast> = {
@@ -18,6 +20,7 @@ const meta: Meta<typeof Toast> = {
       options: ["info", "warning", "success", "error", "messageToast"],
     },
     showClose: { control: "boolean" },
+    exitDirection: { control: "radio", options: ["right", "down"] },
   },
   decorators: [
     (Story) => (
@@ -96,5 +99,25 @@ export const LongContent: Story = {
     description:
       "This is a longer message that demonstrates how the toast component handles multiple lines of text and maintains its layout with proper spacing and readability.",
     open: true,
+  },
+};
+
+/** Close it to see it leave downwards, the reverse of its slide-in. A swipe still sends it right. */
+export const ExitDown: Story = {
+  args: {
+    variant: "success",
+    title: "Removed from favourites",
+    exitDirection: "down",
+  },
+  render: (args) => {
+    const [open, setOpen] = useState(true);
+    return (
+      <>
+        <Button variant="secondary" size="32" onClick={() => setOpen(true)}>
+          Show toast
+        </Button>
+        <Toast {...args} open={open} onOpenChange={setOpen} />
+      </>
+    );
   },
 };
