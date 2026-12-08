@@ -31,46 +31,6 @@ export const Default: Story = {
   ),
 };
 
-export const WithIcon: Story = {
-  render: () => (
-    <InfoBox defaultOpen>
-      <InfoBoxTrigger asChild>
-        <button type="button" className="text-content-secondary">
-          <InfoCircleIcon className="size-5" />
-        </button>
-      </InfoBoxTrigger>
-      <InfoBoxContent
-        icon={<InfoCircleIcon className="size-5 text-content-primary-inverted" />}
-        heading="Title"
-      >
-        Info text
-      </InfoBoxContent>
-    </InfoBox>
-  ),
-};
-
-export const WithPill: Story = {
-  render: () => (
-    <InfoBox defaultOpen>
-      <InfoBoxTrigger asChild>
-        <button type="button" className="text-content-secondary">
-          <InfoCircleIcon className="size-5" />
-        </button>
-      </InfoBoxTrigger>
-      <InfoBoxContent
-        heading="Title"
-        pill={
-          <span className="typography-description-12px-semibold rounded-full bg-buttons-primary-default px-3 py-1 text-content-primary-inverted">
-            Example
-          </span>
-        }
-      >
-        Info text
-      </InfoBoxContent>
-    </InfoBox>
-  ),
-};
-
 export const WithActions: Story = {
   render: () => (
     <InfoBox defaultOpen>
@@ -81,31 +41,6 @@ export const WithActions: Story = {
       </InfoBoxTrigger>
       <InfoBoxContent
         heading="Title"
-        primaryAction={{ label: "OK" }}
-        secondaryAction={{ label: "Dismiss" }}
-      >
-        Info text
-      </InfoBoxContent>
-    </InfoBox>
-  ),
-};
-
-export const Full: Story = {
-  render: () => (
-    <InfoBox defaultOpen>
-      <InfoBoxTrigger asChild>
-        <button type="button" className="text-content-secondary">
-          <InfoCircleIcon className="size-5" />
-        </button>
-      </InfoBoxTrigger>
-      <InfoBoxContent
-        icon={<InfoCircleIcon className="size-5 text-content-primary-inverted" />}
-        heading="Title"
-        pill={
-          <span className="typography-description-12px-semibold rounded-full bg-buttons-primary-default px-3 py-1 text-content-primary-inverted">
-            Example
-          </span>
-        }
         primaryAction={{ label: "OK" }}
         secondaryAction={{ label: "Dismiss" }}
       >
@@ -229,7 +164,6 @@ export const NarrowViewport: Story = {
         </button>
       </InfoBoxTrigger>
       <InfoBoxContent
-        icon={<InfoCircleIcon className="size-5 text-content-primary-inverted" />}
         heading="Title"
         primaryAction={{ label: "OK" }}
         secondaryAction={{ label: "Dismiss" }}

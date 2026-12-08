@@ -62,9 +62,15 @@ export interface InfoBoxContentProps
   showArrow?: boolean;
   /** Heading text rendered at the top of the info box. */
   heading?: React.ReactNode;
-  /** Icon element displayed to the left of the heading. */
+  /**
+   * Icon element displayed to the left of the heading.
+   * @deprecated The V2 New Feature design has no icon. Leave it out.
+   */
   icon?: React.ReactNode;
-  /** Pill or badge element displayed to the right of the heading. */
+  /**
+   * Pill or badge element displayed to the right of the heading.
+   * @deprecated The V2 New Feature design has no pill. Leave it out.
+   */
   pill?: React.ReactNode;
   /** Primary action button. */
   primaryAction?: InfoBoxAction;
