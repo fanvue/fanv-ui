@@ -4,6 +4,8 @@ import { cn } from "../../utils/cn";
 import { FLOATING_CONTENT_COLLISION_PADDING } from "../../utils/floatingContentCollisionPadding";
 import { useSuppressClickAfterDrag } from "../../utils/useSuppressClickAfterDrag";
 import { Button } from "../Button/Button";
+import { IconButton } from "../IconButton/IconButton";
+import { CloseIcon } from "../Icons/CloseIcon";
 
 /** Props for the {@link InfoBox} root component. */
 export interface InfoBoxProps extends React.ComponentPropsWithoutRef<typeof PopoverPrimitive.Root> {
@@ -45,8 +47,17 @@ interface InfoBoxElementAction {
 /** Action configuration for {@link InfoBoxContent}. */
 export type InfoBoxAction = InfoBoxButtonAction | InfoBoxElementAction;
 
+/** Size preset for {@link InfoBoxContent}. */
+export type InfoBoxSize = "default" | "compact";
+
 export interface InfoBoxContentProps
   extends React.ComponentPropsWithoutRef<typeof PopoverPrimitive.Content> {
+  /**
+   * `default` is the full card. `compact` is a single line (2–3 words) with the
+   * close button beside it; `heading`, `icon`, `pill` and actions are ignored.
+   * @default "default"
+   */
+  size?: InfoBoxSize;
   /** Whether to show the directional arrow pointer. @default true */
   showArrow?: boolean;
   /** Heading text rendered at the top of the info box. */
@@ -55,32 +66,58 @@ export interface InfoBoxContentProps
   icon?: React.ReactNode;
   /** Pill or badge element displayed to the right of the heading. */
   pill?: React.ReactNode;
-  /** Primary action button (brand green). */
+  /** Primary action button. */
   primaryAction?: InfoBoxAction;
   /** Secondary action button (ghost). */
   secondaryAction?: InfoBoxAction;
+  /** Shown at the start of the actions row, e.g. a step counter such as "1 of 3". */
+  status?: React.ReactNode;
+  /** Shows a close button in the top-right corner. Pair with `closeLabel`. */
+  onClose?: () => void;
+  /** Accessible name of the close button. @default "Close" */
+  closeLabel?: string;
 }
-
-const ACTION_CLASSES: Record<"brand" | "tertiary", string> = {
-  brand: "",
-  tertiary:
-    "text-content-primary-inverted hover:text-content-primary-inverted hover:bg-content-primary-inverted/10",
-};
 
 const ActionButton = ({
   action,
   variant,
 }: {
   action: InfoBoxAction;
-  variant: "brand" | "tertiary";
+  variant: "primary" | "tertiary";
 }) =>
   "element" in action ? (
     action.element
   ) : (
-    <Button variant={variant} onClick={action.onClick} className={ACTION_CLASSES[variant]}>
+    <Button variant={variant} negative size="24" onClick={action.onClick}>
       {action.label}
     </Button>
   );
+
+const CloseButton = ({ label, onClose }: { label: string; onClose: () => void }) => (
+  <IconButton
+    variant="tertiary"
+    negative
+    size="24"
+    icon={<CloseIcon />}
+    aria-label={label}
+    onClick={onClose}
+    className="-my-0.5 shrink-0"
+  />
+);
+
+const Arrow = () => (
+  <PopoverPrimitive.Arrow asChild width={16} height={8}>
+    <svg viewBox="0 0 16 8" aria-hidden="true" className="-translate-y-[0.5px] overflow-visible">
+      <path d="M0 0L8 8L16 0Z" className="fill-surface-primary-inverted" />
+      <path
+        d="M0 0L8 8L16 0"
+        fill="none"
+        strokeWidth={0.5}
+        className="stroke-border-strong-inverted"
+      />
+    </svg>
+  </PopoverPrimitive.Arrow>
+);
 
 export const InfoBoxContent = React.forwardRef<
   React.ComponentRef<typeof PopoverPrimitive.Content>,
@@ -89,6 +126,7 @@ export const InfoBoxContent = React.forwardRef<
   (
     {
       className,
+      size = "default",
       showArrow = true,
       sideOffset = 8,
       heading,
@@ -96,6 +134,9 @@ export const InfoBoxContent = React.forwardRef<
       pill,
       primaryAction,
       secondaryAction,
+      status,
+      onClose,
+      closeLabel = "Close",
       children,
       style,
       onOpenAutoFocus,
@@ -104,9 +145,14 @@ export const InfoBoxContent = React.forwardRef<
     },
     ref,
   ) => {
-    const hasHeader = icon !== undefined || heading !== undefined || pill !== undefined;
-    const hasActions = primaryAction !== undefined || secondaryAction !== undefined;
+    const isCompact = size === "compact";
+    const hasHeader =
+      !isCompact && (icon !== undefined || heading !== undefined || pill !== undefined);
+    const hasActions =
+      !isCompact &&
+      (primaryAction !== undefined || secondaryAction !== undefined || status !== undefined);
     const headingId = React.useId();
+    const close = onClose ? <CloseButton label={closeLabel} onClose={onClose} /> : null;
 
     return (
       <PopoverPrimitive.Portal>
@@ -116,11 +162,14 @@ export const InfoBoxContent = React.forwardRef<
           collisionPadding={collisionPadding}
           style={{ zIndex: "var(--fanvue-ui-portal-z-index, 50)", ...style }}
           className={cn(
-            "typography-body-small-14px-regular max-w-[280px] overflow-hidden rounded-md border border-white/20 bg-surface-primary-inverted p-4 text-content-primary-inverted shadow-[0px_2px_4px_0px_rgba(17,24,39,0.08)]",
+            "border-[0.5px] border-border-strong-inverted bg-surface-primary-inverted text-content-primary-inverted shadow-sm",
+            isCompact &&
+              "typography-description-12px-semibold flex max-w-[248px] items-center gap-1 rounded-xs py-1 pr-1 pl-3",
+            !isCompact && "typography-body-small-14px-regular max-w-[296px] rounded-sm p-3",
             className,
           )}
           align="center"
-          aria-labelledby={heading ? headingId : undefined}
+          aria-labelledby={heading && !isCompact ? headingId : undefined}
           arrowPadding={12}
           onOpenAutoFocus={(e) => {
             // Prevent auto-focus stealing when opening — content is supplementary, not a dialog.
@@ -129,42 +178,61 @@ export const InfoBoxContent = React.forwardRef<
           }}
           {...props}
         >
-          <div className="flex flex-col gap-3">
-            {hasHeader && (
-              <div className="flex items-center gap-3">
-                {icon && <div className="size-5 shrink-0">{icon}</div>}
-                {heading && (
-                  <p
-                    id={headingId}
-                    className="typography-body-default-16px-semibold min-w-0 flex-1 text-content-primary-inverted"
-                  >
-                    {heading}
-                  </p>
-                )}
-                {pill && <div className="shrink-0">{pill}</div>}
+          {isCompact ? (
+            <>
+              <div className="min-w-0 flex-1 truncate">{children}</div>
+              {close}
+            </>
+          ) : (
+            <div className="flex flex-col gap-3">
+              <div className="flex items-start gap-3">
+                <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                  {hasHeader && (
+                    <div className="flex items-center gap-2">
+                      {icon && <div className="size-5 shrink-0">{icon}</div>}
+                      {heading && (
+                        <p
+                          id={headingId}
+                          className="typography-body-small-14px-semibold line-clamp-2 min-w-0 flex-1 text-content-primary-inverted"
+                        >
+                          {heading}
+                        </p>
+                      )}
+                      {pill && <div className="shrink-0">{pill}</div>}
+                    </div>
+                  )}
+                  {children && (
+                    <div
+                      className={cn(
+                        heading
+                          ? "typography-description-12px-regular text-content-secondary-inverted"
+                          : "typography-body-small-14px-regular text-content-primary-inverted",
+                      )}
+                    >
+                      {children}
+                    </div>
+                  )}
+                </div>
+                {close}
               </div>
-            )}
-            {children && (
-              <div className="typography-body-small-14px-regular text-content-primary-inverted">
-                {children}
-              </div>
-            )}
-            {hasActions && (
-              <div className="flex items-center gap-1">
-                {primaryAction && <ActionButton action={primaryAction} variant="brand" />}
-                {secondaryAction && <ActionButton action={secondaryAction} variant="tertiary" />}
-              </div>
-            )}
-          </div>
-          {showArrow && (
-            <PopoverPrimitive.Arrow
-              className={
-                "-translate-y-px! fill-surface-primary-inverted stroke-2 stroke-surface-primary-inverted"
-              }
-              width={12}
-              height={6}
-            />
+              {hasActions && (
+                <div className="flex items-center gap-2">
+                  {status && (
+                    <div className="typography-body-small-14px-regular min-w-0 flex-1 text-content-secondary-inverted">
+                      {status}
+                    </div>
+                  )}
+                  <div className="ml-auto flex items-center gap-2">
+                    {secondaryAction && (
+                      <ActionButton action={secondaryAction} variant="tertiary" />
+                    )}
+                    {primaryAction && <ActionButton action={primaryAction} variant="primary" />}
+                  </div>
+                </div>
+              )}
+            </div>
           )}
+          {showArrow && <Arrow />}
         </PopoverPrimitive.Content>
       </PopoverPrimitive.Portal>
     );

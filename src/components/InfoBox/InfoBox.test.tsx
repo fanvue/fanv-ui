@@ -85,6 +85,41 @@ describe("InfoBox", () => {
       expect(within(dialog).getByRole("link", { name: "Custom" })).toBeInTheDocument();
     });
 
+    it("calls onClose when the close button is clicked", async () => {
+      const handleClose = vi.fn();
+      const user = userEvent.setup();
+      renderInfoBox({ onClose: handleClose, closeLabel: "Dismiss tip" });
+      const dialog = await openInfoBox(user);
+      await user.click(within(dialog).getByRole("button", { name: "Dismiss tip" }));
+      expect(handleClose).toHaveBeenCalledOnce();
+    });
+
+    it("renders no close button without onClose", async () => {
+      const user = userEvent.setup();
+      renderInfoBox();
+      const dialog = await openInfoBox(user);
+      expect(within(dialog).getByText("Title")).toBeInTheDocument();
+      expect(within(dialog).queryByRole("button", { name: "Close" })).not.toBeInTheDocument();
+    });
+
+    it("renders status in the actions row", async () => {
+      const user = userEvent.setup();
+      renderInfoBox({ status: "1 of 3", primaryAction: { label: "Next" } });
+      const dialog = await openInfoBox(user);
+      expect(within(dialog).getByText("1 of 3")).toBeInTheDocument();
+      expect(within(dialog).getByRole("button", { name: "Next" })).toBeInTheDocument();
+    });
+
+    it("compact size shows the label and close only", async () => {
+      const user = userEvent.setup();
+      renderInfoBox({ size: "compact", onClose: () => {}, primaryAction: { label: "OK" } });
+      const dialog = await openInfoBox(user);
+      expect(within(dialog).getByText("Info text")).toBeInTheDocument();
+      expect(within(dialog).getByRole("button", { name: "Close" })).toBeInTheDocument();
+      expect(within(dialog).queryByText("Title")).not.toBeInTheDocument();
+      expect(within(dialog).queryByRole("button", { name: "OK" })).not.toBeInTheDocument();
+    });
+
     it("applies custom className to content", async () => {
       const user = userEvent.setup();
       renderInfoBox({ className: "custom-class" });
@@ -182,6 +217,14 @@ describe("InfoBox", () => {
     it("has no accessibility violations", async () => {
       const user = userEvent.setup();
       renderInfoBox();
+      await openInfoBox(user);
+      const results = await axe(document.body);
+      expect(results).toHaveNoViolations();
+    });
+
+    it("has no accessibility violations with close, status and actions", async () => {
+      const user = userEvent.setup();
+      renderInfoBox({ onClose: () => {}, status: "1 of 3", primaryAction: { label: "Next" } });
       await openInfoBox(user);
       const results = await axe(document.body);
       expect(results).toHaveNoViolations();
