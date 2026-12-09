@@ -12,6 +12,7 @@ import {
   openPicker,
   options,
   pickedTags,
+  sheetSearch,
 } from "./TagPicker.testUtils";
 
 describe("TagPicker", () => {
@@ -73,7 +74,7 @@ describe("TagPicker", () => {
       const user = await openPicker({ variant: "sheet" });
       const dialog = screen.getByRole("dialog");
       expect(within(dialog).getByText("Tags")).toBeInTheDocument();
-      expect(input()).toHaveFocus();
+      expect(sheetSearch()).toHaveFocus();
       await user.click(within(dialog).getByRole("button", { name: "Close" }));
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     });

@@ -4,7 +4,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "../Popover/Popover";
 import type { TagVariant } from "../Tag/Tag";
 import { type ParsedTagName, parseTagName } from "./parseTagName";
 import { TagField, type TagPickerOption } from "./TagField";
-import { TagPickerPanel } from "./TagPickerPanel";
+import { TagPickerPanel, type TagPickerPanelHandle } from "./TagPickerPanel";
 
 export type TagPickerVariant = "popover" | "sheet";
 
@@ -53,9 +53,9 @@ export interface TagPickerProps {
   /** Called when a tag is deleted in its ⋯ menu. Remove it from `options`. */
   onDelete?: (value: string) => void;
   /**
-   * Called with every option value in its new order after a tag is dragged or moved. In the
-   * popover, setting it shows the drag handle on hover and, with two or more tags, the ⋯ action
-   * with "Reorder tags", which turns on reorder mode for keyboard users. The sheet does not reorder.
+   * Called with every option value in its new order after a tag is dragged or moved. Setting it
+   * shows the drag handle on hover (desktop) and, with two or more tags, the ⋯ action with
+   * "Reorder tags", which turns on reorder mode for touch and keyboard users.
    */
   onReorder?: (order: string[]) => void;
   /** `"popover"` opens under the field; `"sheet"` opens a sheet floated 16px from the sides and bottom, for mobile. @default "popover" */
@@ -88,11 +88,14 @@ export interface TagPickerLabels {
   emptyLabel: string;
   /** Accessible name of a picked tag. @default `Remove ${option.label}` */
   getRemoveLabel: (option: TagPickerOption) => string;
-  /** Accessible name of a row's ⋯ menu. @default `Edit ${option.label}` */
+  /**
+   * Accessible name of a row's ⋯ menu, and the title of the tag's Edit view in the sheet.
+   * @default `Edit ${option.label}`
+   */
   getEditLabel: (option: TagPickerOption) => string;
   /**
-   * Read with the search input when tags can be edited. In a right-to-left document the menu
-   * opens with ← instead, so localise this to match.
+   * Read with the popover's search input when tags can be edited. In a right-to-left document the
+   * menu opens with ← instead, so localise this to match.
    * @default "Press the right arrow key to edit the highlighted tag."
    */
   editInstructions: string;
@@ -108,6 +111,8 @@ export interface TagPickerLabels {
   actionsLabel: string;
   /** The action that turns on reorder mode. @default "Reorder tags" */
   reorderLabel: string;
+  /** Accessible name of the back button in the sheet's sub-views. @default "Back" */
+  backLabel: string;
   /** Hint shown in reorder mode. @default "Drag tags or use the arrow keys to reorder" */
   reorderHint: string;
   /** Button that leaves reorder mode. @default "Done" */
@@ -137,6 +142,7 @@ const DEFAULT_LABELS: TagPickerLabels = {
   colourNames: DEFAULT_COLOUR_NAMES,
   actionsLabel: "Tag options",
   reorderLabel: "Reorder tags",
+  backLabel: "Back",
   reorderHint: "Drag tags or use the arrow keys to reorder",
   doneLabel: "Done",
   getMoveLabel: (option) => `Move ${option.label}`,
@@ -150,7 +156,8 @@ const DEFAULT_LABELS: TagPickerLabels = {
  * A Notion-style tag picker. The {@link TagField} shows the picked tags; clicking anywhere on it
  * opens a panel with a search input and the list of tags.
  *
- * - Type to filter. ↑ and ↓ move the active row (wrapping), Enter picks it, Escape closes.
+ * - Type to filter. In the popover, ↑ and ↓ move the active row (wrapping) and Enter picks it.
+ *   Escape closes.
  * - Picked tags show at the top with a ×. On an empty input, Backspace selects the last tag and a
  *   second Backspace removes it.
  * - Clicking a row picks the tag. Picked tags leave the list and show only as chips at the top,
@@ -158,11 +165,14 @@ const DEFAULT_LABELS: TagPickerLabels = {
  * - When no tag has the typed name, a Create row adds it through `onCreate`. A leading emoji in
  *   the name becomes the tag's emoji (see {@link parseTagName}).
  * - With `onRename`, `onColourChange` or `onDelete`, each row has a ⋯ button (on hover on desktop,
- *   always in the sheet) that opens the tag menu. → on the active row opens it from the keyboard.
+ *   always in the sheet) that opens the tag menu. In the popover, → on the active row opens it from
+ *   the keyboard.
  * - With `onReorder`, a drag handle shows on hover on desktop. Dragging lifts a floating copy and
  *   a line marks where the tag will land; the list only changes on release. The ⋯ action at the
  *   top right offers "Reorder tags": reorder mode lists every tag, picked or not, with its handle,
  *   and ↑ ↓ on a focused handle move it. Escape leaves reorder mode before it closes the picker.
+ * - In the sheet, Escape in a tag's Edit view or Tag options goes back before it closes the sheet,
+ *   and discards an unsaved rename; Back keeps it.
  *
  * The caller owns the data: `options`, `value` and the callbacks. Pass translated text through
  * `labels`. The ref goes to the field.
@@ -200,16 +210,13 @@ export const TagPicker = React.forwardRef<HTMLButtonElement, TagPickerProps>(fun
   ref,
 ) {
   const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen);
-  const [reordering, setReordering] = React.useState(false);
   const open = openProp ?? uncontrolledOpen;
   const setOpen = (next: boolean) => {
     if (openProp === undefined) setUncontrolledOpen(next);
     onOpenChange?.(next);
   };
-  React.useEffect(() => {
-    if (!open) setReordering(false);
-  }, [open]);
   const inputRef = React.useRef<HTMLInputElement>(null);
+  const navRef = React.useRef<TagPickerPanelHandle>(null);
   const picked = value
     .map((v) => options.find((option) => option.value === v))
     .filter((option): option is TagPickerOption => option !== undefined);
@@ -239,19 +246,15 @@ export const TagPicker = React.forwardRef<HTMLButtonElement, TagPickerProps>(fun
       label={label}
       inputRef={inputRef}
       labels={labels}
-      reordering={reordering}
-      setReordering={setReordering}
+      navRef={navRef}
     />
   );
   const focusInputOnOpen = (event: Event) => {
     event.preventDefault();
     inputRef.current?.focus();
   };
-  const leaveReorderOnEscape = (event: KeyboardEvent) => {
-    if (!reordering) return;
-    event.preventDefault();
-    setReordering(false);
-    requestAnimationFrame(() => inputRef.current?.focus());
+  const stepBackOnEscape = (event: KeyboardEvent) => {
+    if (navRef.current?.back({ discard: true })) event.preventDefault();
   };
 
   if (variant === "sheet") {
@@ -263,7 +266,7 @@ export const TagPicker = React.forwardRef<HTMLButtonElement, TagPickerProps>(fun
           variant="menu"
           aria-describedby={undefined}
           onOpenAutoFocus={focusInputOnOpen}
-          onEscapeKeyDown={leaveReorderOnEscape}
+          onEscapeKeyDown={stepBackOnEscape}
           className="flex max-h-[80dvh] flex-col"
         >
           {panel}
@@ -278,7 +281,7 @@ export const TagPicker = React.forwardRef<HTMLButtonElement, TagPickerProps>(fun
       <PopoverContent
         aria-label={label}
         onOpenAutoFocus={focusInputOnOpen}
-        onEscapeKeyDown={leaveReorderOnEscape}
+        onEscapeKeyDown={stepBackOnEscape}
         className="flex w-80 flex-col p-0"
       >
         {panel}

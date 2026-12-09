@@ -123,3 +123,9 @@ export const Edit: Story = {
 export const Reorder: Story = {
   render: (args) => <StatefulPicker {...args} initial={["whale"]} defaultOpen />,
 };
+
+/** The sheet with editing and reordering. */
+export const SheetEditAndReorder: Story = {
+  parameters: { viewport: { defaultViewport: "mobile1" } },
+  render: (args) => <StatefulPicker {...args} initial={["whale"]} variant="sheet" defaultOpen />,
+};

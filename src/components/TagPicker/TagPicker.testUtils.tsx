@@ -37,6 +37,7 @@ export async function openPicker(props: Partial<TagPickerProps> & { initial?: st
 }
 
 export const input = () => screen.getByRole("combobox", { name: "Tags" });
+export const sheetSearch = () => screen.getByRole("textbox", { name: "Tags" });
 export const listbox = () => screen.getByRole("listbox");
 export const options = () => within(listbox()).getAllByRole("option");
 export const pickedTags = () =>

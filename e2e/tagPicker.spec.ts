@@ -30,4 +30,27 @@ test.describe("TagPicker", () => {
       await expect(page.getByRole("option", { name: "Night bird" })).toHaveCount(0);
     });
   });
+
+  test.describe("sheet", () => {
+    test("discards a rename on Escape in a tag's Edit view", async ({ page }) => {
+      await openStory(page, "SheetEditAndReorder");
+      await page.getByRole("button", { name: "Edit Night owl" }).click();
+      await page.getByRole("textbox", { name: "Tag name" }).fill("Night bird");
+      await page.keyboard.press("Escape");
+      await expect(page.getByRole("textbox", { name: "Tag name" })).toHaveCount(0);
+      await settle(page);
+
+      await expect(page.getByRole("button", { name: "Edit Night owl" })).toBeVisible();
+      await expect(page.getByRole("button", { name: "Edit Night bird" })).toHaveCount(0);
+    });
+
+    test("saves a rename on Back in a tag's Edit view", async ({ page }) => {
+      await openStory(page, "SheetEditAndReorder");
+      await page.getByRole("button", { name: "Edit Night owl" }).click();
+      await page.getByRole("textbox", { name: "Tag name" }).fill("Night bird");
+      await page.getByRole("button", { name: "Back" }).click();
+
+      await expect(page.getByRole("button", { name: "Edit Night bird" })).toBeVisible();
+    });
+  });
 });
