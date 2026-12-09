@@ -159,7 +159,6 @@ export const InfoBoxContent = React.forwardRef<
       (primaryAction !== undefined || secondaryAction !== undefined || status !== undefined);
     const headingId = React.useId();
     const bodyId = React.useId();
-    // The dialog needs an accessible name: the heading when one shows, else the body text.
     const labelId = heading && !isCompact ? headingId : children ? bodyId : undefined;
     const close = onClose ? <CloseButton label={closeLabel} onClose={onClose} /> : null;
 
