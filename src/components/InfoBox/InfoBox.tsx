@@ -100,16 +100,115 @@ const ActionButton = ({
   );
 
 const CloseButton = ({ label, onClose }: { label: string; onClose: () => void }) => (
-  <IconButton
-    variant="tertiary"
-    negative
-    size="24"
-    icon={<CloseIcon />}
-    aria-label={label}
-    onClick={onClose}
-    className="-my-0.5 shrink-0"
-  />
+  <PopoverPrimitive.Close asChild>
+    <IconButton
+      variant="tertiary"
+      negative
+      size="24"
+      icon={<CloseIcon />}
+      aria-label={label}
+      onClick={onClose}
+      className="-my-0.5 shrink-0"
+    />
+  </PopoverPrimitive.Close>
 );
+
+interface FullBodyProps
+  extends Pick<
+    InfoBoxContentProps,
+    "heading" | "icon" | "pill" | "primaryAction" | "secondaryAction" | "status" | "children"
+  > {
+  headingId: string;
+  bodyId: string;
+  close: React.ReactNode;
+}
+
+const FullHeader = ({
+  heading,
+  icon,
+  pill,
+  headingId,
+}: Pick<FullBodyProps, "heading" | "icon" | "pill" | "headingId">) => (
+  <div className="flex items-center gap-2">
+    {icon && <div className="size-5 shrink-0">{icon}</div>}
+    {heading && (
+      <p
+        id={headingId}
+        className="typography-body-small-14px-semibold line-clamp-2 min-w-0 flex-1 text-content-primary-inverted"
+      >
+        {heading}
+      </p>
+    )}
+    {pill && <div className="shrink-0">{pill}</div>}
+  </div>
+);
+
+const FullActions = ({
+  primaryAction,
+  secondaryAction,
+  status,
+}: Pick<FullBodyProps, "primaryAction" | "secondaryAction" | "status">) => (
+  <div className="flex items-center gap-2">
+    {status && (
+      <div className="typography-body-small-14px-regular min-w-0 flex-1 text-content-secondary-inverted">
+        {status}
+      </div>
+    )}
+    <div className="ml-auto flex items-center gap-2">
+      {secondaryAction && <ActionButton action={secondaryAction} variant="tertiary" />}
+      {primaryAction && <ActionButton action={primaryAction} variant="primary" />}
+    </div>
+  </div>
+);
+
+const FullBody = ({
+  heading,
+  icon,
+  pill,
+  primaryAction,
+  secondaryAction,
+  status,
+  children,
+  headingId,
+  bodyId,
+  close,
+}: FullBodyProps) => {
+  const hasHeader = icon !== undefined || heading !== undefined || pill !== undefined;
+  const hasActions =
+    primaryAction !== undefined || secondaryAction !== undefined || status !== undefined;
+
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="flex items-start gap-3">
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+          {hasHeader && (
+            <FullHeader heading={heading} icon={icon} pill={pill} headingId={headingId} />
+          )}
+          {children && (
+            <div
+              id={bodyId}
+              className={cn(
+                heading
+                  ? "typography-description-12px-regular text-content-secondary-inverted"
+                  : "typography-body-small-14px-regular text-content-primary-inverted",
+              )}
+            >
+              {children}
+            </div>
+          )}
+        </div>
+        {close}
+      </div>
+      {hasActions && (
+        <FullActions
+          primaryAction={primaryAction}
+          secondaryAction={secondaryAction}
+          status={status}
+        />
+      )}
+    </div>
+  );
+};
 
 const Arrow = () => (
   <PopoverPrimitive.Arrow asChild width={16} height={8}>
@@ -154,11 +253,6 @@ export const InfoBoxContent = React.forwardRef<
     ref,
   ) => {
     const isCompact = size === "compact";
-    const hasHeader =
-      !isCompact && (icon !== undefined || heading !== undefined || pill !== undefined);
-    const hasActions =
-      !isCompact &&
-      (primaryAction !== undefined || secondaryAction !== undefined || status !== undefined);
     const headingId = React.useId();
     const bodyId = React.useId();
     const labelId = heading && !isCompact ? headingId : children ? bodyId : undefined;
@@ -172,7 +266,7 @@ export const InfoBoxContent = React.forwardRef<
           collisionPadding={collisionPadding}
           style={{ zIndex: "var(--fanvue-ui-portal-z-index, 50)", ...style }}
           className={cn(
-            "border-[0.5px] border-border-strong-inverted bg-surface-primary-inverted text-content-primary-inverted shadow-sm",
+            "border-[0.5px] border-border-strong-inverted bg-surface-primary-inverted text-content-primary-inverted shadow-sm [--fv-focus-ring-color:var(--color-content-primary-inverted)]",
             isCompact &&
               "typography-description-12px-semibold flex max-w-[248px] items-center gap-1 rounded-xs py-1 pr-1 pl-3",
             !isCompact && "typography-body-small-14px-regular max-w-[296px] rounded-sm p-3",
@@ -204,54 +298,19 @@ export const InfoBoxContent = React.forwardRef<
               {close}
             </>
           ) : (
-            <div className="flex flex-col gap-3">
-              <div className="flex items-start gap-3">
-                <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-                  {hasHeader && (
-                    <div className="flex items-center gap-2">
-                      {icon && <div className="size-5 shrink-0">{icon}</div>}
-                      {heading && (
-                        <p
-                          id={headingId}
-                          className="typography-body-small-14px-semibold line-clamp-2 min-w-0 flex-1 text-content-primary-inverted"
-                        >
-                          {heading}
-                        </p>
-                      )}
-                      {pill && <div className="shrink-0">{pill}</div>}
-                    </div>
-                  )}
-                  {children && (
-                    <div
-                      id={bodyId}
-                      className={cn(
-                        heading
-                          ? "typography-description-12px-regular text-content-secondary-inverted"
-                          : "typography-body-small-14px-regular text-content-primary-inverted",
-                      )}
-                    >
-                      {children}
-                    </div>
-                  )}
-                </div>
-                {close}
-              </div>
-              {hasActions && (
-                <div className="flex items-center gap-2">
-                  {status && (
-                    <div className="typography-body-small-14px-regular min-w-0 flex-1 text-content-secondary-inverted">
-                      {status}
-                    </div>
-                  )}
-                  <div className="ml-auto flex items-center gap-2">
-                    {secondaryAction && (
-                      <ActionButton action={secondaryAction} variant="tertiary" />
-                    )}
-                    {primaryAction && <ActionButton action={primaryAction} variant="primary" />}
-                  </div>
-                </div>
-              )}
-            </div>
+            <FullBody
+              heading={heading}
+              icon={icon}
+              pill={pill}
+              primaryAction={primaryAction}
+              secondaryAction={secondaryAction}
+              status={status}
+              headingId={headingId}
+              bodyId={bodyId}
+              close={close}
+            >
+              {children}
+            </FullBody>
           )}
           {showArrow && <Arrow />}
         </PopoverPrimitive.Content>

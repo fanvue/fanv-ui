@@ -94,6 +94,16 @@ describe("InfoBox", () => {
       expect(handleClose).toHaveBeenCalledOnce();
     });
 
+    it("closes an uncontrolled info box when the close button is clicked", async () => {
+      const user = userEvent.setup();
+      renderInfoBox({ onClose: () => {}, closeLabel: "Dismiss tip" });
+      const dialog = await openInfoBox(user);
+      expect(dialog).toHaveTextContent("Info text");
+      await user.click(within(dialog).getByRole("button", { name: "Dismiss tip" }));
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Open" })).toBeInTheDocument();
+    });
+
     it("calls onClose when Escape is pressed", async () => {
       const user = userEvent.setup();
       const onClose = vi.fn();
@@ -153,6 +163,16 @@ describe("InfoBox", () => {
       renderInfoBox({ className: "custom-class" });
       await openInfoBox(user);
       expect(document.querySelector(".custom-class")).toBeInTheDocument();
+    });
+
+    it("sets a focus ring colour that contrasts with the inverted surface", async () => {
+      const user = userEvent.setup();
+      renderInfoBox();
+      const dialog = await openInfoBox(user);
+      expect(dialog).toHaveClass(
+        "bg-surface-primary-inverted",
+        "[--fv-focus-ring-color:var(--color-content-primary-inverted)]",
+      );
     });
 
     it("forwards ref to content", async () => {
