@@ -229,5 +229,30 @@ describe("InfoBox", () => {
       const results = await axe(document.body);
       expect(results).toHaveNoViolations();
     });
+
+    it("names a compact info box after its text", async () => {
+      const user = userEvent.setup();
+      renderInfoBox({ size: "compact", onClose: () => {} });
+      const dialog = await openInfoBox(user);
+      expect(dialog).toHaveAccessibleName("Info text");
+      const results = await axe(document.body);
+      expect(results).toHaveNoViolations();
+    });
+
+    it("names an info box without a heading after its text", async () => {
+      const user = userEvent.setup();
+      renderInfoBox({ heading: undefined });
+      const dialog = await openInfoBox(user);
+      expect(dialog).toHaveAccessibleName("Info text");
+      const results = await axe(document.body);
+      expect(results).toHaveNoViolations();
+    });
+
+    it("names an info box with a heading after the heading", async () => {
+      const user = userEvent.setup();
+      renderInfoBox();
+      const dialog = await openInfoBox(user);
+      expect(dialog).toHaveAccessibleName("Title");
+    });
   });
 });

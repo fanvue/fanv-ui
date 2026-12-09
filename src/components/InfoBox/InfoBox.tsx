@@ -158,6 +158,9 @@ export const InfoBoxContent = React.forwardRef<
       !isCompact &&
       (primaryAction !== undefined || secondaryAction !== undefined || status !== undefined);
     const headingId = React.useId();
+    const bodyId = React.useId();
+    // The dialog needs an accessible name: the heading when one shows, else the body text.
+    const labelId = heading && !isCompact ? headingId : children ? bodyId : undefined;
     const close = onClose ? <CloseButton label={closeLabel} onClose={onClose} /> : null;
 
     return (
@@ -175,7 +178,7 @@ export const InfoBoxContent = React.forwardRef<
             className,
           )}
           align="center"
-          aria-labelledby={heading && !isCompact ? headingId : undefined}
+          aria-labelledby={props["aria-label"] ? undefined : labelId}
           arrowPadding={12}
           onOpenAutoFocus={(e) => {
             // Prevent auto-focus stealing when opening — content is supplementary, not a dialog.
@@ -186,7 +189,9 @@ export const InfoBoxContent = React.forwardRef<
         >
           {isCompact ? (
             <>
-              <div className="min-w-0 flex-1 truncate">{children}</div>
+              <div id={bodyId} className="min-w-0 flex-1 truncate">
+                {children}
+              </div>
               {close}
             </>
           ) : (
@@ -209,6 +214,7 @@ export const InfoBoxContent = React.forwardRef<
                   )}
                   {children && (
                     <div
+                      id={bodyId}
                       className={cn(
                         heading
                           ? "typography-description-12px-regular text-content-secondary-inverted"
