@@ -94,6 +94,34 @@ describe("InfoBox", () => {
       expect(handleClose).toHaveBeenCalledOnce();
     });
 
+    it("calls onClose when Escape is pressed", async () => {
+      const user = userEvent.setup();
+      const onClose = vi.fn();
+      renderInfoBox({ onClose });
+      await openInfoBox(user);
+      await user.keyboard("{Escape}");
+      expect(onClose).toHaveBeenCalledTimes(1);
+    });
+
+    it("calls onClose when clicking outside", async () => {
+      const user = userEvent.setup();
+      const onClose = vi.fn();
+      renderInfoBox({ onClose });
+      await openInfoBox(user);
+      fireEvent.pointerDown(document.body);
+      expect(onClose).toHaveBeenCalledTimes(1);
+    });
+
+    it("does not call onClose when the caller prevents an Escape close", async () => {
+      const user = userEvent.setup();
+      const onClose = vi.fn();
+      renderInfoBox({ onClose, onEscapeKeyDown: (e) => e.preventDefault() });
+      const dialog = await openInfoBox(user);
+      await user.keyboard("{Escape}");
+      expect(dialog).toBeInTheDocument();
+      expect(onClose).not.toHaveBeenCalled();
+    });
+
     it("renders no close button without onClose", async () => {
       const user = userEvent.setup();
       renderInfoBox();

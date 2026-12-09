@@ -146,6 +146,8 @@ export const InfoBoxContent = React.forwardRef<
       children,
       style,
       onOpenAutoFocus,
+      onEscapeKeyDown,
+      onInteractOutside,
       collisionPadding = FLOATING_CONTENT_COLLISION_PADDING,
       ...props
     },
@@ -183,6 +185,14 @@ export const InfoBoxContent = React.forwardRef<
             // Prevent auto-focus stealing when opening — content is supplementary, not a dialog.
             e.preventDefault();
             onOpenAutoFocus?.(e);
+          }}
+          onEscapeKeyDown={(e) => {
+            onEscapeKeyDown?.(e);
+            if (!e.defaultPrevented) onClose?.();
+          }}
+          onInteractOutside={(e) => {
+            onInteractOutside?.(e);
+            if (!e.defaultPrevented) onClose?.();
           }}
           {...props}
         >
