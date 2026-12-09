@@ -80,12 +80,19 @@ import { AIIcon } from "../components/Icons/AIIcon";
 import { AISettingsIcon } from "../components/Icons/AISettingsIcon";
 import { AlertIcon } from "../components/Icons/AlertIcon";
 import { AppsIcon } from "../components/Icons/AppsIcon";
+import { ArchiveIcon } from "../components/Icons/ArchiveIcon";
+import { ArrowDiagonalBottomIcon } from "../components/Icons/ArrowDiagonalBottomIcon";
 import { ArrowDownIcon } from "../components/Icons/ArrowDownIcon";
 import { ArrowLeftIcon } from "../components/Icons/ArrowLeftIcon";
+import { ArrowLinkIcon } from "../components/Icons/ArrowLinkIcon";
 import { ArrowRightIcon } from "../components/Icons/ArrowRightIcon";
+import { ArrowSortDownIcon } from "../components/Icons/ArrowSortDownIcon";
+import { ArrowSortUpIcon } from "../components/Icons/ArrowSortUpIcon";
 import { ArrowUpIcon } from "../components/Icons/ArrowUpIcon";
 import { ArrowUpRightIcon } from "../components/Icons/ArrowUpRightIcon";
 import { AtSignIcon } from "../components/Icons/AtSignIcon";
+import { AudioMuteIcon } from "../components/Icons/AudioMuteIcon";
+import { AudioUpIcon } from "../components/Icons/AudioUpIcon";
 import { AutoMessageIcon } from "../components/Icons/AutoMessageIcon";
 import { BankIcon } from "../components/Icons/BankIcon";
 import { BellIcon } from "../components/Icons/BellIcon";
@@ -103,22 +110,26 @@ import { CheckBoxOnIcon } from "../components/Icons/CheckBoxOnIcon";
 import { CheckCircleIcon } from "../components/Icons/CheckCircleIcon";
 import { CheckIcon } from "../components/Icons/CheckIcon";
 import { CheckOutlineIcon } from "../components/Icons/CheckOutlineIcon";
+import { CheckoutLinkIcon } from "../components/Icons/CheckoutLinkIcon";
 import { ChevronDownIcon } from "../components/Icons/ChevronDownIcon";
 import { ChevronLeftIcon } from "../components/Icons/ChevronLeftIcon";
 import { ChevronRightIcon } from "../components/Icons/ChevronRightIcon";
 import { ChevronUpIcon } from "../components/Icons/ChevronUpIcon";
 import { ClockIcon } from "../components/Icons/ClockIcon";
+import { CloseCircleIcon } from "../components/Icons/CloseCircleIcon";
 import { CloseIcon } from "../components/Icons/CloseIcon";
 import { CodeIcon } from "../components/Icons/CodeIcon";
 import { CogIcon } from "../components/Icons/CogIcon";
 import { CoinIcon } from "../components/Icons/CoinIcon";
 import { CommentIcon } from "../components/Icons/CommentIcon";
 import { CompassIcon } from "../components/Icons/CompassIcon";
+import { Copy2Icon } from "../components/Icons/Copy2Icon";
 import { CopyIcon } from "../components/Icons/CopyIcon";
 import { CrossCircleIcon } from "../components/Icons/CrossCircleIcon";
 import { CrossIcon } from "../components/Icons/CrossIcon";
 import { CrownIcon } from "../components/Icons/CrownIcon";
 import { DenseGridViewIcon } from "../components/Icons/DenseGridViewIcon";
+import { DesktopIcon } from "../components/Icons/DesktopIcon";
 import { DiamondIcon } from "../components/Icons/DiamondIcon";
 import { DiscordIcon } from "../components/Icons/DiscordIcon";
 import { DiscountIcon } from "../components/Icons/DiscountIcon";
@@ -126,6 +137,7 @@ import { DocumentIcon } from "../components/Icons/DocumentIcon";
 import { DonateIcon } from "../components/Icons/DonateIcon";
 import { DoubleTickIcon } from "../components/Icons/DoubleTickIcon";
 import { DownloadIcon } from "../components/Icons/DownloadIcon";
+import { DragIcon } from "../components/Icons/DragIcon";
 import { EditIcon } from "../components/Icons/EditIcon";
 import { EmojiIcon } from "../components/Icons/EmojiIcon";
 import { EpisodesIcon } from "../components/Icons/EpisodesIcon";
@@ -138,6 +150,7 @@ import { EyeIcon } from "../components/Icons/EyeIcon";
 import { EyeOffIcon } from "../components/Icons/EyeOffIcon";
 import { EyeSlashIcon } from "../components/Icons/EyeSlashIcon";
 import { FacebookIcon } from "../components/Icons/FacebookIcon";
+import { FingerPrintIcon } from "../components/Icons/FingerPrintIcon";
 import { FlagIcon } from "../components/Icons/FlagIcon";
 import { FlameIcon } from "../components/Icons/FlameIcon";
 import { FlashIcon } from "../components/Icons/FlashIcon";
@@ -146,15 +159,20 @@ import { ForwardIcon } from "../components/Icons/ForwardIcon";
 import { GalleryIcon } from "../components/Icons/GalleryIcon";
 import { GameIcon } from "../components/Icons/GameIcon";
 import { GenderIcon } from "../components/Icons/GenderIcon";
+import { Gif2Icon } from "../components/Icons/Gif2Icon";
 import { GifIcon } from "../components/Icons/GifIcon";
 import { GiftIcon } from "../components/Icons/GiftIcon";
 import { GoogleIcon } from "../components/Icons/GoogleIcon";
+import { Grid4Icon } from "../components/Icons/Grid4Icon";
+import { Grid9Icon } from "../components/Icons/Grid9Icon";
+import { GridListIcon } from "../components/Icons/GridListIcon";
 import { GridViewIcon } from "../components/Icons/GridViewIcon";
 import { HealthIcon } from "../components/Icons/HealthIcon";
 import { HeartIcon } from "../components/Icons/HeartIcon";
 import { HelpIcon } from "../components/Icons/HelpIcon";
 import { HomeIcon } from "../components/Icons/HomeIcon";
 import { HourglassIcon } from "../components/Icons/HourglassIcon";
+import { IconArtworkProvider } from "../components/Icons/IconArtwork";
 import { ImageIcon } from "../components/Icons/ImageIcon";
 import { ImageUploadIcon } from "../components/Icons/ImageUploadIcon";
 import { InboxIcon } from "../components/Icons/InboxIcon";
@@ -177,6 +195,7 @@ import { MenuOpenIcon } from "../components/Icons/MenuOpenIcon";
 import { MessageIcon } from "../components/Icons/MessageIcon";
 import { MicrophoneIcon } from "../components/Icons/MicrophoneIcon";
 import { MinusIcon } from "../components/Icons/MinusIcon";
+import { MobileIcon } from "../components/Icons/MobileIcon";
 import { MoonIcon } from "../components/Icons/MoonIcon";
 import { MoreIcon } from "../components/Icons/MoreIcon";
 import { MoreVerticalIcon } from "../components/Icons/MoreVerticalIcon";
@@ -185,6 +204,8 @@ import { OpenIcon } from "../components/Icons/OpenIcon";
 import { Pause2Icon } from "../components/Icons/Pause2Icon";
 import { PauseIcon } from "../components/Icons/PauseIcon";
 import { PeopleIcon } from "../components/Icons/PeopleIcon";
+import { PercentageSquareIcon } from "../components/Icons/PercentageSquareIcon";
+import { Phone2Icon } from "../components/Icons/Phone2Icon";
 import { PhoneIcon } from "../components/Icons/PhoneIcon";
 import { PhoneOffIcon } from "../components/Icons/PhoneOffIcon";
 import { Pin2Icon } from "../components/Icons/Pin2Icon";
@@ -192,24 +213,32 @@ import { PinIcon } from "../components/Icons/PinIcon";
 import { Play2Icon } from "../components/Icons/Play2Icon";
 import { PlayIcon } from "../components/Icons/PlayIcon";
 import { PlusIcon } from "../components/Icons/PlusIcon";
+import { PositionIcon } from "../components/Icons/PositionIcon";
 import { PrivacyIcon } from "../components/Icons/PrivacyIcon";
 import { ProgrammingArrowIcon } from "../components/Icons/ProgrammingArrowIcon";
 import { QueueIcon } from "../components/Icons/QueueIcon";
 import { ReceiveMoneyIcon } from "../components/Icons/ReceiveMoneyIcon";
+import { ReduceIcon } from "../components/Icons/ReduceIcon";
 import { RefreshArrowIcon } from "../components/Icons/RefreshArrowIcon";
 import { ReorganiseIcon } from "../components/Icons/ReorganiseIcon";
 import { RepeatIcon } from "../components/Icons/RepeatIcon";
 import { Reply2Icon } from "../components/Icons/Reply2Icon";
 import { ReplyIcon } from "../components/Icons/ReplyIcon";
 import { ReverseIcon } from "../components/Icons/ReverseIcon";
+import { ReverseLeftIcon } from "../components/Icons/ReverseLeftIcon";
+import { ReverseRightIcon } from "../components/Icons/ReverseRightIcon";
 import { SearchIcon } from "../components/Icons/SearchIcon";
 import { SendIcon } from "../components/Icons/SendIcon";
+import { Settings2Icon } from "../components/Icons/Settings2Icon";
 import { SettingsIcon } from "../components/Icons/SettingsIcon";
 import { ShareIcon } from "../components/Icons/ShareIcon";
+import { ShieldOnIcon } from "../components/Icons/ShieldOnIcon";
 import { ShortsIcon } from "../components/Icons/ShortsIcon";
+import { SortIcon } from "../components/Icons/SortIcon";
 import { SoundIcon } from "../components/Icons/SoundIcon";
 import { SpinnerIcon } from "../components/Icons/SpinnerIcon";
 import { StarIcon } from "../components/Icons/StarIcon";
+import { StarSlashIcon } from "../components/Icons/StarSlashIcon";
 import { StopIcon } from "../components/Icons/StopIcon";
 import { SuccessIcon } from "../components/Icons/SuccessIcon";
 import { SunIcon } from "../components/Icons/SunIcon";
@@ -343,6 +372,14 @@ const icons: IconEntry[] = [
     tags: ["apps", "grid", "applications", "menu"],
     propBased: true,
   },
+  { name: "ArchiveIcon", component: ArchiveIcon, animated: null, tags: [], propBased: true },
+  {
+    name: "ArrowDiagonalBottomIcon",
+    component: ArrowDiagonalBottomIcon,
+    animated: null,
+    tags: [],
+    propBased: true,
+  },
   {
     name: "ArrowDownIcon",
     component: ArrowDownIcon,
@@ -357,11 +394,26 @@ const icons: IconEntry[] = [
     tags: ["arrow", "left", "back", "navigation"],
     propBased: true,
   },
+  { name: "ArrowLinkIcon", component: ArrowLinkIcon, animated: null, tags: [], propBased: true },
   {
     name: "ArrowRightIcon",
     component: ArrowRightIcon,
     animated: AnimatedArrowRightIcon,
     tags: ["arrow", "right", "navigation", "next"],
+    propBased: true,
+  },
+  {
+    name: "ArrowSortDownIcon",
+    component: ArrowSortDownIcon,
+    animated: null,
+    tags: [],
+    propBased: true,
+  },
+  {
+    name: "ArrowSortUpIcon",
+    component: ArrowSortUpIcon,
+    animated: null,
+    tags: [],
     propBased: true,
   },
   {
@@ -385,6 +437,8 @@ const icons: IconEntry[] = [
     tags: ["at", "mention", "email", "sign"],
     propBased: true,
   },
+  { name: "AudioMuteIcon", component: AudioMuteIcon, animated: null, tags: [], propBased: true },
+  { name: "AudioUpIcon", component: AudioUpIcon, animated: null, tags: [], propBased: true },
   {
     name: "AutoMessageIcon",
     component: AutoMessageIcon,
@@ -505,6 +559,13 @@ const icons: IconEntry[] = [
     propBased: false,
   },
   {
+    name: "CheckoutLinkIcon",
+    component: CheckoutLinkIcon,
+    animated: null,
+    tags: [],
+    propBased: true,
+  },
+  {
     name: "ChevronDownIcon",
     component: ChevronDownIcon,
     animated: AnimatedChevronDownIcon,
@@ -537,6 +598,13 @@ const icons: IconEntry[] = [
     component: ClockIcon,
     animated: AnimatedClockIcon,
     tags: ["clock", "time", "schedule"],
+    propBased: true,
+  },
+  {
+    name: "CloseCircleIcon",
+    component: CloseCircleIcon,
+    animated: null,
+    tags: [],
     propBased: true,
   },
   {
@@ -581,6 +649,7 @@ const icons: IconEntry[] = [
     tags: ["compass", "navigation", "direction", "explore"],
     propBased: true,
   },
+  { name: "Copy2Icon", component: Copy2Icon, animated: null, tags: [], propBased: true },
   {
     name: "CopyIcon",
     component: CopyIcon,
@@ -614,6 +683,13 @@ const icons: IconEntry[] = [
     component: DenseGridViewIcon,
     animated: null,
     tags: ["grid", "dense", "compact", "view", "layout", "gallery"],
+    propBased: true,
+  },
+  {
+    name: "DesktopIcon",
+    component: DesktopIcon,
+    animated: null,
+    tags: ["desktop", "computer", "monitor", "laptop", "screen", "device", "web"],
     propBased: true,
   },
   {
@@ -665,6 +741,7 @@ const icons: IconEntry[] = [
     tags: ["download", "save", "file"],
     propBased: true,
   },
+  { name: "DragIcon", component: DragIcon, animated: null, tags: [], propBased: true },
   {
     name: "EditIcon",
     component: EditIcon,
@@ -750,6 +827,13 @@ const icons: IconEntry[] = [
     propBased: false,
   },
   {
+    name: "FingerPrintIcon",
+    component: FingerPrintIcon,
+    animated: null,
+    tags: [],
+    propBased: true,
+  },
+  {
     name: "FlagIcon",
     component: FlagIcon,
     animated: null,
@@ -799,6 +883,7 @@ const icons: IconEntry[] = [
     tags: ["gender", "identity"],
     propBased: true,
   },
+  { name: "Gif2Icon", component: Gif2Icon, animated: null, tags: [], propBased: true },
   { name: "GifIcon", component: GifIcon, animated: null, tags: [], propBased: true },
   {
     name: "GiftIcon",
@@ -814,6 +899,9 @@ const icons: IconEntry[] = [
     tags: ["google", "social", "login"],
     propBased: false,
   },
+  { name: "Grid4Icon", component: Grid4Icon, animated: null, tags: [], propBased: true },
+  { name: "Grid9Icon", component: Grid9Icon, animated: null, tags: [], propBased: true },
+  { name: "GridListIcon", component: GridListIcon, animated: null, tags: [], propBased: true },
   {
     name: "GridViewIcon",
     component: GridViewIcon,
@@ -1010,6 +1098,7 @@ const icons: IconEntry[] = [
     tags: ["minus", "subtract", "remove", "decrease"],
     propBased: true,
   },
+  { name: "MobileIcon", component: MobileIcon, animated: null, tags: [], propBased: true },
   {
     name: "MoonIcon",
     component: MoonIcon,
@@ -1067,6 +1156,20 @@ const icons: IconEntry[] = [
     propBased: false,
   },
   {
+    name: "PercentageSquareIcon",
+    component: PercentageSquareIcon,
+    animated: null,
+    tags: [],
+    propBased: true,
+  },
+  {
+    name: "Phone2Icon",
+    component: Phone2Icon,
+    animated: null,
+    tags: ["phone", "mobile", "smartphone", "device", "cell", "app"],
+    propBased: true,
+  },
+  {
     name: "PhoneIcon",
     component: PhoneIcon,
     animated: AnimatedPhoneIcon,
@@ -1109,6 +1212,7 @@ const icons: IconEntry[] = [
     tags: ["plus", "add", "create", "new", "increase"],
     propBased: false,
   },
+  { name: "PositionIcon", component: PositionIcon, animated: null, tags: [], propBased: true },
   {
     name: "PrivacyIcon",
     component: PrivacyIcon,
@@ -1137,6 +1241,7 @@ const icons: IconEntry[] = [
     tags: ["receive", "money", "hand", "dollar", "earnings"],
     propBased: true,
   },
+  { name: "ReduceIcon", component: ReduceIcon, animated: null, tags: [], propBased: true },
   {
     name: "RefreshArrowIcon",
     component: RefreshArrowIcon,
@@ -1180,6 +1285,20 @@ const icons: IconEntry[] = [
     propBased: true,
   },
   {
+    name: "ReverseLeftIcon",
+    component: ReverseLeftIcon,
+    animated: null,
+    tags: [],
+    propBased: true,
+  },
+  {
+    name: "ReverseRightIcon",
+    component: ReverseRightIcon,
+    animated: null,
+    tags: [],
+    propBased: true,
+  },
+  {
     name: "SearchIcon",
     component: SearchIcon,
     animated: AnimatedSearchIcon,
@@ -1193,6 +1312,7 @@ const icons: IconEntry[] = [
     tags: ["send", "submit", "paper plane"],
     propBased: true,
   },
+  { name: "Settings2Icon", component: Settings2Icon, animated: null, tags: [], propBased: true },
   {
     name: "SettingsIcon",
     component: SettingsIcon,
@@ -1207,6 +1327,7 @@ const icons: IconEntry[] = [
     tags: ["share", "social", "send"],
     propBased: true,
   },
+  { name: "ShieldOnIcon", component: ShieldOnIcon, animated: null, tags: [], propBased: true },
   {
     name: "ShortsIcon",
     component: ShortsIcon,
@@ -1214,6 +1335,7 @@ const icons: IconEntry[] = [
     tags: ["shorts", "reels", "clip", "vertical", "video"],
     propBased: true,
   },
+  { name: "SortIcon", component: SortIcon, animated: null, tags: [], propBased: true },
   {
     name: "SoundIcon",
     component: SoundIcon,
@@ -1233,6 +1355,14 @@ const icons: IconEntry[] = [
     component: StarIcon,
     animated: null,
     tags: ["star", "favorite", "rating"],
+    propBased: true,
+  },
+  { name: "StarSlashIcon", component: StarSlashIcon, animated: null, tags: [], propBased: true },
+  {
+    name: "StarSlashIcon",
+    component: StarSlashIcon,
+    animated: null,
+    tags: ["star", "slash", "favorite", "unfavourite", "remove favourite"],
     propBased: true,
   },
   {
@@ -1643,11 +1773,18 @@ function IconCard({
   );
 }
 
-function IconGallery() {
+function IconGallery({
+  initialSize = "24",
+  initialFilled = false,
+}: {
+  initialSize?: "16" | "24" | "32";
+  initialFilled?: boolean;
+}) {
   const [search, setSearch] = useState("");
-  const [sizeLabel, setSizeLabel] = useState<"16" | "24" | "32">("24");
-  const [filled, setFilled] = useState(false);
+  const [sizeLabel, setSizeLabel] = useState<"16" | "24" | "32">(initialSize);
+  const [filled, setFilled] = useState(initialFilled);
   const [animated, setAnimated] = useState(false);
+  const [previousArtwork, setPreviousArtwork] = useState(false);
   const animatedCount = icons.filter((icon) => icon.animated !== null).length;
 
   const size: SizeOption = SIZE_OPTIONS.find((s) => s.label === sizeLabel) ?? {
@@ -1735,6 +1872,28 @@ function IconGallery() {
           motion
         </code>{" "}
         peer dependency, and animated icons are stroke-only (no filled variant).
+      </p>
+      <p
+        style={{
+          fontSize: 14,
+          color: "var(--color-content-secondary)",
+          margin: "0 0 24px",
+          lineHeight: 1.6,
+        }}
+      >
+        This gallery shows the latest Figma artwork. Icons draw their previous artwork unless an{" "}
+        <code
+          style={{
+            fontSize: 12,
+            fontFamily: "monospace",
+            padding: "1px 4px",
+            backgroundColor: "var(--color-neutral-alphas-100)",
+            borderRadius: 3,
+          }}
+        >
+          IconArtworkProvider
+        </code>{" "}
+        selects <b>latest</b>. Turn on <b>previous artwork</b> below to compare.
       </p>
 
       <div style={{ display: "flex", gap: 8, margin: "0 0 12px", flexWrap: "wrap" }}>
@@ -1837,6 +1996,24 @@ function IconGallery() {
           />
           animated
         </label>
+        <label
+          style={{
+            display: "inline-flex",
+            gap: 6,
+            alignItems: "center",
+            fontSize: 12,
+            fontFamily: "monospace",
+            color: "var(--color-content-secondary)",
+            cursor: "pointer",
+          }}
+        >
+          <input
+            type="checkbox"
+            checked={previousArtwork}
+            onChange={(e) => setPreviousArtwork(e.target.checked)}
+          />
+          previous artwork
+        </label>
       </div>
 
       {filtered.length === 0 ? (
@@ -1844,24 +2021,26 @@ function IconGallery() {
           No icons matching "{search}".
         </p>
       ) : (
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fill, minmax(100px, 1fr))",
-            gap: 8,
-          }}
-        >
-          {filtered.map((entry) => (
-            <IconCard
-              key={entry.name}
-              entry={entry}
-              sizeClass={size.className}
-              numeric={size.numeric}
-              filled={filled}
-              animated={animated}
-            />
-          ))}
-        </div>
+        <IconArtworkProvider artwork={previousArtwork ? "previous" : "latest"}>
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fill, minmax(100px, 1fr))",
+              gap: 8,
+            }}
+          >
+            {filtered.map((entry) => (
+              <IconCard
+                key={entry.name}
+                entry={entry}
+                sizeClass={size.className}
+                numeric={size.numeric}
+                filled={filled}
+                animated={animated}
+              />
+            ))}
+          </div>
+        </IconArtworkProvider>
       )}
     </div>
   );
@@ -1869,4 +2048,12 @@ function IconGallery() {
 
 export const Gallery: Story = {
   render: () => <IconGallery />,
+};
+
+export const GalleryFilled: Story = {
+  render: () => <IconGallery initialFilled />,
+};
+
+export const Gallery16: Story = {
+  render: () => <IconGallery initialSize="16" />,
 };

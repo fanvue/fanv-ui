@@ -65,6 +65,8 @@ export type CrossCircleIconProps = BaseIconProps;
 /**
  * Cross Circle icon. Renders at sizes 16, 24, or 32 px with outlined and filled variants.
  *
+ * @deprecated Removed from the Figma icon set. Use {@link CloseCircleIcon} instead.
+ *
  * @example
  * ```tsx
  * <CrossCircleIcon size={24} filled />

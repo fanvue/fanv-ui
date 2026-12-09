@@ -8,6 +8,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { listIconComponents } from "./icon-files.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, "..");
@@ -20,12 +21,7 @@ const manifest = fs.existsSync(MANIFEST_PATH)
   : { icons: [] };
 const propBased = new Map(manifest.icons.map((i) => [i.name, i]));
 
-const files = fs
-  .readdirSync(ICONS_DIR)
-  .filter((f) => f.endsWith(".tsx") && !f.endsWith(".test.tsx"))
-  .map((f) => f.replace(/\.tsx$/, ""))
-  .filter((n) => n !== "BaseIcon")
-  .sort();
+const files = listIconComponents(ICONS_DIR).sort();
 
 const imports = files.map((n) => `import { ${n} } from "./${n}";`).join("\n");
 

@@ -19,13 +19,28 @@ const LABEL_TYPOGRAPHY: Record<SwitchSize, Record<SwitchFieldLabelWeight, string
     semibold: "typography-body-small-14px-semibold",
     regular: "typography-body-small-14px-regular",
   },
+  xsmall: {
+    semibold: "typography-body-small-14px-semibold",
+    regular: "typography-body-small-14px-regular",
+  },
 };
+
+/** Centres an xsmall switch on its label row, which an info icon makes 22px tall instead of 18px. */
+function getSwitchOffset(size: SwitchSize, hasInfo: boolean) {
+  if (size !== "xsmall") {
+    return undefined;
+  }
+  return hasInfo ? "mt-0.75" : "mt-0.25";
+}
 
 export interface SwitchFieldProps
   extends Omit<React.ComponentPropsWithoutRef<typeof Switch>, "size" | "className"> {
   /** Side on which the switch is placed relative to the label. @default "right" */
   orientation?: SwitchFieldOrientation;
-  /** Size variant of the switch and accompanying text. @default "default" */
+  /**
+   * Size variant of the switch and accompanying text. `"xsmall"` pairs the 32×16 switch
+   * with a 14px label, centred on the label row. @default "default"
+   */
   size?: SwitchSize;
   /** Label text displayed next to the switch. */
   label?: string;
@@ -85,6 +100,7 @@ export const SwitchField = React.forwardRef<React.ComponentRef<typeof Switch>, S
         size={size}
         disabled={disabled}
         aria-describedby={helperTextId}
+        className={getSwitchOffset(size, !!infoText)}
         {...props}
       />
     );

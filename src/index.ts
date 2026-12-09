@@ -211,12 +211,14 @@ export { Demographics } from "./components/Demographics/Demographics";
 export type {
   DialogBodyProps,
   DialogCloseProps,
+  DialogContentAccent,
   DialogContentProps,
   DialogContentSize,
   DialogDescriptionProps,
   DialogFooterProps,
   DialogHeaderProps,
   DialogOverlayProps,
+  DialogOverlayVariant,
   DialogProps,
   DialogTitleProps,
   DialogTriggerProps,
@@ -307,8 +309,18 @@ export type {
 export { EmptyState } from "./components/EmptyState/EmptyState";
 export type { FanFollowerCountProps } from "./components/FanFollowerCount/FanFollowerCount";
 export { FanFollowerCount } from "./components/FanFollowerCount/FanFollowerCount";
+export type {
+  FavouriteButtonProps,
+  FavouriteButtonSize,
+} from "./components/FavouriteButton/FavouriteButton";
+export { FavouriteButton } from "./components/FavouriteButton/FavouriteButton";
 export type { FilterMenuOption, FilterMenuProps } from "./components/FilterMenu/FilterMenu";
 export { FilterMenu } from "./components/FilterMenu/FilterMenu";
+export type {
+  FilterSheetCheckListProps,
+  FilterSheetProps,
+} from "./components/FilterSheet/FilterSheet";
+export { FilterSheet, FilterSheetCheckList } from "./components/FilterSheet/FilterSheet";
 export type { FloatingActionButtonProps } from "./components/FloatingActionButton/FloatingActionButton";
 export { FloatingActionButton } from "./components/FloatingActionButton/FloatingActionButton";
 export type {
@@ -337,17 +349,31 @@ export type { AlertIconProps } from "./components/Icons/AlertIcon";
 export { AlertIcon } from "./components/Icons/AlertIcon";
 export type { AppsIconProps } from "./components/Icons/AppsIcon";
 export { AppsIcon } from "./components/Icons/AppsIcon";
+export type { ArchiveIconProps } from "./components/Icons/ArchiveIcon";
+export { ArchiveIcon } from "./components/Icons/ArchiveIcon";
+export type { ArrowDiagonalBottomIconProps } from "./components/Icons/ArrowDiagonalBottomIcon";
+export { ArrowDiagonalBottomIcon } from "./components/Icons/ArrowDiagonalBottomIcon";
 export type { ArrowDownIconProps } from "./components/Icons/ArrowDownIcon";
 export { ArrowDownIcon } from "./components/Icons/ArrowDownIcon";
 export type { ArrowLeftIconProps } from "./components/Icons/ArrowLeftIcon";
 export { ArrowLeftIcon } from "./components/Icons/ArrowLeftIcon";
+export type { ArrowLinkIconProps } from "./components/Icons/ArrowLinkIcon";
+export { ArrowLinkIcon } from "./components/Icons/ArrowLinkIcon";
 export type { ArrowRightIconProps } from "./components/Icons/ArrowRightIcon";
 export { ArrowRightIcon } from "./components/Icons/ArrowRightIcon";
+export type { ArrowSortDownIconProps } from "./components/Icons/ArrowSortDownIcon";
+export { ArrowSortDownIcon } from "./components/Icons/ArrowSortDownIcon";
+export type { ArrowSortUpIconProps } from "./components/Icons/ArrowSortUpIcon";
+export { ArrowSortUpIcon } from "./components/Icons/ArrowSortUpIcon";
 export type { ArrowUpIconProps } from "./components/Icons/ArrowUpIcon";
 export { ArrowUpIcon } from "./components/Icons/ArrowUpIcon";
 export { ArrowUpRightIcon } from "./components/Icons/ArrowUpRightIcon";
 export type { AtSignIconProps } from "./components/Icons/AtSignIcon";
 export { AtSignIcon } from "./components/Icons/AtSignIcon";
+export type { AudioMuteIconProps } from "./components/Icons/AudioMuteIcon";
+export { AudioMuteIcon } from "./components/Icons/AudioMuteIcon";
+export type { AudioUpIconProps } from "./components/Icons/AudioUpIcon";
+export { AudioUpIcon } from "./components/Icons/AudioUpIcon";
 export type { AutoMessageIconProps } from "./components/Icons/AutoMessageIcon";
 export { AutoMessageIcon } from "./components/Icons/AutoMessageIcon";
 export type { BankIconProps } from "./components/Icons/BankIcon";
@@ -378,6 +404,8 @@ export { CheckBoxOnIcon } from "./components/Icons/CheckBoxOnIcon";
 export { CheckCircleIcon } from "./components/Icons/CheckCircleIcon";
 export { CheckIcon } from "./components/Icons/CheckIcon";
 export { CheckOutlineIcon } from "./components/Icons/CheckOutlineIcon";
+export type { CheckoutLinkIconProps } from "./components/Icons/CheckoutLinkIcon";
+export { CheckoutLinkIcon } from "./components/Icons/CheckoutLinkIcon";
 export type { ChevronDownIconProps } from "./components/Icons/ChevronDownIcon";
 export { ChevronDownIcon } from "./components/Icons/ChevronDownIcon";
 export type { ChevronLeftIconProps } from "./components/Icons/ChevronLeftIcon";
@@ -388,6 +416,8 @@ export type { ChevronUpIconProps } from "./components/Icons/ChevronUpIcon";
 export { ChevronUpIcon } from "./components/Icons/ChevronUpIcon";
 export type { ClockIconProps } from "./components/Icons/ClockIcon";
 export { ClockIcon } from "./components/Icons/ClockIcon";
+export type { CloseCircleIconProps } from "./components/Icons/CloseCircleIcon";
+export { CloseCircleIcon } from "./components/Icons/CloseCircleIcon";
 export type { CloseIconProps } from "./components/Icons/CloseIcon";
 export { CloseIcon } from "./components/Icons/CloseIcon";
 export type { CodeIconProps } from "./components/Icons/CodeIcon";
@@ -400,6 +430,8 @@ export type { CommentIconProps } from "./components/Icons/CommentIcon";
 export { CommentIcon } from "./components/Icons/CommentIcon";
 export type { CompassIconProps } from "./components/Icons/CompassIcon";
 export { CompassIcon } from "./components/Icons/CompassIcon";
+export type { Copy2IconProps } from "./components/Icons/Copy2Icon";
+export { Copy2Icon } from "./components/Icons/Copy2Icon";
 export type { CopyIconProps } from "./components/Icons/CopyIcon";
 export { CopyIcon } from "./components/Icons/CopyIcon";
 export type { CrossCircleIconProps } from "./components/Icons/CrossCircleIcon";
@@ -409,6 +441,8 @@ export type { CrownIconProps } from "./components/Icons/CrownIcon";
 export { CrownIcon } from "./components/Icons/CrownIcon";
 export type { DenseGridViewIconProps } from "./components/Icons/DenseGridViewIcon";
 export { DenseGridViewIcon } from "./components/Icons/DenseGridViewIcon";
+export type { DesktopIconProps } from "./components/Icons/DesktopIcon";
+export { DesktopIcon } from "./components/Icons/DesktopIcon";
 export type { DiamondIconProps } from "./components/Icons/DiamondIcon";
 export { DiamondIcon } from "./components/Icons/DiamondIcon";
 export type { DiscordIconProps } from "./components/Icons/DiscordIcon";
@@ -423,6 +457,8 @@ export type { DoubleTickIconProps } from "./components/Icons/DoubleTickIcon";
 export { DoubleTickIcon } from "./components/Icons/DoubleTickIcon";
 export type { DownloadIconProps } from "./components/Icons/DownloadIcon";
 export { DownloadIcon } from "./components/Icons/DownloadIcon";
+export type { DragIconProps } from "./components/Icons/DragIcon";
+export { DragIcon } from "./components/Icons/DragIcon";
 export type { EditIconProps } from "./components/Icons/EditIcon";
 export { EditIcon } from "./components/Icons/EditIcon";
 export { EmojiIcon } from "./components/Icons/EmojiIcon";
@@ -441,6 +477,8 @@ export type { EyeOffIconProps } from "./components/Icons/EyeOffIcon";
 export { EyeOffIcon } from "./components/Icons/EyeOffIcon";
 export { EyeSlashIcon } from "./components/Icons/EyeSlashIcon";
 export { FacebookIcon } from "./components/Icons/FacebookIcon";
+export type { FingerPrintIconProps } from "./components/Icons/FingerPrintIcon";
+export { FingerPrintIcon } from "./components/Icons/FingerPrintIcon";
 export type { FlagIconProps } from "./components/Icons/FlagIcon";
 export { FlagIcon } from "./components/Icons/FlagIcon";
 export type { FlameIconProps } from "./components/Icons/FlameIcon";
@@ -456,11 +494,19 @@ export type { GameIconProps } from "./components/Icons/GameIcon";
 export { GameIcon } from "./components/Icons/GameIcon";
 export type { GenderIconProps } from "./components/Icons/GenderIcon";
 export { GenderIcon } from "./components/Icons/GenderIcon";
+export type { Gif2IconProps } from "./components/Icons/Gif2Icon";
+export { Gif2Icon } from "./components/Icons/Gif2Icon";
 export type { GifIconProps } from "./components/Icons/GifIcon";
 export { GifIcon } from "./components/Icons/GifIcon";
 export type { GiftIconProps } from "./components/Icons/GiftIcon";
 export { GiftIcon } from "./components/Icons/GiftIcon";
 export { GoogleIcon } from "./components/Icons/GoogleIcon";
+export type { Grid4IconProps } from "./components/Icons/Grid4Icon";
+export { Grid4Icon } from "./components/Icons/Grid4Icon";
+export type { Grid9IconProps } from "./components/Icons/Grid9Icon";
+export { Grid9Icon } from "./components/Icons/Grid9Icon";
+export type { GridListIconProps } from "./components/Icons/GridListIcon";
+export { GridListIcon } from "./components/Icons/GridListIcon";
 export type { GridViewIconProps } from "./components/Icons/GridViewIcon";
 export { GridViewIcon } from "./components/Icons/GridViewIcon";
 export type { HealthIconProps } from "./components/Icons/HealthIcon";
@@ -473,6 +519,11 @@ export type { HomeIconProps } from "./components/Icons/HomeIcon";
 export { HomeIcon } from "./components/Icons/HomeIcon";
 export type { HourglassIconProps } from "./components/Icons/HourglassIcon";
 export { HourglassIcon } from "./components/Icons/HourglassIcon";
+export type {
+  IconArtwork,
+  IconArtworkProviderProps,
+} from "./components/Icons/IconArtwork";
+export { IconArtworkProvider } from "./components/Icons/IconArtwork";
 export type { ImageIconProps } from "./components/Icons/ImageIcon";
 export { ImageIcon } from "./components/Icons/ImageIcon";
 export type { ImageUploadIconProps } from "./components/Icons/ImageUploadIcon";
@@ -515,6 +566,8 @@ export type { MicrophoneIconProps } from "./components/Icons/MicrophoneIcon";
 export { MicrophoneIcon } from "./components/Icons/MicrophoneIcon";
 export type { MinusIconProps } from "./components/Icons/MinusIcon";
 export { MinusIcon } from "./components/Icons/MinusIcon";
+export type { MobileIconProps } from "./components/Icons/MobileIcon";
+export { MobileIcon } from "./components/Icons/MobileIcon";
 export type { MoonIconProps } from "./components/Icons/MoonIcon";
 export { MoonIcon } from "./components/Icons/MoonIcon";
 export type { MoreIconProps } from "./components/Icons/MoreIcon";
@@ -529,6 +582,10 @@ export { Pause2Icon } from "./components/Icons/Pause2Icon";
 export type { PauseIconProps } from "./components/Icons/PauseIcon";
 export { PauseIcon } from "./components/Icons/PauseIcon";
 export { PeopleIcon } from "./components/Icons/PeopleIcon";
+export type { PercentageSquareIconProps } from "./components/Icons/PercentageSquareIcon";
+export { PercentageSquareIcon } from "./components/Icons/PercentageSquareIcon";
+export type { Phone2IconProps } from "./components/Icons/Phone2Icon";
+export { Phone2Icon } from "./components/Icons/Phone2Icon";
 export type { PhoneIconProps } from "./components/Icons/PhoneIcon";
 export { PhoneIcon } from "./components/Icons/PhoneIcon";
 export type { PhoneOffIconProps } from "./components/Icons/PhoneOffIcon";
@@ -542,6 +599,8 @@ export { Play2Icon } from "./components/Icons/Play2Icon";
 export type { PlayIconProps } from "./components/Icons/PlayIcon";
 export { PlayIcon } from "./components/Icons/PlayIcon";
 export { PlusIcon } from "./components/Icons/PlusIcon";
+export type { PositionIconProps } from "./components/Icons/PositionIcon";
+export { PositionIcon } from "./components/Icons/PositionIcon";
 export type { PrivacyIconProps } from "./components/Icons/PrivacyIcon";
 export { PrivacyIcon } from "./components/Icons/PrivacyIcon";
 export type { ProgrammingArrowIconProps } from "./components/Icons/ProgrammingArrowIcon";
@@ -550,6 +609,8 @@ export type { QueueIconProps } from "./components/Icons/QueueIcon";
 export { QueueIcon } from "./components/Icons/QueueIcon";
 export type { ReceiveMoneyIconProps } from "./components/Icons/ReceiveMoneyIcon";
 export { ReceiveMoneyIcon } from "./components/Icons/ReceiveMoneyIcon";
+export type { ReduceIconProps } from "./components/Icons/ReduceIcon";
+export { ReduceIcon } from "./components/Icons/ReduceIcon";
 export type { RefreshArrowIconProps } from "./components/Icons/RefreshArrowIcon";
 export { RefreshArrowIcon } from "./components/Icons/RefreshArrowIcon";
 export type { ReorganiseIconProps } from "./components/Icons/ReorganiseIcon";
@@ -562,22 +623,34 @@ export type { ReplyIconProps } from "./components/Icons/ReplyIcon";
 export { ReplyIcon } from "./components/Icons/ReplyIcon";
 export type { ReverseIconProps } from "./components/Icons/ReverseIcon";
 export { ReverseIcon } from "./components/Icons/ReverseIcon";
+export type { ReverseLeftIconProps } from "./components/Icons/ReverseLeftIcon";
+export { ReverseLeftIcon } from "./components/Icons/ReverseLeftIcon";
+export type { ReverseRightIconProps } from "./components/Icons/ReverseRightIcon";
+export { ReverseRightIcon } from "./components/Icons/ReverseRightIcon";
 export type { SearchIconProps } from "./components/Icons/SearchIcon";
 export { SearchIcon } from "./components/Icons/SearchIcon";
 export type { SendIconProps } from "./components/Icons/SendIcon";
 export { SendIcon } from "./components/Icons/SendIcon";
+export type { Settings2IconProps } from "./components/Icons/Settings2Icon";
+export { Settings2Icon } from "./components/Icons/Settings2Icon";
 export type { SettingsIconProps } from "./components/Icons/SettingsIcon";
 export { SettingsIcon } from "./components/Icons/SettingsIcon";
 export type { ShareIconProps } from "./components/Icons/ShareIcon";
 export { ShareIcon } from "./components/Icons/ShareIcon";
+export type { ShieldOnIconProps } from "./components/Icons/ShieldOnIcon";
+export { ShieldOnIcon } from "./components/Icons/ShieldOnIcon";
 export type { ShortsIconProps } from "./components/Icons/ShortsIcon";
 export { ShortsIcon } from "./components/Icons/ShortsIcon";
+export type { SortIconProps } from "./components/Icons/SortIcon";
+export { SortIcon } from "./components/Icons/SortIcon";
 export type { SoundIconProps } from "./components/Icons/SoundIcon";
 export { SoundIcon } from "./components/Icons/SoundIcon";
 export type { SpinnerIconProps } from "./components/Icons/SpinnerIcon";
 export { SpinnerIcon } from "./components/Icons/SpinnerIcon";
 export type { StarIconProps } from "./components/Icons/StarIcon";
 export { StarIcon } from "./components/Icons/StarIcon";
+export type { StarSlashIconProps } from "./components/Icons/StarSlashIcon";
+export { StarSlashIcon } from "./components/Icons/StarSlashIcon";
 export type { StopIconProps } from "./components/Icons/StopIcon";
 export { StopIcon } from "./components/Icons/StopIcon";
 export { SuccessIcon } from "./components/Icons/SuccessIcon";
@@ -795,6 +868,7 @@ export type {
   SelectProps,
   SelectSeparatorProps,
   SelectSize,
+  SelectSurface,
 } from "./components/Select/Select";
 export {
   Select,
@@ -923,7 +997,10 @@ export type { TableCardPaginationProps } from "./components/Table/TablePaginatio
 export { TableCardPagination } from "./components/Table/TablePagination";
 export type { TableRowLinkProps } from "./components/Table/TableRowLink";
 export { TableRowLink } from "./components/Table/TableRowLink";
-export type { TableToolbarSearchFilter } from "./components/Table/TableToolbarSearchFilters";
+export type {
+  TableToolbarSearchFilter,
+  TableToolbarSearchFilterOption,
+} from "./components/Table/TableToolbarSearchFilters";
 export type { TabsProps } from "./components/Tabs/Tabs";
 export { Tabs } from "./components/Tabs/Tabs";
 export type { TabsContentProps } from "./components/Tabs/TabsContent";
@@ -967,6 +1044,7 @@ export { TextArea } from "./components/TextArea/TextArea";
 export type {
   TextFieldProps,
   TextFieldSize,
+  TextFieldSurface,
 } from "./components/TextField/TextField";
 export { TextField } from "./components/TextField/TextField";
 export type {

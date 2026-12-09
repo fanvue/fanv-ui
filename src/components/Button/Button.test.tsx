@@ -194,12 +194,62 @@ describe("Button", () => {
       expect(screen.getByRole("button", { name: "Action" })).toHaveClass("pl-5", "pr-5");
     });
 
+    it("keeps the full side padding on an AI button despite its leading icon", () => {
+      render(
+        <Button variant="ai" size="32">
+          Generate
+        </Button>,
+      );
+      const button = screen.getByRole("button", { name: "Generate" });
+      expect(button).toHaveClass("px-3");
+      expect(button).not.toHaveClass("pl-2");
+    });
+
+    it("keeps the full side padding on an AI button with a custom leading icon", () => {
+      render(
+        <Button variant="ai" size="40" leftIcon={<svg data-testid="custom-icon" />}>
+          Generate
+        </Button>,
+      );
+      const button = screen.getByRole("button", { name: "Generate" });
+      expect(screen.getByTestId("custom-icon")).toBeInTheDocument();
+      expect(button).toHaveClass("px-4");
+      expect(button).not.toHaveClass("pl-3");
+    });
+
+    it("keeps the full side padding on both sides of an AI button with a trailing icon", () => {
+      render(
+        <Button variant="ai" size="40" rightIcon={<svg data-testid="trailing-icon" />}>
+          Generate
+        </Button>,
+      );
+      const button = screen.getByRole("button", { name: "Generate" });
+      expect(screen.getByTestId("trailing-icon")).toBeInTheDocument();
+      expect(button).toHaveClass("px-4");
+      expect(button).not.toHaveClass("pl-3");
+      expect(button).not.toHaveClass("pr-3");
+    });
+
+    it("pads an icon-only AI button evenly on both sides", () => {
+      render(<Button variant="ai" size="40" aria-label="Generate" />);
+      const button = screen.getByRole("button", { name: "Generate" });
+      expect(button).toHaveClass("px-4");
+      expect(button).not.toHaveClass("pl-3");
+      expect(button).not.toHaveClass("pr-3");
+    });
+
     it("uses the AI stroke tokens for the AI border", () => {
       render(<Button variant="ai">Generate</Button>);
       const button = screen.getByRole("button", { name: "Generate" });
       expect(button).toHaveClass("border-transparent");
-      expect(button.className).toContain("var(--color-buttons-ai-stroke-start)");
-      expect(button.className).toContain("var(--color-buttons-ai-stroke-end)");
+      expect(button.className).toContain(
+        "linear-gradient(90deg,var(--color-buttons-ai-stroke-end)_0%,var(--color-buttons-ai-stroke-start)_50%,var(--color-buttons-ai-stroke-end)_100%)",
+      );
+      expect(button.className).toContain(
+        "hover:[background-image:linear-gradient(var(--color-buttons-ai-hover),var(--color-buttons-ai-hover)),linear-gradient(90deg,var(--color-buttons-ai-stroke-end)_0%,var(--color-buttons-ai-stroke-start)_50%,var(--color-buttons-ai-stroke-end)_100%)]",
+      );
+      expect(button.className).not.toContain("50deg");
+      expect(button).not.toHaveClass("shadow-ai-button-glow");
     });
 
     it("renders discount with strikethrough and price next to button when provided", () => {

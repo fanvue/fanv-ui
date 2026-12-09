@@ -4216,6 +4216,21 @@
               }
             }
           },
+          "strongInverted": {
+            "description": "Inverse of border.strong. Strokes on inverted surfaces: tooltips, info boxes, contextual callouts.",
+            "type": "color",
+            "value": "{primitives.light.color.gray.750}",
+            "extensions": {
+              "org.lukasoppermann.figmaDesignTokens": {
+                "mode": "Light",
+                "modeId": "4:0",
+                "collection": "Semantic",
+                "scopes": ["STROKE_COLOR"],
+                "variableId": "VariableID:24137:1124",
+                "exportKey": "variables"
+              }
+            }
+          },
           "error": {
             "description": "",
             "type": "color",
@@ -9071,6 +9086,21 @@
                 "collection": "Semantic",
                 "scopes": ["STROKE_COLOR"],
                 "variableId": "VariableID:15630:104389",
+                "exportKey": "variables"
+              }
+            }
+          },
+          "strongInverted": {
+            "description": "Inverse of border.strong. Strokes on inverted surfaces: tooltips, info boxes, contextual callouts.",
+            "type": "color",
+            "value": "{primitives.dark.color.gray.350}",
+            "extensions": {
+              "org.lukasoppermann.figmaDesignTokens": {
+                "mode": "Dark",
+                "modeId": "4:1",
+                "collection": "Semantic",
+                "scopes": ["STROKE_COLOR"],
+                "variableId": "VariableID:24137:1124",
                 "exportKey": "variables"
               }
             }
