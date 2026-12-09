@@ -1,5 +1,6 @@
 import * as React from "react";
 import { cn } from "@/utils/cn";
+import { useIconArtwork } from "./IconArtwork";
 import { IconDefaultsContext } from "./IconDefaults";
 import { ICON_SIZE_CLASS } from "./iconSizeClass";
 import { ICON_SPIN_CLASS } from "./iconSpinClass";
@@ -10,9 +11,11 @@ const LAYER_TRANSITION =
 
 interface InternalBaseIconProps extends BaseIconProps {
   variants: IconVariants;
+  /** Artwork drawn instead of `variants` unless an `IconArtworkProvider` selects `"latest"`. */
+  previousVariants?: IconVariants;
 }
 
-const renderPath = (p: IconPath) =>
+const renderPath = (p: IconPath, clipId?: string) =>
   p.sw !== undefined ? (
     <path
       key={p.d}
@@ -21,6 +24,8 @@ const renderPath = (p: IconPath) =>
       strokeWidth={p.sw}
       strokeLinecap="round"
       strokeLinejoin="round"
+      opacity={p.op}
+      clipPath={clipId && `url(#${clipId})`}
     />
   ) : (
     <path
@@ -29,8 +34,61 @@ const renderPath = (p: IconPath) =>
       fill="currentColor"
       fillRule={p.eo ? "evenodd" : undefined}
       clipRule={p.eo ? "evenodd" : undefined}
+      opacity={p.op}
     />
   );
+
+const renderDrawn = (p: IconPath, id: string) =>
+  p.clip ? (
+    <React.Fragment key={p.d}>
+      <clipPath id={id}>
+        <path d={p.clip} />
+      </clipPath>
+      {renderPath(p, id)}
+    </React.Fragment>
+  ) : (
+    renderPath(p)
+  );
+
+/**
+ * Draws a variant's paths. Knockout strokes (`ko`) go into a mask over the
+ * rest, so they cut through the shapes beneath them. A shape that shares its
+ * outline with a knockout is drawn on top, so the knockout reads as a gap
+ * around it (Figma's outside-aligned separator strokes).
+ */
+const renderLayer = (paths: readonly IconPath[], size: number, idPrefix: string) => {
+  const knockouts = paths.filter((p) => p.ko);
+  const drawn = paths.filter((p) => !p.ko);
+  const draw = (list: readonly IconPath[]) =>
+    list.map((p) => renderDrawn(p, `${idPrefix}-c${paths.indexOf(p)}`));
+  if (knockouts.length === 0) return draw(drawn);
+  const onTop = drawn.filter((p) => knockouts.some((k) => k.d === p.d));
+  const maskId = `${idPrefix}-m`;
+  return (
+    <>
+      <mask id={maskId} maskUnits="userSpaceOnUse" x={0} y={0} width={size} height={size}>
+        <rect width={size} height={size} fill="white" />
+        {knockouts.map((p) => (
+          <path
+            key={p.d}
+            d={p.d}
+            stroke="black"
+            strokeWidth={p.sw}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        ))}
+      </mask>
+      <g mask={`url(#${maskId})`}>{draw(drawn.filter((p) => !onTop.includes(p)))}</g>
+      {draw(onTop)}
+    </>
+  );
+};
+
+const useArtworkVariants = (latest: IconVariants, previous?: IconVariants) => {
+  const artwork = useIconArtwork();
+  return artwork === "latest" || !previous ? latest : previous;
+};
 
 /**
  * Internal renderer for prop-based icons. Each public icon (e.g. `HeartIcon`)
@@ -43,8 +101,21 @@ const renderPath = (p: IconPath) =>
  * remount.
  */
 export const BaseIcon = React.forwardRef<SVGSVGElement, InternalBaseIconProps>(
-  ({ variants, size: sizeProp, filled: filledProp, spin = false, className, ...props }, ref) => {
+  (
+    {
+      variants: latestVariants,
+      previousVariants,
+      size: sizeProp,
+      filled: filledProp,
+      spin = false,
+      className,
+      ...props
+    },
+    ref,
+  ) => {
+    const variants = useArtworkVariants(latestVariants, previousVariants);
     const defaults = React.useContext(IconDefaultsContext);
+    const idPrefix = `icon-${React.useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
     // A container default only applies when the icon has artwork for it, so an
     // icon drawn at 24/32 only, or without a filled 16, keeps its own look.
     const size =
@@ -71,11 +142,11 @@ export const BaseIcon = React.forwardRef<SVGSVGElement, InternalBaseIconProps>(
         {...props}
       >
         <g className={cn(LAYER_TRANSITION, showFilled ? "opacity-0" : "opacity-100")}>
-          {outlined.map(renderPath)}
+          {renderLayer(outlined, size, `${idPrefix}-o`)}
         </g>
         {filledPaths && (
           <g className={cn(LAYER_TRANSITION, showFilled ? "opacity-100" : "opacity-0")}>
-            {filledPaths.map(renderPath)}
+            {renderLayer(filledPaths, size, `${idPrefix}-f`)}
           </g>
         )}
       </svg>

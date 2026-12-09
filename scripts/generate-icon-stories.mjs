@@ -11,6 +11,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { listIconComponents } from "./icon-files.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, "..");
@@ -34,12 +35,7 @@ const animatedManifest = fs.existsSync(ANIMATED_MANIFEST_PATH)
   : { icons: [] };
 const animatedSet = new Set(animatedManifest.icons.map((i) => i.name));
 
-const files = fs
-  .readdirSync(ICONS_DIR)
-  .filter((f) => f.endsWith(".tsx") && !f.endsWith(".test.tsx"))
-  .map((f) => f.replace(/\.tsx$/, ""))
-  .filter((n) => n !== "BaseIcon")
-  .sort();
+const files = listIconComponents(ICONS_DIR).sort();
 
 const imports = files.map((n) => `import { ${n} } from "../components/Icons/${n}";`).join("\n");
 
@@ -60,6 +56,7 @@ const entries = files
 const body = `import type { Meta, StoryObj } from "@storybook/react";
 import { type ComponentType, useEffect, useRef, useState } from "react";
 import type { AnimatedIconHandle } from "../components/AnimatedIcons/types";
+import { IconArtworkProvider } from "../components/Icons/IconArtwork";
 ${imports}
 ${animatedImports}
 
@@ -232,11 +229,18 @@ function IconCard({
   );
 }
 
-function IconGallery() {
+function IconGallery({
+  initialSize = "24",
+  initialFilled = false,
+}: {
+  initialSize?: "16" | "24" | "32";
+  initialFilled?: boolean;
+}) {
   const [search, setSearch] = useState("");
-  const [sizeLabel, setSizeLabel] = useState<"16" | "24" | "32">("24");
-  const [filled, setFilled] = useState(false);
+  const [sizeLabel, setSizeLabel] = useState<"16" | "24" | "32">(initialSize);
+  const [filled, setFilled] = useState(initialFilled);
   const [animated, setAnimated] = useState(false);
+  const [previousArtwork, setPreviousArtwork] = useState(false);
   const animatedCount = icons.filter((icon) => icon.animated !== null).length;
 
   const size: SizeOption = SIZE_OPTIONS.find((s) => s.label === sizeLabel) ?? {
@@ -324,6 +328,28 @@ function IconGallery() {
           motion
         </code>{" "}
         peer dependency, and animated icons are stroke-only (no filled variant).
+      </p>
+      <p
+        style={{
+          fontSize: 14,
+          color: "var(--color-content-secondary)",
+          margin: "0 0 24px",
+          lineHeight: 1.6,
+        }}
+      >
+        This gallery shows the latest Figma artwork. Icons draw their previous artwork unless an{" "}
+        <code
+          style={{
+            fontSize: 12,
+            fontFamily: "monospace",
+            padding: "1px 4px",
+            backgroundColor: "var(--color-neutral-alphas-100)",
+            borderRadius: 3,
+          }}
+        >
+          IconArtworkProvider
+        </code>{" "}
+        selects <b>latest</b>. Turn on <b>previous artwork</b> below to compare.
       </p>
 
       <div style={{ display: "flex", gap: 8, margin: "0 0 12px", flexWrap: "wrap" }}>
@@ -431,6 +457,24 @@ function IconGallery() {
           />
           animated
         </label>
+        <label
+          style={{
+            display: "inline-flex",
+            gap: 6,
+            alignItems: "center",
+            fontSize: 12,
+            fontFamily: "monospace",
+            color: "var(--color-content-secondary)",
+            cursor: "pointer",
+          }}
+        >
+          <input
+            type="checkbox"
+            checked={previousArtwork}
+            onChange={(e) => setPreviousArtwork(e.target.checked)}
+          />
+          previous artwork
+        </label>
       </div>
 
       {filtered.length === 0 ? (
@@ -438,6 +482,7 @@ function IconGallery() {
           No icons matching "{search}".
         </p>
       ) : (
+        <IconArtworkProvider artwork={previousArtwork ? "previous" : "latest"}>
         <div
           style={{
             display: "grid",
@@ -456,6 +501,7 @@ function IconGallery() {
             />
           ))}
         </div>
+        </IconArtworkProvider>
       )}
     </div>
   );
@@ -463,6 +509,14 @@ function IconGallery() {
 
 export const Gallery: Story = {
   render: () => <IconGallery />,
+};
+
+export const GalleryFilled: Story = {
+  render: () => <IconGallery initialFilled />,
+};
+
+export const Gallery16: Story = {
+  render: () => <IconGallery initialSize="16" />,
 };
 `;
 

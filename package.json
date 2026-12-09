@@ -216,7 +216,7 @@
   "size-limit": [
     {
       "path": "dist/index.mjs",
-      "limit": "236 KB",
+      "limit": "260 KB",
       "ignore": [
         "@radix-ui/*",
         "clsx",
