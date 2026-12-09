@@ -85,6 +85,69 @@ describe("InfoBox", () => {
       expect(within(dialog).getByRole("link", { name: "Custom" })).toBeInTheDocument();
     });
 
+    it("calls onClose when the close button is clicked", async () => {
+      const handleClose = vi.fn();
+      const user = userEvent.setup();
+      renderInfoBox({ onClose: handleClose, closeLabel: "Dismiss tip" });
+      const dialog = await openInfoBox(user);
+      await user.click(within(dialog).getByRole("button", { name: "Dismiss tip" }));
+      expect(handleClose).toHaveBeenCalledOnce();
+    });
+
+    it("calls onClose when Escape is pressed", async () => {
+      const user = userEvent.setup();
+      const onClose = vi.fn();
+      renderInfoBox({ onClose });
+      await openInfoBox(user);
+      await user.keyboard("{Escape}");
+      expect(onClose).toHaveBeenCalledTimes(1);
+    });
+
+    it("calls onClose when clicking outside", async () => {
+      const user = userEvent.setup();
+      const onClose = vi.fn();
+      renderInfoBox({ onClose });
+      await openInfoBox(user);
+      fireEvent.pointerDown(document.body);
+      expect(onClose).toHaveBeenCalledTimes(1);
+    });
+
+    it("does not call onClose when the caller prevents an Escape close", async () => {
+      const user = userEvent.setup();
+      const onClose = vi.fn();
+      renderInfoBox({ onClose, onEscapeKeyDown: (e) => e.preventDefault() });
+      const dialog = await openInfoBox(user);
+      await user.keyboard("{Escape}");
+      expect(dialog).toBeInTheDocument();
+      expect(onClose).not.toHaveBeenCalled();
+    });
+
+    it("renders no close button without onClose", async () => {
+      const user = userEvent.setup();
+      renderInfoBox();
+      const dialog = await openInfoBox(user);
+      expect(within(dialog).getByText("Title")).toBeInTheDocument();
+      expect(within(dialog).queryByRole("button", { name: "Close" })).not.toBeInTheDocument();
+    });
+
+    it("renders status in the actions row", async () => {
+      const user = userEvent.setup();
+      renderInfoBox({ status: "1 of 3", primaryAction: { label: "Next" } });
+      const dialog = await openInfoBox(user);
+      expect(within(dialog).getByText("1 of 3")).toBeInTheDocument();
+      expect(within(dialog).getByRole("button", { name: "Next" })).toBeInTheDocument();
+    });
+
+    it("compact size shows the label and close only", async () => {
+      const user = userEvent.setup();
+      renderInfoBox({ size: "compact", onClose: () => {}, primaryAction: { label: "OK" } });
+      const dialog = await openInfoBox(user);
+      expect(within(dialog).getByText("Info text")).toBeInTheDocument();
+      expect(within(dialog).getByRole("button", { name: "Close" })).toBeInTheDocument();
+      expect(within(dialog).queryByText("Title")).not.toBeInTheDocument();
+      expect(within(dialog).queryByRole("button", { name: "OK" })).not.toBeInTheDocument();
+    });
+
     it("applies custom className to content", async () => {
       const user = userEvent.setup();
       renderInfoBox({ className: "custom-class" });
@@ -185,6 +248,39 @@ describe("InfoBox", () => {
       await openInfoBox(user);
       const results = await axe(document.body);
       expect(results).toHaveNoViolations();
+    });
+
+    it("has no accessibility violations with close, status and actions", async () => {
+      const user = userEvent.setup();
+      renderInfoBox({ onClose: () => {}, status: "1 of 3", primaryAction: { label: "Next" } });
+      await openInfoBox(user);
+      const results = await axe(document.body);
+      expect(results).toHaveNoViolations();
+    });
+
+    it("names a compact info box after its text", async () => {
+      const user = userEvent.setup();
+      renderInfoBox({ size: "compact", onClose: () => {} });
+      const dialog = await openInfoBox(user);
+      expect(dialog).toHaveAccessibleName("Info text");
+      const results = await axe(document.body);
+      expect(results).toHaveNoViolations();
+    });
+
+    it("names an info box without a heading after its text", async () => {
+      const user = userEvent.setup();
+      renderInfoBox({ heading: undefined });
+      const dialog = await openInfoBox(user);
+      expect(dialog).toHaveAccessibleName("Info text");
+      const results = await axe(document.body);
+      expect(results).toHaveNoViolations();
+    });
+
+    it("names an info box with a heading after the heading", async () => {
+      const user = userEvent.setup();
+      renderInfoBox();
+      const dialog = await openInfoBox(user);
+      expect(dialog).toHaveAccessibleName("Title");
     });
   });
 });

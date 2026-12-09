@@ -2113,6 +2113,10 @@
             "type": "color",
             "value": "{primitives.light.color.gray.350}"
           },
+          "strongInverted": {
+            "type": "color",
+            "value": "{primitives.light.color.gray.750}"
+          },
           "error": {
             "type": "color",
             "value": "{primitives.light.color.red.450}"
@@ -3780,6 +3784,10 @@
           "strong": {
             "type": "color",
             "value": "{primitives.dark.color.gray.750}"
+          },
+          "strongInverted": {
+            "type": "color",
+            "value": "{primitives.dark.color.gray.350}"
           },
           "error": {
             "type": "color",

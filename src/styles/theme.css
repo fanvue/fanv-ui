@@ -233,6 +233,7 @@
   --color-background-ai-agent: #ffffff80;
   --color-border-primary: var(--primitives-color-gray-200);
   --color-border-strong: var(--primitives-color-gray-350);
+  --color-border-strong-inverted: var(--primitives-color-gray-750);
   --color-border-error: var(--primitives-color-red-450);
   --color-border-background: var(--color-surface-primary);
   --color-border-selected: var(--primitives-color-gray-750);
@@ -761,6 +762,7 @@
   --color-background-ai-agent: #ffffff80;
   --color-border-primary: var(--primitives-color-gray-200);
   --color-border-strong: var(--primitives-color-gray-350);
+  --color-border-strong-inverted: var(--primitives-color-gray-750);
   --color-border-error: var(--primitives-color-red-450);
   --color-border-background: var(--color-surface-primary);
   --color-border-selected: var(--primitives-color-gray-750);
@@ -1114,6 +1116,7 @@
   --color-background-ai-agent: #1515151a;
   --color-border-primary: var(--primitives-color-gray-800);
   --color-border-strong: var(--primitives-color-gray-700);
+  --color-border-strong-inverted: var(--primitives-color-gray-350);
   --color-border-error: var(--primitives-color-red-450);
   --color-border-background: var(--color-surface-primary);
   --color-border-selected: var(--primitives-color-gray-75);
@@ -1607,6 +1610,7 @@
   --color-background-ai-agent: #ffffff80;
   --color-border-primary: var(--primitives-color-gray-200);
   --color-border-strong: var(--primitives-color-gray-350);
+  --color-border-strong-inverted: var(--primitives-color-gray-750);
   --color-border-error: var(--primitives-color-red-450);
   --color-border-background: var(--color-surface-primary);
   --color-border-selected: var(--primitives-color-gray-950);
@@ -1944,6 +1948,7 @@
   --color-background-ai-agent: #1515151a;
   --color-border-primary: var(--primitives-color-gray-800);
   --color-border-strong: var(--primitives-color-gray-750);
+  --color-border-strong-inverted: var(--primitives-color-gray-350);
   --color-border-error: var(--primitives-color-red-450);
   --color-border-background: var(--color-surface-primary);
   --color-border-selected: var(--primitives-color-gray-white);
@@ -2292,6 +2297,7 @@
   --color-background-ai-agent: #ffffff80;
   --color-border-primary: var(--primitives-color-gray-200);
   --color-border-strong: var(--primitives-color-gray-350);
+  --color-border-strong-inverted: var(--primitives-color-gray-750);
   --color-border-error: var(--primitives-color-red-450);
   --color-border-background: var(--color-surface-primary);
   --color-border-selected: var(--primitives-color-gray-950);
