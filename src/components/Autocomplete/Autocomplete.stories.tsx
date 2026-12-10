@@ -210,10 +210,10 @@ export const CustomRenderOption: Story = {
     placeholder: "Search countries...",
     options: COUNTRIES,
     emptyText: "No results",
-    renderOption: (option: AutocompleteOption, state: { selected: boolean; active: boolean }) => (
+    renderOption: (option: AutocompleteOption) => (
       <div className="flex w-full items-center gap-2">
         <span className="min-w-0 flex-1 truncate">{option.label ?? option.value}</span>
-        {state.selected && <span className="text-content-secondary text-xs">Selected</span>}
+        <span className="text-content-secondary text-xs">{option.value.toUpperCase()}</span>
       </div>
     ),
   },
@@ -563,7 +563,8 @@ export const PaletteV2CustomOption: Story = {
   },
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     await userEvent.click(within(canvasElement).getByRole("combobox"));
-    const hint = await within(document.body).findByText("Selected");
+    const selected = await within(document.body).findByRole("option", { name: /Canada/ });
+    const hint = within(selected).getByText("CA");
     const probe = document.createElement("span");
     probe.style.color = "var(--color-content-secondary)";
     document.body.appendChild(probe);
