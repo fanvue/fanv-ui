@@ -15,20 +15,10 @@ const OPTION_TYPOGRAPHY: Record<AutocompleteSize, string> = {
 const SELECTED_ACTIVE_V2_CLASSES = "theme-v2:bg-menu-item-selected-hover";
 
 /**
- * The selected row inverts under the v2 palette, on `Menu Item Selected` like the
- * DropdownMenu and Select rows. Content passed through `renderOption` keeps its own
- * text and icon tokens, so the row re-points those tokens to their inverted values
- * and any custom content inverts with it.
+ * Under the v2 palette the selected row rests on the soft `Menu Item Selected` fill, like
+ * the DropdownMenu and Select rows, and its content keeps its normal colours.
  */
-const SELECTED_V2_CLASSES = [
-  "theme-v2:bg-menu-item-selected theme-v2:text-content-primary-inverted",
-  "theme-v2:[--color-content-primary:var(--color-content-primary-inverted)]",
-  "theme-v2:[--color-content-secondary:var(--color-content-secondary-inverted)]",
-  "theme-v2:[--color-content-tertiary:var(--color-content-secondary-inverted)]",
-  "theme-v2:[--color-icons-primary:var(--color-icons-primary-inverted)]",
-  "theme-v2:[--color-icons-secondary:var(--color-icons-secondary-inverted)]",
-  "theme-v2:[--color-icons-tertiary:var(--color-icons-secondary-inverted)]",
-];
+const SELECTED_V2_CLASSES = "theme-v2:bg-menu-item-selected";
 
 export function AutocompleteOptionItem({
   option,
@@ -86,13 +76,23 @@ export function AutocompleteOptionItem({
       }}
     >
       {renderOption ? (
-        renderOption(option, { selected: isSelected, active: isActive })
+        <>
+          {renderOption(option, { selected: isSelected, active: isActive })}
+          {isSelected && (
+            <span
+              aria-hidden="true"
+              className="theme-v2:flex ml-auto hidden size-4 shrink-0 items-center justify-center"
+            >
+              <CheckIcon className="size-4 text-content-primary" />
+            </span>
+          )}
+        </>
       ) : (
         <>
           <span className="min-w-0 flex-1 truncate">{getLabel(option)}</span>
           {isSelected && (
             <span className="ml-auto flex size-4 shrink-0 items-center justify-center">
-              <CheckIcon className="size-4 text-content-primary theme-v2:text-icons-primary-inverted" />
+              <CheckIcon className="size-4 text-content-primary" />
             </span>
           )}
         </>

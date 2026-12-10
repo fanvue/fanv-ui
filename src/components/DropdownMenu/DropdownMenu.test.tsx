@@ -22,6 +22,16 @@ import {
   DropdownMenuTrigger,
 } from "./DropdownMenu";
 
+const DISPLAY_CLASS = /^(?:[\w-]+:)*(?:flex|block|inline|inline-flex|grid)$/;
+
+function expectV2OnlyCheck(check: Element | null | undefined) {
+  expect(check).toHaveAttribute("aria-hidden", "true");
+  expect(check?.querySelector("svg")).toHaveClass("size-4");
+  expect(check).toHaveClass("hidden");
+  const displays = (check?.className.split(" ") ?? []).filter((cls) => DISPLAY_CLASS.test(cls));
+  expect(displays).toEqual(["theme-v2:flex"]);
+}
+
 function renderMenu(ui: React.ReactNode, { defaultOpen = true } = {}) {
   return render(
     <DropdownMenu defaultOpen={defaultOpen}>
@@ -721,7 +731,7 @@ describe("DropdownMenuItem", () => {
       expect(screen.getByText("Other")).not.toHaveClass("font-semibold");
     });
 
-    it("inverts the selected row and everything on it under the v2 palette, hover included", () => {
+    it("keeps the selected row's content in its normal colours under the v2 palette, hover included", () => {
       renderMenu(
         <>
           <DropdownMenuItem
@@ -739,23 +749,50 @@ describe("DropdownMenuItem", () => {
       const item = screen.getByTestId("item");
       expect(item).toHaveClass(
         "bg-menu-item-selected",
-        "theme-v2:text-content-primary-inverted",
         "theme-v2:data-[highlighted]:bg-menu-item-selected-hover",
       );
-      expect(item.className).not.toContain("surface-primary-inverted");
-      expect(item.querySelector('[data-icon="leading"]')?.parentElement).toHaveClass(
-        "theme-v2:group-data-[selected]:text-icons-primary-inverted",
-      );
-      expect(screen.getByText("Secondary line")).toHaveClass(
-        "theme-v2:group-data-[selected]:text-content-secondary-inverted",
-      );
-      expect(screen.getByText("3")).toHaveClass(
-        "theme-v2:group-data-[selected]:text-content-secondary-inverted",
-      );
+      expect(item.className).not.toContain("inverted");
+      const icon = item.querySelector('[data-icon="leading"]')?.parentElement;
+      expect(icon).toHaveClass("text-icons-secondary");
+      expect(icon?.className).not.toContain("inverted");
+      expect(screen.getByText("Secondary line")).toHaveClass("text-content-secondary");
+      expect(screen.getByText("Secondary line").className).not.toContain("inverted");
+      expect(screen.getByText("3")).toHaveClass("text-content-tertiary");
+      expect(screen.getByText("3").className).not.toContain("inverted");
       expect(screen.getByTestId("other")).toHaveClass("data-[highlighted]:bg-interaction-hover");
       expect(screen.getByTestId("other")).not.toHaveClass(
         "theme-v2:data-[highlighted]:bg-menu-item-selected-hover",
       );
+    });
+
+    it("ends a selected row with a hidden check that only the v2 palette shows", () => {
+      renderMenu(
+        <>
+          <DropdownMenuItem
+            selected
+            data-testid="item"
+            count="3"
+            trailingIcon={<svg data-icon="trailing" />}
+            trailingAction={<span data-testid="action" />}
+          >
+            Item
+          </DropdownMenuItem>
+          <DropdownMenuItem data-testid="other" trailingIcon={<svg data-icon="other-trailing" />}>
+            Other
+          </DropdownMenuItem>
+        </>,
+      );
+      const item = screen.getByTestId("item");
+      const check = item.lastElementChild;
+      expect(check).toHaveAttribute("aria-hidden", "true");
+      expect(check).toHaveClass("hidden", "theme-v2:flex", "text-icons-primary");
+      expect(check?.querySelector("svg")).toHaveClass("size-4");
+      expect(check?.previousElementSibling).toBe(screen.getByTestId("action").parentElement);
+      const other = screen.getByTestId("other");
+      expect(other.lastElementChild).toBe(
+        other.querySelector('[data-icon="other-trailing"]')?.parentElement,
+      );
+      expect(other.querySelector(".theme-v2\\:flex")).toBeNull();
     });
 
     it("follows the library's Disabled state under the v2 palette when selected", () => {
@@ -935,13 +972,112 @@ describe("DropdownMenuItem", () => {
       expect(item).not.toHaveAttribute("aria-current");
     });
 
-    it("renders no check indicator on the selected item", () => {
+    it("keeps the selected item's check hidden outside the v2 palette", () => {
       renderMenu(
         <DropdownMenuItem selected data-testid="item">
           Item
         </DropdownMenuItem>,
       );
-      expect(screen.getByTestId("item").querySelector("svg")).not.toBeInTheDocument();
+      const svgs = screen.getByTestId("item").querySelectorAll("svg");
+      expect(svgs).toHaveLength(1);
+      expectV2OnlyCheck(svgs[0]?.parentElement);
+    });
+
+    it("ends a selected asChild row with the v2 check, pushed to the row's end", () => {
+      renderMenu(
+        <DropdownMenuItem asChild selected>
+          <a href="/settings">Settings</a>
+        </DropdownMenuItem>,
+      );
+      const row = screen.getByRole("menuitem", { name: "Settings" });
+      expect(row.tagName).toBe("A");
+      const check = row.lastElementChild;
+      expectV2OnlyCheck(check);
+      expect(check).toHaveClass("ms-auto");
+    });
+
+    it("puts the v2 check after a selected asChild row's trailing icon, which takes the row's end", () => {
+      renderMenu(
+        <DropdownMenuItem asChild selected trailingIcon={<svg data-icon="trailing" />}>
+          <a href="/settings">Settings</a>
+        </DropdownMenuItem>,
+      );
+      const row = screen.getByRole("menuitem", { name: "Settings" });
+      const trailing = row.querySelector('[data-icon="trailing"]')?.parentElement;
+      expect(trailing).toHaveClass("ms-auto");
+      const check = row.lastElementChild;
+      expectV2OnlyCheck(check);
+      expect(check?.previousElementSibling).toBe(trailing);
+      expect(check).not.toHaveClass("ms-auto");
+    });
+
+    it("leaves ms-auto off the v2 check when an asChild row has a trailing action or the row is not asChild", () => {
+      renderMenu(
+        <>
+          <DropdownMenuItem asChild selected trailingAction={<span data-testid="action" />}>
+            <a href="/settings">Settings</a>
+          </DropdownMenuItem>
+          <DropdownMenuItem selected data-testid="plain">
+            Plain
+          </DropdownMenuItem>
+        </>,
+      );
+      const row = screen.getByRole("menuitem", { name: "Settings" });
+      const action = screen.getByTestId("action").parentElement;
+      expect(action).toHaveClass("ms-auto");
+      expect(row.lastElementChild?.previousElementSibling).toBe(action);
+      expectV2OnlyCheck(row.lastElementChild);
+      expect(row.lastElementChild).not.toHaveClass("ms-auto");
+      const plainCheck = screen.getByTestId("plain").lastElementChild;
+      expectV2OnlyCheck(plainCheck);
+      expect(plainCheck).not.toHaveClass("ms-auto");
+    });
+
+    it("colours the v2 check with the row's error colour on a destructive selected row", () => {
+      renderMenu(
+        <DropdownMenuItem selected destructive data-testid="item">
+          Delete
+        </DropdownMenuItem>,
+      );
+      const check = screen.getByTestId("item").lastElementChild;
+      expectV2OnlyCheck(check);
+      expect(check).toHaveClass("text-error-content");
+      expect(check).not.toHaveClass("text-icons-primary");
+    });
+
+    it("greys the v2 check with the disabled icon colour on a disabled selected row", () => {
+      renderMenu(
+        <DropdownMenuItem selected disabled data-testid="item">
+          Item
+        </DropdownMenuItem>,
+      );
+      const check = screen.getByTestId("item").lastElementChild;
+      expectV2OnlyCheck(check);
+      expect(check).toHaveClass(
+        "text-icons-primary",
+        "group-data-[disabled]:text-icons-disabled",
+        "group-disabled:text-icons-disabled",
+        "group-aria-disabled:text-icons-disabled",
+      );
+    });
+
+    it("centres the v2 check on the title line of a two-line selected row only", () => {
+      renderMenu(
+        <>
+          <DropdownMenuItem selected description="Secondary line" data-testid="two-line">
+            Item
+          </DropdownMenuItem>
+          <DropdownMenuItem selected data-testid="one-line">
+            Other
+          </DropdownMenuItem>
+        </>,
+      );
+      const twoLine = screen.getByTestId("two-line").lastElementChild;
+      expectV2OnlyCheck(twoLine);
+      expect(twoLine).toHaveClass("h-4.5");
+      const oneLine = screen.getByTestId("one-line").lastElementChild;
+      expectV2OnlyCheck(oneLine);
+      expect(oneLine).not.toHaveClass("h-4.5");
     });
 
     it("renders a caller-supplied trailingIcon on a selected item", () => {
@@ -1381,7 +1517,7 @@ describe("DropdownMenuCheckboxItem", () => {
     }
   });
 
-  it("inverts a checked row, its box, tick and helper under the v2 palette, hover included", () => {
+  it("puts a checked row on the soft fill with its box, tick and helper in their normal colours under the v2 palette", () => {
     renderMenu(
       <DropdownMenuCheckboxItem checked helper="Secondary line">
         @sofiabloom
@@ -1391,20 +1527,19 @@ describe("DropdownMenuCheckboxItem", () => {
     expect(row).toHaveAttribute("data-state", "checked");
     expect(row).toHaveClass(
       "theme-v2:data-[state=checked]:bg-menu-item-selected",
-      "theme-v2:data-[state=checked]:text-content-primary-inverted",
       "theme-v2:data-[state=checked]:data-[highlighted]:bg-menu-item-selected-hover",
     );
-    expect(row.className).not.toContain("surface-primary-inverted");
+    expect(row.className).not.toContain("inverted");
     const tick = row.querySelector("svg");
-    expect(tick).toHaveClass("text-content-primary-inverted", "theme-v2:text-content-primary");
+    expect(tick).toHaveClass("text-content-primary-inverted");
+    expect(tick?.getAttribute("class")).not.toContain("theme-v2:");
     expect(tick?.parentElement).toHaveClass(
+      "border-icons-primary",
       "group-data-[state=checked]:bg-icons-primary",
-      "theme-v2:group-data-[state=checked]:bg-icons-primary-inverted",
-      "theme-v2:group-data-[state=checked]:border-icons-primary-inverted",
     );
-    expect(screen.getByText("Secondary line")).toHaveClass(
-      "theme-v2:group-data-[state=checked]:text-content-secondary-inverted",
-    );
+    expect(tick?.parentElement?.className).not.toContain("inverted");
+    expect(screen.getByText("Secondary line")).toHaveClass("text-content-secondary");
+    expect(screen.getByText("Secondary line").className).not.toContain("inverted");
   });
 
   it("follows the library's Disabled state under the v2 palette when checked", () => {
@@ -1548,7 +1683,7 @@ describe("DropdownMenuRadioItem", () => {
       );
     });
 
-    it("inverts the checked row, its indicator and helper under the v2 palette, hover included", () => {
+    it("puts the checked row on the soft fill with its indicator and helper in their normal colours under the v2 palette", () => {
       renderMenu(
         <DropdownMenuRadioGroup value="two">
           <DropdownMenuRadioItem value="two" helper="Secondary line">
@@ -1559,18 +1694,17 @@ describe("DropdownMenuRadioItem", () => {
       const checkedItem = screen.getByRole("menuitemradio", { name: /Two/ });
       expect(checkedItem).toHaveClass(
         "data-[state=checked]:bg-menu-item-selected",
-        "theme-v2:data-[state=checked]:text-content-primary-inverted",
+        "theme-v2:data-[state=checked]:bg-menu-item-selected",
         "theme-v2:data-[state=checked]:data-[highlighted]:bg-menu-item-selected-hover",
       );
-      expect(checkedItem.className).not.toContain("surface-primary-inverted");
+      expect(checkedItem.className).not.toContain("inverted");
       const dot = checkedItem.querySelector("span.rounded-full > span");
-      expect(dot).toHaveClass("bg-content-primary", "theme-v2:bg-icons-primary-inverted");
-      expect(dot?.parentElement).toHaveClass(
-        "theme-v2:group-data-[state=checked]:border-icons-primary-inverted",
-      );
-      expect(screen.getByText("Secondary line")).toHaveClass(
-        "theme-v2:group-data-[state=checked]:text-content-secondary-inverted",
-      );
+      expect(dot).toHaveClass("bg-content-primary");
+      expect(dot?.className).not.toContain("theme-v2:");
+      expect(dot?.parentElement).toHaveClass("border-icons-primary");
+      expect(dot?.parentElement?.className).not.toContain("inverted");
+      expect(screen.getByText("Secondary line")).toHaveClass("text-content-secondary");
+      expect(screen.getByText("Secondary line").className).not.toContain("inverted");
     });
 
     it("follows the library's Disabled state under the v2 palette when checked", () => {
@@ -1664,6 +1798,26 @@ describe("DropdownMenu sheet variant", () => {
     await user.click(screen.getByRole("option", { name: "Item 1" }));
     expect(onSelect).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("ends a selected asChild option with the v2 check in the sheet", async () => {
+    const user = userEvent.setup();
+    render(
+      <DropdownMenu variant="sheet" defaultOpen={false}>
+        <DropdownMenuTrigger>trigger</DropdownMenuTrigger>
+        <DropdownMenuContent>
+          <DropdownMenuItem asChild selected>
+            <a href="/settings">Settings</a>
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>,
+    );
+    await user.click(screen.getByText("trigger"));
+    const option = screen.getByRole("option", { name: "Settings" });
+    expect(option.tagName).toBe("A");
+    const check = option.lastElementChild;
+    expectV2OnlyCheck(check);
+    expect(check).toHaveClass("ms-auto");
   });
 
   it("keeps the option role by default and uses a caller's role in the sheet", async () => {

@@ -120,26 +120,26 @@ const primitiveVarLines = (colorTokens) =>
  * borrow a token that means something else. Each has a current-palette value and a v2 value.
  */
 const ROLE_COLOR_TOKENS = {
-  // Selected menu and Select rows. Under v2 the selected row inverts, as in the library's
-  // V2 Menu items, and the components put inverted content on it.
+  // Selected menu and Select rows. Under v2 the selected row takes a soft fill one tone
+  // lifted from the menu surface (the modal background), and its content keeps its normal
+  // colours.
   "--color-menu-item-selected": {
     current: "--color-buttons-navigation-hover",
-    v2: "--color-surface-primary-inverted",
+    v2: "--color-surface-secondary",
+    v2Dark: "--color-surface-primary",
   },
-  // A selected row that is highlighted or focused. Under v2 it is a visible step off the
-  // inverted fill, so keyboard focus on a selected row stays visible. Dark mode takes
-  // gray-400: Buttons/Primary/Hover there (#e3e3e3) is only 1.28:1 from the white fill.
+  // A selected row that is highlighted or focused. Under v2 it is one more tone off the
+  // selected fill, so keyboard focus on a selected row stays visible.
   "--color-menu-item-selected-hover": {
     current: "--color-interaction-hover",
-    v2: "--color-buttons-primary-hover",
-    v2Dark: "--primitives-color-gray-400",
+    v2: "--primitives-color-gray-150",
+    v2Dark: "--color-surface-secondary",
   },
-  // Helper, description and count lines on a highlighted selected row. Dark takes gray-700:
-  // the inverted secondary there (#646464) is only 3.08:1 on the gray-400 hover fill.
+  // Helper, description and count lines on a highlighted selected row. Under v2 they keep
+  // their resting `Content/Secondary`, since the soft hover fill needs no contrast fix.
   "--color-menu-item-selected-hover-secondary": {
     current: "--color-content-secondary",
-    v2: "--color-content-secondary-inverted",
-    v2Dark: "--primitives-color-gray-700",
+    v2: "--color-content-secondary",
   },
 };
 

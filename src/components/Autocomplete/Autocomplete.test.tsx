@@ -320,11 +320,13 @@ describe("Autocomplete", () => {
       );
       const selected = within(listbox).getByRole("option", { name: "Banana" });
       expect(selected).toHaveAttribute("aria-selected", "true");
-      expect(selected).toHaveClass(
-        "theme-v2:bg-menu-item-selected",
-        "theme-v2:text-content-primary-inverted",
-      );
-      expect(selected.querySelector("svg")).toHaveClass("theme-v2:text-icons-primary-inverted");
+      expect(selected).toHaveClass("theme-v2:bg-menu-item-selected", "text-content-primary");
+      expect(selected.className).not.toContain("inverted");
+      const check = selected.querySelector("svg");
+      expect(check).toHaveClass("text-content-primary");
+      expect(check?.getAttribute("class")).not.toContain("inverted");
+      expect(selected.lastElementChild).toBe(check?.parentElement);
+      expect(check?.parentElement).toHaveClass("ml-auto");
     });
 
     it("moves the selected row to the selected hover fill when it is the active row", async () => {
@@ -341,7 +343,26 @@ describe("Autocomplete", () => {
       expect(selected).toHaveClass("theme-v2:bg-menu-item-selected-hover");
     });
 
-    it("leaves unselected rows off the inverted surface", () => {
+    it("adds a v2-only trailing check after custom row content on the selected row", () => {
+      renderAutocomplete({
+        defaultOpen: true,
+        defaultValue: "banana",
+        renderOption: (option) => <span>{option.label}</span>,
+      });
+      const listbox = screen.getByRole("listbox");
+      const selected = within(listbox).getByRole("option", { name: "Banana" });
+      const check = selected.querySelector("svg");
+      expect(check).toHaveClass("text-content-primary");
+      const wrapper = check?.parentElement as HTMLElement;
+      expect(selected.lastElementChild).toBe(wrapper);
+      expect(wrapper).toHaveAttribute("aria-hidden", "true");
+      expect(wrapper).toHaveClass("hidden", "theme-v2:flex", "ml-auto");
+      expect(
+        within(listbox).getByRole("option", { name: "Apple" }).querySelector("svg"),
+      ).toBeNull();
+    });
+
+    it("leaves unselected rows off the selected fill", () => {
       renderAutocomplete({ defaultOpen: true, defaultValue: "banana" });
       const listbox = screen.getByRole("listbox");
       expect(within(listbox).getByRole("option", { name: "Banana" })).toHaveClass(

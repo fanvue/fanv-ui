@@ -1736,9 +1736,9 @@
   --color-navigation-background: var(--primitives-color-gray-black);
   --color-navigation-item-hover: var(--primitives-color-gray-900);
   --color-navigation-item-selected: var(--primitives-color-whitealpha-100);
-  --color-menu-item-selected: var(--color-surface-primary-inverted);
-  --color-menu-item-selected-hover: var(--color-buttons-primary-hover);
-  --color-menu-item-selected-hover-secondary: var(--color-content-secondary-inverted);
+  --color-menu-item-selected: var(--color-surface-secondary);
+  --color-menu-item-selected-hover: var(--primitives-color-gray-150);
+  --color-menu-item-selected-hover-secondary: var(--color-content-secondary);
 }
 
 .theme-v2.dark,
@@ -2074,9 +2074,9 @@
   --color-navigation-background: var(--primitives-color-gray-black);
   --color-navigation-item-hover: var(--primitives-color-gray-900);
   --color-navigation-item-selected: var(--primitives-color-whitealpha-100);
-  --color-menu-item-selected: var(--color-surface-primary-inverted);
-  --color-menu-item-selected-hover: var(--primitives-color-gray-400);
-  --color-menu-item-selected-hover-secondary: var(--primitives-color-gray-700);
+  --color-menu-item-selected: var(--color-surface-primary);
+  --color-menu-item-selected-hover: var(--color-surface-secondary);
+  --color-menu-item-selected-hover-secondary: var(--color-content-secondary);
   --color-buttons-ai-background-gradient-default-start: var(--color-buttons-ai-default);
   --color-buttons-ai-background-gradient-default-end: var(--color-buttons-ai-default);
   --color-buttons-ai-background-gradient-hover-start: var(--color-buttons-ai-hover);
@@ -2423,9 +2423,9 @@
   --color-navigation-background: var(--primitives-color-gray-black);
   --color-navigation-item-hover: var(--primitives-color-gray-900);
   --color-navigation-item-selected: var(--primitives-color-whitealpha-100);
-  --color-menu-item-selected: var(--color-surface-primary-inverted);
-  --color-menu-item-selected-hover: var(--color-buttons-primary-hover);
-  --color-menu-item-selected-hover-secondary: var(--color-content-secondary-inverted);
+  --color-menu-item-selected: var(--color-surface-secondary);
+  --color-menu-item-selected-hover: var(--primitives-color-gray-150);
+  --color-menu-item-selected-hover-secondary: var(--color-content-secondary);
   --color-buttons-ai-background-gradient-default-start: var(--color-buttons-ai-default);
   --color-buttons-ai-background-gradient-default-end: var(--color-buttons-ai-default);
   --color-buttons-ai-background-gradient-hover-start: var(--color-buttons-ai-hover);
