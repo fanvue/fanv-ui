@@ -1,5 +1,22 @@
 # Changelog
 
+## [3.58.0](https://github.com/fanvue/fanv-ui/compare/ui-v3.57.0...ui-v3.58.0) (2026-12-09)
+
+
+### Features
+
+* **FavouriteButton:** add the chat favourite toggle (ENG-17955) ([#889](https://github.com/fanvue/fanv-ui/issues/889)) ([6ecf1a0](https://github.com/fanvue/fanv-ui/commit/6ecf1a057009d513136044749d18cde4a68e28f8))
+* **Icons:** add DesktopIcon and Phone2Icon ([#888](https://github.com/fanvue/fanv-ui/issues/888)) ([6c04380](https://github.com/fanvue/fanv-ui/commit/6c043800c18506cdc93323dffb42c8fb9b63cd5c))
+* **Icons:** sync the icon set with Figma behind IconArtworkProvider ([#890](https://github.com/fanvue/fanv-ui/issues/890)) ([d4166f1](https://github.com/fanvue/fanv-ui/commit/d4166f16360a958ad16f05745f5de0e54cd1bfd2))
+* **InfoBox:** V2 New Feature look, compact size, close button and status ([#901](https://github.com/fanvue/fanv-ui/issues/901)) ([d0c8611](https://github.com/fanvue/fanv-ui/commit/d0c86110d95178954035044eed84f9a83dee6263))
+* **TagPicker:** edit and reorder in the mobile sheet ([#863](https://github.com/fanvue/fanv-ui/issues/863)) ([3507f2e](https://github.com/fanvue/fanv-ui/commit/3507f2ec66793051fd57bac8f0cb103a5f3ee8a5))
+* **Toast:** add exitDirection to leave the way it came in ([#891](https://github.com/fanvue/fanv-ui/issues/891)) ([0e8deae](https://github.com/fanvue/fanv-ui/commit/0e8deae9c9d2b584dd1dfb8aea205ff0d2506a0a))
+
+
+### Bug Fixes
+
+* **TableToolbarSearch:** cut the next filter to the room left before folding into +N ([#897](https://github.com/fanvue/fanv-ui/issues/897)) ([0036d28](https://github.com/fanvue/fanv-ui/commit/0036d28d420cc77de8bab6629469dcd681d303ad))
+
 ## [3.57.0](https://github.com/fanvue/fanv-ui/compare/ui-v3.56.0...ui-v3.57.0) (2026-12-04)
 
 
