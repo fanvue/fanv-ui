@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { useState } from "react";
+import { Button } from "../Button/Button";
 import { DateRangePanel, type DateRangeValue } from "./DateRangePanel";
 
 const PRESETS = [
@@ -43,5 +44,32 @@ export const CustomRangeApplied: Story = {
       type: "custom",
       range: { from: new Date(2026, 1, 9), to: new Date(2026, 1, 19) },
     },
+  },
+};
+
+export const HostConfirm: Story = {
+  render: (args) => {
+    const [value, setValue] = useState<DateRangeValue>(args.value);
+    const [draft, setDraft] = useState<DateRangeValue>(args.value);
+    const applied =
+      value.type === "preset"
+        ? value.presetId
+        : `${value.range.from.toDateString()} to ${value.range.to.toDateString()}`;
+    return (
+      <div className="flex w-72 flex-col gap-4">
+        <DateRangePanel
+          {...args}
+          value={draft}
+          onValueChange={setDraft}
+          onDraftChange={(range) => setDraft(range ? { type: "custom", range } : value)}
+        />
+        <Button variant="primary" size="40" onClick={() => setValue(draft)}>
+          Confirm
+        </Button>
+        <p className="typography-body-small-14px-regular text-content-secondary">
+          Applied: {applied}
+        </p>
+      </div>
+    );
   },
 };

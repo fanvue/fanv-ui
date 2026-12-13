@@ -40,6 +40,12 @@ export interface DateRangePanelProps {
    * Arrow keys move focus without calling it.
    */
   onValueChange: (value: DateRangeValue) => void;
+  /**
+   * Called each time a day is picked or unpicked in the calendar, with the range Apply would hand
+   * to `onValueChange`, or `undefined` once no day is picked. Use it when the panel sits inside a
+   * container with its own confirm button. It never applies anything by itself.
+   */
+  onDraftChange?: (draft: { from: Date; to: Date } | undefined) => void;
   /** Label of the Apply button. @default "Apply" */
   applyLabel?: string;
   /** Label of the Cancel button. @default "Cancel" */
@@ -87,8 +93,9 @@ function DateRangeRow({ value, onClick, children }: DateRangeRowProps) {
  * at once, and a custom range applies on Apply, with Cancel returning to the list. It always opens
  * on the list, even when a custom range is applied, so a preset stays reachable. The arrow keys
  * only move focus between rows and never pick one, so a keyboard user can reach a row without
- * applying it. It renders no popover, so it can sit inside a popover or a phone sheet. The caller
- * maps preset ids to dates.
+ * applying it. It renders no popover, so it can sit inside a popover or a phone sheet. A container
+ * with its own confirm button reads the picked days through `onDraftChange`. The caller maps preset
+ * ids to dates.
  *
  * @example
  * ```tsx
@@ -108,6 +115,7 @@ export const DateRangePanel = forwardRef<HTMLDivElement, DateRangePanelProps>(
       customRangeLabel,
       value,
       onValueChange,
+      onDraftChange,
       applyLabel = "Apply",
       cancelLabel = "Cancel",
       onCancel,
@@ -132,6 +140,11 @@ export const DateRangePanel = forwardRef<HTMLDivElement, DateRangePanelProps>(
       else onValueChange({ type: "preset", presetId: rowValue });
     };
 
+    const pickDays = (range: DateRange | undefined) => {
+      setDraft(range);
+      onDraftChange?.(range?.from && range.to ? { from: range.from, to: range.to } : undefined);
+    };
+
     const apply = () => {
       if (draft?.from && draft.to) {
         onValueChange({ type: "custom", range: { from: draft.from, to: draft.to } });
@@ -154,7 +167,7 @@ export const DateRangePanel = forwardRef<HTMLDivElement, DateRangePanelProps>(
             showFooter={false}
             defaultMonth={appliedRange?.from}
             selected={draft}
-            onSelect={setDraft}
+            onSelect={pickDays}
             className="rounded-none border-0 bg-transparent p-0 shadow-none backdrop-blur-none"
             {...calendarProps}
           />

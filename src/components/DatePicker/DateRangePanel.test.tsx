@@ -179,6 +179,48 @@ describe("DateRangePanel", () => {
     });
   });
 
+  describe("draft", () => {
+    it("emits each draft range as days are picked, without applying it", async () => {
+      const onDraftChange = vi.fn();
+      const { onValueChange } = renderPanel({ onDraftChange });
+      await openCustomRange();
+      await userEvent.click(day(/February 10th/));
+      await userEvent.click(day(/February 12th/));
+      expect(onDraftChange.mock.calls).toEqual([
+        [{ from: new Date(2026, 1, 10), to: new Date(2026, 1, 10) }],
+        [{ from: new Date(2026, 1, 10), to: new Date(2026, 1, 12) }],
+      ]);
+      expect(onValueChange).not.toHaveBeenCalled();
+    });
+
+    it("emits undefined once every picked day is unpicked", async () => {
+      const onDraftChange = vi.fn();
+      renderPanel({ onDraftChange });
+      await openCustomRange();
+      await userEvent.click(day(/February 10th/));
+      await userEvent.click(day(/February 10th/));
+      expect(onDraftChange.mock.calls).toEqual([
+        [{ from: new Date(2026, 1, 10), to: new Date(2026, 1, 10) }],
+        [undefined],
+      ]);
+      expect(screen.getByRole("button", { name: "Apply" })).toBeDisabled();
+    });
+
+    it("still applies the range on Apply", async () => {
+      const onDraftChange = vi.fn();
+      const { onValueChange } = renderPanel({ onDraftChange });
+      await openCustomRange();
+      await userEvent.click(day(/February 10th/));
+      await userEvent.click(day(/February 12th/));
+      await userEvent.click(screen.getByRole("button", { name: "Apply" }));
+      expect(onValueChange).toHaveBeenCalledExactlyOnceWith({
+        type: "custom",
+        range: { from: new Date(2026, 1, 10), to: new Date(2026, 1, 12) },
+      });
+      expect(onDraftChange).toHaveBeenCalledTimes(2);
+    });
+  });
+
   describe("picking", () => {
     it("emits the preset as soon as a row is clicked", async () => {
       const { onValueChange } = renderPanel();
