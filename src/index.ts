@@ -752,6 +752,8 @@ export type { LiveStatusProps, LiveStatusVariant } from "./components/LiveStatus
 export { LiveStatus } from "./components/LiveStatus/LiveStatus";
 export type { LoaderProps } from "./components/Loader/Loader";
 export { Loader } from "./components/Loader/Loader";
+export type { LoadingStatusProps } from "./components/LoadingStatus/LoadingStatus";
+export { LoadingStatus } from "./components/LoadingStatus/LoadingStatus";
 export type {
   LogoColor,
   LogoProps,
