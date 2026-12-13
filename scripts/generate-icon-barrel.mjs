@@ -1,33 +1,24 @@
 #!/usr/bin/env node
 /**
  * Rewrites the icon exports block in src/index.ts so it matches the set of
- * .tsx files under src/components/Icons/ plus the prop-based icons listed in
- * scripts/icons.manifest.json. Sort order matches Biome's organizeImports.
+ * icon components under src/components/Icons/, with a props type export for
+ * each one that declares `<Name>Props`. Sort order matches Biome's organizeImports.
  */
 
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { listIconComponents } from "./icon-files.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, "..");
 const ICONS_DIR = path.join(REPO_ROOT, "src/components/Icons");
 const INDEX = path.join(REPO_ROOT, "src/index.ts");
-const MANIFEST_PATH = path.join(__dirname, "icons.manifest.json");
 
 const START = `export { IconButton } from "./components/IconButton/IconButton";\n`;
 const END_PREFIX = "export type {\n  InfoBoxAction";
 
-const manifest = fs.existsSync(MANIFEST_PATH)
-  ? JSON.parse(fs.readFileSync(MANIFEST_PATH, "utf8"))
-  : { icons: [] };
-const propBasedNames = new Set(manifest.icons.map((i) => i.name));
-
-const files = fs
-  .readdirSync(ICONS_DIR)
-  .filter((f) => f.endsWith(".tsx") && !f.endsWith(".test.tsx"))
-  .map((f) => f.replace(/\.tsx$/, ""))
-  .filter((n) => n !== "BaseIcon")
+const files = listIconComponents(ICONS_DIR)
   // Biome's organizeImports uses case-insensitive ordering (add, AI, Ai2),
   // falling back to case-sensitive when the lowercase forms match.
   .sort((a, b) => {
@@ -40,7 +31,11 @@ const componentExports = files
   .join("\n");
 
 const propTypeExports = files
-  .filter((f) => propBasedNames.has(f))
+  .filter((f) =>
+    new RegExp(`export (type|interface) ${f}Props\\b`).test(
+      fs.readFileSync(path.join(ICONS_DIR, `${f}.tsx`), "utf8"),
+    ),
+  )
   .map((f) => `export type { ${f}Props } from "./components/Icons/${f}";`)
   .join("\n");
 
@@ -52,7 +47,13 @@ const sharedTypeExport = `export type {
   IconVariants,
 } from "./components/Icons/types";\n`;
 
-const block = `${componentExports}\n${propTypeExports}\n${sharedTypeExport}`;
+const artworkExports = `export type {
+  IconArtwork,
+  IconArtworkProviderProps,
+} from "./components/Icons/IconArtwork";
+export { IconArtworkProvider } from "./components/Icons/IconArtwork";\n`;
+
+const block = `${componentExports}\n${propTypeExports}\n${artworkExports}${sharedTypeExport}`;
 
 const source = fs.readFileSync(INDEX, "utf8");
 const startIdx = source.indexOf(START);

@@ -2224,6 +2224,23 @@
               }
             }
           },
+          "tertiaryError": {
+            "default": {
+              "description": "",
+              "type": "color",
+              "value": "#ffffff00"
+            },
+            "hover": {
+              "description": "",
+              "type": "color",
+              "value": "{semantic.light.color.interaction.hoverError}"
+            },
+            "content": {
+              "description": "",
+              "type": "color",
+              "value": "{semantic.light.color.error.content}"
+            }
+          },
           "outline": {
             "default": {
               "description": "",
@@ -2318,6 +2335,20 @@
                   "exportKey": "variables"
                 }
               }
+            }
+          },
+          "secondaryError": {
+            "default": {
+              "type": "color",
+              "value": "{semantic.light.color.error.surface}"
+            },
+            "hover": {
+              "type": "color",
+              "value": "{primitives.light.color.red.100}"
+            },
+            "content": {
+              "type": "color",
+              "value": "{semantic.light.color.error.content}"
             }
           },
           "alwaysWhite": {
@@ -4181,6 +4212,21 @@
                 "collection": "Semantic",
                 "scopes": ["STROKE_COLOR"],
                 "variableId": "VariableID:15630:104389",
+                "exportKey": "variables"
+              }
+            }
+          },
+          "strongInverted": {
+            "description": "Inverse of border.strong. Strokes on inverted surfaces: tooltips, info boxes, contextual callouts.",
+            "type": "color",
+            "value": "{primitives.light.color.gray.750}",
+            "extensions": {
+              "org.lukasoppermann.figmaDesignTokens": {
+                "mode": "Light",
+                "modeId": "4:0",
+                "collection": "Semantic",
+                "scopes": ["STROKE_COLOR"],
+                "variableId": "VariableID:24137:1124",
                 "exportKey": "variables"
               }
             }
@@ -7054,6 +7100,23 @@
               }
             }
           },
+          "tertiaryError": {
+            "default": {
+              "description": "",
+              "type": "color",
+              "value": "#ffffff00"
+            },
+            "hover": {
+              "description": "",
+              "type": "color",
+              "value": "{semantic.dark.color.interaction.hoverError}"
+            },
+            "content": {
+              "description": "",
+              "type": "color",
+              "value": "{semantic.dark.color.error.content}"
+            }
+          },
           "outline": {
             "default": {
               "description": "",
@@ -7148,6 +7211,20 @@
                   "exportKey": "variables"
                 }
               }
+            }
+          },
+          "secondaryError": {
+            "default": {
+              "type": "color",
+              "value": "{semantic.dark.color.error.surface}"
+            },
+            "hover": {
+              "type": "color",
+              "value": "#52071aff"
+            },
+            "content": {
+              "type": "color",
+              "value": "{semantic.dark.color.error.content}"
             }
           },
           "alwaysWhite": {
@@ -9009,6 +9086,21 @@
                 "collection": "Semantic",
                 "scopes": ["STROKE_COLOR"],
                 "variableId": "VariableID:15630:104389",
+                "exportKey": "variables"
+              }
+            }
+          },
+          "strongInverted": {
+            "description": "Inverse of border.strong. Strokes on inverted surfaces: tooltips, info boxes, contextual callouts.",
+            "type": "color",
+            "value": "{primitives.dark.color.gray.350}",
+            "extensions": {
+              "org.lukasoppermann.figmaDesignTokens": {
+                "mode": "Dark",
+                "modeId": "4:1",
+                "collection": "Semantic",
+                "scopes": ["STROKE_COLOR"],
+                "variableId": "VariableID:24137:1124",
                 "exportKey": "variables"
               }
             }
@@ -16564,6 +16656,100 @@
         "lineHeight": {
           "type": "dimension",
           "value": 16
+        },
+        "paragraphIndent": {
+          "type": "dimension",
+          "value": 0
+        },
+        "paragraphSpacing": {
+          "type": "dimension",
+          "value": 0
+        },
+        "textCase": {
+          "type": "string",
+          "value": "none"
+        }
+      }
+    },
+    "tag": {
+      "16px": {
+        "fontSize": {
+          "type": "dimension",
+          "value": 10
+        },
+        "textDecoration": {
+          "type": "string",
+          "value": "none"
+        },
+        "fontFamily": {
+          "type": "string",
+          "value": "Inter"
+        },
+        "fontWeight": {
+          "type": "number",
+          "value": 500
+        },
+        "fontStyle": {
+          "type": "string",
+          "value": "normal"
+        },
+        "fontStretch": {
+          "type": "string",
+          "value": "normal"
+        },
+        "letterSpacing": {
+          "type": "dimension",
+          "value": 0
+        },
+        "lineHeight": {
+          "type": "dimension",
+          "value": 18
+        },
+        "paragraphIndent": {
+          "type": "dimension",
+          "value": 0
+        },
+        "paragraphSpacing": {
+          "type": "dimension",
+          "value": 0
+        },
+        "textCase": {
+          "type": "string",
+          "value": "none"
+        }
+      },
+      "20px": {
+        "fontSize": {
+          "type": "dimension",
+          "value": 12
+        },
+        "textDecoration": {
+          "type": "string",
+          "value": "none"
+        },
+        "fontFamily": {
+          "type": "string",
+          "value": "Inter"
+        },
+        "fontWeight": {
+          "type": "number",
+          "value": 500
+        },
+        "fontStyle": {
+          "type": "string",
+          "value": "normal"
+        },
+        "fontStretch": {
+          "type": "string",
+          "value": "normal"
+        },
+        "letterSpacing": {
+          "type": "dimension",
+          "value": 0
+        },
+        "lineHeight": {
+          "type": "dimension",
+          "value": 18
         },
         "paragraphIndent": {
           "type": "dimension",

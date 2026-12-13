@@ -9,7 +9,7 @@ const meta: Meta<typeof InfoBoxContent> = {
     layout: "centered",
     design: {
       type: "figma",
-      url: "https://www.figma.com/design/S8zFdcOjt4qN4PrwntuCdt/Fanvue-Library?node-id=15751-8983",
+      url: "https://www.figma.com/design/S8zFdcOjt4qN4PrwntuCdt/Fanvue-Library?node-id=20279-4575",
     },
   },
   tags: ["autodocs"],
@@ -27,46 +27,6 @@ export const Default: Story = {
         </button>
       </InfoBoxTrigger>
       <InfoBoxContent heading="Title">Info text</InfoBoxContent>
-    </InfoBox>
-  ),
-};
-
-export const WithIcon: Story = {
-  render: () => (
-    <InfoBox defaultOpen>
-      <InfoBoxTrigger asChild>
-        <button type="button" className="text-content-secondary">
-          <InfoCircleIcon className="size-5" />
-        </button>
-      </InfoBoxTrigger>
-      <InfoBoxContent
-        icon={<InfoCircleIcon className="size-5 text-content-primary-inverted" />}
-        heading="Title"
-      >
-        Info text
-      </InfoBoxContent>
-    </InfoBox>
-  ),
-};
-
-export const WithPill: Story = {
-  render: () => (
-    <InfoBox defaultOpen>
-      <InfoBoxTrigger asChild>
-        <button type="button" className="text-content-secondary">
-          <InfoCircleIcon className="size-5" />
-        </button>
-      </InfoBoxTrigger>
-      <InfoBoxContent
-        heading="Title"
-        pill={
-          <span className="typography-description-12px-semibold rounded-full bg-buttons-primary-default px-3 py-1 text-content-primary-inverted">
-            Example
-          </span>
-        }
-      >
-        Info text
-      </InfoBoxContent>
     </InfoBox>
   ),
 };
@@ -90,7 +50,7 @@ export const WithActions: Story = {
   ),
 };
 
-export const Full: Story = {
+export const WithClose: Story = {
   render: () => (
     <InfoBox defaultOpen>
       <InfoBoxTrigger asChild>
@@ -99,17 +59,56 @@ export const Full: Story = {
         </button>
       </InfoBoxTrigger>
       <InfoBoxContent
-        icon={<InfoCircleIcon className="size-5 text-content-primary-inverted" />}
-        heading="Title"
-        pill={
-          <span className="typography-description-12px-semibold rounded-full bg-buttons-primary-default px-3 py-1 text-content-primary-inverted">
-            Example
-          </span>
-        }
-        primaryAction={{ label: "OK" }}
-        secondaryAction={{ label: "Dismiss" }}
+        heading="Send GIFs straight from your chats."
+        onClose={() => {}}
+        primaryAction={{ label: "Get started" }}
       >
-        Info text
+        Search the library, tap, and send.
+      </InfoBoxContent>
+    </InfoBox>
+  ),
+};
+
+export const NoTitle: Story = {
+  render: () => (
+    <InfoBox defaultOpen>
+      <InfoBoxTrigger asChild>
+        <button type="button" className="text-content-secondary">
+          <InfoCircleIcon className="size-5" />
+        </button>
+      </InfoBoxTrigger>
+      <InfoBoxContent onClose={() => {}} primaryAction={{ label: "Get started" }}>
+        Send GIFs straight from your chats. Search the library, tap, and send.
+      </InfoBoxContent>
+    </InfoBox>
+  ),
+};
+
+export const WithStatus: Story = {
+  render: () => (
+    <InfoBox defaultOpen>
+      <InfoBoxTrigger asChild>
+        <button type="button" className="text-content-secondary">
+          <InfoCircleIcon className="size-5" />
+        </button>
+      </InfoBoxTrigger>
+      <InfoBoxContent onClose={() => {}} status="1 of 3" primaryAction={{ label: "Next" }}>
+        Send GIFs straight from your chats. Search the library, tap, and send.
+      </InfoBoxContent>
+    </InfoBox>
+  ),
+};
+
+export const Compact: Story = {
+  render: () => (
+    <InfoBox defaultOpen>
+      <InfoBoxTrigger asChild>
+        <button type="button" className="text-content-secondary">
+          <InfoCircleIcon className="size-5" />
+        </button>
+      </InfoBoxTrigger>
+      <InfoBoxContent size="compact" onClose={() => {}}>
+        GIFs in chat
       </InfoBoxContent>
     </InfoBox>
   ),
@@ -165,7 +164,6 @@ export const NarrowViewport: Story = {
         </button>
       </InfoBoxTrigger>
       <InfoBoxContent
-        icon={<InfoCircleIcon className="size-5 text-content-primary-inverted" />}
         heading="Title"
         primaryAction={{ label: "OK" }}
         secondaryAction={{ label: "Dismiss" }}

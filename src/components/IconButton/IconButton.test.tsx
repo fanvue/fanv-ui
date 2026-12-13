@@ -64,8 +64,39 @@ describe("IconButton", () => {
       expect(screen.getByTestId("icon-button")).toHaveClass(
         "bg-inputs-inputs-primary",
         "border",
-        "border-border-primary",
+        "border-border-input",
+        "not-disabled:hover:border-border-input-hover",
       );
+    });
+
+    it("swaps the field variant's focus ring for a 1px selected stroke under theme-v2", () => {
+      render(<IconButton icon={<HomeIcon />} variant="field" size="40" aria-label="Download" />);
+      expect(screen.getByTestId("icon-button")).toHaveClass(
+        "focus-visible:shadow-focus-ring",
+        "theme-v2:focus-visible:not-disabled:border-border-selected",
+        "theme-v2:focus-visible:shadow-none",
+      );
+    });
+
+    it("gives the disabled field variant the disabled tokens under theme-v2", () => {
+      render(
+        <IconButton icon={<HomeIcon />} variant="field" size="40" aria-label="Download" disabled />,
+      );
+      expect(screen.getByTestId("icon-button")).toHaveClass(
+        "disabled:text-content-disabled",
+        "theme-v2:disabled:bg-inputs-inputs-disabled",
+        "theme-v2:disabled:border-transparent",
+        "theme-v2:disabled:text-icons-disabled",
+      );
+    });
+
+    it("keeps the focus ring on other variants under theme-v2", () => {
+      render(
+        <IconButton icon={<HomeIcon />} variant="secondary" size="40" aria-label="Download" />,
+      );
+      const button = screen.getByTestId("icon-button");
+      expect(button).toHaveClass("focus-visible:shadow-focus-ring");
+      expect(button).not.toHaveClass("theme-v2:focus-visible:shadow-none");
     });
 
     it("keeps bespoke variants circular at every size", () => {
@@ -122,6 +153,39 @@ describe("IconButton", () => {
       );
     });
 
+    it("gives the tertiaryDestructive variant the tertiary error tokens and tertiary's disabled treatment", () => {
+      render(<IconButton icon={<HomeIcon />} variant="tertiaryDestructive" aria-label="Delete" />);
+      expect(screen.getByTestId("icon-button")).toHaveClass(
+        "bg-buttons-tertiary-error-default",
+        "text-buttons-tertiary-error-content",
+        "not-disabled:hover:bg-buttons-tertiary-error-hover",
+        "disabled:text-content-disabled",
+      );
+      expect(screen.getByTestId("icon-button")).not.toHaveClass("disabled:opacity-50");
+    });
+
+    it("gives the tertiaryDestructive variant the same size-driven radius as tertiary", () => {
+      const { rerender } = render(
+        <IconButton
+          icon={<HomeIcon />}
+          variant="tertiaryDestructive"
+          size="24"
+          aria-label="Delete"
+        />,
+      );
+      expect(screen.getByTestId("icon-button")).toHaveClass("rounded-xs");
+
+      rerender(
+        <IconButton
+          icon={<HomeIcon />}
+          variant="tertiaryDestructive"
+          size="40"
+          aria-label="Delete"
+        />,
+      );
+      expect(screen.getByTestId("icon-button")).toHaveClass("rounded-full");
+    });
+
     it("applies the negative treatment on negative-aware variants", () => {
       render(<IconButton icon={<HomeIcon />} variant="primary" negative aria-label="Home" />);
       expect(screen.getByTestId("icon-button")).toHaveClass("bg-buttons-primary-negative-default");
@@ -174,6 +238,24 @@ describe("IconButton", () => {
       const button = screen.getByTestId("icon-button");
       button.focus();
       expect(button).toHaveFocus();
+    });
+  });
+
+  describe("v2 palette", () => {
+    it("keeps a disabled secondary icon button on its resting fill, and leaves primary on the disabled fill", () => {
+      render(
+        <>
+          <IconButton icon={<HomeIcon />} variant="secondary" aria-label="Secondary" disabled />
+          <IconButton icon={<HomeIcon />} variant="primary" aria-label="Primary" disabled />
+        </>,
+      );
+      expect(screen.getByRole("button", { name: "Secondary" })).toHaveClass(
+        "disabled:bg-buttons-disabled-default",
+        "theme-v2:disabled:bg-buttons-secondary-default",
+      );
+      const primary = screen.getByRole("button", { name: "Primary" });
+      expect(primary).toHaveClass("disabled:bg-buttons-disabled-default");
+      expect(primary).not.toHaveClass("theme-v2:disabled:bg-buttons-secondary-default");
     });
   });
 });

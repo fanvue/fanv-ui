@@ -12,7 +12,7 @@ import {
   ChartTooltipContent,
 } from "./charts";
 import { simpleLineConfig, simpleLineData } from "./components/Chart/chartStoryFixtures";
-import { DatePicker } from "./date-picker";
+import { DatePicker, DateRangePanel, DateRangePicker, type DateRangeValue } from "./date-picker";
 import { CountryFlag } from "./flags";
 import type { AudioRecordButtonStatus } from "./index";
 import {
@@ -134,6 +134,10 @@ import {
   EyeSlashIcon,
   FacebookIcon,
   FanFollowerCount,
+  FavouriteButton,
+  FilterMenu,
+  FilterSheet,
+  FilterSheetCheckList,
   FlagIcon,
   FlameIcon,
   FolderIcon,
@@ -162,6 +166,7 @@ import {
   LiveStatus,
   Loader,
   LocationIcon,
+  LockerIcon,
   LockerOffIcon,
   LockerOnIcon,
   Logo,
@@ -193,6 +198,10 @@ import {
   PinIcon,
   PlayIcon,
   PlusIcon,
+  Popover,
+  PopoverClose,
+  PopoverContent,
+  PopoverTrigger,
   PrivacyIcon,
   ProfileStatus,
   ProgrammingArrowIcon,
@@ -266,7 +275,10 @@ import {
   TabsList,
   TabsListSkeleton,
   TabsTrigger,
+  Tag,
   TagIcon,
+  TagPicker,
+  type TagPickerOption,
   TaskIcon,
   TextArea,
   TextField,
@@ -308,9 +320,38 @@ import {
 } from "./index";
 import "./showcase.css";
 
+const DATE_RANGE_PRESETS = [
+  { id: "all", label: "All time" },
+  { id: "today", label: "Today" },
+  { id: "yesterday", label: "Yesterday" },
+  { id: "7d", label: "Last 7 days" },
+  { id: "30d", label: "Last 30 days" },
+];
+
+const DAY_FORMAT = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" });
+
+function triggerLabel(value: DateRangeValue) {
+  if (value.type === "preset") {
+    return value.presetId === "all"
+      ? "Date"
+      : (DATE_RANGE_PRESETS.find((p) => p.id === value.presetId)?.label ?? "Date");
+  }
+  const { from, to } = value.range;
+  if (from.getTime() === to.getTime()) return DAY_FORMAT.format(from);
+  const sameMonth = from.getMonth() === to.getMonth() && from.getFullYear() === to.getFullYear();
+  return sameMonth
+    ? `${from.getDate()}–${DAY_FORMAT.format(to)}`
+    : `${DAY_FORMAT.format(from)} – ${DAY_FORMAT.format(to)}`;
+}
+
 function DatePickerShowcase() {
+  const [dateRange, setDateRange] = useState<DateRangeValue>({ type: "preset", presetId: "all" });
   const [singleDate, setSingleDate] = useState<Date | undefined>(new Date(2026, 1, 15));
   const [singleRange, setSingleRange] = useState<DateRange | undefined>({
+    from: new Date(2026, 1, 9),
+    to: new Date(2026, 1, 19),
+  });
+  const [compactRange, setCompactRange] = useState<DateRange | undefined>({
     from: new Date(2026, 1, 9),
     to: new Date(2026, 1, 19),
   });
@@ -348,6 +389,34 @@ function DatePickerShowcase() {
         selected={doubleRange}
         onSelect={setDoubleRange}
       />
+      <DatePicker
+        mode="range"
+        size="32"
+        defaultMonth={new Date(2026, 1)}
+        selected={compactRange}
+        onSelect={setCompactRange}
+      />
+      <DateRangePanel
+        aria-label="Date range"
+        presets={DATE_RANGE_PRESETS}
+        customRangeLabel="Custom range"
+        value={dateRange}
+        onValueChange={setDateRange}
+      />
+      <DateRangePicker
+        aria-label="Date range"
+        presets={DATE_RANGE_PRESETS}
+        customRangeLabel="Custom range"
+        value={dateRange}
+        onValueChange={setDateRange}
+      >
+        <TableToolbarAction
+          icon={<ChevronDownIcon />}
+          active={!(dateRange.type === "preset" && dateRange.presetId === "all")}
+        >
+          {triggerLabel(dateRange)}
+        </TableToolbarAction>
+      </DateRangePicker>
     </div>
   );
 }
@@ -432,6 +501,17 @@ function TextFieldShowcase() {
   return (
     <div id="textfield" className="flex scroll-mt-20 flex-col gap-4">
       <h2 className="typography-header-heading-sm mb-4">Text Field</h2>
+      <div className="flex max-w-sm flex-col gap-4 rounded-lg bg-surface-primary p-6">
+        <TextField label="Elevated" placeholder="Placeholder" size="40" surface="elevated" />
+        <TextField
+          label="Elevated error"
+          size="40"
+          surface="elevated"
+          error
+          errorMessage="Error message"
+          defaultValue="invalid"
+        />
+      </div>
       <TextField label="Size 48" placeholder="Placeholder" size="48" autoComplete="off" />
       <TextField label="Size 40" placeholder="Placeholder" size="40" autoComplete="off" />
       <TextField label="Size 32" placeholder="Placeholder" size="32" autoComplete="off" />
@@ -1731,6 +1811,38 @@ function AccordionDemo() {
   );
 }
 
+function DrawerViewsDemo() {
+  const [step, setStep] = useState(0);
+  return (
+    <Drawer onOpenChange={() => setStep(0)}>
+      <DrawerTrigger asChild>
+        <Button>Sheet with views</Button>
+      </DrawerTrigger>
+      <DrawerContent position="bottom" variant="sheet" step={step}>
+        <DrawerHeader onBack={step > 0 ? () => setStep(0) : undefined}>
+          <DrawerTitle>{step === 0 ? "Tags" : "Tag options"}</DrawerTitle>
+          <DrawerDescription>
+            {step === 0
+              ? "The sheet turns into a deeper view in place."
+              : "Back slides the previous view in from the left."}
+          </DrawerDescription>
+        </DrawerHeader>
+        <DrawerFooter>
+          {step === 0 ? (
+            <Button className="w-full" onClick={() => setStep(1)}>
+              Tag options
+            </Button>
+          ) : (
+            <DrawerClose asChild>
+              <Button className="w-full">Done</Button>
+            </DrawerClose>
+          )}
+        </DrawerFooter>
+      </DrawerContent>
+    </Drawer>
+  );
+}
+
 function DrawerDemo() {
   return (
     <div id="drawer" className="flex scroll-mt-20 flex-col gap-4">
@@ -1833,6 +1945,8 @@ function DrawerDemo() {
             </DrawerFooter>
           </DrawerContent>
         </Drawer>
+
+        <DrawerViewsDemo />
 
         <Drawer>
           <DrawerTrigger asChild>
@@ -2183,6 +2297,7 @@ function ButtonDemo() {
         <Button variant="outline">Label</Button>
         <Button variant="brand">Label</Button>
         <Button variant="destructive">Label</Button>
+        <Button variant="secondaryDestructive">Label</Button>
         <Button variant="ai">Label</Button>
         <div className="rounded-xs bg-surface-primary-inverted p-3">
           <Button variant="white">Label</Button>
@@ -2244,6 +2359,9 @@ function ButtonDemo() {
             <Button variant="destructive" size={size}>
               Label
             </Button>
+            <Button variant="secondaryDestructive" size={size}>
+              Label
+            </Button>
             <Button variant="ai" size={size}>
               Label
             </Button>
@@ -2285,6 +2403,9 @@ function ButtonDemo() {
           Label
         </Button>
         <Button variant="destructive" disabled>
+          Label
+        </Button>
+        <Button variant="secondaryDestructive" disabled>
           Label
         </Button>
         <div className="rounded-xs bg-surface-primary-inverted p-3">
@@ -2502,6 +2623,25 @@ function SubscribeButtonDemo() {
 
       <div className="w-80">
         <SubscribeButton variant="brand" fullWidth price="$9.99/mo" discount="$19.99" />
+      </div>
+    </div>
+  );
+}
+
+function FavouriteButtonDemo() {
+  const [favourited, setFavourited] = useState(false);
+  return (
+    <div id="favouritebutton" className="flex scroll-mt-20 flex-col gap-4">
+      <h2 className="typography-header-heading-sm mb-4">Favourite Button</h2>
+      <div className="flex flex-wrap items-center gap-4">
+        <FavouriteButton favourited={false} aria-label="Favourite" />
+        <FavouriteButton favourited aria-label="Favourite" />
+        <FavouriteButton
+          favourited={favourited}
+          size="40"
+          aria-label="Favourite"
+          onClick={() => setFavourited((value) => !value)}
+        />
       </div>
     </div>
   );
@@ -2779,6 +2919,86 @@ function DemographicsDemo() {
   );
 }
 
+const TAG_PICKER_OPTIONS: TagPickerOption[] = [
+  { value: "whale", label: "Whale", emoji: "🐳", colour: "blue" },
+  { value: "top", label: "Top spender", emoji: "💎", colour: "purple" },
+  { value: "owl", label: "Night owl" },
+  { value: "tipper", label: "Big tipper", emoji: "💰", colour: "amber" },
+];
+
+function TagPickerDemo() {
+  const [options, setOptions] = React.useState(TAG_PICKER_OPTIONS);
+  const [value, setValue] = React.useState(["whale"]);
+  return (
+    <div id="tag-picker" className="flex scroll-mt-20 flex-col gap-4">
+      <h2 className="typography-header-heading-sm mb-4">TagPicker</h2>
+      <div className="w-80">
+        <TagPicker
+          label="Tags"
+          options={options}
+          value={value}
+          onValueChange={setValue}
+          onCreate={({ label, emoji }) => {
+            const option = { value: `${label}-${options.length}`, label, emoji };
+            setOptions((current) => [...current, option]);
+            setValue((current) => [...current, option.value]);
+          }}
+          onColourChange={(tagValue, colour) =>
+            setOptions((current) =>
+              current.map((option) => (option.value === tagValue ? { ...option, colour } : option)),
+            )
+          }
+          onReorder={(order) =>
+            setOptions((current) =>
+              order
+                .map((v) => current.find((option) => option.value === v))
+                .filter((option): option is TagPickerOption => option !== undefined),
+            )
+          }
+        />
+      </div>
+    </div>
+  );
+}
+
+function TagDemo() {
+  return (
+    <div id="tag" className="flex scroll-mt-20 flex-col gap-4">
+      <h2 className="typography-header-heading-sm mb-4">Tag</h2>
+      {(["20", "16"] as const).map((size) => (
+        <div key={size} className="flex flex-wrap items-center gap-4">
+          {(["gray", "blue", "teal", "green", "amber", "red", "pink", "purple"] as const).map(
+            (variant) => (
+              <Tag
+                key={variant}
+                variant={variant}
+                size={size}
+                leadingIcon="🐳"
+                onRemove={() => {}}
+                removeLabel="Remove Whale"
+                removeVisibility="hover"
+              >
+                Whale
+              </Tag>
+            ),
+          )}
+          <Tag size={size}>+2</Tag>
+          <Tag
+            size={size}
+            variant="purple"
+            leadingIcon="💎"
+            selected
+            onRemove={() => {}}
+            removeLabel="Remove Top spender"
+          >
+            Top spender
+          </Tag>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function PillDemo() {
   return (
     <div id="pill" className="flex scroll-mt-20 flex-col gap-4">
@@ -3036,6 +3256,14 @@ function SelectDemo() {
   return (
     <div id="select" className="flex scroll-mt-20 flex-col gap-4">
       <h2 className="typography-header-heading-sm mb-4">Select</h2>
+      <div className="mb-4 flex max-w-sm flex-col gap-4 rounded-lg bg-surface-primary p-6">
+        <Select label="Elevated" placeholder="Select an option" size="40" surface="elevated">
+          <SelectContent>
+            <SelectItem value="a">Option A</SelectItem>
+            <SelectItem value="b">Option B</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
       <div className="flex max-w-sm flex-col gap-4">
         <Select label="Size 48" placeholder="Select an option" size="48">
           <SelectContent>
@@ -3564,6 +3792,68 @@ function CountDemo() {
   );
 }
 
+const FILTER_MENU_PLATFORMS = [
+  { value: "instagram", label: "Instagram" },
+  { value: "youtube", label: "YouTube" },
+  { value: "tagged", label: "Tagged links" },
+] as const;
+
+function FilterMenuDemo() {
+  const [platforms, setPlatforms] = useState<(typeof FILTER_MENU_PLATFORMS)[number]["value"][]>([]);
+  return (
+    <div id="filtermenu" className="flex scroll-mt-20 flex-col gap-4">
+      <h2 className="typography-header-heading-sm mb-4">Filter menu</h2>
+      <FilterMenu
+        options={FILTER_MENU_PLATFORMS}
+        value={platforms}
+        onValueChange={setPlatforms}
+        contentProps={{ "aria-label": "Platform" }}
+      >
+        <TableToolbarAction icon={<ChevronDownIcon size={16} />} active={platforms.length > 0}>
+          Platform
+        </TableToolbarAction>
+      </FilterMenu>
+    </div>
+  );
+}
+
+function FilterSheetDemo() {
+  const [open, setOpen] = useState(false);
+  const [platforms, setPlatforms] = useState<string[]>([]);
+  const [draft, setDraft] = useState<string[]>([]);
+  return (
+    <div id="filtersheet" className="flex scroll-mt-20 flex-col gap-4">
+      <h2 className="typography-header-heading-sm mb-4">Filter sheet</h2>
+      <Button
+        variant="secondary"
+        onClick={() => {
+          setDraft(platforms);
+          setOpen(true);
+        }}
+      >
+        Platform
+      </Button>
+      <FilterSheet
+        open={open}
+        onOpenChange={setOpen}
+        title="Platform"
+        resetLabel="Reset"
+        onReset={() => setDraft([])}
+        resetDisabled={draft.length === 0}
+        confirmLabel="Confirm"
+        onConfirm={() => setPlatforms(draft)}
+      >
+        <FilterSheetCheckList
+          aria-label="Platform"
+          options={FILTER_MENU_PLATFORMS}
+          value={draft}
+          onValueChange={setDraft}
+        />
+      </FilterSheet>
+    </div>
+  );
+}
+
 function FanFollowerCountDemo() {
   return (
     <div id="fan-follower-count" className="flex scroll-mt-20 flex-col gap-4">
@@ -3928,6 +4218,10 @@ function SwitchDemo() {
         <Switch aria-label="Toggle disabled checked" disabled defaultChecked />
         <Switch aria-label="Toggle small disabled" size="small" disabled />
         <Switch aria-label="Toggle small disabled checked" size="small" disabled defaultChecked />
+        <Switch aria-label="Toggle xsmall" size="xsmall" />
+        <Switch aria-label="Toggle xsmall checked" size="xsmall" defaultChecked />
+        <Switch aria-label="Toggle xsmall disabled" size="xsmall" disabled />
+        <Switch aria-label="Toggle xsmall disabled checked" size="xsmall" disabled defaultChecked />
       </div>
     </div>
   );
@@ -3947,6 +4241,13 @@ function SwitchFieldDemo() {
           label="Notifications"
           helperText="Receive push notifications"
           infoText="Info text"
+        />
+        <SwitchField label="Free preview" labelWeight="regular" size="xsmall" defaultChecked />
+        <SwitchField
+          label="Free preview"
+          labelWeight="regular"
+          size="xsmall"
+          helperText="Fans see this before they pay"
         />
         <SwitchField label="Notifications" orientation="left" />
         <SwitchField label="Notifications" orientation="left" defaultChecked />
@@ -4161,6 +4462,10 @@ function TableDemo() {
   const [tableQuery, setTableQuery] = useState("");
   const [tablePageSize, setTablePageSize] = useState(10);
   const [pageLg, setPageLg] = useState(1);
+  const [tableFilters, setTableFilters] = useState([
+    { id: "platform", name: "Platform is", value: "Instagram" },
+    { id: "status", name: "Status is", value: "Active" },
+  ]);
 
   return (
     <div id="table" className="flex scroll-mt-20 flex-col gap-4">
@@ -4170,7 +4475,7 @@ function TableDemo() {
           <h3 className="typography-body-default-16px-semibold mb-3 text-content-primary">
             Table — condensed
           </h3>
-          <TableCard size="condensed">
+          <TableCard size="condensed" className="max-h-40">
             <TableScrollArea showScrollbar>
               <Table className="min-w-[820px]">
                 <TableHeader>
@@ -4243,6 +4548,19 @@ function TableDemo() {
                 onValueChange={setTableQuery}
                 placeholder="Search"
                 clearLabel="Clear search"
+                filters={tableFilters.map((filter) => ({
+                  ...filter,
+                  removeLabel: `Remove ${filter.name} filter`,
+                  onRemove: () =>
+                    setTableFilters((current) => current.filter((f) => f.id !== filter.id)),
+                }))}
+                formatHiddenFilters={(count) => `${count} more filters`}
+                clearFiltersLabel="Clear all"
+                onClearFilters={() => setTableFilters([])}
+                filterOptions={[
+                  { id: "platform", label: "Platform", value: "Instagram", onSelect: () => {} },
+                  { id: "status", label: "Status", value: "Active", onSelect: () => {} },
+                ]}
               />
             }
           >
@@ -4789,6 +5107,31 @@ function ProfileStatusDemo() {
           <ProfileStatus active={false} size="md" />
           <span className="typography-description-12px-regular">Inactive</span>
         </div>
+      </div>
+    </div>
+  );
+}
+
+function PopoverDemo() {
+  return (
+    <div id="popover" className="flex scroll-mt-20 flex-col gap-4">
+      <h2 className="typography-header-heading-sm mb-4">Popover</h2>
+      <div className="flex gap-4">
+        <Popover>
+          <PopoverTrigger asChild>
+            <Button variant="secondary">Open popover</Button>
+          </PopoverTrigger>
+          <PopoverContent aria-label="Example">
+            <div className="typography-body-small-14px-regular flex w-64 flex-col gap-2 p-2">
+              <p>Any content can sit inside a popover.</p>
+              <PopoverClose asChild>
+                <Button variant="secondary" size="32">
+                  Close
+                </Button>
+              </PopoverClose>
+            </div>
+          </PopoverContent>
+        </Popover>
       </div>
     </div>
   );
@@ -5430,8 +5773,11 @@ function DialogDemo() {
   const [destructiveOpen, setDestructiveOpen] = useState(false);
   const [upsellOpen, setUpsellOpen] = useState(false);
   const [backOpen, setBackOpen] = useState(false);
+  const [graphicOpen, setGraphicOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [scrollOpen, setScrollOpen] = useState(false);
+  const [actionsOpen, setActionsOpen] = useState(false);
+  const [asideOpen, setAsideOpen] = useState(false);
 
   return (
     <div id="dialog" className="flex scroll-mt-20 flex-col gap-4">
@@ -5461,11 +5807,58 @@ function DialogDemo() {
           </DialogContent>
         </Dialog>
 
+        <Dialog open={actionsOpen} onOpenChange={setActionsOpen}>
+          <DialogTrigger asChild>
+            <Button variant="secondary">Header action</Button>
+          </DialogTrigger>
+          <DialogContent>
+            <DialogHeader
+              actions={
+                <Button variant="secondary" size="32">
+                  Action
+                </Button>
+              }
+            >
+              <DialogTitle>Title goes here</DialogTitle>
+            </DialogHeader>
+            <DialogBody>
+              <DialogDescription>The header action sits before the close button.</DialogDescription>
+            </DialogBody>
+          </DialogContent>
+        </Dialog>
+
+        <Dialog open={asideOpen} onOpenChange={setAsideOpen}>
+          <DialogTrigger asChild>
+            <Button variant="secondary">With aside</Button>
+          </DialogTrigger>
+          <DialogContent
+            accent="ai"
+            asideLabel="Items in this flow"
+            aside={
+              <p className="typography-body-small-14px-regular text-content-tertiary">
+                Items in this flow. The aside shows from 1360px wide.
+              </p>
+            }
+          >
+            <DialogHeader>
+              <DialogTitle>Title goes here</DialogTitle>
+            </DialogHeader>
+            <DialogBody>
+              <DialogDescription>
+                The card stays centred and the aside hangs off it.
+              </DialogDescription>
+            </DialogBody>
+            <DialogFooter>
+              <Button>CTA</Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
         <Dialog open={destructiveOpen} onOpenChange={setDestructiveOpen}>
           <DialogTrigger asChild>
             <Button variant="secondary">Destructive</Button>
           </DialogTrigger>
-          <DialogContent size="sm">
+          <DialogContent size="sm" mobilePresentation="card">
             <DialogHeader>
               <DialogTitle>Remove member?</DialogTitle>
             </DialogHeader>
@@ -5521,6 +5914,38 @@ function DialogDemo() {
                 <Button variant="secondary">Cancel</Button>
               </DialogClose>
               <Button>Next</Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        <Dialog open={graphicOpen} onOpenChange={setGraphicOpen}>
+          <DialogTrigger asChild>
+            <Button variant="secondary">With Graphic</Button>
+          </DialogTrigger>
+          <DialogContent>
+            <DialogHeader
+              onBack={() => setGraphicOpen(false)}
+              graphic={
+                <span className="flex size-20 items-center justify-center rounded-lg bg-buttons-secondary-default">
+                  <LockerIcon size={32} aria-hidden="true" />
+                </span>
+              }
+            >
+              <DialogTitle>Add a passkey</DialogTitle>
+              <DialogDescription>
+                Your device will ask for your face, fingerprint or screen lock.
+              </DialogDescription>
+            </DialogHeader>
+            <DialogBody>
+              <p className="typography-body-default-16px-regular text-center text-content-secondary">
+                Saved to MacBook Pro · Chrome.
+              </p>
+            </DialogBody>
+            <DialogFooter>
+              <DialogClose asChild>
+                <Button variant="secondary">Not now</Button>
+              </DialogClose>
+              <Button>Create passkey</Button>
             </DialogFooter>
           </DialogContent>
         </Dialog>
@@ -5915,6 +6340,7 @@ function CreatorCardDemo() {
           }
         />
         <CreatorCard {...shared} className="w-40 rounded-md" pill={undefined} />
+        <CreatorCard {...shared} className="w-40 rounded-md" avatar={undefined} />
       </div>
     </div>
   );
@@ -6158,8 +6584,11 @@ function App() {
     { id: "divider", label: "Divider" },
     { id: "empty-state", label: "Empty State" },
     { id: "dropdownmenu", label: "Dropdown menu" },
+    { id: "filtermenu", label: "Filter menu" },
+    { id: "filtersheet", label: "Filter sheet" },
     { id: "drawer", label: "Drawer" },
     { id: "iconbutton", label: "Icon Button" },
+    { id: "favouritebutton", label: "Favourite Button" },
     { id: "audiorecordbutton", label: "Audio Record Button" },
     { id: "icons", label: "Icons" },
     { id: "infobox", label: "InfoBox" },
@@ -6175,6 +6604,7 @@ function App() {
     { id: "pagination", label: "Pagination" },
     { id: "passwordfield", label: "Password Field" },
     { id: "pill", label: "Pill" },
+    { id: "popover", label: "Popover" },
     { id: "profile-status", label: "Profile Status" },
     { id: "progressbar", label: "Progress Bar" },
     { id: "radio", label: "Radio" },
@@ -6189,6 +6619,8 @@ function App() {
     { id: "switchtoggle", label: "Switch Toggle" },
     { id: "tabs", label: "Tabs" },
     { id: "table", label: "Table" },
+    { id: "tag", label: "Tag" },
+    { id: "tag-picker", label: "TagPicker" },
     { id: "textarea", label: "Text Area" },
     { id: "textfield", label: "Text Field" },
     { id: "toast", label: "Toast" },
@@ -6358,6 +6790,8 @@ function App() {
             {/* Icon Button */}
             <IconButtonDemo />
 
+            <FavouriteButtonDemo />
+
             {/* Button Icon Group */}
             <ButtonIconGroupDemo />
 
@@ -6366,6 +6800,8 @@ function App() {
 
             {/* Pill */}
             <PillDemo />
+            <TagDemo />
+            <TagPickerDemo />
             <UserItemTrailingDemo />
             <TrendPillDemo />
             <AnimatedNumberDemo />
@@ -6433,6 +6869,10 @@ function App() {
             {/* Dropdown menu */}
             <DropdownMenuDemo />
 
+            <FilterMenuDemo />
+
+            <FilterSheetDemo />
+
             {/* Drawer */}
             <DrawerDemo />
 
@@ -6448,6 +6888,9 @@ function App() {
             {/* Pagination */}
             <PaginationDemo />
             <PageSelectorDemo />
+
+            {/* Popover */}
+            <PopoverDemo />
 
             {/* Profile Status */}
             <ProfileStatusDemo />

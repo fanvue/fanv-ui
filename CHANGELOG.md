@@ -1,5 +1,128 @@
 # Changelog
 
+## [3.58.0](https://github.com/fanvue/fanv-ui/compare/ui-v3.57.0...ui-v3.58.0) (2026-12-09)
+
+
+### Features
+
+* **FavouriteButton:** add the chat favourite toggle (ENG-17955) ([#889](https://github.com/fanvue/fanv-ui/issues/889)) ([6ecf1a0](https://github.com/fanvue/fanv-ui/commit/6ecf1a057009d513136044749d18cde4a68e28f8))
+* **Icons:** add DesktopIcon and Phone2Icon ([#888](https://github.com/fanvue/fanv-ui/issues/888)) ([6c04380](https://github.com/fanvue/fanv-ui/commit/6c043800c18506cdc93323dffb42c8fb9b63cd5c))
+* **Icons:** sync the icon set with Figma behind IconArtworkProvider ([#890](https://github.com/fanvue/fanv-ui/issues/890)) ([d4166f1](https://github.com/fanvue/fanv-ui/commit/d4166f16360a958ad16f05745f5de0e54cd1bfd2))
+* **InfoBox:** V2 New Feature look, compact size, close button and status ([#901](https://github.com/fanvue/fanv-ui/issues/901)) ([d0c8611](https://github.com/fanvue/fanv-ui/commit/d0c86110d95178954035044eed84f9a83dee6263))
+* **TagPicker:** edit and reorder in the mobile sheet ([#863](https://github.com/fanvue/fanv-ui/issues/863)) ([3507f2e](https://github.com/fanvue/fanv-ui/commit/3507f2ec66793051fd57bac8f0cb103a5f3ee8a5))
+* **Toast:** add exitDirection to leave the way it came in ([#891](https://github.com/fanvue/fanv-ui/issues/891)) ([0e8deae](https://github.com/fanvue/fanv-ui/commit/0e8deae9c9d2b584dd1dfb8aea205ff0d2506a0a))
+
+
+### Bug Fixes
+
+* **TableToolbarSearch:** cut the next filter to the room left before folding into +N ([#897](https://github.com/fanvue/fanv-ui/issues/897)) ([0036d28](https://github.com/fanvue/fanv-ui/commit/0036d28d420cc77de8bab6629469dcd681d303ad))
+
+## [3.57.0](https://github.com/fanvue/fanv-ui/compare/ui-v3.56.0...ui-v3.57.0) (2026-12-04)
+
+
+### Features
+
+* **TextField, Select:** add an elevated surface (DES-1066) ([#878](https://github.com/fanvue/fanv-ui/issues/878)) ([d6c319c](https://github.com/fanvue/fanv-ui/commit/d6c319cb3981496375a6caf3eeb337b20bd54d55))
+
+## [3.56.0](https://github.com/fanvue/fanv-ui/compare/ui-v3.55.0...ui-v3.56.0) (2026-12-04)
+
+
+### Features
+
+* **Autocomplete:** set the options of 40px and 32px fields in Body Small (14px) (DES-1066) ([#883](https://github.com/fanvue/fanv-ui/issues/883)) ([28a1a3f](https://github.com/fanvue/fanv-ui/commit/28a1a3f6dfe2e63e914f5cebfde0df14f842a743))
+* **Chip:** put 8px between the icon and the label, per V2 Chips ([fb76cc9](https://github.com/fanvue/fanv-ui/commit/fb76cc97ec9e2fddc02997deb883f8a06206bb72))
+* **Chip:** put 8px between the label and its icon or dot, per V2 Chips (DES-1066) ([#876](https://github.com/fanvue/fanv-ui/issues/876)) ([fb76cc9](https://github.com/fanvue/fanv-ui/commit/fb76cc97ec9e2fddc02997deb883f8a06206bb72))
+* **Dialog:** add an ai accent (DES-1066) ([#881](https://github.com/fanvue/fanv-ui/issues/881)) ([dff022c](https://github.com/fanvue/fanv-ui/commit/dff022c9c0e88f10e7b96370bc47e69029e708ea))
+* **Dialog:** add an aside panel (DES-1066) ([#882](https://github.com/fanvue/fanv-ui/issues/882)) ([29d8fc2](https://github.com/fanvue/fanv-ui/commit/29d8fc2698d45350a15dbd4e00eb344fca7264fc))
+* **DialogHeader:** add actions (DES-1066) ([#880](https://github.com/fanvue/fanv-ui/issues/880)) ([679b7c7](https://github.com/fanvue/fanv-ui/commit/679b7c784ec1198f9017dd862f3bf45f5c5c5190))
+* **DialogOverlay:** add a heavy variant (DES-1066) ([#879](https://github.com/fanvue/fanv-ui/issues/879)) ([1824a75](https://github.com/fanvue/fanv-ui/commit/1824a75f54b831792e0810531d1da4c9e1aefa1f))
+* **FilterSheet:** add FilterSheet and FilterSheetCheckList ([#886](https://github.com/fanvue/fanv-ui/issues/886)) ([52959d7](https://github.com/fanvue/fanv-ui/commit/52959d7830bbf2bb3e9b60c0cce135126fc83cdc))
+* **Switch:** add an xsmall size, matching V2 Toggle (DES-1066) ([#877](https://github.com/fanvue/fanv-ui/issues/877)) ([3fb0458](https://github.com/fanvue/fanv-ui/commit/3fb0458b96aa586a7cd96fcc22c8b5552267008c))
+* **Table:** list filter options under the toolbar search ([#894](https://github.com/fanvue/fanv-ui/issues/894)) ([bcef244](https://github.com/fanvue/fanv-ui/commit/bcef244dbd424b2835de096e87ad84f0c41c7926))
+* **Table:** show search filters on phones ([#893](https://github.com/fanvue/fanv-ui/issues/893)) ([9aeb9bc](https://github.com/fanvue/fanv-ui/commit/9aeb9bc169e571a6d1a4a01878acaefb71cbd3fd))
+* **Tag:** add selected and removeTarget ([#843](https://github.com/fanvue/fanv-ui/issues/843)) ([c0d2afa](https://github.com/fanvue/fanv-ui/commit/c0d2afa4f3ffca54abd8abaf8cf58a02258f5808))
+* **TagField:** add TagField and parseTagName ([#844](https://github.com/fanvue/fanv-ui/issues/844)) ([9e8fe5a](https://github.com/fanvue/fanv-ui/commit/9e8fe5aa549f58e3dbf4d6685ac16e761d63ac50))
+* **TagPicker:** add a Notion-style tag picker ([#861](https://github.com/fanvue/fanv-ui/issues/861)) ([a594841](https://github.com/fanvue/fanv-ui/commit/a594841d73163303c2ef03475a5b08e6ef274f52))
+* **TagPicker:** add the ⋯ tag menu ([#845](https://github.com/fanvue/fanv-ui/issues/845)) ([c014cfc](https://github.com/fanvue/fanv-ui/commit/c014cfcfa44ea8b63ebf214552a358514df2e791))
+* **TagPicker:** drag to reorder tags ([#862](https://github.com/fanvue/fanv-ui/issues/862)) ([0177d56](https://github.com/fanvue/fanv-ui/commit/0177d56e013746fea218a93ef7161d1a921bcc17))
+* **TagPicker:** reorder mode with keyboard moves ([#872](https://github.com/fanvue/fanv-ui/issues/872)) ([b89a52a](https://github.com/fanvue/fanv-ui/commit/b89a52a271ab53e70a1c08aaa286b0665f134852))
+* **TextField, Select, TextArea, Autocomplete, PhoneField:** set 40px fields in Body Small (14px) (DES-1066) ([#874](https://github.com/fanvue/fanv-ui/issues/874)) ([4dcb5d4](https://github.com/fanvue/fanv-ui/commit/4dcb5d46867da932a9f2664ba2f11f042b6935ce))
+
+
+### Bug Fixes
+
+* **deps:** raise the ws override to 8.23.0 for GHSA-37g9-w4hg-h9qr ([#887](https://github.com/fanvue/fanv-ui/issues/887)) ([5721cca](https://github.com/fanvue/fanv-ui/commit/5721ccad4546a506f6bcd66f68cf5cd5e794f21b))
+* **fields:** 16px text at 40px on touch, requires Tailwind 4.1 (DES-1066) ([#892](https://github.com/fanvue/fanv-ui/issues/892)) ([7a042eb](https://github.com/fanvue/fanv-ui/commit/7a042eb15bffcafb226f2d73a5adb2e8adc6bdd8))
+* **TextArea:** 16px padding at 40px and the real line height in maxRows ([#895](https://github.com/fanvue/fanv-ui/issues/895)) ([57475a6](https://github.com/fanvue/fanv-ui/commit/57475a62db54419fdcbe63bebd40867525b0f9d9))
+
+## [3.55.0](https://github.com/fanvue/fanv-ui/compare/ui-v3.54.0...ui-v3.55.0) (2026-12-01)
+
+
+### Features
+
+* **Button:** add a secondaryDestructive variant ([#868](https://github.com/fanvue/fanv-ui/issues/868)) ([c57f1d3](https://github.com/fanvue/fanv-ui/commit/c57f1d349811a8a36c97e71ff71787179f247988))
+* **Button:** match tertiaryDestructive to Figma Tertiary Error ([#825](https://github.com/fanvue/fanv-ui/issues/825)) ([a4485cb](https://github.com/fanvue/fanv-ui/commit/a4485cb58848e8b5965cdd4d6c4b3c7752bd8e74))
+* **Dialog:** add a full-width header description, slide the card up ([#866](https://github.com/fanvue/fanv-ui/issues/866)) ([0da0630](https://github.com/fanvue/fanv-ui/commit/0da0630d9ae0837087d0b1e52b8bd2a389038823))
+* **Dialog:** add a graphic header for illustration-led dialogs ([#869](https://github.com/fanvue/fanv-ui/issues/869)) ([716daa0](https://github.com/fanvue/fanv-ui/commit/716daa01efd978ade289ab21ad26a5736871d4da))
+* **Dialog:** anchor the mobile card 16px from the bottom ([#848](https://github.com/fanvue/fanv-ui/issues/848)) ([3c49549](https://github.com/fanvue/fanv-ui/commit/3c4954964bc7f2eef265dccc720d0cdd37210d08))
+* **Dialog:** animate between views with a step prop ([#846](https://github.com/fanvue/fanv-ui/issues/846)) ([9f6a25b](https://github.com/fanvue/fanv-ui/commit/9f6a25baceb3196b6b52041c43b532d1b66e6dad))
+
+
+### Bug Fixes
+
+* **Drawer:** stack nested drawers in the order they open ([#847](https://github.com/fanvue/fanv-ui/issues/847)) ([f0c7589](https://github.com/fanvue/fanv-ui/commit/f0c758924d131eebed47a8df0683da338463cddb))
+* **Table:** keep toolbar action labels aligned, with fills that extend past them ([#870](https://github.com/fanvue/fanv-ui/issues/870)) ([f6aa4b9](https://github.com/fanvue/fanv-ui/commit/f6aa4b9c9f02c5b17b83b927be564abe6518c53d))
+
+## [3.54.0](https://github.com/fanvue/fanv-ui/compare/ui-v3.53.0...ui-v3.54.0) (2026-12-01)
+
+
+### Features
+
+* **Card:** graded edge and soft lift for primary cards in the v2 light palette ([#857](https://github.com/fanvue/fanv-ui/issues/857)) ([927d96d](https://github.com/fanvue/fanv-ui/commit/927d96d2fd2204329450778faefaa0f773b0adbc))
+* **DatePicker:** add a custom range to DateRangePanel ([#854](https://github.com/fanvue/fanv-ui/issues/854)) ([067e388](https://github.com/fanvue/fanv-ui/commit/067e388d6c71954fa2ca9238daf7a2599f4adeff))
+* **DatePicker:** add DateRangePanel presets ([#852](https://github.com/fanvue/fanv-ui/issues/852)) ([a44e9c7](https://github.com/fanvue/fanv-ui/commit/a44e9c74c191e096879e4199a2abc1a4af0007ab))
+* **DatePicker:** add DateRangePicker ([#855](https://github.com/fanvue/fanv-ui/issues/855)) ([253d1a7](https://github.com/fanvue/fanv-ui/commit/253d1a7ea05cba940fb3d94840aee8b0ab7306f6))
+* **FilterMenu:** add FilterMenu ([#851](https://github.com/fanvue/fanv-ui/issues/851)) ([0dee03f](https://github.com/fanvue/fanv-ui/commit/0dee03fac9e75145cea787827bd08aa72b230c41))
+* **Icons:** add ReorganiseIcon ([#842](https://github.com/fanvue/fanv-ui/issues/842)) ([1b2899d](https://github.com/fanvue/fanv-ui/commit/1b2899d9321fbd9142a1a235950095eaabe8334e))
+* **Table:** collapse search filters that do not fit into a +N tag ([#856](https://github.com/fanvue/fanv-ui/issues/856)) ([f30df08](https://github.com/fanvue/fanv-ui/commit/f30df08adf1c465c012f9bcf95b2f9dfa521e023))
+* **Table:** match the V2 Table Toolbar Action ([#865](https://github.com/fanvue/fanv-ui/issues/865)) ([8271976](https://github.com/fanvue/fanv-ui/commit/8271976e30f3a0519428b7ee5056ff06ab4d359d))
+* **Table:** open the hidden search filters from the +N tag ([#864](https://github.com/fanvue/fanv-ui/issues/864)) ([c762ae7](https://github.com/fanvue/fanv-ui/commit/c762ae71ae1524d66c3b03030d5ebccf1eafc9c4))
+* **Table:** show applied filters in the toolbar search ([#853](https://github.com/fanvue/fanv-ui/issues/853)) ([f6c07a5](https://github.com/fanvue/fanv-ui/commit/f6c07a56b11e3ae5166ee4829dc5b96b837c04c5))
+* **tokens:** soften v2 secondary, ghost and chip fills ([#841](https://github.com/fanvue/fanv-ui/issues/841)) ([f6a93df](https://github.com/fanvue/fanv-ui/commit/f6a93df2d8471cd480017d9b226911e751c58bcf))
+
+
+### Bug Fixes
+
+* **DropdownMenu:** space menu rows 2px apart on the spacing scale ([#839](https://github.com/fanvue/fanv-ui/issues/839)) ([80945fc](https://github.com/fanvue/fanv-ui/commit/80945fc75ba31c13fe3e6960b28c9255e5217e59))
+* **Select:** open with the v2 selected row on its own fill, not its hover ([#867](https://github.com/fanvue/fanv-ui/issues/867)) ([7e718d3](https://github.com/fanvue/fanv-ui/commit/7e718d3caa5ecdac004ac33f99f80cccb6e64e32))
+* **theme:** put v2 dark modals and menus on gray-950 ([#858](https://github.com/fanvue/fanv-ui/issues/858)) ([c0f7c3f](https://github.com/fanvue/fanv-ui/commit/c0f7c3f75ebb40841e44ede2e874df1ac95bf782))
+
+## [3.53.0](https://github.com/fanvue/fanv-ui/compare/ui-v3.52.0...ui-v3.53.0) (2026-11-26)
+
+
+### Features
+
+* **BottomNavigation:** keep the mobile nav dark under the v2 palette ([#833](https://github.com/fanvue/fanv-ui/issues/833)) ([9757bec](https://github.com/fanvue/fanv-ui/commit/9757bec061bd14c0c1d7b42f3cba123e1aae217b))
+* **Card:** add asChild so a button or link can be the card ([#829](https://github.com/fanvue/fanv-ui/issues/829)) ([a5aa244](https://github.com/fanvue/fanv-ui/commit/a5aa24410070ab5a9b737ce040e7175e47e9c5b5))
+* **CreatorCard:** hide the avatar when the avatar prop is omitted ([#838](https://github.com/fanvue/fanv-ui/issues/838)) ([dc57498](https://github.com/fanvue/fanv-ui/commit/dc57498103a6b72a2d3468c35bfabc184e43b55f))
+* **DatePicker:** add a compact 32 size ([#837](https://github.com/fanvue/fanv-ui/issues/837)) ([6a38c6f](https://github.com/fanvue/fanv-ui/commit/6a38c6f9ada4b61001ad0a962087b98ca189ac78))
+* **DropdownMenu:** give selected rows their own fill and space rows 3px apart ([#828](https://github.com/fanvue/fanv-ui/issues/828)) ([0917512](https://github.com/fanvue/fanv-ui/commit/0917512227cdf5ba52da7475211cdcad7001e4ec))
+* **DropdownMenu:** invert selected rows and use modal tokens under theme-v2 ([#832](https://github.com/fanvue/fanv-ui/issues/832)) ([082c729](https://github.com/fanvue/fanv-ui/commit/082c729c9c9e5df703b92874bb53f01c91c664e2))
+* **Popover:** add Popover ([#836](https://github.com/fanvue/fanv-ui/issues/836)) ([1ff9c9d](https://github.com/fanvue/fanv-ui/commit/1ff9c9de63792aca471d6f13c7b17ca60c30e1b0))
+* **Tag:** add Tag (V2 Tags) ([#835](https://github.com/fanvue/fanv-ui/issues/835)) ([147988f](https://github.com/fanvue/fanv-ui/commit/147988fe22c94d7533a5310f0c841a679e73230b))
+* **TextField:** use the input border tokens and a 1px focus stroke under theme-v2 ([#831](https://github.com/fanvue/fanv-ui/issues/831)) ([a521e05](https://github.com/fanvue/fanv-ui/commit/a521e05cfefad6667d7b07574fe34a6b0310afe4))
+* **theme:** add theme-v2-light and put cards on the card surface ([#834](https://github.com/fanvue/fanv-ui/issues/834)) ([7587898](https://github.com/fanvue/fanv-ui/commit/7587898fc4635deb8207e3255794506cd58944e3))
+* **tokens:** add the v2 colour palette behind an opt-in theme-v2 class ([#830](https://github.com/fanvue/fanv-ui/issues/830)) ([7dc8721](https://github.com/fanvue/fanv-ui/commit/7dc872132b5bf73d4eef82d4515985bbd86923a3))
+
+
+### Bug Fixes
+
+* **DropdownMenu:** ignore pointer capture errors when the pointer already ended ([#827](https://github.com/fanvue/fanv-ui/issues/827)) ([56f4327](https://github.com/fanvue/fanv-ui/commit/56f43272e5420a437f4a3e20b702ed4ad607a515))
+* **icons:** keep VerifiedIcon when icons are re-imported from Figma ([#826](https://github.com/fanvue/fanv-ui/issues/826)) ([45e2eb1](https://github.com/fanvue/fanv-ui/commit/45e2eb1a2c444b3056890cb102d01234a3389a70))
+* **Icons:** match VerifiedIcon to the Figma Verify icon ([#812](https://github.com/fanvue/fanv-ui/issues/812)) ([17fe080](https://github.com/fanvue/fanv-ui/commit/17fe080719fe15d19581399763b010f0c3de7396))
+* **Slider:** stop the keyboard tooltip update crashing on a null thumb ([#822](https://github.com/fanvue/fanv-ui/issues/822)) ([6de420e](https://github.com/fanvue/fanv-ui/commit/6de420e3571cd456fbea84939ad139d28864e4b1))
+* **Table:** scroll rows inside a height-bound TableCard under a pinned header ([#811](https://github.com/fanvue/fanv-ui/issues/811)) ([89279c8](https://github.com/fanvue/fanv-ui/commit/89279c8433a5a7a48adf34ff2f673e75c4e9a522))
+
 ## [3.52.0](https://github.com/fanvue/fanv-ui/compare/ui-v3.51.0...ui-v3.52.0) (2026-11-18)
 
 

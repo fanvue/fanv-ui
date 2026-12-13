@@ -1,5 +1,11 @@
 import * as React from "react";
 import { cn } from "../../utils/cn";
+import {
+  FIELD_40_AUTOFILL_CLASSES,
+  FIELD_40_TEXT_CLASSES,
+  INPUT_FIELD_DISABLED_CLASSES,
+  INPUT_FIELD_V2_FOCUS_CLASSES,
+} from "../../utils/inputFieldClasses";
 import { IconButton } from "../IconButton/IconButton";
 import { CheckOutlineIcon } from "../Icons/CheckOutlineIcon";
 import { CloseIcon } from "../Icons/CloseIcon";
@@ -43,7 +49,7 @@ const CONTAINER_MIN_HEIGHT: Record<TextAreaSize, string> = {
 
 const TEXTAREA_SIZE_CLASSES: Record<TextAreaSize, string> = {
   "48": "py-3 typography-body-default-16px-regular autofill-body-lg",
-  "40": "py-2 typography-body-default-16px-regular autofill-body-lg",
+  "40": `py-4 ${FIELD_40_TEXT_CLASSES} ${FIELD_40_AUTOFILL_CLASSES}`,
   "32": "py-2 typography-body-small-14px-regular autofill-body-md",
 };
 
@@ -61,17 +67,17 @@ const PADDING_RIGHT_WITH_CLEAR: Record<TextAreaSize, string> = {
 
 const CLEAR_BUTTON_RIGHT: Record<TextAreaSize, string> = {
   "48": "right-4 top-3",
-  "40": "right-4 top-2",
+  "40": "right-4 top-4",
   "32": "right-3 top-2",
 };
 
 function getContainerClassName(size: TextAreaSize, error: boolean, disabled?: boolean) {
   return cn(
     "relative rounded-sm border bg-inputs-inputs-primary after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] has-focus-visible:outline-none has-focus-visible:after:shadow-focus-ring motion-safe:transition-colors",
-    error ? "border-error-content" : "border-border-primary",
-    !disabled && !error && "hover:border-neutral-alphas-400",
+    error ? "border-error-content" : ["border-border-input", INPUT_FIELD_V2_FOCUS_CLASSES],
+    !disabled && !error && "hover:border-border-input-hover",
     CONTAINER_MIN_HEIGHT[size],
-    disabled && "opacity-50",
+    disabled && INPUT_FIELD_DISABLED_CLASSES,
   );
 }
 
@@ -82,7 +88,7 @@ function getTextareaClassName(
   resizable: boolean,
 ) {
   return cn(
-    "h-full w-full bg-transparent text-content-primary no-underline placeholder:text-content-tertiary focus:outline-none disabled:cursor-not-allowed",
+    "h-full w-full bg-transparent text-content-primary no-underline placeholder:text-content-tertiary focus:outline-none disabled:cursor-not-allowed theme-v2:disabled:text-content-disabled theme-v2:disabled:placeholder:text-content-disabled",
     resizable ? "resize-y" : "resize-none",
     !hasMinRows && "min-h-[80px]",
     TEXTAREA_SIZE_CLASSES[size],
@@ -123,15 +129,17 @@ function warnMissingAccessibleName(label?: string, ariaLabel?: string, ariaLabel
   }
 }
 
+/**
+ * Max height for `maxRows` rows plus the vertical padding. Rows are in `lh` so the cap follows
+ * the text's line height, which differs by size and, at 40px, on touch screens.
+ */
 function calculateMaxHeight(size: TextAreaSize, maxRows?: number): string | undefined {
   if (!maxRows) return undefined;
 
-  // Line height is 24px for body-1 (sizes 48 and 40) and 20px for body-2 (size 32)
-  const lineHeight = size === "32" ? 20 : 24;
-  // py-2 = 8px, py-3 = 12px
-  const verticalPadding = size === "32" ? 8 : size === "40" ? 8 : 12;
+  // py-2 = 8px, py-3 = 12px, py-4 = 16px
+  const verticalPadding = size === "32" ? 8 : size === "40" ? 16 : 12;
 
-  return `${lineHeight * maxRows + verticalPadding * 2}px`;
+  return `calc(${maxRows}lh + ${verticalPadding * 2}px)`;
 }
 
 function useTextAreaValue(
