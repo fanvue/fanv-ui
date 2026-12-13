@@ -49,6 +49,44 @@ describe("DatePicker", () => {
       expect(screen.getByText("March 2026")).toBeInTheDocument();
     });
 
+    it("draws its own card by default", () => {
+      const { container } = render(<DatePicker defaultMonth={DEFAULT_MONTH} />);
+      expect(container.firstChild).toHaveClass(
+        "rounded-xl",
+        "border",
+        "bg-modal-background",
+        "shadow-blur-menu",
+        "backdrop-blur-sm",
+        "p-6",
+      );
+    });
+
+    it("drops the card when surface is none", () => {
+      const { container } = render(<DatePicker defaultMonth={DEFAULT_MONTH} surface="none" />);
+      const root = container.firstChild as HTMLElement;
+      expect(screen.getByText("February 2026")).toBeInTheDocument();
+      expect(root).toHaveClass("inline-flex", "flex-col");
+      for (const cardClass of [
+        "rounded-xl",
+        "border",
+        "bg-modal-background",
+        "shadow-blur-menu",
+        "backdrop-blur-sm",
+        "p-6",
+        "p-4",
+      ]) {
+        expect(root).not.toHaveClass(cardClass);
+      }
+    });
+
+    it("drops the compact card padding when surface is none", () => {
+      const { container } = render(
+        <DatePicker defaultMonth={DEFAULT_MONTH} size="32" surface="none" />,
+      );
+      expect(screen.getByText("February 2026")).toBeInTheDocument();
+      expect(container.firstChild).not.toHaveClass("p-4");
+    });
+
     it("forwards ref to outer container", () => {
       const ref = vi.fn();
       render(<DatePicker defaultMonth={DEFAULT_MONTH} ref={ref} />);

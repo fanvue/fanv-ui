@@ -355,6 +355,7 @@ function DatePickerShowcase() {
     from: new Date(2026, 1, 9),
     to: new Date(2026, 1, 19),
   });
+  const [cardlessRange, setCardlessRange] = useState<DateRange | undefined>();
   const [doubleDate, setDoubleDate] = useState<Date | undefined>(new Date(2026, 1, 15));
   const [doubleRange, setDoubleRange] = useState<DateRange | undefined>({
     from: new Date(2026, 1, 9),
@@ -396,6 +397,16 @@ function DatePickerShowcase() {
         selected={compactRange}
         onSelect={setCompactRange}
       />
+      <div className="rounded-xl bg-surface-secondary p-4">
+        <DatePicker
+          mode="range"
+          surface="none"
+          showFooter={false}
+          defaultMonth={new Date(2026, 1)}
+          selected={cardlessRange}
+          onSelect={setCardlessRange}
+        />
+      </div>
       <DateRangePanel
         aria-label="Date range"
         presets={DATE_RANGE_PRESETS}
