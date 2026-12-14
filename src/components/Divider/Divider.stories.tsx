@@ -14,6 +14,7 @@ const meta = {
   tags: ["autodocs"],
   argTypes: {
     label: { control: "text" },
+    variant: { control: "select", options: ["default", "strong"] },
   },
 } satisfies Meta<typeof Divider>;
 
@@ -50,6 +51,33 @@ export const CustomText: Story = {
   decorators: [
     (Story) => (
       <div className="w-64">
+        <Story />
+      </div>
+    ),
+  ],
+};
+
+export const Strong: Story = {
+  args: {
+    variant: "strong",
+  },
+  decorators: [
+    (Story) => (
+      <div className="w-64">
+        <Story />
+      </div>
+    ),
+  ],
+};
+
+export const StrongWithText: Story = {
+  args: {
+    variant: "strong",
+    label: "or",
+  },
+  decorators: [
+    (Story) => (
+      <div className="w-[361px]">
         <Story />
       </div>
     ),

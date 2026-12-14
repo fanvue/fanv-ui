@@ -235,7 +235,7 @@ export {
   DialogTitle,
   DialogTrigger,
 } from "./components/Dialog/Dialog";
-export type { DividerProps } from "./components/Divider/Divider";
+export type { DividerProps, DividerVariant } from "./components/Divider/Divider";
 export { Divider } from "./components/Divider/Divider";
 export type {
   DrawerCloseProps,
