@@ -137,6 +137,13 @@ export const CardV2Dark: Story = {
     await expect(
       getComputedStyle(person.querySelector('[aria-hidden="true"]') as HTMLElement).color,
     ).toBe("rgb(141, 141, 141)");
+
+    (ai as HTMLElement & { focus(options: { focusVisible: boolean }): void }).focus({
+      focusVisible: true,
+    });
+    await waitFor(() => expect(ai).toHaveFocus());
+    await expect(ringColor(ai)).toBe("rgba(0, 0, 0, 0)");
+    await expect(card.boxShadow).toContain("rgb(255, 255, 255) 0px 0px 0px 2px inset");
   },
 };
 

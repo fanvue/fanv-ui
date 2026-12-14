@@ -52,7 +52,7 @@ const RadioCard = React.forwardRef<
       aria-labelledby={label ? labelId : undefined}
       aria-describedby={helperText ? helperTextId : undefined}
       className={cn(
-        "group flex w-full cursor-pointer items-center gap-4 rounded-md bg-surface-primary p-4 text-left shadow-sm ring-1 ring-border-primary ring-inset transition-colors focus-visible:shadow-focus-ring focus-visible:outline-none focus-visible:ring-transparent disabled:cursor-not-allowed data-[state=checked]:ring-border-selected",
+        "group flex w-full cursor-pointer items-center gap-4 rounded-md bg-surface-primary p-4 text-left shadow-sm ring-1 ring-border-primary ring-inset transition-colors focus-visible:shadow-focus-ring focus-visible:outline-none focus-visible:ring-transparent disabled:cursor-not-allowed data-[state=checked]:not-focus-visible:ring-border-selected",
         className,
       )}
       {...props}
