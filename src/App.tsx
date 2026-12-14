@@ -2250,14 +2250,14 @@ function ProfileHeaderDemo() {
       <h2 className="typography-header-heading-sm mb-4">Profile Header</h2>
       <div className="flex flex-wrap items-start gap-8">
         <ProfileHeader
-          className="w-[361px]"
+          className="w-90.25"
           name="Display Name"
           handle="handle"
           onEditAvatar={() => {}}
           onEditBanner={() => {}}
         />
         <ProfileHeader
-          className="w-[361px]"
+          className="w-90.25"
           name="Jane Doe"
           handle="jane_doe"
           avatarSrc="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=160&h=160&fit=crop"
@@ -6495,7 +6495,7 @@ function CreatorTileDemo() {
       <h2 className="typography-header-heading-xs mb-4">Creator Tile</h2>
 
       <h3 className="typography-body-default-16px-semibold">Default</h3>
-      <div className="w-[361px]">
+      <div className="w-90.25">
         <CreatorTile
           background={<img src={sampleImage} alt="" loading="lazy" />}
           avatar={{ src: sampleAvatar, alt: "Aitana Lopez", fallback: "AL" }}
@@ -6511,7 +6511,7 @@ function CreatorTileDemo() {
       </div>
 
       <h3 className="typography-body-default-16px-semibold mt-4">Without action</h3>
-      <div className="w-[361px]">
+      <div className="w-90.25">
         <CreatorTile
           background={<img src={sampleImage} alt="" loading="lazy" />}
           avatar={{ src: sampleAvatar, alt: "Aitana Lopez", fallback: "AL" }}
