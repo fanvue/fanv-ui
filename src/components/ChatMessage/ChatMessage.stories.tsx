@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { expect, within } from "storybook/test";
+import { NON_VISUAL_STORY_PARAMETERS } from "../../storybook";
 import { ChatMessage } from "./ChatMessage";
 
 const AVATAR = "https://i.pravatar.cc/80?img=47";
@@ -82,12 +83,7 @@ export const AllVariants: Story = {
 /** The "Thinking..." row shown while an AI reply is being generated. */
 export const Thinking: Story = {
   args: { variant: "thinking" },
-  parameters: {
-    design: {
-      type: "figma",
-      url: "https://www.figma.com/design/VHEiyE3pDbhjnh90V8eTW1/?node-id=11112-4712",
-    },
-  },
+  parameters: NON_VISUAL_STORY_PARAMETERS,
   play: async ({ canvasElement }) => {
     const row = within(canvasElement).getByRole("status", { name: "Thinking..." });
     const loader = row.firstElementChild as HTMLElement;
@@ -95,7 +91,20 @@ export const Thinking: Story = {
     const loaderBox = loader.getBoundingClientRect();
     await expect(loaderBox.width).toBe(20);
     await expect(loaderBox.height).toBe(20);
-    const dots = [...loader.querySelectorAll("circle")].map((dot) => dot.getBoundingClientRect());
+    const circles = [...loader.querySelectorAll("circle")];
+    const firstRow = circles.slice(0, 5).map((dot) => getComputedStyle(dot));
+    await expect(firstRow.map((style) => style.animationName)).toEqual(
+      Array(5).fill("fv-thinking-dot"),
+    );
+    await expect(firstRow[0]?.animationDuration).toBe("1.5s");
+    await expect(firstRow.map((style) => style.animationDelay)).toEqual([
+      "0.15s",
+      "0.8625s",
+      "0.075s",
+      "0.7875s",
+      "0s",
+    ]);
+    const dots = circles.map((dot) => dot.getBoundingClientRect());
     await expect(dots).toHaveLength(25);
     const [first, second] = dots as [DOMRect, DOMRect];
     await expect(first.width).toBeCloseTo(20 / 9, 2);
