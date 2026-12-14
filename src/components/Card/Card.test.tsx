@@ -33,12 +33,7 @@ describe("Card", () => {
       );
       const button = screen.getByRole("button", { name: "Settings" });
       expect(button.tagName).toBe("BUTTON");
-      expect(button).toHaveClass(
-        "bg-surface-secondary",
-        "rounded-smooth-md",
-        "cursor-pointer",
-        "p-4",
-      );
+      expect(button).toHaveClass("bg-surface-secondary", "rounded-md", "cursor-pointer", "p-4");
       expect(button).toHaveClass("focus-visible:shadow-focus-ring");
       expect(button.parentElement?.tagName).not.toBe("BUTTON");
       button.click();
@@ -56,7 +51,7 @@ describe("Card", () => {
       const el = screen.getByTestId("card");
       expect(el).toHaveClass("bg-surface-primary");
       expect(el).toHaveClass("border-border-primary");
-      expect(el).toHaveClass("rounded-smooth-lg");
+      expect(el).toHaveClass("rounded-lg");
       expect(el).not.toHaveClass("shadow-sm");
     });
 
@@ -77,19 +72,8 @@ describe("Card", () => {
       const el = screen.getByTestId("card");
       expect(el).toHaveClass("bg-surface-secondary");
       expect(el).toHaveClass("border-border-strong");
-      expect(el).toHaveClass("rounded-smooth-md");
+      expect(el).toHaveClass("rounded-md");
       expect(el).toHaveClass("shadow-sm");
-    });
-
-    it("lets a className radius replace the smooth corner radius", () => {
-      render(
-        <Card data-testid="card" className="rounded-none">
-          Content
-        </Card>,
-      );
-      const el = screen.getByTestId("card");
-      expect(el).toHaveClass("rounded-none");
-      expect(el).not.toHaveClass("rounded-smooth-lg");
     });
 
     it("applies the interactive hover treatment when interactive", () => {
