@@ -105,7 +105,7 @@ export const Secondary: Story = {
 export const Panel: Story = {
   globals: { palette: "v2" },
   render: (args) => (
-    <Card {...args} data-testid="panel" className="w-[361px]">
+    <Card {...args} data-testid="panel" className="max-w-sm">
       <CardHeader>
         <CardTitle>Title goes here</CardTitle>
       </CardHeader>

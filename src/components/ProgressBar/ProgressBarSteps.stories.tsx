@@ -58,7 +58,6 @@ export const MonoSmall: Story = {
 export const StepProgressThin: Story = {
   globals: { palette: "v2" },
   args: {
-    className: "w-[361px]",
     steps: 7,
     value: 2,
     variant: "stepProgress",
