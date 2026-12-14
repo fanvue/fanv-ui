@@ -175,7 +175,7 @@ export const FocusRings: Story = {
   },
 };
 
-const CAPTIONED = ["Brown", "Blonde", "Black", "Red"];
+const CAPTIONED = ["Brown", "Blonde", "Black", "Strawberry blonde"];
 
 function CaptionedRow({ shape }: { shape: "swatch" | "photo" }) {
   return (
@@ -224,6 +224,13 @@ async function measureCaptioned(
   );
   await expect(caption.getBoundingClientRect().top - box.bottom).toBe(8);
   await expect(blonde.getBoundingClientRect().left - brown.getBoundingClientRect().right).toBe(8);
+  const long = canvas.getByRole("radio", { name: "Strawberry blonde" });
+  const longCaption = canvas.getByText("Strawberry blonde");
+  await expect(long.getBoundingClientRect().width).toBe(media.width);
+  await expect(longCaption.scrollWidth).toBeGreaterThan(longCaption.clientWidth);
+  await expect(longCaption.getBoundingClientRect().right).toBeLessThanOrEqual(
+    long.getBoundingClientRect().right,
+  );
   await userEvent.click(brown);
   await userEvent.keyboard("{ArrowRight}");
   await expect(blonde.matches(":focus-visible")).toBe(true);

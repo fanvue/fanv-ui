@@ -14,7 +14,7 @@ export interface ImageChoiceTileProps
   > {
   /** Image filling the tile, usually an `<img alt="">`, cropped to cover. On `swatch` and `photo` tiles an icon, such as for an "Any" option, is centred instead. */
   image: React.ReactNode;
-  /** Name of the choice. Read by screen readers, and shown as the caption on `swatch` and `photo` tiles. */
+  /** Name of the choice. Read by screen readers, and shown as the caption on `swatch` and `photo` tiles, truncated to the tile width. */
   label: string;
   /** Layout of the tile. @default "square" */
   shape?: ImageChoiceTileShape;
@@ -25,10 +25,15 @@ const RING =
 
 const CAPTIONED_SHAPES = {
   swatch: {
+    tile: "w-12",
     media: "size-12 rounded-full bg-buttons-secondary-default",
     caption: "typography-tag-16px",
   },
-  photo: { media: "h-25 w-20 rounded-sm bg-border-primary", caption: "typography-tag-20px" },
+  photo: {
+    tile: "w-20",
+    media: "h-25 w-20 rounded-sm bg-border-primary",
+    caption: "typography-tag-20px",
+  },
 } as const;
 
 /**
@@ -54,13 +59,14 @@ export const ImageChoiceTile = React.forwardRef<
   ImageChoiceTileProps
 >(({ className, image, label, shape = "square", ...props }, ref) => {
   if (shape !== "square") {
-    const { media, caption } = CAPTIONED_SHAPES[shape];
+    const { tile, media, caption } = CAPTIONED_SHAPES[shape];
     return (
       <RadioGroupPrimitive.Item
         ref={ref}
         aria-label={label}
         className={cn(
-          "group flex cursor-pointer flex-col items-center gap-2 focus-visible:outline-none disabled:cursor-not-allowed",
+          "group flex cursor-pointer flex-col items-center gap-2 focus-visible:outline-hidden disabled:cursor-not-allowed",
+          tile,
           className,
         )}
         {...props}
@@ -76,7 +82,7 @@ export const ImageChoiceTile = React.forwardRef<
         </span>
         <span
           className={cn(
-            "whitespace-nowrap text-content-tertiary group-data-[state=checked]:text-content-primary",
+            "w-full truncate text-center text-content-tertiary group-data-[state=checked]:text-content-primary",
             caption,
           )}
         >
