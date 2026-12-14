@@ -61,7 +61,7 @@ export function renderIconsPage(context) {
     frontmatter("Icons", `All ${names.length} icons in @fanvue/ui, with their sizes and variants.`),
     GENERATED_BANNER,
     "",
-    "Every icon is a named export of `@fanvue/ui` and renders as an inline `<svg>` that inherits `currentColor`.",
+    "Every icon is a named export of `@fanvue/ui` and renders as an inline `<svg>` that inherits `currentColor`, except `GoogleColorIcon`, which keeps Google's brand colours. Use `GoogleIcon` for a single-colour Google mark.",
     "",
     '```tsx\nimport { AddCircleIcon } from "@fanvue/ui";\n\n<AddCircleIcon size={24} filled />;\n```',
     "",
