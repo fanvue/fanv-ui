@@ -147,6 +147,7 @@ import {
   GenderIcon,
   GifIcon,
   GiftIcon,
+  GoogleColorIcon,
   GoogleIcon,
   HeartIcon,
   HelpIcon,
@@ -302,7 +303,6 @@ import {
   TrashBinIcon,
   TrendPill,
   TrophyIcon,
-  TwitterIcon,
   UndoAlertPrompt,
   UploadIcon,
   UserCircleIcon,
@@ -320,6 +320,7 @@ import {
   WifiOffIcon,
   WifiOnIcon,
   WrenchIcon,
+  XIcon,
 } from "./index";
 import "./showcase.css";
 
@@ -1257,6 +1258,7 @@ function IconsDemo() {
     ["Gallery", GalleryIcon],
     ["Gender", GenderIcon],
     ["Google", GoogleIcon],
+    ["GoogleColor", GoogleColorIcon],
     ["Gif", GifIcon],
     ["Gift", GiftIcon],
     ["Help", HelpIcon],
@@ -1332,7 +1334,7 @@ function IconsDemo() {
     ["WifiOff", WifiOffIcon],
     ["WifiOn", WifiOnIcon],
     ["Wrench", WrenchIcon],
-    ["Twitter", TwitterIcon],
+    ["X", XIcon],
   ] as const;
 
   return (

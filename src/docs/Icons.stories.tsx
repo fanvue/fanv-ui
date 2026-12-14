@@ -162,6 +162,7 @@ import { GenderIcon } from "../components/Icons/GenderIcon";
 import { Gif2Icon } from "../components/Icons/Gif2Icon";
 import { GifIcon } from "../components/Icons/GifIcon";
 import { GiftIcon } from "../components/Icons/GiftIcon";
+import { GoogleColorIcon } from "../components/Icons/GoogleColorIcon";
 import { GoogleIcon } from "../components/Icons/GoogleIcon";
 import { Grid4Icon } from "../components/Icons/Grid4Icon";
 import { Grid9Icon } from "../components/Icons/Grid9Icon";
@@ -258,7 +259,6 @@ import { TranscationArrowIcon } from "../components/Icons/TranscationArrowIcon";
 import { TrashBinIcon } from "../components/Icons/TrashBinIcon";
 import { TrashIcon } from "../components/Icons/TrashIcon";
 import { TrophyIcon } from "../components/Icons/TrophyIcon";
-import { TwitterIcon } from "../components/Icons/TwitterIcon";
 import { UploadCloudIcon } from "../components/Icons/UploadCloudIcon";
 import { UploadIcon } from "../components/Icons/UploadIcon";
 import { UploadToCloudIcon } from "../components/Icons/UploadToCloudIcon";
@@ -279,6 +279,7 @@ import { WifiIcon } from "../components/Icons/WifiIcon";
 import { WifiOffIcon } from "../components/Icons/WifiOffIcon";
 import { WifiOnIcon } from "../components/Icons/WifiOnIcon";
 import { WrenchIcon } from "../components/Icons/WrenchIcon";
+import { XIcon } from "../components/Icons/XIcon";
 
 type IconEntry = {
   name: string;
@@ -893,6 +894,13 @@ const icons: IconEntry[] = [
     propBased: true,
   },
   {
+    name: "GoogleColorIcon",
+    component: GoogleColorIcon,
+    animated: null,
+    tags: ["google", "social", "login", "colour", "brand"],
+    propBased: false,
+  },
+  {
     name: "GoogleIcon",
     component: GoogleIcon,
     animated: null,
@@ -1357,7 +1365,6 @@ const icons: IconEntry[] = [
     tags: ["star", "favorite", "rating"],
     propBased: true,
   },
-  { name: "StarSlashIcon", component: StarSlashIcon, animated: null, tags: [], propBased: true },
   {
     name: "StarSlashIcon",
     component: StarSlashIcon,
@@ -1499,13 +1506,6 @@ const icons: IconEntry[] = [
     propBased: true,
   },
   {
-    name: "TwitterIcon",
-    component: TwitterIcon,
-    animated: null,
-    tags: ["x", "twitter", "social", "login"],
-    propBased: false,
-  },
-  {
     name: "UploadCloudIcon",
     component: UploadCloudIcon,
     animated: AnimatedUploadCloudIcon,
@@ -1631,6 +1631,13 @@ const icons: IconEntry[] = [
     component: WrenchIcon,
     animated: AnimatedWrenchIcon,
     tags: ["wrench", "tool", "settings", "fix"],
+    propBased: false,
+  },
+  {
+    name: "XIcon",
+    component: XIcon,
+    animated: null,
+    tags: ["x", "twitter", "twittericon", "social", "login"],
     propBased: false,
   },
 ];
