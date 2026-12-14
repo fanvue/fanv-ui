@@ -227,4 +227,67 @@ describe("Radio", () => {
       expect(input).toBeInTheDocument();
     });
   });
+  describe("card variant", () => {
+    const renderCards = (props: Partial<React.ComponentProps<typeof RadioGroup>> = {}) =>
+      render(
+        <RadioGroup aria-label="Creator type" {...props}>
+          <Radio
+            variant="card"
+            value="person"
+            label="I'm a real person"
+            helperText="Your content is not made using AI."
+            icon={<svg data-testid="person-icon" />}
+          />
+          <Radio
+            variant="card"
+            value="ai"
+            label="I'm an AI creator"
+            helperText="Your content is made using AI."
+            icon={<svg data-testid="ai-icon" />}
+          />
+        </RadioGroup>,
+      );
+
+    it("names each card by its title and describes it by its description", () => {
+      renderCards();
+      const ai = screen.getByRole("radio", { name: "I'm an AI creator" });
+      expect(ai).toHaveAccessibleDescription("Your content is made using AI.");
+    });
+
+    it("hides the trailing icon from assistive technology", () => {
+      renderCards();
+      expect(screen.getByTestId("ai-icon").closest("[aria-hidden='true']")).not.toBeNull();
+    });
+
+    it("selects a card when it is clicked", async () => {
+      const onValueChange = vi.fn();
+      renderCards({ defaultValue: "person", onValueChange });
+      await userEvent.click(screen.getByText("I'm an AI creator"));
+      expect(screen.getByRole("radio", { name: "I'm an AI creator" })).toBeChecked();
+      expect(screen.getByRole("radio", { name: "I'm a real person" })).not.toBeChecked();
+      expect(onValueChange).toHaveBeenCalledWith("ai");
+    });
+
+    it("does not select a disabled card", async () => {
+      renderCards({ defaultValue: "person", disabled: true });
+      await userEvent.click(screen.getByText("I'm an AI creator"));
+      expect(screen.getByRole("radio", { name: "I'm an AI creator" })).not.toBeChecked();
+    });
+
+    it("forwards ref and className to the card", () => {
+      const ref = React.createRef<HTMLButtonElement>();
+      render(
+        <RadioGroup>
+          <Radio ref={ref} variant="card" label="Card" value="card" className="custom-card" />
+        </RadioGroup>,
+      );
+      expect(ref.current).toBe(screen.getByRole("radio", { name: "Card" }));
+      expect(ref.current).toHaveClass("custom-card");
+    });
+
+    it("has no accessibility violations", async () => {
+      const { container } = renderCards({ defaultValue: "ai" });
+      expect(await axe(container)).toHaveNoViolations();
+    });
+  });
 });

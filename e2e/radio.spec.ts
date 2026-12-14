@@ -27,4 +27,17 @@ test.describe("RadioGroup interactions", () => {
     const thirdRadio = page.getByRole("radio").nth(2);
     await expect(thirdRadio).toBeFocused();
   });
+
+  test("arrow keys move focus between cards and Space selects", async ({ page }) => {
+    await page.goto(getStoryUrl("RadioGroup", "Card"));
+    const person = page.getByRole("radio", { name: "I'm a real person" });
+    const ai = page.getByRole("radio", { name: "I'm an AI creator" });
+    await person.click();
+    await expect(person).toBeChecked();
+    await page.keyboard.press("ArrowDown");
+    await expect(ai).toBeFocused();
+    await page.keyboard.press("Space");
+    await expect(ai).toBeChecked();
+    await expect(person).not.toBeChecked();
+  });
 });

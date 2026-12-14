@@ -3068,6 +3068,27 @@ function RadioDemo() {
         <Radio label="Option 3" value="option3" />
       </RadioGroup>
 
+      <RadioGroup
+        defaultValue="ai"
+        aria-label="Creator type"
+        className="flex w-full max-w-sm flex-col gap-3"
+      >
+        <Radio
+          variant="card"
+          value="person"
+          label="I'm a real person"
+          helperText="Your content is not made using AI."
+          icon={<UserIcon filled />}
+        />
+        <Radio
+          variant="card"
+          value="ai"
+          label="I'm an AI creator"
+          helperText="Your content is made using AI."
+          icon={<AIIcon filled />}
+        />
+      </RadioGroup>
+
       <RadioGroup defaultValue="a" aria-label="Small options" className="flex flex-col gap-4">
         <Radio size="small" label="Option A" value="a" />
         <Radio size="small" label="Option B" value="b" />
