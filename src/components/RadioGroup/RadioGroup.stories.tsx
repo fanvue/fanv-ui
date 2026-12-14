@@ -144,6 +144,11 @@ export const CardV2Dark: Story = {
     await waitFor(() => expect(ai).toHaveFocus());
     await expect(ringColor(ai)).toBe("rgba(0, 0, 0, 0)");
     await expect(card.boxShadow).toContain("rgb(255, 255, 255) 0px 0px 0px 2px inset");
+    await expect(card.borderRadius).toBe("16px");
+
+    ai.blur();
+    await waitFor(() => expect(ringColor(ai)).toBe("rgb(255, 255, 255)"));
+    await expect(card.boxShadow).not.toContain("0px 0px 0px 2px inset");
   },
 };
 
