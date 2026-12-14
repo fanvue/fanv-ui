@@ -134,7 +134,7 @@ export const Pagination = React.forwardRef<HTMLElement, PaginationProps>(
                   className={cn(
                     "typography-description-12px-regular flex min-w-6 cursor-pointer items-center justify-center rounded-2xs p-1 focus-visible:shadow-focus-ring focus-visible:outline-none motion-safe:transition-colors motion-safe:duration-150",
                     page === currentPage
-                      ? "bg-surface-primary-inverted text-content-primary-inverted"
+                      ? "focus-ring-on-light bg-surface-primary-inverted text-content-primary-inverted"
                       : "text-content-primary hover:bg-buttons-secondary-default active:bg-buttons-secondary-hover theme-v2:hover:bg-buttons-secondary-hover",
                   )}
                 >

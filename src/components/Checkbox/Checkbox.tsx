@@ -129,6 +129,7 @@ export const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(
             "not-disabled:active:inset-ring-2 not-disabled:active:inset-ring-brand-primary-default",
             // Focus state (drops the hover ring, which would otherwise paint over the focus ring)
             "focus-visible:inset-ring-0 focus-visible:shadow-focus-ring focus-visible:outline-none",
+            "data-[state=checked]:focus-ring-on-light data-[state=indeterminate]:focus-ring-on-light",
             // Disabled state
             "disabled:inset-ring-0 disabled:cursor-not-allowed disabled:border-neutral-alphas-600 disabled:group-hover:inset-ring-0",
             "disabled:data-[state=checked]:border-neutral-alphas-600 disabled:data-[state=checked]:bg-neutral-alphas-600 disabled:data-[state=checked]:text-content-tertiary",

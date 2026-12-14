@@ -156,7 +156,7 @@ export const Chip = React.forwardRef<HTMLButtonElement, ChipProps>(
           isDark && "bg-neutral-alphas-600 text-content-always-white",
           (isSolid || isOutlined) &&
             selected &&
-            "bg-buttons-chip-active text-content-primary-inverted",
+            "focus-ring-on-light bg-buttons-chip-active text-content-primary-inverted",
           // Active + dotted is a subtle filled state with a solid (non-dashed) border.
           isDotted &&
             selected &&

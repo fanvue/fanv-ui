@@ -50,6 +50,16 @@
 }
 
 /*
+ * Focus ring for a control whose fill is white or near-white in dark mode (a
+ * primary or selected fill, or a negative variant on an inverted surface). The
+ * white dark-mode ring vanishes there, so this swaps in light mode's violet.
+ * Light mode already uses that violet, so it changes nothing there.
+ */
+@utility focus-ring-on-light {
+  --fv-focus-ring-color: var(--fv-focus-ring-on-light-color);
+}
+
+/*
  * Chrome's autofill UA stylesheet overrides `inherit` for font properties,
  * so autofilled text renders at the wrong size until user interaction.
  * These utilities re-declare the concrete font values from the typography
