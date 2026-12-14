@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { expect, within } from "storybook/test";
+import { expect, getDefaultNormalizer, within } from "storybook/test";
 import { Divider } from "./Divider";
 
 const resolveColor = (token: string, host: HTMLElement) => {
@@ -25,7 +25,9 @@ const expectLabelledLines = async ({
 }) => {
   if (!args.label) return;
   const expected = LINE_BY_VARIANT[args.variant ?? "default"];
-  const label = within(canvasElement).getByText(args.label);
+  const label = within(canvasElement).getByText(args.label, {
+    normalizer: getDefaultNormalizer({ trim: false, collapseWhitespace: false }),
+  });
   const color = resolveColor(expected.colorToken, canvasElement);
   await expect(color).not.toBe("rgba(0, 0, 0, 0)");
   for (const line of [label.previousElementSibling, label.nextElementSibling]) {
