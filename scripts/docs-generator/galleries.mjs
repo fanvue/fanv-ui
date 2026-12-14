@@ -10,6 +10,7 @@
  * where a story genuinely shows what the page is about.
  */
 
+import { iconAliasTarget } from "../icon-files.mjs";
 import { declarationDescription } from "./docgen.mjs";
 import { embedHeight } from "./examples-snippet.mjs";
 import { GENERATED_BANNER, jsdocToMdx } from "./mdx.mjs";
@@ -39,6 +40,9 @@ export function renderIconsPage(context) {
 
   const untagged = [];
   const rows = names.map((name) => {
+    const file = `src/components/Icons/${name}.tsx`;
+    const aliasOf = context.fileExists(file) ? iconAliasTarget(context.readSource(file)) : null;
+    if (aliasOf) return `| \`${name}\` | deprecated alias of \`${aliasOf}\` | | | |`;
     const entry = propBased.get(name);
     const sizes = entry ? entry.sizes.join(", ") : "any (via `className`)";
     const filled = entry?.hasFilled ? "yes" : "no";
@@ -57,7 +61,7 @@ export function renderIconsPage(context) {
     frontmatter("Icons", `All ${names.length} icons in @fanvue/ui, with their sizes and variants.`),
     GENERATED_BANNER,
     "",
-    "Every icon is a named export of `@fanvue/ui` and renders as an inline `<svg>` that inherits `currentColor`.",
+    "Every icon is a named export of `@fanvue/ui` and renders as an inline `<svg>` that inherits `currentColor`, except `GoogleColorIcon`, which keeps Google's brand colours. Use `GoogleIcon` for a single-colour Google mark.",
     "",
     '```tsx\nimport { AddCircleIcon } from "@fanvue/ui";\n\n<AddCircleIcon size={24} filled />;\n```',
     "",
