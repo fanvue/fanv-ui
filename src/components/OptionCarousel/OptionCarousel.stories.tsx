@@ -32,6 +32,7 @@ const meta = {
     },
   },
   tags: ["autodocs"],
+  globals: { palette: "v2" },
   decorators: [
     (Story) => (
       <div className="w-[393px] py-6">
