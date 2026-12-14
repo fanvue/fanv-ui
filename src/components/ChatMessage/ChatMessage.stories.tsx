@@ -83,7 +83,7 @@ export const AllVariants: Story = {
 export const Thinking: Story = {
   args: { variant: "thinking" },
   globals: { palette: "v2" },
-  play: async ({ canvasElement }) => {
+  play: async ({ canvasElement, globals }) => {
     const row = within(canvasElement).getByRole("status", { name: "Thinking..." });
     const loader = row.firstElementChild as HTMLElement;
     const label = row.lastElementChild as HTMLElement;
@@ -113,6 +113,9 @@ export const Thinking: Story = {
     await expect(label.getBoundingClientRect().left - loaderBox.right).toBe(12);
     await expect(getComputedStyle(label).fontSize).toBe("14px");
     await expect(getComputedStyle(label).lineHeight).toBe("18px");
+    await expect(getComputedStyle(label).color).toBe(
+      globals.theme === "dark" ? "rgb(141, 141, 141)" : "rgb(100, 100, 100)",
+    );
   },
 };
 
