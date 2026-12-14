@@ -5601,7 +5601,7 @@ function ImageChoiceTileDemo() {
       <h2 className="typography-header-heading-sm mb-4">ImageChoiceTile</h2>
       <RadioGroup
         aria-label="Looks"
-        className="grid w-[361px] grid-cols-2 gap-2"
+        className="grid w-90.25 grid-cols-2 gap-2"
         value={look}
         onValueChange={setLook}
       >

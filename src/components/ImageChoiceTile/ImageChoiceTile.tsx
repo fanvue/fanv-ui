@@ -21,7 +21,7 @@ export interface ImageChoiceTileProps
 }
 
 const RING =
-  "pointer-events-none absolute inset-0 rounded-[inherit] group-focus-visible:shadow-focus-ring! group-data-[state=checked]:shadow-[inset_0_0_0_2px_var(--color-border-selected)]";
+  "pointer-events-none absolute inset-0 rounded-[inherit] group-focus-visible:shadow-focus-ring group-data-[state=checked]:group-not-focus-visible:shadow-[inset_0_0_0_2px_var(--color-border-selected)]";
 
 const CAPTIONED_SHAPES = {
   swatch: {
