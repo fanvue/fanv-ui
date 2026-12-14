@@ -7,7 +7,7 @@ import { ProfileHeader } from "./ProfileHeader";
 
 const filled = {
   name: "Jane Doe",
-  handle: "@jane_doe",
+  handle: "jane_doe",
   avatarSrc: "https://example.com/avatar.jpg",
   avatarAlt: "Jane Doe",
   bannerSrc: "https://example.com/banner.jpg",
@@ -50,6 +50,11 @@ describe("ProfileHeader", () => {
       expect(onEditBanner).toHaveBeenCalledOnce();
       expect(onEditAvatar).toHaveBeenCalledOnce();
       expect(screen.getByTestId("profile-header-edit-badge")).toBeInTheDocument();
+    });
+
+    it("prefixes the handle with @", () => {
+      render(<ProfileHeader {...filled} />);
+      expect(screen.getByText("@jane_doe")).toBeInTheDocument();
     });
 
     it("uses custom labels", () => {

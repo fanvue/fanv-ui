@@ -3,11 +3,13 @@ import { cn } from "../../utils/cn";
 import { Button } from "../Button/Button";
 import { AddIcon } from "../Icons/AddIcon";
 import { EditIcon } from "../Icons/EditIcon";
+import { UserDisplayName } from "../UserDisplayName/UserDisplayName";
+import { UserHandle } from "../UserHandle/UserHandle";
 
 export interface ProfileHeaderProps extends React.HTMLAttributes<HTMLDivElement> {
   /** Creator display name. */
   name: React.ReactNode;
-  /** Handle shown under the name (e.g. `"@jane_doe"`). */
+  /** Handle shown under the name, without the `@` (e.g. `"jane_doe"`). Rendered with {@link UserHandle}. */
   handle?: React.ReactNode;
   /** Profile picture URL. Omit to show the empty "add" state. */
   avatarSrc?: string;
@@ -122,7 +124,7 @@ function AvatarSlot({ avatarSrc, avatarAlt = "", onEditAvatar, avatarLabel }: Av
  * ```tsx
  * <ProfileHeader
  *   name="Jane Doe"
- *   handle="@jane_doe"
+ *   handle="jane_doe"
  *   avatarSrc="/avatar.jpg"
  *   bannerSrc="/banner.jpg"
  *   onEditAvatar={openPicturePicker}
@@ -158,14 +160,13 @@ export const ProfileHeader = React.forwardRef<HTMLDivElement, ProfileHeaderProps
             avatarLabel={avatarLabel}
           />
           <div className="flex min-w-0 flex-1 flex-col">
-            <p className="typography-body-default-16px-semibold m-0 truncate text-content-primary">
+            <UserDisplayName
+              component="p"
+              className="typography-body-default-16px-semibold m-0 text-content-primary"
+            >
               {name}
-            </p>
-            {handle ? (
-              <p className="typography-body-small-14px-regular m-0 truncate text-content-secondary">
-                {handle}
-              </p>
-            ) : null}
+            </UserDisplayName>
+            {handle ? <UserHandle>{handle}</UserHandle> : null}
           </div>
         </div>
       </div>

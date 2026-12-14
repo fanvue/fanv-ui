@@ -22,7 +22,7 @@ const meta = {
   ],
   args: {
     name: "Jane Doe",
-    handle: "@jane_doe",
+    handle: "jane_doe",
     avatarAlt: "Jane Doe",
   },
 } satisfies Meta<typeof ProfileHeader>;

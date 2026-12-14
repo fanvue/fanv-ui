@@ -2252,14 +2252,14 @@ function ProfileHeaderDemo() {
         <ProfileHeader
           className="w-[361px]"
           name="Display Name"
-          handle="@handle"
+          handle="handle"
           onEditAvatar={() => {}}
           onEditBanner={() => {}}
         />
         <ProfileHeader
           className="w-[361px]"
           name="Jane Doe"
-          handle="@jane_doe"
+          handle="jane_doe"
           avatarSrc="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=160&h=160&fit=crop"
           avatarAlt="Jane Doe"
           bannerSrc="https://images.unsplash.com/photo-1517457373958-b7bdd4587205?w=722&h=202&fit=crop"
