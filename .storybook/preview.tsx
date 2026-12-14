@@ -122,8 +122,13 @@ const preview: Preview = {
         };
       }, [backgroundColor, theme, isDark, isV2]);
 
+      // Dark draws some focus rings 4px outside the control, and Chromatic crops a
+      // snapshot to the story's box, so a control flush with that box would lose
+      // its ring. The padding keeps it inside the crop; light rings are inset.
+      const ringRoom = isDark && context.parameters.layout !== "fullscreen" ? 4 : undefined;
+
       return (
-        <div className={theme} style={{ colorScheme: theme }}>
+        <div className={theme} style={{ colorScheme: theme, padding: ringRoom }}>
           <Story />
         </div>
       );
