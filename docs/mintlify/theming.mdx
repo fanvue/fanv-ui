@@ -132,7 +132,7 @@ Three tokens exist specifically to be overridden:
 </ParamField>
 
 <ParamField path="--fv-focus-ring-on-light-color" type="color">
-  The focus-ring colour, in `.dark` only, on controls whose fill is white or near-white there: `primary` and `white` buttons and icon buttons, `negative` variants, the floating action button, the `Toast` close and `Banner` dismiss buttons, a selected `Chip`, `SegmentedControl` segment or pill `Tabs` tab, a pressed `SwitchButton`, a checked `Checkbox`, the selected `DatePicker` day and the current `Pagination` page. A white ring would vanish on those fills, so it is light mode's violet. Light mode does not set it, so there `--fv-focus-ring-color` applies everywhere. Override it in `.dark` when you change the dark ring colour.
+  The focus-ring colour, in `.dark` only, on controls whose fill is white or near-white there: `primary` and `white` buttons and icon buttons, `negative` variants, the floating action button, the `Toast` close and `Banner` dismiss buttons, a selected `Chip` or pill `Tabs` tab, a pressed `SwitchButton`, a checked `Checkbox`, the selected `DatePicker` day and the current `Pagination` page. A white ring would vanish on those fills, so in dark they draw the library's focus ring outside the control instead: a 2px gap in `--color-background-primary`, then a 2px ring in this colour, which is light mode's violet. Leave 4px around such a control inside an `overflow` container, or the ring is clipped. The selected `SegmentedControl` segment has no room outside its track, so it keeps the inset ring in this colour. Light mode does not set it, so there `--fv-focus-ring-color` applies everywhere. Override it in `.dark` when you change the dark ring colour.
 </ParamField>
 
 ## Do and do not
