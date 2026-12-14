@@ -86,6 +86,11 @@ const INTERACTIVE_CLASSES =
  * The `hierarchy` prop drives the surface treatment (Primary vs Secondary) and
  * the `type` prop drives the internal spacing (Default / Header Only / Container).
  *
+ * The hierarchy corners use `rounded-smooth-lg` (primary) and `rounded-smooth-md`
+ * (secondary) to match Figma's corner smoothing. To change them, pass a whole
+ * `rounded-*` or `rounded-smooth-*` class; a side or breakpoint radius alone keeps
+ * the smooth corner shape.
+ *
  * @example
  * ```tsx
  * <Card hierarchy="primary">

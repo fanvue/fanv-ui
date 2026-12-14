@@ -650,7 +650,10 @@
  *
  * `corner-shape` is not inherited, so the utility passes it to `::before` and
  * `::after`; a ring drawn there must take `border-radius: inherit` to follow the
- * curve, as `card-edge-v2` does.
+ * curve, as `card-edge-v2` does. A side or breakpoint `rounded-*` class only
+ * changes the radius, so the corner stays a squircle and reads about half as
+ * round; replace the whole radius with another `rounded-smooth-*` or a plain
+ * `rounded-*` instead.
  */
 @utility rounded-smooth-* {
   border-radius: --value(--radius-*);
