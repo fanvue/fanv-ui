@@ -21,7 +21,7 @@ export interface ImageChoiceTileProps
 }
 
 const RING =
-  "pointer-events-none absolute inset-0 rounded-[inherit] group-focus-visible:shadow-focus-ring group-data-[state=checked]:group-not-focus-visible:shadow-[inset_0_0_0_2px_var(--color-border-selected)]";
+  "pointer-events-none absolute inset-0 rounded-[inherit] group-focus-visible:shadow-focus-ring group-data-[state=checked]:group-not-focus-visible:shadow-[inset_0_0_0_2px_var(--color-border-selected)] forced-colors:border forced-colors:group-data-[state=checked]:border-3";
 
 const CAPTIONED_SHAPES = {
   swatch: {
@@ -91,7 +91,7 @@ export const ImageChoiceTile = React.forwardRef<
       ref={ref}
       aria-label={label}
       className={cn(
-        "group relative block aspect-square w-full cursor-pointer overflow-hidden rounded-md bg-surface-secondary focus-visible:outline-none disabled:cursor-not-allowed",
+        "group relative block aspect-square w-full cursor-pointer overflow-hidden rounded-md bg-surface-secondary focus-visible:outline-hidden disabled:cursor-not-allowed",
         className,
       )}
       {...props}
