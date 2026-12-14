@@ -104,6 +104,19 @@ describe("ChatMessage", () => {
       expect(screen.getByRole("status", { name: "Writing your bio" })).toBeInTheDocument();
     });
 
+    it("forwards ref and className to the status row", () => {
+      const ref = React.createRef<HTMLDivElement>();
+      render(<ChatMessage variant="thinking" ref={ref} className="custom" />);
+      const row = screen.getByRole("status");
+      expect(ref.current).toBe(row);
+      expect(row).toHaveClass("custom");
+    });
+
+    it("keeps its status role and label name whatever aria props are passed", () => {
+      render(<ChatMessage variant="thinking" role="note" aria-label="Ignored" />);
+      expect(screen.getByRole("status", { name: "Thinking..." })).toBeInTheDocument();
+    });
+
     it("renders no avatar, bubble or meta whatever the user props say", () => {
       const { container } = render(
         <ChatMessage

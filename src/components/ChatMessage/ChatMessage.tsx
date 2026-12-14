@@ -57,7 +57,7 @@ export interface ChatMessageProps extends React.HTMLAttributes<HTMLDivElement> {
   online?: boolean;
   /** Accessible label for the typing indicator. @default "Typing" */
   typingLabel?: string;
-  /** Visible label for the `"thinking"` variant, also its live-region name. @default "Thinking..." */
+  /** Visible label for the `"thinking"` variant and the only way to rename its status region; `role`, `aria-label` and `aria-labelledby` are ignored. @default "Thinking..." */
   thinkingLabel?: string;
   /** Text shown for the `"deleted"` variant. @default "Message deleted" */
   deletedLabel?: string;
@@ -76,7 +76,7 @@ const THINKING_DOT_DELAYS_MS = Array.from(
   { length: THINKING_GRID_SIZE * THINKING_GRID_SIZE },
   (_, index) => {
     const diagonal = (index % THINKING_GRID_SIZE) - Math.floor(index / THINKING_GRID_SIZE);
-    return (4 - diagonal) * 37.5 + (Math.abs(diagonal) % 2 === 1 ? 750 : 0);
+    return (THINKING_GRID_SIZE - 1 - diagonal) * 37.5 + (Math.abs(diagonal) % 2 === 1 ? 750 : 0);
   },
 );
 
@@ -144,11 +144,11 @@ const ThinkingRow = React.forwardRef<
   return (
     // biome-ignore lint/a11y/useSemanticElements: <output> is not appropriate for a progress row; role="status" is the correct live-region pattern
     <div
+      {...props}
       ref={ref}
       role="status"
       aria-labelledby={labelId}
       className={cn("flex w-full items-center justify-start gap-3 pl-2", className)}
-      {...props}
     >
       <svg aria-hidden="true" viewBox="0 0 27 27" className="size-5 shrink-0 fill-content-primary">
         {THINKING_DOT_DELAYS_MS.map((delay, index) => (
@@ -265,6 +265,7 @@ export const ChatMessage = React.forwardRef<HTMLDivElement, ChatMessageProps>(
       if (playing === undefined) setInternalPlaying(next);
       onPlayingChange?.(next);
     };
+
     if (variant === "thinking") {
       return <ThinkingRow ref={ref} label={thinkingLabel} className={className} {...props} />;
     }
