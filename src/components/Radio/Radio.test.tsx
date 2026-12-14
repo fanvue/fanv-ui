@@ -259,10 +259,10 @@ describe("Radio", () => {
       expect(screen.getByTestId("ai-icon").closest("[aria-hidden='true']")).not.toBeNull();
     });
 
-    it("selects a card when it is clicked", async () => {
+    it("selects a card when its description is clicked", async () => {
       const onValueChange = vi.fn();
       renderCards({ defaultValue: "person", onValueChange });
-      await userEvent.click(screen.getByText("I'm an AI creator"));
+      await userEvent.click(screen.getByText("Your content is made using AI."));
       expect(screen.getByRole("radio", { name: "I'm an AI creator" })).toBeChecked();
       expect(screen.getByRole("radio", { name: "I'm a real person" })).not.toBeChecked();
       expect(onValueChange).toHaveBeenCalledWith("ai");
