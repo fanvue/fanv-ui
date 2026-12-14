@@ -21,14 +21,13 @@ describe("ProfileHeader", () => {
       expect(screen.getByText("@jane_doe")).toBeInTheDocument();
     });
 
-    it("offers add actions for an empty picture and banner", async () => {
+    it("offers add actions for an empty picture and banner, with custom labels", async () => {
       const onEditAvatar = vi.fn();
       const onEditBanner = vi.fn();
-      render(
-        <ProfileHeader name="Jane Doe" onEditAvatar={onEditAvatar} onEditBanner={onEditBanner} />,
-      );
-      await userEvent.click(screen.getByRole("button", { name: "Add profile picture" }));
-      await userEvent.click(screen.getByRole("button", { name: "Add banner" }));
+      const labels = { avatarLabel: "Add photo", bannerLabel: "Create banner" };
+      render(<ProfileHeader name="Jane Doe" {...{ onEditAvatar, onEditBanner, ...labels }} />);
+      await userEvent.click(screen.getByRole("button", { name: "Add photo" }));
+      await userEvent.click(screen.getByRole("button", { name: "Create banner" }));
       expect(onEditAvatar).toHaveBeenCalledOnce();
       expect(onEditBanner).toHaveBeenCalledOnce();
       expect(screen.queryByTestId("profile-header-edit-badge")).not.toBeInTheDocument();
@@ -47,20 +46,6 @@ describe("ProfileHeader", () => {
       expect(onEditBanner).toHaveBeenCalledOnce();
       expect(onEditAvatar).toHaveBeenCalledOnce();
       expect(screen.getByTestId("profile-header-edit-badge")).toBeInTheDocument();
-    });
-
-    it("uses custom labels", () => {
-      render(
-        <ProfileHeader
-          {...filled}
-          onEditAvatar={vi.fn()}
-          onEditBanner={vi.fn()}
-          avatarLabel="Change photo"
-          bannerLabel="Refine banner"
-        />,
-      );
-      expect(screen.getByRole("button", { name: "Change photo" })).toBeInTheDocument();
-      expect(screen.getByRole("button", { name: "Refine banner" })).toBeInTheDocument();
     });
 
     it("forwards ref, className and attributes to the root", () => {

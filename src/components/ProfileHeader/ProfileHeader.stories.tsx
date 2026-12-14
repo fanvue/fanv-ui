@@ -13,6 +13,7 @@ const meta = {
     },
   },
   tags: ["autodocs"],
+  globals: { palette: "v2" },
   decorators: [
     (Story) => (
       <div className="w-90.25">
@@ -51,8 +52,11 @@ export const Editable: Story = {
     await expect([badge.width, badge.left - avatar.left, badge.top - avatar.top]).toEqual([
       28, 54, 54,
     ]);
-    await expect([box(action).height, Math.round(banner.right - box(action).right)]).toEqual([
-      28, 8,
+    const pill = [box(action).height, Math.round(banner.right - box(action).right)];
+    await expect([...pill, getComputedStyle(action).backgroundColor]).toEqual([
+      28,
+      8,
+      "rgba(21, 21, 21, 0.698)",
     ]);
     const name = canvas.getByText("Jane Doe");
     await expect(box(name).left - avatar.right).toBe(16);

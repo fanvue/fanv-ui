@@ -61,7 +61,7 @@ function Banner({
         <button
           type="button"
           onClick={onEditBanner}
-          className="typography-description-12px-semibold absolute top-2 right-2 inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full bg-background-overlay-heavy px-2.5 text-content-always-white backdrop-blur-xs focus-visible:shadow-focus-ring focus-visible:outline-none"
+          className="typography-description-12px-semibold absolute top-2 right-2 inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full bg-[var(--primitives-color-blackalpha-700)] px-2.5 text-content-always-white backdrop-blur-xs focus-visible:shadow-focus-ring focus-visible:outline-none"
         >
           {bannerLabel ?? "Edit banner"}
           <EditIcon size={16} aria-hidden className="size-3" />
