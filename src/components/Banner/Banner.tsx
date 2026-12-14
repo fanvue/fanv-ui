@@ -98,7 +98,7 @@ function BannerDismiss({
       icon={<CrossIcon />}
       onClick={onDismiss}
       aria-label={dismissLabel}
-      className="hover:bg-white/10 active:bg-white/15"
+      className="focus-ring-on-light hover:bg-white/10 active:bg-white/15"
     />
   );
 }

@@ -33,6 +33,11 @@ const LIGHT_FILLED_IN_DARK: Case[] = [
     target: (root) => root.getByRole("button", { name: "Dismiss" }),
   },
   {
+    name: "Banner dismiss",
+    storyId: "components-banner--default-dismissible",
+    target: (root) => root.getByRole("button", { name: "Dismiss banner" }),
+  },
+  {
     name: "Toast close",
     storyId: "components-toast--with-action",
     target: (root) => root.getByRole("button", { name: "Close notification" }),
