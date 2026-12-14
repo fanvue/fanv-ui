@@ -48,7 +48,7 @@ export const ImageChoiceTile = React.forwardRef<
       <span className="pointer-events-none absolute inset-0 bg-linear-315 from-black/60 to-60% to-transparent" />
       <span
         data-testid="image-choice-tile-ring"
-        className="pointer-events-none absolute inset-0 rounded-[inherit] group-focus-visible:shadow-focus-ring! group-data-[state=checked]:shadow-[inset_0_0_0_2px_var(--color-border-selected)]"
+        className="pointer-events-none absolute inset-0 rounded-[inherit] group-focus-visible:shadow-focus-ring group-data-[state=checked]:group-not-focus-visible:shadow-[inset_0_0_0_2px_var(--color-border-selected)]"
       />
       <TickCircleOffIcon
         size={24}

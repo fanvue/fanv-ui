@@ -51,7 +51,7 @@ function LooksGrid({ name = "Looks" }: { name?: string }) {
   return (
     <RadioGroup
       aria-label={name}
-      className="grid w-[361px] grid-cols-2 gap-2"
+      className="grid w-90.25 grid-cols-2 gap-2"
       value={look}
       onValueChange={setLook}
     >
@@ -76,12 +76,16 @@ const ringLayers = (tile: HTMLElement) =>
     .map((layer) => layer.trim())
     .filter((layer) => layer !== "none" && !layer.startsWith("rgba(0, 0, 0, 0)"));
 
-export const Grid: Story = {
-  render: () => <LooksGrid />,
+const token = (scope: HTMLElement, name: string) => {
+  const probe = document.createElement("span");
+  probe.style.color = `var(${name})`;
+  scope.appendChild(probe);
+  const color = getComputedStyle(probe).color;
+  probe.remove();
+  return color;
 };
 
-export const GridMeasurements: Story = {
-  globals: { palette: "v2", theme: "dark" },
+export const Grid: Story = {
   render: () => <LooksGrid />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -94,17 +98,26 @@ export const GridMeasurements: Story = {
     await expect(secondBox.left - firstBox.right).toBeCloseTo(8, 1);
     await expect(getComputedStyle(first).borderTopLeftRadius).toBe("16px");
 
-    const check = [...first.querySelectorAll("svg")].find(
-      (icon) => icon.getBoundingClientRect().width > 0,
-    );
-    if (!check) throw new Error("no visible check icon");
+    const visibleIcon = (tile: HTMLElement) => {
+      const icon = [...tile.querySelectorAll("svg")].find(
+        (svg) => svg.getBoundingClientRect().width > 0,
+      );
+      if (!icon) throw new Error("no visible check icon");
+      return icon;
+    };
+    const check = visibleIcon(first);
     const checkBox = check.getBoundingClientRect();
     await expect(checkBox.width).toBe(24);
     await expect(firstBox.right - checkBox.right).toBe(8);
     await expect(firstBox.bottom - checkBox.bottom).toBe(8);
-    await expect(getComputedStyle(check).color).toBe("rgb(255, 255, 255)");
+    await expect(getComputedStyle(check).color).toBe(token(first, "--color-icons-always-white"));
+    await expect(getComputedStyle(visibleIcon(second)).color).toBe(
+      token(second, "--color-icons-secondary"),
+    );
 
-    await expect(ringLayers(first)).toEqual(["rgb(255, 255, 255) 0px 0px 0px 2px inset"]);
+    await expect(ringLayers(first)).toEqual([
+      `${token(first, "--color-border-selected")} 0px 0px 0px 2px inset`,
+    ]);
     await expect(ringLayers(second)).toEqual([]);
 
     await userEvent.click(second);
@@ -144,8 +157,19 @@ export const FocusRings: Story = {
       await expect(extra).toEqual([]);
       await expect(getComputedStyle(tile).boxShadow).toBe("none");
       widths.push(String(layer).replace(/^rgba?\([^)]*\) /, ""));
-      if (tile === light) await expect(layer).toContain("rgb(106, 56, 235)");
+      await expect(layer).toContain(token(tile, "--fv-focus-ring-color"));
     }
     await expect(widths).toEqual(["0px 0px 0px 2px inset", "0px 0px 0px 2px inset"]);
+    await expect(token(light, "--fv-focus-ring-color")).not.toBe(
+      token(light, "--color-border-selected"),
+    );
+
+    const darkUnselected = canvas.getByRole("radio", { name: "Dark 2" });
+    await expect(ringLayers(darkUnselected)).toEqual([]);
+    await userEvent.keyboard("{ArrowRight}");
+    await expect(darkUnselected).toHaveFocus();
+    await expect(ringLayers(darkUnselected)).toEqual([
+      `${token(darkUnselected, "--fv-focus-ring-color")} 0px 0px 0px 2px inset`,
+    ]);
   },
 };
