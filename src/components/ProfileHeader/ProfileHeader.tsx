@@ -1,0 +1,176 @@
+import * as React from "react";
+import { cn } from "../../utils/cn";
+import { Button } from "../Button/Button";
+import { AddIcon } from "../Icons/AddIcon";
+import { EditIcon } from "../Icons/EditIcon";
+
+export interface ProfileHeaderProps extends React.HTMLAttributes<HTMLDivElement> {
+  /** Creator display name. */
+  name: React.ReactNode;
+  /** Handle shown under the name (e.g. `"@jane_doe"`). */
+  handle?: React.ReactNode;
+  /** Profile picture URL. Omit to show the empty "add" state. */
+  avatarSrc?: string;
+  /** Alt text for the profile picture. @default "" */
+  avatarAlt?: string;
+  /** Banner image URL, shown at the 3.56:1 banner ratio. Omit to show the empty "add" state. */
+  bannerSrc?: string;
+  /** Called when the profile picture is pressed. When set, the picture becomes a button with an edit badge. */
+  onEditAvatar?: React.MouseEventHandler<HTMLButtonElement>;
+  /** Called when the banner action is pressed. When set, the banner shows an add or edit action. */
+  onEditBanner?: React.MouseEventHandler<HTMLButtonElement>;
+  /** Accessible name of the profile picture button. @default "Add profile picture" when empty, else "Edit profile picture" */
+  avatarLabel?: string;
+  /** Label of the banner action. @default "Add banner" when empty, else "Edit banner" */
+  bannerLabel?: string;
+}
+
+const EMPTY_SLOT = "border border-border-strong border-dashed bg-surface-primary";
+
+type BannerProps = Pick<ProfileHeaderProps, "bannerSrc" | "onEditBanner" | "bannerLabel">;
+
+function Banner({ bannerSrc, onEditBanner, bannerLabel }: BannerProps) {
+  return (
+    <div
+      data-testid="profile-header-banner"
+      className={cn(
+        "relative -mb-7.5 aspect-356/100 w-full overflow-hidden rounded-t-md",
+        !bannerSrc && EMPTY_SLOT,
+      )}
+    >
+      {bannerSrc ? (
+        <img src={bannerSrc} alt="" className="absolute inset-0 size-full object-cover" />
+      ) : null}
+      {onEditBanner && !bannerSrc ? (
+        <Button
+          variant="secondary"
+          size="24"
+          leftIcon={<AddIcon size={16} />}
+          onClick={onEditBanner}
+          className="absolute top-3 right-3"
+        >
+          {bannerLabel ?? "Add banner"}
+        </Button>
+      ) : null}
+      {onEditBanner && bannerSrc ? (
+        <button
+          type="button"
+          onClick={onEditBanner}
+          className="typography-description-12px-semibold absolute top-2 right-2 inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full bg-background-overlay-heavy px-2.5 text-content-always-white backdrop-blur-xs focus-visible:shadow-focus-ring focus-visible:outline-none"
+        >
+          {bannerLabel ?? "Edit banner"}
+          <EditIcon size={16} aria-hidden className="size-3" />
+        </button>
+      ) : null}
+    </div>
+  );
+}
+
+type AvatarSlotProps = Pick<
+  ProfileHeaderProps,
+  "avatarSrc" | "avatarAlt" | "onEditAvatar" | "avatarLabel"
+>;
+
+function AvatarSlot({ avatarSrc, avatarAlt = "", onEditAvatar, avatarLabel }: AvatarSlotProps) {
+  const picture = avatarSrc ? (
+    <img src={avatarSrc} alt={avatarAlt} className="size-full rounded-full object-cover" />
+  ) : (
+    <span
+      className={cn(
+        "flex size-full items-center justify-center rounded-full text-content-primary",
+        EMPTY_SLOT,
+      )}
+    >
+      {onEditAvatar ? <AddIcon size={32} aria-hidden /> : null}
+    </span>
+  );
+
+  if (!onEditAvatar) {
+    return <div className="size-20 shrink-0">{picture}</div>;
+  }
+
+  return (
+    <button
+      type="button"
+      aria-label={avatarLabel ?? (avatarSrc ? "Edit profile picture" : "Add profile picture")}
+      onClick={onEditAvatar}
+      className="group relative size-20 shrink-0 cursor-pointer rounded-full focus-visible:outline-none"
+    >
+      {picture}
+      <span className="pointer-events-none absolute inset-0 rounded-full group-focus-visible:shadow-focus-ring" />
+      {avatarSrc ? (
+        <span
+          data-testid="profile-header-edit-badge"
+          className="absolute top-13.5 left-13.5 flex size-7 items-center justify-center rounded-full bg-buttons-always-white-default text-content-always-black"
+        >
+          <EditIcon size={16} aria-hidden />
+        </span>
+      ) : null}
+    </button>
+  );
+}
+
+/**
+ * The creator profile header: a full-width banner, a round profile picture
+ * overlapping its bottom edge, and the name and handle beside it.
+ *
+ * Pass `onEditAvatar` and `onEditBanner` to make it editable. An empty picture
+ * or banner then shows its dashed "add" state, and a filled one shows an edit
+ * badge or edit action.
+ *
+ * @example
+ * ```tsx
+ * <ProfileHeader
+ *   name="Jane Doe"
+ *   handle="@jane_doe"
+ *   avatarSrc="/avatar.jpg"
+ *   bannerSrc="/banner.jpg"
+ *   onEditAvatar={openPicturePicker}
+ *   onEditBanner={openBannerPicker}
+ * />
+ * ```
+ */
+export const ProfileHeader = React.forwardRef<HTMLDivElement, ProfileHeaderProps>(
+  (
+    {
+      className,
+      name,
+      handle,
+      avatarSrc,
+      avatarAlt,
+      bannerSrc,
+      onEditAvatar,
+      onEditBanner,
+      avatarLabel,
+      bannerLabel,
+      ...props
+    },
+    ref,
+  ) => {
+    return (
+      <div ref={ref} className={cn("flex w-full flex-col", className)} {...props}>
+        <Banner bannerSrc={bannerSrc} onEditBanner={onEditBanner} bannerLabel={bannerLabel} />
+        <div className="flex items-end gap-4 pl-4">
+          <AvatarSlot
+            avatarSrc={avatarSrc}
+            avatarAlt={avatarAlt}
+            onEditAvatar={onEditAvatar}
+            avatarLabel={avatarLabel}
+          />
+          <div className="flex min-w-0 flex-1 flex-col">
+            <p className="typography-body-default-16px-semibold m-0 truncate text-content-primary">
+              {name}
+            </p>
+            {handle ? (
+              <p className="typography-body-small-14px-regular m-0 truncate text-content-secondary">
+                {handle}
+              </p>
+            ) : null}
+          </div>
+        </div>
+      </div>
+    );
+  },
+);
+
+ProfileHeader.displayName = "ProfileHeader";

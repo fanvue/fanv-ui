@@ -203,6 +203,7 @@ import {
   PopoverContent,
   PopoverTrigger,
   PrivacyIcon,
+  ProfileHeader,
   ProfileStatus,
   ProgrammingArrowIcon,
   ProgressBar,
@@ -2238,6 +2239,33 @@ function EmptyStateDemo() {
       </p>
       <div className="max-w-xl rounded-md border border-border-primary bg-surface-primary">
         <InlineEmptyState>No links in this campaign yet.</InlineEmptyState>
+      </div>
+    </div>
+  );
+}
+
+function ProfileHeaderDemo() {
+  return (
+    <div id="profile-header" className="flex scroll-mt-20 flex-col gap-4">
+      <h2 className="typography-header-heading-sm mb-4">Profile Header</h2>
+      <div className="flex flex-wrap items-start gap-8">
+        <ProfileHeader
+          className="w-[361px]"
+          name="Display Name"
+          handle="@handle"
+          onEditAvatar={() => {}}
+          onEditBanner={() => {}}
+        />
+        <ProfileHeader
+          className="w-[361px]"
+          name="Jane Doe"
+          handle="@jane_doe"
+          avatarSrc="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=160&h=160&fit=crop"
+          avatarAlt="Jane Doe"
+          bannerSrc="https://images.unsplash.com/photo-1517457373958-b7bdd4587205?w=722&h=202&fit=crop"
+          onEditAvatar={() => {}}
+          onEditBanner={() => {}}
+        />
       </div>
     </div>
   );
@@ -6576,6 +6604,7 @@ function App() {
     { id: "fan-follower-count", label: "Fan & Follower Count" },
     { id: "creator-card", label: "Creator Card" },
     { id: "creator-cover", label: "Creator Cover" },
+    { id: "profile-header", label: "Profile Header" },
     { id: "creator-tile", label: "Creator Tile" },
     { id: "chat-embed", label: "Chat Embed" },
     { id: "cycling-text", label: "Cycling Text" },
@@ -6762,6 +6791,9 @@ function App() {
 
             {/* Creator Cover */}
             <CreatorCoverDemo />
+
+            {/* Profile Header */}
+            <ProfileHeaderDemo />
 
             {/* Creator Card */}
             <CreatorCardDemo />
