@@ -95,3 +95,14 @@ export const LibraryMeasurements: Story = {
     await expect(active.getBoundingClientRect().width).toBe(240);
   },
 };
+
+export const StartsOnDefaultIndex: Story = {
+  args: { defaultIndex: 2 },
+  play: async ({ canvasElement }) => {
+    const region = within(canvasElement).getByRole("region").getBoundingClientRect();
+    const slide = within(canvasElement)
+      .getByRole("group", { name: "3 of 4" })
+      .getBoundingClientRect();
+    await expect(slide.left + slide.width / 2 - region.left).toBe(region.width / 2);
+  },
+};
