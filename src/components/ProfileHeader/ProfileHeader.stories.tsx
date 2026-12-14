@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { expect, fn, within } from "storybook/test";
+import { expect, fn, waitFor, within } from "storybook/test";
 import { ProfileHeader } from "./ProfileHeader";
 
 const meta = {
@@ -94,8 +94,18 @@ export const RefineBanner: Story = {
 export const ReadOnly: Story = {
   args: { avatarSrc, bannerSrc },
   play: async ({ canvasElement }) => {
-    const picture = within(canvasElement).getByRole("img", { name: "Jane Doe" });
+    await within(canvasElement).findByRole("img", { name: "Jane Doe" });
+    const picture = canvasElement.querySelector("[data-testid=avatar]") as Element;
     const { left, top, width } = box(picture);
     await expect(picture.contains(document.elementFromPoint(left + width / 2, top + 4))).toBe(true);
+  },
+};
+
+export const BrokenPicture: Story = {
+  args: { avatarSrc: "https://example.com/missing.jpg", onEditAvatar: fn() },
+  play: async ({ canvasElement }) => {
+    const button = within(canvasElement).getByRole("button", { name: "Edit profile picture" });
+    await waitFor(() => expect(button.querySelector("img")).toBeNull());
+    await expect(button.querySelector("[data-testid=avatar]")).not.toBeNull();
   },
 };

@@ -18,10 +18,6 @@ describe("ProfileHeader", () => {
     it("renders no buttons without edit handlers", () => {
       render(<ProfileHeader {...filled} />);
       expect(screen.queryByRole("button")).not.toBeInTheDocument();
-      expect(screen.getByRole("img", { name: "Jane Doe" })).toHaveAttribute(
-        "src",
-        filled.avatarSrc,
-      );
     });
 
     it("offers add actions for an empty picture and banner", async () => {

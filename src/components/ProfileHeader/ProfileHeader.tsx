@@ -1,5 +1,6 @@
 import * as React from "react";
 import { cn } from "../../utils/cn";
+import { Avatar } from "../Avatar/Avatar";
 import { Button } from "../Button/Button";
 import { AddIcon } from "../Icons/AddIcon";
 import { EditIcon } from "../Icons/EditIcon";
@@ -75,7 +76,7 @@ type AvatarSlotProps = Pick<
 
 function AvatarSlot({ avatarSrc, avatarAlt = "", onEditAvatar, avatarLabel }: AvatarSlotProps) {
   const picture = avatarSrc ? (
-    <img src={avatarSrc} alt={avatarAlt} className="size-full rounded-full object-cover" />
+    <Avatar src={avatarSrc} alt={avatarAlt} size={88} className="size-20" />
   ) : (
     <span
       className={cn(
