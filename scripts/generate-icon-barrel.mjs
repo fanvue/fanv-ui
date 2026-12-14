@@ -16,7 +16,8 @@ const ICONS_DIR = path.join(REPO_ROOT, "src/components/Icons");
 const INDEX = path.join(REPO_ROOT, "src/index.ts");
 
 const START = `export { IconButton } from "./components/IconButton/IconButton";\n`;
-const FIRST_EXPORT_AFTER_ICONS = /^export (?:type )?\{[^}]*\} from "\.\/(?!components\/Icons\/)[^"]*";$/m;
+const FIRST_EXPORT_AFTER_ICONS =
+  /^export (?:type )?\{[^}]*\} from "\.\/(?!components\/Icons\/)[^"]*";$/m;
 
 const files = listIconComponents(ICONS_DIR)
   // Biome's organizeImports uses case-insensitive ordering (add, AI, Ai2),
