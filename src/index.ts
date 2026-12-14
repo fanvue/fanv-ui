@@ -500,6 +500,7 @@ export type { GifIconProps } from "./components/Icons/GifIcon";
 export { GifIcon } from "./components/Icons/GifIcon";
 export type { GiftIconProps } from "./components/Icons/GiftIcon";
 export { GiftIcon } from "./components/Icons/GiftIcon";
+export { GoogleColorIcon } from "./components/Icons/GoogleColorIcon";
 export { GoogleIcon } from "./components/Icons/GoogleIcon";
 export type { Grid4IconProps } from "./components/Icons/Grid4Icon";
 export { Grid4Icon } from "./components/Icons/Grid4Icon";
@@ -727,6 +728,7 @@ export type { WifiOffIconProps } from "./components/Icons/WifiOffIcon";
 export { WifiOffIcon } from "./components/Icons/WifiOffIcon";
 export { WifiOnIcon } from "./components/Icons/WifiOnIcon";
 export { WrenchIcon } from "./components/Icons/WrenchIcon";
+export { XIcon } from "./components/Icons/XIcon";
 
 export type {
   InfoBoxAction,
