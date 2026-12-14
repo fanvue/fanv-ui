@@ -1,6 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { expect, within } from "storybook/test";
-import { NON_VISUAL_STORY_PARAMETERS } from "../../storybook";
 import { ChatMessage } from "./ChatMessage";
 
 const AVATAR = "https://i.pravatar.cc/80?img=47";
@@ -80,10 +79,10 @@ export const AllVariants: Story = {
   ),
 };
 
-/** The "Thinking..." row shown while an AI reply is being generated. */
+/** The "Thinking..." row shown while an AI reply is being generated, in the v2 palette the design uses. */
 export const Thinking: Story = {
   args: { variant: "thinking" },
-  parameters: NON_VISUAL_STORY_PARAMETERS,
+  globals: { palette: "v2" },
   play: async ({ canvasElement }) => {
     const row = within(canvasElement).getByRole("status", { name: "Thinking..." });
     const loader = row.firstElementChild as HTMLElement;
