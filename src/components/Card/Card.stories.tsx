@@ -27,7 +27,7 @@ const meta = {
   argTypes: {
     hierarchy: {
       control: "select",
-      options: ["primary", "secondary"],
+      options: ["primary", "secondary", "panel"],
     },
     type: {
       control: "select",
@@ -97,6 +97,40 @@ export const Secondary: Story = {
   ),
   args: {
     hierarchy: "secondary",
+    type: "default",
+  },
+};
+
+export const Panel: Story = {
+  globals: { palette: "v2" },
+  parameters: {
+    design: {
+      type: "figma",
+      url: "https://www.figma.com/design/VHEiyE3pDbhjnh90V8eTW1?node-id=11112-4819",
+    },
+  },
+  render: (args) => (
+    <Card {...args} className="w-[361px]">
+      <CardHeader>
+        <CardTitle>How old are you?</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <p className="typography-body-small-14px-regular text-content-secondary">
+          Content goes here
+        </p>
+      </CardContent>
+      <CardFooter className="justify-between">
+        <Button variant="tertiaryMuted" size="32">
+          Back
+        </Button>
+        <Button variant="tertiaryMuted" size="32">
+          Skip
+        </Button>
+      </CardFooter>
+    </Card>
+  ),
+  args: {
+    hierarchy: "panel",
     type: "default",
   },
 };

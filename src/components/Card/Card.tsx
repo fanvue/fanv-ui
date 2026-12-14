@@ -2,8 +2,8 @@ import { Slot } from "@radix-ui/react-slot";
 import * as React from "react";
 import { cn } from "../../utils/cn";
 
-/** Visual hierarchy of the card. Primary is for prominent, content-carrying cards; secondary for supporting cards within denser layouts. */
-export type CardHierarchy = "primary" | "secondary";
+/** Visual hierarchy of the card. Primary is for prominent, content-carrying cards; secondary for supporting cards within denser layouts; panel is a floating surface on the modal tokens, such as the onboarding question panel. */
+export type CardHierarchy = "primary" | "secondary" | "panel";
 
 /** Structural type of the card. `default` has header, content and footer; `header-only` drops the footer; `container` is a bare surface. */
 export type CardType = "default" | "header-only" | "container";
@@ -73,6 +73,14 @@ const HIERARCHY_CLASSES: Record<CardHierarchy, string> = {
   primary:
     "card-edge-v2 rounded-lg border border-border-primary bg-surface-primary theme-v2:shadow-sm theme-v2:dark:shadow-none",
   secondary: "rounded-md border border-border-strong bg-surface-secondary shadow-sm",
+  panel:
+    "rounded-md bg-modal-background shadow-blur-menu backdrop-blur-xs before:pointer-events-none before:absolute before:inset-0 before:rounded-[inherit] before:ring-1 before:ring-border-strong before:ring-inset",
+};
+
+const TITLE_CLASSES: Record<CardHierarchy, string> = {
+  primary: "typography-header-heading-xs",
+  secondary: "typography-body-small-14px-regular",
+  panel: "typography-body-default-16px-regular",
 };
 
 const INTERACTIVE_CLASSES =
@@ -122,9 +130,9 @@ export const Card = React.forwardRef<HTMLDivElement, CardProps>(
       ? undefined
       : isLegacy
         ? "p-4"
-        : hierarchy === "secondary"
-          ? "p-4"
-          : "p-6";
+        : hierarchy === "primary"
+          ? "p-6"
+          : "p-4";
 
     const contextValue = React.useMemo<CardContextValue>(
       () => ({ hierarchy, type }),
@@ -180,13 +188,7 @@ export const CardTitle = React.forwardRef<HTMLHeadingElement, CardTitleProps>(
     return (
       <h3
         ref={ref}
-        className={cn(
-          hierarchy === "secondary"
-            ? "typography-body-small-14px-regular"
-            : "typography-header-heading-xs",
-          "text-content-primary",
-          className,
-        )}
+        className={cn(TITLE_CLASSES[hierarchy], "text-content-primary", className)}
         {...props}
       >
         {children}

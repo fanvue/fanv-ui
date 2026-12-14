@@ -306,6 +306,29 @@ describe("Button", () => {
     });
   });
 
+  describe("tertiaryMuted variant", () => {
+    it.each([
+      ["48", "typography-body-default-16px-regular"],
+      ["40", "typography-body-default-16px-regular"],
+      ["32", "typography-body-small-14px-regular"],
+      ["24", "typography-description-12px-regular"],
+    ] as const)("draws a grey regular-weight label at size %s", (size, typography) => {
+      render(
+        <Button variant="tertiaryMuted" size={size}>
+          Back
+        </Button>,
+      );
+      const button = screen.getByRole("button", { name: "Back" });
+      expect(button).toHaveClass("bg-transparent", "text-content-secondary", typography);
+      expect(button.className).not.toMatch(/semibold/);
+    });
+
+    it("has no accessibility violations", async () => {
+      const { container } = render(<Button variant="tertiaryMuted">Skip</Button>);
+      expect(await axe(container)).toHaveNoViolations();
+    });
+  });
+
   describe("tertiaryDestructive variant", () => {
     it("uses the tertiary error tokens", () => {
       render(<Button variant="tertiaryDestructive">Revoke</Button>);

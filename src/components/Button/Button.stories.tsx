@@ -34,6 +34,7 @@ const meta = {
         "alwaysBlack",
         "ai",
         "tertiaryDestructive",
+        "tertiaryMuted",
         "text",
       ],
     },
@@ -71,6 +72,26 @@ export const Secondary: Story = {
 export const Tertiary: Story = {
   parameters: E2E_FIXTURE_PARAMETERS,
   args: { variant: "tertiary", size: "48", children: "Label" },
+};
+
+export const TertiaryMuted: Story = {
+  globals: { palette: "v2" },
+  parameters: {
+    design: {
+      type: "figma",
+      url: "https://www.figma.com/design/VHEiyE3pDbhjnh90V8eTW1?node-id=11112-4843",
+    },
+  },
+  render: () => (
+    <div className="flex items-center gap-1">
+      <Button variant="tertiaryMuted" size="32">
+        Back
+      </Button>
+      <Button variant="tertiaryMuted" size="32">
+        Skip
+      </Button>
+    </div>
+  ),
 };
 
 export const Brand: Story = {
@@ -386,6 +407,7 @@ const STANDALONE_VARIANTS_LIST: ButtonVariant[] = [
   "alwaysBlack",
   "link",
   "tertiaryDestructive",
+  "tertiaryMuted",
   "text",
 ];
 

@@ -15,8 +15,8 @@ const meta = {
   argTypes: {
     steps: { control: { type: "number", min: 1, max: 12 } },
     value: { control: { type: "number", min: 0, max: 12 } },
-    size: { control: "select", options: ["default", "small"] },
-    variant: { control: "select", options: ["brand", "mono"] },
+    size: { control: "select", options: ["default", "small", "thin"] },
+    variant: { control: "select", options: ["brand", "mono", "stepProgress"] },
   },
   args: {
     className: "w-[300px]",
@@ -51,6 +51,23 @@ export const MonoSmall: Story = {
   args: {
     variant: "mono",
     size: "small",
+  },
+};
+
+export const StepProgressThin: Story = {
+  globals: { palette: "v2" },
+  parameters: {
+    design: {
+      type: "figma",
+      url: "https://www.figma.com/design/VHEiyE3pDbhjnh90V8eTW1?node-id=11112-4822",
+    },
+  },
+  args: {
+    className: "w-[361px]",
+    steps: 7,
+    value: 2,
+    variant: "stepProgress",
+    size: "thin",
   },
 };
 

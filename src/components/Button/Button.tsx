@@ -18,6 +18,7 @@ export type ButtonVariant =
   | "alwaysBlack"
   | "ai"
   | "tertiaryDestructive"
+  | "tertiaryMuted"
   | "text";
 
 /** Button height in pixels. */
@@ -201,6 +202,11 @@ const VARIANT_CLASSES: Record<ButtonVariant, VariantClasses> = {
       "bg-buttons-tertiary-error-default text-buttons-tertiary-error-content hover:bg-buttons-tertiary-error-hover active:bg-buttons-tertiary-error-hover",
     disabled: DISABLED_TRANSPARENT,
   },
+  tertiaryMuted: {
+    default:
+      "bg-transparent text-content-secondary hover:bg-buttons-tertiary-hover active:bg-buttons-tertiary-hover",
+    disabled: DISABLED_TRANSPARENT,
+  },
   text: {
     default: "bg-transparent text-content-primary hover:underline active:underline",
     disabled: "bg-transparent text-content-primary opacity-50",
@@ -353,6 +359,10 @@ function renderContent({
  * destructive actions that shouldn't shout (Revoke, Remove, Cancel invite, Delete the
  * content). Use `destructive` for a big, final delete.
  *
+ * The `tertiaryMuted` variant is the tertiary button with a grey, regular-weight label, as
+ * on the Back and Skip actions of the onboarding question panel: use it for low-emphasis
+ * navigation that sits next to a primary action.
+ *
  * The `ai` variant ships with the AI sparkle icon baked in (locked at 16px
  * regardless of button size); pass `leftIcon` to override the default sparkle.
  *
@@ -429,7 +439,9 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
           isInteractionDisabled && "pointer-events-none cursor-not-allowed",
           `${price ? "justify-between" : "justify-center"}`,
           fullWidth && "w-full",
-          SIZE_CLASSES[size],
+          variant === "tertiaryMuted"
+            ? SIZE_CLASSES[size].replace("-semibold", "-regular")
+            : SIZE_CLASSES[size],
           iconPaddingClasses,
           getVariantClasses(variant, negative, isDisabled),
           className,
