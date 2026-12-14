@@ -5617,6 +5617,34 @@ function ImageChoiceTileDemo() {
           />
         ))}
       </RadioGroup>
+      <RadioGroup aria-label="Hair colour" defaultValue="brown" className="flex gap-2">
+        <ImageChoiceTile shape="swatch" value="any" label="Any" image={<RepeatIcon />} />
+        <ImageChoiceTile
+          shape="swatch"
+          value="brown"
+          label="Brown"
+          image={
+            <img
+              src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=200&h=200&fit=crop"
+              alt=""
+            />
+          }
+        />
+      </RadioGroup>
+      <RadioGroup aria-label="Body type" defaultValue="slim" className="flex gap-1">
+        <ImageChoiceTile shape="photo" value="any" label="Any" image={<RepeatIcon />} />
+        <ImageChoiceTile
+          shape="photo"
+          value="slim"
+          label="Slim"
+          image={
+            <img
+              src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=200&h=250&fit=crop"
+              alt=""
+            />
+          }
+        />
+      </RadioGroup>
     </div>
   );
 }

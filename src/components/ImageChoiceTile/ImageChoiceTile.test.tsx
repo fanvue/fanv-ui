@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import * as React from "react";
 import { describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
+import { RepeatIcon } from "../Icons/RepeatIcon";
 import { RadioGroup } from "../RadioGroup/RadioGroup";
 import { ImageChoiceTile, type ImageChoiceTileProps } from "./ImageChoiceTile";
 
@@ -58,6 +59,43 @@ describe("ImageChoiceTile", () => {
       );
       expect(ref.current).toBe(screen.getByRole("radio", { name: "A" }));
       expect(ref.current).toHaveClass("custom");
+    });
+  });
+
+  describe("captioned shapes", () => {
+    it.each([
+      "swatch",
+      "photo",
+    ] as const)("shows the label once as the %s caption and name", (shape) => {
+      render(
+        <RadioGroup aria-label="Hair colour" defaultValue="brown">
+          <ImageChoiceTile
+            shape={shape}
+            value="brown"
+            label="Brown"
+            image={<RepeatIcon data-testid="any-icon" />}
+          />
+        </RadioGroup>,
+      );
+      const radio = screen.getByRole("radio", { name: "Brown" });
+      expect(radio).toHaveTextContent("Brown");
+      expect(screen.getAllByText("Brown")).toHaveLength(1);
+      expect([...radio.querySelectorAll("svg")]).toEqual([screen.getByTestId("any-icon")]);
+    });
+
+    it("has no accessibility violations", async () => {
+      const { container } = render(
+        <RadioGroup aria-label="Hair colour" defaultValue="any">
+          <ImageChoiceTile shape="swatch" value="any" label="Any" image={null} />
+          <ImageChoiceTile
+            shape="photo"
+            value="brown"
+            label="Brown"
+            image={<img src="https://images.unsplash.com/photo-1?w=200" alt="" />}
+          />
+        </RadioGroup>,
+      );
+      expect(await axe(container)).toHaveNoViolations();
     });
   });
 
