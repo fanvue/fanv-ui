@@ -5,7 +5,7 @@ import type { IconProps } from "./types";
 /** Google "G" in brand colours, for sign-in buttons. Use GoogleIcon for a single-colour mark. */
 export const GoogleColorIcon = React.forwardRef<SVGSVGElement, IconProps>(
   ({ className, ...props }, ref) => {
-    const id = React.useId();
+    const id = `gci-${Array.from(React.useId(), (c) => (c.codePointAt(0) ?? 0).toString(16).padStart(6, "0")).join("")}`;
 
     return (
       <svg

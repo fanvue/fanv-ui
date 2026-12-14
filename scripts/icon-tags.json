@@ -176,6 +176,6 @@
   "WifiOffIcon": ["wifi", "off", "disconnected"],
   "WifiOnIcon": ["wifi", "on", "connected", "internet"],
   "WrenchIcon": ["wrench", "tool", "settings", "fix"],
-  "XIcon": ["x", "twitter", "social", "login"],
+  "XIcon": ["x", "twitter", "twittericon", "social", "login"],
   "CogIcon": ["cog", "gear", "settings", "config", "preferences"]
 }

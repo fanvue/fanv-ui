@@ -1637,7 +1637,7 @@ const icons: IconEntry[] = [
     name: "XIcon",
     component: XIcon,
     animated: null,
-    tags: ["x", "twitter", "social", "login"],
+    tags: ["x", "twitter", "twittericon", "social", "login"],
     propBased: false,
   },
 ];

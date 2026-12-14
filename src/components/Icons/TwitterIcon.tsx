@@ -1,2 +1,4 @@
+import { XIcon } from "./XIcon";
+
 /** @deprecated Use `XIcon`. Kept so existing imports keep working. */
-export { XIcon as TwitterIcon } from "./XIcon";
+export const TwitterIcon = XIcon;

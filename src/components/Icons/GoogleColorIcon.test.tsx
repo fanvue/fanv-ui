@@ -1,4 +1,5 @@
 import { render } from "@testing-library/react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { GoogleColorIcon } from "./GoogleColorIcon";
 
@@ -34,5 +35,23 @@ describe("GoogleColorIcon", () => {
 
     expect(first.length).toBeGreaterThan(0);
     expect(first.some((id) => second.includes(id))).toBe(false);
+  });
+
+  it("keeps references valid and distinct under identifier prefixes with URL syntax", () => {
+    const idsFor = (identifierPrefix: string) => {
+      const host = document.createElement("div");
+      host.innerHTML = renderToStaticMarkup(<GoogleColorIcon />, { identifierPrefix });
+      const svg = host.querySelector("svg") as SVGSVGElement;
+      const refs = referencedIds(svg);
+      for (const id of refs) {
+        expect(id).toMatch(/^[A-Za-z0-9_-]+$/);
+        expect(svg.querySelector(`[id="${id}"]`)).not.toBeNull();
+      }
+      return refs;
+    };
+
+    const parens = idsFor("login(v2)-");
+    expect(parens.length).toBeGreaterThan(0);
+    expect(idsFor("sign:in-").some((id) => idsFor("signin-").includes(id))).toBe(false);
   });
 });
