@@ -28,14 +28,15 @@ const expectLabelledLines = async ({
   const label = within(canvasElement).getByText(args.label, {
     normalizer: getDefaultNormalizer({ trim: false, collapseWhitespace: false }),
   });
-  const color = resolveColor(expected.colorToken, canvasElement);
+  const row = label.parentElement as HTMLElement;
+  const color = resolveColor(expected.colorToken, row);
   await expect(color).not.toBe("rgba(0, 0, 0, 0)");
   for (const line of [label.previousElementSibling, label.nextElementSibling]) {
     if (!line) throw new Error("expected a line on each side of the label");
     await expect(getComputedStyle(line).height).toBe(expected.height);
     await expect(getComputedStyle(line).backgroundColor).toBe(color);
   }
-  await expect(getComputedStyle(label.parentElement as HTMLElement).columnGap).toBe(expected.gap);
+  await expect(getComputedStyle(row).columnGap).toBe(expected.gap);
 };
 
 const meta = {
