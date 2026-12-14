@@ -58,11 +58,6 @@ const LIGHT_FILLED_IN_DARK: Case[] = [
     target: (root) => root.getByRole("button", { pressed: true }),
   },
   {
-    name: "SegmentedControl selected",
-    storyId: "components-segmentedcontrol--controlled",
-    target: (root) => root.getByRole("radio", { checked: true }),
-  },
-  {
     name: "SwitchButton pressed",
     storyId: "components-switchbutton--pressed",
     target: (root) => root.getByRole("button", { pressed: true }),
@@ -95,7 +90,7 @@ async function focusFromKeyboard(page: Page, target: Locator) {
   expect(await target.evaluate((el) => el.matches(":focus-visible")), "keyboard focus").toBe(true);
 }
 
-function ringAgainstFill(target: Locator) {
+function focusRing(target: Locator) {
   return target.evaluate(async (el) => {
     await Promise.all(el.getAnimations().map((animation) => animation.finished));
     const parse = (colour: string) => (colour.match(/[\d.]+/g) ?? []).map(Number);
@@ -106,39 +101,60 @@ function ringAgainstFill(target: Locator) {
       });
       return 0.2126 * r + 0.7152 * g + 0.0722 * b;
     };
+    const contrast = (one: number[], two: number[]) => {
+      const [hi = 0, lo = 0] = [luminance(one), luminance(two)].sort((x, y) => y - x);
+      return (hi + 0.05) / (lo + 0.05);
+    };
     const rect = el.getBoundingClientRect();
     const hitTestAll = document.head.appendChild(document.createElement("style"));
     hitTestAll.textContent = "* { pointer-events: auto !important; }";
-    const stack = document.elementsFromPoint(rect.left + 1, rect.top + rect.height / 2);
+    const paintAt = (x: number) => {
+      const layers: number[][] = [];
+      for (const node of document.elementsFromPoint(x, rect.top + rect.height / 2)) {
+        const [r = 0, g = 0, b = 0, a = 1] = parse(getComputedStyle(node).backgroundColor);
+        if (a > 0) layers.unshift([r, g, b, a]);
+        if (a >= 1) break;
+      }
+      return layers.reduce(
+        (under, [r = 0, g = 0, b = 0, a = 1]) => [
+          r * a + (under[0] ?? 0) * (1 - a),
+          g * a + (under[1] ?? 0) * (1 - a),
+          b * a + (under[2] ?? 0) * (1 - a),
+        ],
+        [0, 0, 0],
+      );
+    };
+    const backdrop = paintAt(rect.left - 3);
+    const fill = paintAt(rect.left + 1);
     hitTestAll.remove();
-    const layers: number[][] = [];
-    for (const node of stack) {
-      const [r = 0, g = 0, b = 0, a = 1] = parse(getComputedStyle(node).backgroundColor);
-      if (a > 0) layers.unshift([r, g, b, a]);
-      if (a >= 1) break;
-    }
-    const fill = layers.reduce(
-      (under, [r = 0, g = 0, b = 0, a = 1]) => [
-        r * a + (under[0] ?? 0) * (1 - a),
-        g * a + (under[1] ?? 0) * (1 - a),
-        b * a + (under[2] ?? 0) * (1 - a),
-      ],
-      [0, 0, 0],
-    );
-    const ring = getComputedStyle(el).boxShadow.match(
-      /(rgba?\([^)]+\)) 0px 0px 0px 2px inset/,
-    )?.[1];
-    const fillText = `rgb(${fill.map(Math.round).join(", ")})`;
-    if (!ring) return { ring: null, fill: fillText, ratio: 0 };
-    const [hi, lo] = [luminance(parse(ring)), luminance(fill)].sort((a, b) => b - a);
-    return { ring, fill: fillText, ratio: (hi + 0.05) / ((lo ?? 0) + 0.05) };
+    const shadow = getComputedStyle(el).boxShadow;
+    const layer = (spread: number, inset: boolean) =>
+      shadow
+        .split(/,(?![^(]*\))/)
+        .map((part) => part.trim())
+        .find((part) => part.endsWith(`0px 0px 0px ${spread}px${inset ? " inset" : ""}`))
+        ?.match(/rgba?\([^)]+\)/)?.[0] ?? null;
+    const ring = layer(4, false);
+    const gap = layer(2, false);
+    const inset = layer(2, true);
+    return {
+      ring,
+      gap,
+      inset,
+      backdrop: `rgb(${backdrop.map(Math.round).join(", ")})`,
+      fill: `rgb(${fill.map(Math.round).join(", ")})`,
+      ringOnGap: ring && gap ? contrast(parse(ring), parse(gap)) : 0,
+      ringOnBackdrop: ring ? contrast(parse(ring), backdrop) : 0,
+      insetAlpha: inset ? (parse(inset)[3] ?? 1) : 0,
+      insetOnFill: inset ? contrast(parse(inset), fill) : 0,
+    };
   });
 }
 
 test.describe("Focus ring on controls with a light fill in dark", () => {
   for (const [themeName, globals] of Object.entries(DARK_THEMES)) {
     for (const control of LIGHT_FILLED_IN_DARK) {
-      test(`${control.name} in ${themeName} shows a ring at 3:1 or more against its fill`, async ({
+      test(`${control.name} in ${themeName} shows an outer ring at 3:1 or more against the surface`, async ({
         page,
       }) => {
         await page.goto(`/iframe.html?id=${control.storyId}&globals=${globals}&viewMode=story`);
@@ -148,11 +164,39 @@ test.describe("Focus ring on controls with a light fill in dark", () => {
 
         await focusFromKeyboard(page, target);
 
-        const { ring, fill, ratio } = await ringAgainstFill(target);
-        expect(ring, "focus ring drawn").not.toBeNull();
-        expect(ratio, `ring ${ring} on fill ${fill}`).toBeGreaterThanOrEqual(3);
+        const focus = await focusRing(target);
+        expect(focus.ring, "outer focus ring drawn").not.toBeNull();
+        expect(focus.insetAlpha, `inset ring ${focus.inset} hidden`).toBe(0);
+        expect(focus.ringOnGap, `ring ${focus.ring} on gap ${focus.gap}`).toBeGreaterThanOrEqual(3);
+        expect(
+          focus.ringOnBackdrop,
+          `ring ${focus.ring} on backdrop ${focus.backdrop}`,
+        ).toBeGreaterThanOrEqual(3);
       });
     }
+  }
+});
+
+test.describe("Focus ring on the selected SegmentedControl segment in dark", () => {
+  for (const [themeName, globals] of Object.entries(DARK_THEMES)) {
+    test(`keeps an inset ring at 3:1 or more against the pill in ${themeName}, as the track leaves no room outside`, async ({
+      page,
+    }) => {
+      await page.goto(
+        `/iframe.html?id=components-segmentedcontrol--controlled&globals=${globals}&viewMode=story`,
+      );
+      await expect(page.locator("html")).toHaveClass(/\bdark\b/);
+      const target = page.locator("body").getByRole("radio", { checked: true }).first();
+      await expect(target).toBeVisible();
+
+      await focusFromKeyboard(page, target);
+
+      const focus = await focusRing(target);
+      expect(focus.ring, "no outer ring on the track").toBeNull();
+      expect(focus.insetOnFill, `ring ${focus.inset} on fill ${focus.fill}`).toBeGreaterThanOrEqual(
+        3,
+      );
+    });
   }
 });
 
@@ -165,6 +209,7 @@ test("a consumer's --fv-focus-ring-color still reaches white-filled controls in 
 
   await focusFromKeyboard(page, target);
 
-  const { ring } = await ringAgainstFill(target);
-  expect(ring).toBe("rgb(0, 128, 0)");
+  const { inset, ring } = await focusRing(target);
+  expect(inset).toBe("rgb(0, 128, 0)");
+  expect(ring).toBeNull();
 });
