@@ -77,7 +77,7 @@ export const Card: Story = {
     defaultValue: "ai",
   },
   render: (args) => (
-    <div className="w-[361px]">
+    <div className="w-90.25">
       <RadioGroup {...args} aria-label="Creator type" className="flex flex-col gap-3">
         <Radio
           variant="card"
