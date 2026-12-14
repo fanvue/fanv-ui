@@ -467,8 +467,6 @@ const assertNoDanglingVars = (css) => {
 const buildThemeCss = (rawTokens, v2Tokens) => {
   const { themeVars, lightVars, darkVars, primitivesVars } = getColorSections(rawTokens, v2Tokens);
   const v2 = getThemeV2Sections(rawTokens, v2Tokens);
-  // A white or near-white fill hides the white dark-mode ring, so controls filled that way
-  // switch to this colour (the focus-ring-on-light utility): light mode's violet in every mode.
   const lightFocus = (vars) => vars.match(/--color-interaction-focus: ([^;]+);/)[1];
   // A forced-dark or forced-light scope sits below the root, so aliases must resolve again inside it.
   const legacyAliasLines = Object.entries(LEGACY_COLOR_ALIASES)
@@ -528,7 +526,6 @@ const buildThemeCss = (rawTokens, v2Tokens) => {
     `  /* Focus-ring colour, consumed by --shadow-focus-ring. Violet on light`,
     `     backgrounds; overridden to white in .dark so the ring stays visible. */`,
     `  --fv-focus-ring-color: var(--color-interaction-focus);`,
-    `  --fv-focus-ring-on-light-color: var(--color-interaction-focus);`,
     ``,
     typographyWeightVars.lightVars.trimEnd(),
     `}`,
@@ -568,7 +565,6 @@ const buildThemeCss = (rawTokens, v2Tokens) => {
     v2.lightVars.trimEnd(),
     legacyAliasLines.trimEnd(),
     `  --fv-focus-ring-color: var(--color-interaction-focus);`,
-    `  --fv-focus-ring-on-light-color: var(--color-interaction-focus);`,
     ``,
     typographyWeightVars.lightVars.trimEnd(),
     `}`,

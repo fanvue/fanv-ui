@@ -52,11 +52,16 @@
 /*
  * Focus ring for a control whose fill is white or near-white in dark mode (a
  * primary or selected fill, or a negative variant on an inverted surface). The
- * white dark-mode ring vanishes there, so this swaps in light mode's violet.
- * Light mode already uses that violet, so it changes nothing there.
+ * white dark-mode ring vanishes there, so the dark scopes of theme.css set
+ * --fv-focus-ring-on-light-color to light mode's violet and this recolours the
+ * ring with it. Light mode leaves that variable unset, so the shadow colour
+ * drops out and the ring keeps --fv-focus-ring-color, a consumer override
+ * included.
  */
 @utility focus-ring-on-light {
-  --fv-focus-ring-color: var(--fv-focus-ring-on-light-color);
+  &:focus-visible {
+    --tw-shadow-color: var(--fv-focus-ring-on-light-color);
+  }
 }
 
 /*

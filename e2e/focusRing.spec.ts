@@ -137,6 +137,7 @@ test.describe("Focus ring on controls with a light fill in dark", () => {
         page,
       }) => {
         await page.goto(`/iframe.html?id=${control.storyId}&globals=${globals}&viewMode=story`);
+        await expect(page.locator("html")).toHaveClass(/\bdark\b/);
         const target = control.target(page.locator("body")).first();
         await expect(target).toBeVisible();
 
@@ -148,4 +149,17 @@ test.describe("Focus ring on controls with a light fill in dark", () => {
       });
     }
   }
+});
+
+test("a consumer's --fv-focus-ring-color still reaches white-filled controls in light mode", async ({
+  page,
+}) => {
+  await page.goto("/iframe.html?id=components-button--primary&globals=theme:light&viewMode=story");
+  await page.addStyleTag({ content: ":root { --fv-focus-ring-color: rgb(0, 128, 0); }" });
+  const target = page.locator("#storybook-root").getByRole("button").first();
+
+  await focusFromKeyboard(page, target);
+
+  const { ring } = await ringAgainstFill(target);
+  expect(ring).toBe("rgb(0, 128, 0)");
 });

@@ -101,13 +101,11 @@ describe("assertPrimitiveParity", () => {
 describe("buildThemeCss", () => {
   const css = buildThemeCss(rawTokens, v2Tokens);
 
-  it("keeps the on-light focus ring on the light-mode violet in every mode", () => {
+  it("sets the on-light focus ring to the light-mode violet in both dark scopes", () => {
     const values = [...css.matchAll(/--fv-focus-ring-on-light-color: ([^;]+);/g)].map((m) => m[1]);
     expect(values).toEqual([
-      "var(--color-interaction-focus)",
       "var(--primitives-color-purple-600)",
       "var(--primitives-color-purple-700)",
-      "var(--color-interaction-focus)",
     ]);
   });
 
