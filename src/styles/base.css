@@ -74,8 +74,10 @@
  * keeps the inset ring in light mode's violet instead.
  */
 @utility focus-ring-on-light-inset {
-  &:focus-visible {
-    --tw-shadow-color: var(--fv-focus-ring-on-light-color);
+  @variant dark {
+    &:focus-visible {
+      --tw-shadow-color: var(--fv-focus-ring-on-light-color);
+    }
   }
 }
 
