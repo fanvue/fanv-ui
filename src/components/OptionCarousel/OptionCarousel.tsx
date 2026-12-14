@@ -93,7 +93,7 @@ export const OptionCarousel = React.forwardRef<HTMLElement, OptionCarouselProps>
         End: total - 1,
       };
       const target = targets[event.key];
-      if (target === undefined) return;
+      if (target === undefined || event.target !== event.currentTarget) return;
       event.preventDefault();
       scrollToIndex(clampIndex(target, total), scrollBehavior());
     };

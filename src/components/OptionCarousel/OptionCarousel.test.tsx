@@ -62,6 +62,28 @@ describe("OptionCarousel", () => {
       expect(scrollTo.mock.contexts[0]).toBe(scroller);
     });
 
+    it.each([
+      ["ArrowLeft", 0, 0],
+      ["End", 0, 224],
+      ["Home", 2, 0],
+    ])("scrolls on %s from slide %i to left %i", (key, defaultIndex, left) => {
+      const { scroller, layOut, scrollTo } = renderCarousel({ defaultIndex });
+      layOut(0);
+      scrollTo.mockClear();
+      fireEvent.keyDown(scroller, { key });
+      expect(scrollTo).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ left }));
+    });
+
+    it("leaves keys pressed inside a slide's own controls alone", () => {
+      const { scroller, layOut, scrollTo } = renderCarousel();
+      layOut(0);
+      const input = document.createElement("input");
+      scroller.children[0]?.append(input);
+      scrollTo.mockClear();
+      fireEvent.keyDown(input, { key: "End" });
+      expect(scrollTo).not.toHaveBeenCalled();
+    });
+
     it("moves the counter to the centred slide on scroll", () => {
       const onIndexChange = vi.fn();
       const { scroller, layOut } = renderCarousel({ onIndexChange });
