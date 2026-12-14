@@ -11,11 +11,21 @@ const resolveColor = (token: string, host: HTMLElement) => {
   return color;
 };
 
-const expectLabelledLines = async (
-  canvasElement: HTMLElement,
-  expected: { height: string; colorToken: string; gap: string },
-) => {
-  const label = within(canvasElement).getByText("or");
+const LINE_BY_VARIANT = {
+  default: { height: "1px", colorToken: "--color-border-primary", gap: "8px" },
+  strong: { height: "2px", colorToken: "--color-border-strong", gap: "12px" },
+} as const;
+
+const expectLabelledLines = async ({
+  canvasElement,
+  args,
+}: {
+  canvasElement: HTMLElement;
+  args: { label?: string; variant?: keyof typeof LINE_BY_VARIANT };
+}) => {
+  if (!args.label) return;
+  const expected = LINE_BY_VARIANT[args.variant ?? "default"];
+  const label = within(canvasElement).getByText(args.label);
   const color = resolveColor(expected.colorToken, canvasElement);
   await expect(color).not.toBe("rgba(0, 0, 0, 0)");
   for (const line of [label.previousElementSibling, label.nextElementSibling]) {
@@ -60,12 +70,7 @@ export const WithText: Story = {
   args: {
     label: "or",
   },
-  play: ({ canvasElement }) =>
-    expectLabelledLines(canvasElement, {
-      height: "1px",
-      colorToken: "--color-border-primary",
-      gap: "8px",
-    }),
+  play: expectLabelledLines,
   decorators: [
     (Story) => (
       <div className="w-64">
@@ -79,6 +84,7 @@ export const CustomText: Story = {
   args: {
     label: "Custom label",
   },
+  play: expectLabelledLines,
   decorators: [
     (Story) => (
       <div className="w-64">
@@ -106,12 +112,7 @@ export const StrongWithText: Story = {
     variant: "strong",
     label: "or",
   },
-  play: ({ canvasElement }) =>
-    expectLabelledLines(canvasElement, {
-      height: "2px",
-      colorToken: "--color-border-strong",
-      gap: "12px",
-    }),
+  play: expectLabelledLines,
   decorators: [
     (Story) => (
       <div className="w-64">
