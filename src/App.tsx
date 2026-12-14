@@ -662,6 +662,19 @@ function TextAreaShowcase() {
         <TextArea label="Size 48" placeholder="Enter description..." size="48" />
         <TextArea label="Size 40" placeholder="Enter description..." size="40" />
         <TextArea label="Size 32" placeholder="Enter description..." size="32" />
+        <div className="flex flex-col rounded-md bg-surface-secondary focus-within:ring-1 focus-within:ring-border-primary focus-within:ring-inset">
+          <TextArea
+            variant="bare"
+            size="40"
+            aria-label="Bare"
+            placeholder="Bare, inside a box the page draws..."
+            minRows={4}
+            maxRows={4}
+          />
+          <div className="flex justify-end p-4">
+            <Button size="32">Generate</Button>
+          </div>
+        </div>
         <TextArea
           label="With helper"
           placeholder="Enter description..."

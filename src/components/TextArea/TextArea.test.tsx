@@ -211,6 +211,50 @@ describe("TextArea", () => {
     });
   });
 
+  describe("bare variant", () => {
+    it("drops the field's border, fill and minimum height", () => {
+      render(<TextArea aria-label="Caption" size="40" variant="bare" />);
+      const box = screen.getByRole("textbox").parentElement;
+      expect(box).toHaveClass("relative");
+      for (const fieldClass of [
+        "border",
+        "border-border-input",
+        "bg-inputs-inputs-primary",
+        "rounded-sm",
+        "min-h-10",
+      ]) {
+        expect(box).not.toHaveClass(fieldClass);
+      }
+    });
+
+    it("pads the text 16px at the top and sides only, with no minimum height", () => {
+      render(<TextArea aria-label="Caption" size="40" variant="bare" />);
+      const textarea = screen.getByRole("textbox");
+      expect(textarea).toHaveClass("block", "px-4", "pt-4", "pb-0");
+      expect(textarea).not.toHaveClass("min-h-[80px]");
+    });
+
+    it("keeps the size's typography", () => {
+      render(<TextArea aria-label="Caption" size="40" variant="bare" />);
+      expect(screen.getByRole("textbox")).toHaveClass(
+        "typography-body-small-14px-regular",
+        "pointer-coarse:typography-body-default-16px-regular",
+      );
+    });
+
+    it("caps maxRows with the top padding only", () => {
+      render(<TextArea aria-label="Caption" size="40" variant="bare" maxRows={4} />);
+      expect(screen.getByRole("textbox")).toHaveStyle({ maxHeight: "calc(4lh + 16px)" });
+    });
+
+    it("keeps the bordered field by default", () => {
+      render(<TextArea aria-label="Caption" size="40" />);
+      const textarea = screen.getByRole("textbox");
+      expect(textarea.parentElement).toHaveClass("border", "bg-inputs-inputs-primary", "min-h-10");
+      expect(textarea).toHaveClass("py-4", "min-h-[80px]");
+    });
+  });
+
   describe("resizable", () => {
     it("applies resize-none class by default", () => {
       render(<TextArea label="Test" />);

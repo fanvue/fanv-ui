@@ -1039,6 +1039,7 @@ export { TagPicker } from "./components/TagPicker/TagPicker";
 export type {
   TextAreaProps,
   TextAreaSize,
+  TextAreaVariant,
 } from "./components/TextArea/TextArea";
 export { TextArea } from "./components/TextArea/TextArea";
 export type {

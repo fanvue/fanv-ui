@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { useState } from "react";
 import { NON_VISUAL_STORY_PARAMETERS, V2_PALETTE_STORY_PARAMETERS } from "../../storybook";
+import { Button } from "../Button/Button";
 import { TextArea } from "./TextArea";
 
 const meta: Meta<typeof TextArea> = {
@@ -254,6 +255,28 @@ export const AllSizeVariants: Story = {
       <TextArea size="48" label="Size 48" placeholder="Default size" />
       <TextArea size="40" label="Size 40" placeholder="Medium size" />
       <TextArea size="32" label="Size 32" placeholder="Compact size" />
+    </div>
+  ),
+};
+
+/**
+ * A bare field inside a box the consumer draws, with the box's actions under the text,
+ * as in the v2 post composer's caption. The box draws the focus ring.
+ */
+export const Bare: Story = {
+  render: () => (
+    <div className="flex w-[452px] flex-col rounded-md bg-surface-secondary focus-within:ring-1 focus-within:ring-border-primary focus-within:ring-inset">
+      <TextArea
+        variant="bare"
+        size="40"
+        aria-label="Caption"
+        placeholder="Write a caption..."
+        minRows={4}
+        maxRows={4}
+      />
+      <div className="flex justify-end p-4">
+        <Button size="32">Generate</Button>
+      </div>
     </div>
   ),
 };

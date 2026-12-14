@@ -13,6 +13,9 @@ import { CloseIcon } from "../Icons/CloseIcon";
 /** Text area height in pixels. */
 export type TextAreaSize = "48" | "40" | "32";
 
+/** Box of a {@link TextArea}; see {@link TextAreaProps.variant}. */
+export type TextAreaVariant = "default" | "bare";
+
 export interface TextAreaProps
   extends Omit<React.TextareaHTMLAttributes<HTMLTextAreaElement>, "size"> {
   /** Label text displayed above the textarea. Also used as the accessible name. */
@@ -21,6 +24,17 @@ export interface TextAreaProps
   helperText?: string;
   /** Minimum height of the text area in pixels. @default "48" */
   size?: TextAreaSize;
+  /**
+   * The field's box.
+   * - `"default"` — the bordered input field
+   * - `"bare"` — no border, fill, focus ring or minimum height, with the text padded
+   *   16px at the top and sides only: for a field inside a box the consumer draws, such
+   *   as a composer whose actions sit under the text. That box shows focus, for example
+   *   with `focus-within`. The text keeps the size's typography.
+   *
+   * @default "default"
+   */
+  variant?: TextAreaVariant;
   /** Whether the text area is in an error state. @default false */
   error?: boolean;
   /** Error message displayed below the textarea. Shown instead of `helperText` when `error` is `true`. */
@@ -71,7 +85,15 @@ const CLEAR_BUTTON_RIGHT: Record<TextAreaSize, string> = {
   "32": "right-3 top-2",
 };
 
-function getContainerClassName(size: TextAreaSize, error: boolean, disabled?: boolean) {
+function getContainerClassName(
+  size: TextAreaSize,
+  error: boolean,
+  disabled: boolean | undefined,
+  variant: TextAreaVariant,
+) {
+  if (variant === "bare") {
+    return cn("relative", disabled && "opacity-50 theme-v2:opacity-100");
+  }
   return cn(
     "relative rounded-sm border bg-inputs-inputs-primary after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] has-focus-visible:outline-none has-focus-visible:after:shadow-focus-ring motion-safe:transition-colors",
     error ? "border-error-content" : ["border-border-input", INPUT_FIELD_V2_FOCUS_CLASSES],
@@ -86,13 +108,15 @@ function getTextareaClassName(
   hasClearButton: boolean,
   hasMinRows: boolean,
   resizable: boolean,
+  variant: TextAreaVariant,
 ) {
+  const isBare = variant === "bare";
   return cn(
     "h-full w-full bg-transparent text-content-primary no-underline placeholder:text-content-tertiary focus:outline-none disabled:cursor-not-allowed theme-v2:disabled:text-content-disabled theme-v2:disabled:placeholder:text-content-disabled",
     resizable ? "resize-y" : "resize-none",
-    !hasMinRows && "min-h-[80px]",
+    !hasMinRows && !isBare && "min-h-[80px]",
     TEXTAREA_SIZE_CLASSES[size],
-    PADDING_HORIZONTAL[size],
+    isBare ? "block px-4 pt-4 pb-0" : PADDING_HORIZONTAL[size],
     hasClearButton ? PADDING_RIGHT_WITH_CLEAR[size] : "",
   );
 }
@@ -133,8 +157,16 @@ function warnMissingAccessibleName(label?: string, ariaLabel?: string, ariaLabel
  * Max height for `maxRows` rows plus the vertical padding. Rows are in `lh` so the cap follows
  * the text's line height, which differs by size and, at 40px, on touch screens.
  */
-function calculateMaxHeight(size: TextAreaSize, maxRows?: number): string | undefined {
+function calculateMaxHeight(
+  size: TextAreaSize,
+  variant: TextAreaVariant,
+  maxRows?: number,
+): string | undefined {
   if (!maxRows) return undefined;
+
+  if (variant === "bare") {
+    return `calc(${maxRows}lh + 16px)`;
+  }
 
   // py-2 = 8px, py-3 = 12px, py-4 = 16px
   const verticalPadding = size === "32" ? 8 : size === "40" ? 16 : 12;
@@ -204,6 +236,7 @@ export const TextArea = React.forwardRef<HTMLTextAreaElement, TextAreaProps>(
       label,
       helperText,
       size = "48",
+      variant = "default",
       error = false,
       errorMessage,
       validated = false,
@@ -227,7 +260,7 @@ export const TextArea = React.forwardRef<HTMLTextAreaElement, TextAreaProps>(
     const inputId = id || generatedId;
     const helperTextId = `${inputId}-helper`;
     const bottomText = error && errorMessage ? errorMessage : helperText;
-    const maxHeight = calculateMaxHeight(size, maxRows);
+    const maxHeight = calculateMaxHeight(size, variant, maxRows);
 
     const internalRef = React.useRef<HTMLTextAreaElement>(null);
 
@@ -265,14 +298,14 @@ export const TextArea = React.forwardRef<HTMLTextAreaElement, TextAreaProps>(
           </label>
         )}
 
-        <div className={getContainerClassName(size, error, disabled)}>
+        <div className={getContainerClassName(size, error, disabled, variant)}>
           <textarea
             ref={mergedRef}
             id={inputId}
             disabled={disabled}
             aria-describedby={ariaDescribedBy}
             aria-invalid={error || undefined}
-            className={getTextareaClassName(size, showClear, !!minRows, resizable)}
+            className={getTextareaClassName(size, showClear, !!minRows, resizable, variant)}
             value={displayValue}
             defaultValue={resolvedDefaultValue}
             onChange={handleChange}
