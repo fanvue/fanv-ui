@@ -67,6 +67,7 @@ import {
   ChatEmbedSkeleton,
   ChatEmbedUnavailable,
   ChatInput,
+  ChatMessage,
   Checkbox,
   CheckCircleIcon,
   CheckIcon,
@@ -750,6 +751,7 @@ function ChatInputShowcase() {
         />
         <ChatInput placeholder="Disabled" disabled value="Cannot edit" onChange={() => {}} />
         <ChatInput placeholder="Loading" loading value="Sending…" onChange={() => {}} />
+        <ChatMessage variant="thinking" />
         <ChatInput
           placeholder="With file attach"
           showFileButton

@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react";
+import { expect, within } from "storybook/test";
 import { ChatMessage } from "./ChatMessage";
 
 const AVATAR = "https://i.pravatar.cc/80?img=47";
@@ -16,7 +17,10 @@ const meta = {
   tags: ["autodocs"],
   argTypes: {
     user: { control: "inline-radio", options: ["sender", "receiver"] },
-    variant: { control: "inline-radio", options: ["text", "typing", "audio", "deleted"] },
+    variant: {
+      control: "inline-radio",
+      options: ["text", "typing", "audio", "deleted", "thinking"],
+    },
     status: { control: "inline-radio", options: ["delivered", "read"] },
     online: { control: "boolean" },
     showAvatar: { control: "boolean" },
@@ -70,8 +74,38 @@ export const AllVariants: Story = {
       <ChatMessage user="sender" variant="audio" audioDuration="0:05" time="16:00" />
       <ChatMessage user="receiver" variant="deleted" time="16:00" avatarSrc={AVATAR} online />
       <ChatMessage user="sender" variant="deleted" time="16:00" />
+      <ChatMessage variant="thinking" />
     </div>
   ),
+};
+
+/** The "Thinking..." row shown while an AI reply is being generated. */
+export const Thinking: Story = {
+  args: { variant: "thinking" },
+  parameters: {
+    design: {
+      type: "figma",
+      url: "https://www.figma.com/design/VHEiyE3pDbhjnh90V8eTW1/?node-id=11112-4712",
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const row = within(canvasElement).getByRole("status", { name: "Thinking..." });
+    const loader = row.firstElementChild as HTMLElement;
+    const label = row.lastElementChild as HTMLElement;
+    const loaderBox = loader.getBoundingClientRect();
+    await expect(loaderBox.width).toBe(20);
+    await expect(loaderBox.height).toBe(20);
+    const dots = [...loader.querySelectorAll("circle")].map((dot) => dot.getBoundingClientRect());
+    await expect(dots).toHaveLength(25);
+    const [first, second] = dots as [DOMRect, DOMRect];
+    await expect(first.width).toBeCloseTo(20 / 9, 2);
+    await expect(second.left - first.left).toBeCloseTo(100 / 27, 2);
+    await expect(first.left - loaderBox.left).toBeCloseTo(40 / 27, 2);
+    await expect(getComputedStyle(row).paddingLeft).toBe("8px");
+    await expect(label.getBoundingClientRect().left - loaderBox.right).toBe(12);
+    await expect(getComputedStyle(label).fontSize).toBe("14px");
+    await expect(getComputedStyle(label).lineHeight).toBe("18px");
+  },
 };
 
 /** The blue read receipt shown once a sender message has been read. */
