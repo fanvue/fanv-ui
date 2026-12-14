@@ -67,6 +67,7 @@ import {
   ChatEmbedSkeleton,
   ChatEmbedUnavailable,
   ChatInput,
+  ChatMessage,
   Checkbox,
   CheckCircleIcon,
   CheckIcon,
@@ -741,6 +742,12 @@ function ChatInputShowcase() {
   return (
     <div id="chatinput" className="flex scroll-mt-20 flex-col gap-4">
       <h2 className="typography-header-heading-sm mb-4">Chat Input</h2>
+      <div className="flex max-w-2xl flex-col gap-2">
+        <p className="typography-body-small-14px-regular text-content-secondary">
+          Chat Message, thinking variant
+        </p>
+        <ChatMessage variant="thinking" />
+      </div>
       <div className="flex max-w-2xl flex-col gap-4">
         <ChatInput placeholder="Type a message..." name="chat-default" autoComplete="off" />
         <ChatInput
