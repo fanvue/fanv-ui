@@ -5383,7 +5383,7 @@ function OptionCarouselDemo() {
             key={id}
             src={`https://images.unsplash.com/photo-${id}?w=480&h=480&fit=crop`}
             alt={`Option ${i + 1}`}
-            className="size-60 rounded-3xl object-cover"
+            className="size-60 rounded-lg object-cover"
           />
         ))}
       </OptionCarousel>

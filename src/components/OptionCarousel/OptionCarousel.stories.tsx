@@ -19,11 +19,7 @@ const images = (ids: string[], size: string, className: string) =>
     />
   ));
 
-const pictures = images(
-  [...gym, beach[0] ?? ""],
-  "w=480&h=480",
-  "size-60 rounded-3xl object-cover",
-);
+const pictures = images([...gym, beach[0] ?? ""], "w=480&h=480", "size-60 rounded-lg object-cover");
 
 const meta = {
   title: "Components/OptionCarousel",
@@ -38,7 +34,7 @@ const meta = {
   tags: ["autodocs"],
   decorators: [
     (Story) => (
-      <div className="dark w-[393px] bg-background-primary py-6">
+      <div className="w-[393px] py-6">
         <Story />
       </div>
     ),
@@ -54,12 +50,19 @@ export const Default: Story = {};
 export const Banner: Story = {
   args: {
     title: "Beach banner",
-    slideWidth: "calc(100% - 64px)",
+    slideWidth: "calc(100cqw - 64px)",
     children: images(
       [...beach, gym[0] ?? ""],
       "w=1000&h=280",
-      "aspect-329/92 w-full rounded-2xl object-cover",
+      "aspect-329/92 w-full rounded-md object-cover",
     ),
+  },
+  play: async ({ canvasElement }) => {
+    const region = within(canvasElement).getByRole("region").getBoundingClientRect();
+    const slide = within(canvasElement)
+      .getByRole("group", { name: "1 of 3" })
+      .getBoundingClientRect();
+    await expect([slide.width, slide.left - region.left]).toEqual([329, 32]);
   },
 };
 

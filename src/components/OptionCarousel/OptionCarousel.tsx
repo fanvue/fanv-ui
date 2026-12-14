@@ -6,7 +6,7 @@ export interface OptionCarouselProps extends Omit<React.HTMLAttributes<HTMLEleme
   title: string;
   /** The slides, one child per slide. */
   children: React.ReactNode;
-  /** Width of each slide as a CSS length; a number is read as pixels. @default 240 */
+  /** Width of each slide as a CSS length; a number is read as pixels. Use `cqw` to size against the carousel, e.g. `"calc(100cqw - 64px)"`. @default 240 */
   slideWidth?: string | number;
   /** Zero-based slide centred on mount, clamped to the slide count. @default 0 */
   defaultIndex?: number;
@@ -32,8 +32,8 @@ const scrollBehavior = (): ScrollBehavior =>
  * @example
  * ```tsx
  * <OptionCarousel title="Gym set" onIndexChange={setIndex}>
- *   <img src="/one.jpg" alt="Option one" className="size-60 rounded-3xl object-cover" />
- *   <img src="/two.jpg" alt="Option two" className="size-60 rounded-3xl object-cover" />
+ *   <img src="/one.jpg" alt="Option one" className="size-60 rounded-lg object-cover" />
+ *   <img src="/two.jpg" alt="Option two" className="size-60 rounded-lg object-cover" />
  * </OptionCarousel>
  * ```
  */
@@ -105,7 +105,7 @@ export const OptionCarousel = React.forwardRef<HTMLElement, OptionCarouselProps>
         ref={ref}
         aria-roledescription="carousel"
         aria-label={title}
-        className={cn("flex w-full flex-col items-center gap-3", className)}
+        className={cn("@container flex w-full flex-col items-center gap-3", className)}
         {...props}
       >
         <p
