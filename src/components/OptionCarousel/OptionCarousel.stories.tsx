@@ -19,7 +19,7 @@ const images = (ids: string[], size: string, className: string) =>
     />
   ));
 
-const pictures = images([...gym, beach[0] ?? ""], "w=480&h=480", "size-60 rounded-lg object-cover");
+const pictures = images([...gym, beach[0] ?? ""], "w=480&h=480", "size-60 object-cover");
 
 const meta = {
   title: "Components/OptionCarousel",
@@ -50,18 +50,15 @@ export const Default: Story = {};
 export const Banner: Story = {
   args: {
     title: "Beach banner",
+    defaultIndex: 1,
+    slideRadius: "md",
     slideWidth: "calc(100cqw - 64px)",
-    children: images(
-      [...beach, gym[0] ?? ""],
-      "w=1000&h=280",
-      "aspect-329/92 w-full rounded-md object-cover",
-    ),
+    children: images([...beach, gym[0] ?? ""], "w=1000&h=280", "aspect-329/92 w-full object-cover"),
   },
   play: async ({ canvasElement }) => {
-    const region = within(canvasElement).getByRole("region").getBoundingClientRect();
-    const slide = within(canvasElement)
-      .getByRole("group", { name: "1 of 3" })
-      .getBoundingClientRect();
+    const canvas = within(canvasElement);
+    const region = canvas.getByRole("region").getBoundingClientRect();
+    const slide = canvas.getByRole("group", { name: "2 of 3" }).getBoundingClientRect();
     await expect([slide.width, slide.left - region.left]).toEqual([329, 32]);
   },
 };
@@ -76,6 +73,8 @@ export const KeyboardNavigation: Story = {
     await userEvent.keyboard("{ArrowRight}");
     await waitFor(() => expect(canvas.getByText("Gym set · 2 of 4")).toBeVisible());
     await waitFor(() => expect(args.onIndexChange).toHaveBeenCalledWith(1));
+    const slide = canvas.getByRole("group", { name: "2 of 4" });
+    await expect(getComputedStyle(slide, "::after").boxShadow).toMatch(/0px 0px 0px 2px inset$/);
   },
 };
 
@@ -93,16 +92,5 @@ export const LibraryMeasurements: Story = {
     await expect(getComputedStyle(active.parentElement as HTMLElement).columnGap).toBe("12px");
     await expect([inactive.opacity, inactive.scale]).toEqual(["0.5", "0.85"]);
     await expect(active.getBoundingClientRect().width).toBe(240);
-  },
-};
-
-export const StartsOnDefaultIndex: Story = {
-  args: { defaultIndex: 2 },
-  play: async ({ canvasElement }) => {
-    const region = within(canvasElement).getByRole("region").getBoundingClientRect();
-    const slide = within(canvasElement)
-      .getByRole("group", { name: "3 of 4" })
-      .getBoundingClientRect();
-    await expect(slide.left + slide.width / 2 - region.left).toBe(region.width / 2);
   },
 };

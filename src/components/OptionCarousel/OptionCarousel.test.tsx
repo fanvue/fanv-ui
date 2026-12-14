@@ -30,39 +30,33 @@ const renderCarousel = (props: Partial<React.ComponentProps<typeof OptionCarouse
 
 describe("OptionCarousel", () => {
   describe("API", () => {
-    it("forwards className and ref to the region named by the title", () => {
+    it("forwards className and ref to the region named by the title, with counter and slide labels", () => {
       const ref = React.createRef<HTMLElement>();
       renderCarousel({ className: "custom", ref });
       const region = screen.getByRole("region", { name: "Gym set" });
       expect(region).toHaveClass("custom");
       expect(region).toHaveAttribute("aria-roledescription", "carousel");
       expect(ref.current).toBe(region);
-    });
-
-    it("shows the counter and labels each slide", () => {
-      renderCarousel();
       expect(screen.getByText("Gym set · 1 of 3")).toBeInTheDocument();
-      const slide = screen.getByRole("group", { name: "2 of 3" });
-      expect(slide).toHaveAttribute("aria-roledescription", "slide");
+      expect(screen.getByRole("group", { name: "2 of 3" })).toHaveAttribute(
+        "aria-roledescription",
+        "slide",
+      );
     });
 
-    it("starts on defaultIndex and formats with formatCounter", () => {
-      renderCarousel({ defaultIndex: 2, formatCounter: (current, total) => `${current}/${total}` });
-      expect(screen.getByText("Gym set · 3/3")).toBeInTheDocument();
+    it("starts on defaultIndex and formats with formatCounter and formatTitle", () => {
+      renderCarousel({
+        defaultIndex: 2,
+        formatCounter: (current, total) => `${current}/${total}`,
+        formatTitle: (title, counter) => `${counter}: ${title}`,
+      });
+      expect(screen.getByText("3/3: Gym set")).toBeInTheDocument();
       expect(screen.getByRole("group", { name: "3/3" })).toHaveAttribute("aria-current", "true");
       expect(screen.getByRole("group", { name: "1/3" })).not.toHaveAttribute("aria-current");
     });
 
-    it("scrolls the next slide to the centre on ArrowRight", () => {
-      const { scroller, layOut, scrollTo } = renderCarousel();
-      layOut(0);
-      scrollTo.mockClear();
-      fireEvent.keyDown(scroller, { key: "ArrowRight" });
-      expect(scrollTo).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ left: 112 }));
-      expect(scrollTo.mock.contexts[0]).toBe(scroller);
-    });
-
     it.each([
+      ["ArrowRight", 0, 112],
       ["ArrowLeft", 0, 0],
       ["End", 0, 224],
       ["Home", 2, 0],
@@ -72,6 +66,7 @@ describe("OptionCarousel", () => {
       scrollTo.mockClear();
       fireEvent.keyDown(scroller, { key });
       expect(scrollTo).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ left }));
+      expect(scrollTo.mock.contexts[0]).toBe(scroller);
     });
 
     it("leaves keys pressed inside a slide's own controls alone", () => {

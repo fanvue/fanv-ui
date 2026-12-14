@@ -5368,22 +5368,16 @@ function StepperDemo() {
 }
 
 function OptionCarouselDemo() {
-  const ids = [
-    "1534438327276-14e5300c3a48",
-    "1571019613454-1cb2f99b2d8b",
-    "1517836357463-d25dfeac3438",
-  ];
-
   return (
     <div id="optioncarousel" className="flex max-w-sm scroll-mt-20 flex-col gap-4">
       <h2 className="typography-header-heading-sm mb-4">Option Carousel</h2>
       <OptionCarousel title="Gym set">
-        {ids.map((id, i) => (
+        {["1534438327276-14e5300c3a48", "1571019613454-1cb2f99b2d8b"].map((id, i) => (
           <img
             key={id}
             src={`https://images.unsplash.com/photo-${id}?w=480&h=480&fit=crop`}
             alt={`Option ${i + 1}`}
-            className="size-60 rounded-lg object-cover"
+            className="size-60 object-cover"
           />
         ))}
       </OptionCarousel>
@@ -6626,6 +6620,7 @@ function App() {
     { id: "mediastatusindicator", label: "Media Status Indicator" },
     { id: "stepper", label: "Stepper" },
     { id: "mobilestepper", label: "Mobile Stepper" },
+    { id: "optioncarousel", label: "Option Carousel" },
     { id: "pagination", label: "Pagination" },
     { id: "passwordfield", label: "Password Field" },
     { id: "pill", label: "Pill" },
