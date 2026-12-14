@@ -44,14 +44,17 @@ export const ImageChoiceTile = React.forwardRef<
       <RadioGroupPrimitive.Item
         ref={ref}
         aria-label={label}
-        className="group relative block size-full cursor-pointer overflow-hidden rounded-md bg-surface-secondary focus-visible:shadow-focus-ring focus-visible:outline-none disabled:cursor-not-allowed"
+        className="group relative block size-full cursor-pointer overflow-hidden rounded-md bg-surface-secondary focus-visible:outline-none disabled:cursor-not-allowed"
         {...props}
       >
         <span className="pointer-events-none absolute inset-0 select-none *:size-full [&>img]:object-cover">
           {image}
         </span>
         <span className="pointer-events-none absolute inset-0 bg-linear-315 from-black/60 to-60% to-transparent" />
-        <span className="pointer-events-none absolute inset-0 hidden rounded-[inherit] border-2 border-border-selected group-data-[state=checked]:block" />
+        <span
+          data-testid="image-choice-tile-ring"
+          className="pointer-events-none absolute inset-0 rounded-[inherit] group-focus-visible:shadow-focus-ring group-data-[state=checked]:border-2 group-data-[state=checked]:border-border-selected"
+        />
         <TickCircleOffIcon
           size={24}
           aria-hidden

@@ -6620,6 +6620,7 @@ function App() {
     { id: "favouritebutton", label: "Favourite Button" },
     { id: "audiorecordbutton", label: "Audio Record Button" },
     { id: "icons", label: "Icons" },
+    { id: "image-choice-tile", label: "Image Choice Tile" },
     { id: "infobox", label: "InfoBox" },
     { id: "inlineedit", label: "Inline Edit" },
     { id: "link", label: "Link" },
@@ -6941,6 +6942,8 @@ function App() {
 
             {/* Tooltip */}
             <TooltipDemo />
+
+            {/* Image Choice Tile */}
             <ImageChoiceTileDemo />
 
             <InfoBoxDemo />

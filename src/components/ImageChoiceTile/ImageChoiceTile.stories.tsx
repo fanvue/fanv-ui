@@ -104,7 +104,11 @@ export const GridMeasurements: Story = {
     await expect(firstBox.right - checkBox.right).toBe(8);
     await expect(firstBox.bottom - checkBox.bottom).toBe(8);
 
-    const ring = first.querySelector(".border-2") as HTMLElement;
+    const ring = first.querySelector("[data-testid=image-choice-tile-ring]") as HTMLElement;
+    const unselectedRing = second.querySelector(
+      "[data-testid=image-choice-tile-ring]",
+    ) as HTMLElement;
+    await expect(getComputedStyle(unselectedRing).borderTopWidth).toBe("0px");
     await expect(getComputedStyle(ring).borderTopWidth).toBe("2px");
     await expect(getComputedStyle(ring).borderTopColor).toBe("rgb(255, 255, 255)");
     await expect(getComputedStyle(check).color).toBe("rgb(255, 255, 255)");
@@ -114,6 +118,10 @@ export const GridMeasurements: Story = {
     await userEvent.keyboard("{ArrowRight}");
     const third = canvas.getByRole("radio", { name: "Look 3" });
     await expect(third).toHaveFocus();
+    await expect(
+      getComputedStyle(third.querySelector("[data-testid=image-choice-tile-ring]") as HTMLElement)
+        .boxShadow,
+    ).toContain("inset");
     await userEvent.keyboard(" ");
     await waitFor(() => expect(third).toHaveAttribute("aria-checked", "true"));
 
