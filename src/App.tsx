@@ -5961,6 +5961,7 @@ function DialogDemo() {
             <Button variant="secondary">With aside</Button>
           </DialogTrigger>
           <DialogContent
+            size="mdWide"
             accent="ai"
             asideLabel="Items in this flow"
             aside={

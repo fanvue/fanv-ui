@@ -360,6 +360,23 @@ describe("Dialog", () => {
       expect(screen.getByRole("dialog").className).toContain("sm:max-w-[600px]");
     });
 
+    it("caps an mdWide dialog at 500px", () => {
+      renderDialog({ size: "mdWide" });
+
+      const dialog = screen.getByRole("dialog");
+      expect(dialog).toHaveAttribute("data-size", "mdWide");
+      expect(dialog).toHaveClass("sm:max-w-[500px]");
+      expect(dialog).not.toHaveClass("sm:max-w-[440px]");
+    });
+
+    it("caps an mdWide card at 500px beside its aside", () => {
+      renderDialog({ size: "mdWide", aside: <p>Step list</p> });
+
+      const card = screen.getByRole("dialog").querySelector('[data-slot="dialog-card"]');
+      expect(card).toHaveClass("sm:max-w-[500px]");
+      expect(card).toContainElement(screen.getByText("Test Dialog"));
+    });
+
     it("fills the viewport with no chrome when size is full", () => {
       renderDialog({ size: "full" });
       const dialog = screen.getByRole("dialog");
@@ -852,6 +869,7 @@ describe("Dialog", () => {
 
     it.each([
       ["md", "min-[1360px]:flex", "min-[1440px]:flex"],
+      ["mdWide", "min-[1360px]:flex", "min-[1440px]:flex"],
       ["lg", "min-[1440px]:flex", "min-[1360px]:flex"],
     ] as const)("shows a %s card's aside only where it fits beside the card", (size, shown, other) => {
       renderDialog({ aside: <p>Step list</p>, size });

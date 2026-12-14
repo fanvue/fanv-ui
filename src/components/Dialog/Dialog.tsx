@@ -86,7 +86,7 @@ export const DialogOverlay = React.forwardRef<
 DialogOverlay.displayName = "DialogOverlay";
 
 /** Size preset of {@link DialogContent}. */
-export type DialogContentSize = "sm" | "md" | "lg" | "full";
+export type DialogContentSize = "sm" | "md" | "mdWide" | "lg" | "full";
 
 /** Edge treatment of a {@link DialogContent} card; see {@link DialogContentProps.accent}. */
 export type DialogContentAccent = "default" | "ai";
@@ -97,6 +97,7 @@ export interface DialogContentProps
    * Size preset for the dialog.
    * - `"sm"` — 400px max-width (confirmations, simple forms)
    * - `"md"` — 440px max-width (default, standard dialogs)
+   * - `"mdWide"` — 500px max-width (creation flows with media, such as the post composer)
    * - `"lg"` — 600px max-width (complex content, tables)
    * - `"full"` — edge to edge with no border, radius, padding or pull handle, on the
    *   theme's `bg-background-primary` surface, for media viewers. A viewer that wants a
@@ -170,6 +171,7 @@ export interface DialogContentProps
 const SIZE_CLASSES: Record<Exclude<DialogContentSize, "full">, string> = {
   sm: "sm:max-w-[400px]",
   md: "sm:max-w-[440px]",
+  mdWide: "sm:max-w-[500px]",
   lg: "sm:max-w-[600px]",
 };
 

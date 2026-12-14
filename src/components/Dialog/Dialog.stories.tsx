@@ -1227,8 +1227,8 @@ export const WithAside: Story = {
           <Button>Open dialog</Button>
         </DialogTrigger>
         <DialogContent
+          size="mdWide"
           accent="ai"
-          className="sm:max-w-[500px]"
           asideLabel="Items in this flow"
           aside={
             <div className="flex flex-col gap-6">
