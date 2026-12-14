@@ -1365,7 +1365,6 @@ const icons: IconEntry[] = [
     tags: ["star", "favorite", "rating"],
     propBased: true,
   },
-  { name: "StarSlashIcon", component: StarSlashIcon, animated: null, tags: [], propBased: true },
   {
     name: "StarSlashIcon",
     component: StarSlashIcon,
@@ -1507,13 +1506,6 @@ const icons: IconEntry[] = [
     propBased: true,
   },
   {
-    name: "XIcon",
-    component: XIcon,
-    animated: null,
-    tags: ["x", "twitter", "social", "login"],
-    propBased: false,
-  },
-  {
     name: "UploadCloudIcon",
     component: UploadCloudIcon,
     animated: AnimatedUploadCloudIcon,
@@ -1639,6 +1631,13 @@ const icons: IconEntry[] = [
     component: WrenchIcon,
     animated: AnimatedWrenchIcon,
     tags: ["wrench", "tool", "settings", "fix"],
+    propBased: false,
+  },
+  {
+    name: "XIcon",
+    component: XIcon,
+    animated: null,
+    tags: ["x", "twitter", "social", "login"],
     propBased: false,
   },
 ];

@@ -240,13 +240,13 @@ const legacyIcons = [
   { name: "ThumbUpFilledIcon", Component: ThumbUpFilledIcon },
   { name: "TrashBinIcon", Component: TrashBinIcon },
   { name: "TwitterIcon", Component: TwitterIcon },
-  { name: "XIcon", Component: XIcon },
   { name: "UploadCloudIcon", Component: UploadCloudIcon },
   { name: "UserCircleIcon", Component: UserCircleIcon },
   { name: "VipBadgeIcon", Component: VipBadgeIcon },
   { name: "WarningTriangleIcon", Component: WarningTriangleIcon },
   { name: "WifiOnIcon", Component: WifiOnIcon },
   { name: "WrenchIcon", Component: WrenchIcon },
+  { name: "XIcon", Component: XIcon },
 ];
 
 const propBasedIcons = [

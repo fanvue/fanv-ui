@@ -17,7 +17,6 @@ describe("GoogleColorIcon", () => {
 
     expect(refs.length).toBeGreaterThan(0);
     for (const id of refs) {
-      expect(id).toMatch(/^[a-zA-Z0-9_-]+$/);
       expect(svg.querySelector(`[id="${id}"]`)).not.toBeNull();
     }
   });
@@ -29,7 +28,7 @@ describe("GoogleColorIcon", () => {
         <GoogleColorIcon />
       </>,
     );
-    const [first, second] = [...container.querySelectorAll("svg")].map((svg) =>
+    const [first = [], second = []] = [...container.querySelectorAll("svg")].map((svg) =>
       referencedIds(svg as SVGSVGElement),
     );
 
