@@ -467,7 +467,8 @@ const assertNoDanglingVars = (css) => {
 const buildThemeCss = (rawTokens, v2Tokens) => {
   const { themeVars, lightVars, darkVars, primitivesVars } = getColorSections(rawTokens, v2Tokens);
   const v2 = getThemeV2Sections(rawTokens, v2Tokens);
-  const lightFocus = (vars) => vars.match(/--color-interaction-focus: ([^;]+);/)[1];
+  const focusViolet = lightVars.match(/--color-interaction-focus: ([^;]+);/)?.[1];
+  const darkFocusRings = `  --fv-focus-ring-color: var(--color-content-always-white);\n  --fv-focus-ring-on-light-color: ${focusViolet};`;
   // A forced-dark or forced-light scope sits below the root, so aliases must resolve again inside it.
   const legacyAliasLines = Object.entries(LEGACY_COLOR_ALIASES)
     .map(([legacy, current]) => `  ${legacy}: var(${current});\n`)
@@ -532,8 +533,7 @@ const buildThemeCss = (rawTokens, v2Tokens) => {
     ``,
     `.dark {`,
     darkVars.trimEnd(),
-    `  --fv-focus-ring-color: var(--color-content-always-white);`,
-    `  --fv-focus-ring-on-light-color: ${lightFocus(lightVars)};`,
+    darkFocusRings,
     ``,
     typographyWeightVars.darkVars.trimEnd(),
     `}`,
@@ -554,8 +554,7 @@ const buildThemeCss = (rawTokens, v2Tokens) => {
     `  color-scheme: dark;`,
     v2.darkVars.trimEnd(),
     legacyAliasLines.trimEnd(),
-    `  --fv-focus-ring-color: var(--color-content-always-white);`,
-    `  --fv-focus-ring-on-light-color: ${lightFocus(v2.lightVars)};`,
+    darkFocusRings,
     ``,
     typographyWeightVars.darkVars.trimEnd(),
     `}`,
