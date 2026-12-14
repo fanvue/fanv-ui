@@ -154,6 +154,7 @@ import {
   HomeIcon,
   HourglassIcon,
   IconButton,
+  ImageChoiceTile,
   ImageIcon,
   InboxIcon,
   InfoBox,
@@ -5664,6 +5665,33 @@ function TooltipDemo() {
   );
 }
 
+function ImageChoiceTileDemo() {
+  const [look, setLook] = useState("look-1");
+  return (
+    <div id="image-choice-tile" className="flex scroll-mt-20 flex-col gap-4">
+      <h2 className="typography-header-heading-sm mb-4">ImageChoiceTile</h2>
+      <RadioGroup
+        aria-label="Looks"
+        className="grid w-90.25 grid-cols-2 gap-2"
+        value={look}
+        onValueChange={setLook}
+      >
+        {[
+          "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=400&h=400&fit=crop",
+          "https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?w=400&h=400&fit=crop",
+        ].map((src, index) => (
+          <ImageChoiceTile
+            key={src}
+            value={`look-${index + 1}`}
+            label={`Look ${index + 1}`}
+            image={<img src={src} alt="" />}
+          />
+        ))}
+      </RadioGroup>
+    </div>
+  );
+}
+
 function InfoBoxDemo() {
   return (
     <div id="infobox" className="flex scroll-mt-20 flex-col gap-4">
@@ -6663,6 +6691,7 @@ function App() {
     { id: "favouritebutton", label: "Favourite Button" },
     { id: "audiorecordbutton", label: "Audio Record Button" },
     { id: "icons", label: "Icons" },
+    { id: "image-choice-tile", label: "Image Choice Tile" },
     { id: "infobox", label: "InfoBox" },
     { id: "inlineedit", label: "Inline Edit" },
     { id: "link", label: "Link" },
@@ -6990,6 +7019,10 @@ function App() {
 
             {/* Tooltip */}
             <TooltipDemo />
+
+            {/* Image Choice Tile */}
+            <ImageChoiceTileDemo />
+
             <InfoBoxDemo />
 
             {/* Inline Edit */}
