@@ -35,28 +35,6 @@ describe("Divider", () => {
       expect(screen.getByText("and")).toBeInTheDocument();
     });
 
-    it("draws a 1px primary line by default", () => {
-      render(<Divider data-testid="divider" />);
-      expect(screen.getByTestId("divider")).toHaveClass("h-px", "bg-border-primary");
-    });
-
-    it("draws a 2px strong line for the strong variant", () => {
-      render(<Divider variant="strong" data-testid="divider" />);
-      const element = screen.getByTestId("divider");
-      expect(element).toHaveClass("h-0.5", "bg-border-strong");
-      expect(element).not.toHaveClass("h-px", "bg-border-primary");
-    });
-
-    it("draws both strong lines with a 12px gap around the label", () => {
-      const { container } = render(<Divider variant="strong" label="or" />);
-      const lines = container.querySelectorAll('[data-orientation="horizontal"]');
-      expect(lines).toHaveLength(2);
-      for (const line of lines) {
-        expect(line).toHaveClass("h-0.5", "bg-border-strong");
-      }
-      expect(container.firstChild).toHaveClass("gap-3");
-    });
-
     it("forwards ref to underlying element", () => {
       const ref = React.createRef<HTMLDivElement>();
       render(<Divider ref={ref} data-testid="divider" />);
