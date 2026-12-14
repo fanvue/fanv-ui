@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { useState } from "react";
 import { expect, userEvent, waitFor, within } from "storybook/test";
+import { V2_PALETTE_STORY_PARAMETERS } from "../../storybook";
 import { RepeatIcon } from "../Icons/RepeatIcon";
 import { RadioGroup } from "../RadioGroup/RadioGroup";
 import { ImageChoiceTile } from "./ImageChoiceTile";
@@ -15,7 +16,9 @@ const LOOKS = [
 const meta = {
   title: "Components/ImageChoiceTile",
   component: ImageChoiceTile,
+  globals: { palette: "v2" },
   parameters: {
+    ...V2_PALETTE_STORY_PARAMETERS,
     layout: "centered",
     design: {
       type: "figma",
@@ -75,7 +78,6 @@ const ringLayers = (tile: HTMLElement) =>
     .filter((layer) => layer !== "none" && !layer.startsWith("rgba(0, 0, 0, 0)"));
 
 export const Grid: Story = {
-  globals: { palette: "v2" },
   render: () => <LooksGrid />,
 };
 
