@@ -67,7 +67,7 @@ export const OptionCarousel = React.forwardRef<HTMLElement, OptionCarouselProps>
       const scroller = scrollerRef.current;
       const slide = scroller?.children[index] as HTMLElement | undefined;
       if (!scroller || !slide) return;
-      scroller.scrollTo({
+      scroller.scrollTo?.({
         left: slide.offsetLeft - (scroller.clientWidth - slide.offsetWidth) / 2,
         behavior,
       });

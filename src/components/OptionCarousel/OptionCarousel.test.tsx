@@ -90,6 +90,11 @@ describe("OptionCarousel", () => {
     });
   });
 
+  it("mounts where the DOM has no scrollTo", () => {
+    Reflect.deleteProperty(HTMLElement.prototype, "scrollTo");
+    expect(() => render(<OptionCarousel title="A">{"One"}</OptionCarousel>)).not.toThrow();
+  });
+
   describe("accessibility", () => {
     it("has no accessibility violations", async () => {
       const { scroller } = renderCarousel();
