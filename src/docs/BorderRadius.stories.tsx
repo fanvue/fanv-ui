@@ -234,6 +234,10 @@ export const SmoothCorners: Story = {
           <CornerSample className={size.smooth} label={size.smooth} />
         </div>
       ))}
+      <div className="flex gap-10">
+        <CornerSample className="rounded-full" label="rounded-full" />
+        <CornerSample className="rounded-smooth-full" label="rounded-smooth-full" />
+      </div>
     </div>
   ),
   play: async ({ canvasElement }) => {
@@ -257,5 +261,11 @@ export const SmoothCorners: Story = {
         await expect(smooth.borderTopLeftRadius).toBe(`${size.px}px`);
       }
     }
+    const pill = getComputedStyle(canvas.getByTestId("rounded-full"));
+    const smoothPill = getComputedStyle(canvas.getByTestId("rounded-smooth-full"));
+    await expect(smoothPill.borderTopLeftRadius).toBe(pill.borderTopLeftRadius);
+    await expect(smoothPill.getPropertyValue("corner-shape")).toBe(
+      pill.getPropertyValue("corner-shape"),
+    );
   },
 };

@@ -653,7 +653,8 @@
  * curve, as `card-edge-v2` does. A side or breakpoint `rounded-*` class only
  * changes the radius, so the corner stays a squircle and reads about half as
  * round; replace the whole radius with another `rounded-smooth-*` or a plain
- * `rounded-*` instead.
+ * `rounded-*` instead. Figma never smooths a pill, so `rounded-smooth-full`
+ * stays the plain `rounded-full` circle.
  */
 @utility rounded-smooth-* {
   border-radius: --value(--radius-*);
@@ -667,4 +668,9 @@
       corner-shape: inherit;
     }
   }
+}
+
+@utility rounded-smooth-full {
+  border-radius: var(--radius-full);
+  corner-shape: round;
 }
