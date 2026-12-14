@@ -67,6 +67,7 @@ import {
   ChatEmbedSkeleton,
   ChatEmbedUnavailable,
   ChatInput,
+  ChatMessage,
   Checkbox,
   CheckCircleIcon,
   CheckIcon,
@@ -146,12 +147,14 @@ import {
   GenderIcon,
   GifIcon,
   GiftIcon,
+  GoogleColorIcon,
   GoogleIcon,
   HeartIcon,
   HelpIcon,
   HomeIcon,
   HourglassIcon,
   IconButton,
+  ImageChoiceTile,
   ImageIcon,
   InboxIcon,
   InfoBox,
@@ -187,6 +190,7 @@ import {
   MoreVerticalIcon,
   NewMessageIcon,
   OpenIcon,
+  OptionCarousel,
   PageSelector,
   Pagination,
   PasswordField,
@@ -203,6 +207,7 @@ import {
   PopoverContent,
   PopoverTrigger,
   PrivacyIcon,
+  ProfileHeader,
   ProfileStatus,
   ProgrammingArrowIcon,
   ProgressBar,
@@ -299,7 +304,6 @@ import {
   TrashBinIcon,
   TrendPill,
   TrophyIcon,
-  TwitterIcon,
   UndoAlertPrompt,
   UploadIcon,
   UserCircleIcon,
@@ -317,6 +321,7 @@ import {
   WifiOffIcon,
   WifiOnIcon,
   WrenchIcon,
+  XIcon,
 } from "./index";
 import "./showcase.css";
 
@@ -739,6 +744,12 @@ function ChatInputShowcase() {
   return (
     <div id="chatinput" className="flex scroll-mt-20 flex-col gap-4">
       <h2 className="typography-header-heading-sm mb-4">Chat Input</h2>
+      <div className="flex max-w-2xl flex-col gap-2">
+        <p className="typography-body-small-14px-regular text-content-secondary">
+          Chat Message, thinking variant
+        </p>
+        <ChatMessage variant="thinking" />
+      </div>
       <div className="flex max-w-2xl flex-col gap-4">
         <ChatInput placeholder="Type a message..." name="chat-default" autoComplete="off" />
         <ChatInput
@@ -1248,6 +1259,7 @@ function IconsDemo() {
     ["Gallery", GalleryIcon],
     ["Gender", GenderIcon],
     ["Google", GoogleIcon],
+    ["GoogleColor", GoogleColorIcon],
     ["Gif", GifIcon],
     ["Gift", GiftIcon],
     ["Help", HelpIcon],
@@ -1323,7 +1335,7 @@ function IconsDemo() {
     ["WifiOff", WifiOffIcon],
     ["WifiOn", WifiOnIcon],
     ["Wrench", WrenchIcon],
-    ["Twitter", TwitterIcon],
+    ["X", XIcon],
   ] as const;
 
   return (
@@ -2243,6 +2255,25 @@ function EmptyStateDemo() {
   );
 }
 
+function ProfileHeaderDemo() {
+  const editable = { className: "w-90.25", onEditAvatar: () => {}, onEditBanner: () => {} };
+  return (
+    <div id="profile-header" className="flex scroll-mt-20 flex-col gap-4">
+      <h2 className="typography-header-heading-sm mb-4">Profile Header</h2>
+      <div className="flex flex-wrap items-start gap-8">
+        <ProfileHeader {...editable} name="Display Name" handle="handle" />
+        <ProfileHeader
+          {...editable}
+          name="Jane Doe"
+          handle="jane_doe"
+          avatarSrc="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=160&h=160&fit=crop"
+          bannerSrc="https://images.unsplash.com/photo-1517457373958-b7bdd4587205?w=722&h=202&fit=crop"
+        />
+      </div>
+    </div>
+  );
+}
+
 function CreatorCoverDemo() {
   const sampleImage =
     "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=600&h=900&fit=crop";
@@ -3067,6 +3098,27 @@ function RadioDemo() {
         <Radio label="Option 1" value="option1" helperText="This is the first option" />
         <Radio label="Option 2" value="option2" helperText="This is the second option" />
         <Radio label="Option 3" value="option3" />
+      </RadioGroup>
+
+      <RadioGroup
+        defaultValue="ai"
+        aria-label="Creator type"
+        className="flex w-full max-w-sm flex-col gap-3"
+      >
+        <Radio
+          variant="card"
+          value="person"
+          label="I'm a real person"
+          helperText="Your content is not made using AI."
+          icon={<UserIcon filled />}
+        />
+        <Radio
+          variant="card"
+          value="ai"
+          label="I'm an AI creator"
+          helperText="Your content is made using AI."
+          icon={<AIIcon filled />}
+        />
       </RadioGroup>
 
       <RadioGroup defaultValue="a" aria-label="Small options" className="flex flex-col gap-4">
@@ -4446,6 +4498,8 @@ function DividerDemo() {
         <Divider />
         <Divider className="w-1/2" />
         <Divider label="or" />
+        <Divider variant="strong" />
+        <Divider variant="strong" label="or" />
         <div className="flex h-24 items-center gap-6">
           <Divider orientation="vertical" />
           <Divider orientation="vertical" className="h-1/2" />
@@ -5368,6 +5422,24 @@ function StepperDemo() {
   );
 }
 
+function OptionCarouselDemo() {
+  return (
+    <div id="optioncarousel" className="flex max-w-sm scroll-mt-20 flex-col gap-4">
+      <h2 className="typography-header-heading-sm mb-4">Option Carousel</h2>
+      <OptionCarousel title="Gym set">
+        {["1534438327276-14e5300c3a48", "1571019613454-1cb2f99b2d8b"].map((id, i) => (
+          <img
+            key={id}
+            src={`https://images.unsplash.com/photo-${id}?w=480&h=480&fit=crop`}
+            alt={`Option ${i + 1}`}
+            className="size-60 object-cover"
+          />
+        ))}
+      </OptionCarousel>
+    </div>
+  );
+}
+
 function MobileStepperDemo() {
   const [activeStep, setActiveStep] = useState(0);
   const steps = 6;
@@ -5591,6 +5663,33 @@ function TooltipDemo() {
           </div>
         </div>
       </TooltipProvider>
+    </div>
+  );
+}
+
+function ImageChoiceTileDemo() {
+  const [look, setLook] = useState("look-1");
+  return (
+    <div id="image-choice-tile" className="flex scroll-mt-20 flex-col gap-4">
+      <h2 className="typography-header-heading-sm mb-4">ImageChoiceTile</h2>
+      <RadioGroup
+        aria-label="Looks"
+        className="grid w-90.25 grid-cols-2 gap-2"
+        value={look}
+        onValueChange={setLook}
+      >
+        {[
+          "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=400&h=400&fit=crop",
+          "https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?w=400&h=400&fit=crop",
+        ].map((src, index) => (
+          <ImageChoiceTile
+            key={src}
+            value={`look-${index + 1}`}
+            label={`Look ${index + 1}`}
+            image={<img src={src} alt="" />}
+          />
+        ))}
+      </RadioGroup>
     </div>
   );
 }
@@ -6578,6 +6677,7 @@ function App() {
     { id: "fan-follower-count", label: "Fan & Follower Count" },
     { id: "creator-card", label: "Creator Card" },
     { id: "creator-cover", label: "Creator Cover" },
+    { id: "profile-header", label: "Profile Header" },
     { id: "creator-tile", label: "Creator Tile" },
     { id: "chat-embed", label: "Chat Embed" },
     { id: "cycling-text", label: "Cycling Text" },
@@ -6593,6 +6693,7 @@ function App() {
     { id: "favouritebutton", label: "Favourite Button" },
     { id: "audiorecordbutton", label: "Audio Record Button" },
     { id: "icons", label: "Icons" },
+    { id: "image-choice-tile", label: "Image Choice Tile" },
     { id: "infobox", label: "InfoBox" },
     { id: "inlineedit", label: "Inline Edit" },
     { id: "link", label: "Link" },
@@ -6603,6 +6704,7 @@ function App() {
     { id: "mediastatusindicator", label: "Media Status Indicator" },
     { id: "stepper", label: "Stepper" },
     { id: "mobilestepper", label: "Mobile Stepper" },
+    { id: "optioncarousel", label: "Option Carousel" },
     { id: "pagination", label: "Pagination" },
     { id: "passwordfield", label: "Password Field" },
     { id: "pill", label: "Pill" },
@@ -6765,6 +6867,9 @@ function App() {
             {/* Creator Cover */}
             <CreatorCoverDemo />
 
+            {/* Profile Header */}
+            <ProfileHeaderDemo />
+
             {/* Creator Card */}
             <CreatorCardDemo />
 
@@ -6912,8 +7017,14 @@ function App() {
             {/* MobileStepper */}
             <MobileStepperDemo />
 
+            <OptionCarouselDemo />
+
             {/* Tooltip */}
             <TooltipDemo />
+
+            {/* Image Choice Tile */}
+            <ImageChoiceTileDemo />
+
             <InfoBoxDemo />
 
             {/* Inline Edit */}
