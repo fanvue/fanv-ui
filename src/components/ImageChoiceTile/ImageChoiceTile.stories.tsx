@@ -196,37 +196,46 @@ function CaptionedRow({ shape }: { shape: "swatch" | "photo" }) {
 
 async function measureCaptioned(
   canvasElement: HTMLElement,
-  media: { width: number; height: number; radius: string },
+  media: { width: number; height: number; radius: string; fill: string },
   captionSize: string,
 ) {
   const canvas = within(canvasElement);
+  const any = canvas.getByRole("radio", { name: "Any" });
   const brown = canvas.getByRole("radio", { name: "Brown" });
   const blonde = canvas.getByRole("radio", { name: "Blonde" });
+  const selectedRing = `${token(brown, "--color-border-selected")} 0px 0px 0px 2px inset`;
   const box = ring(brown).getBoundingClientRect();
   await expect(box.width).toBe(media.width);
   await expect(box.height).toBe(media.height);
   await expect(getComputedStyle(ring(brown)).borderTopLeftRadius).toBe(media.radius);
-  await expect(ringLayers(brown)).toEqual(["rgb(255, 255, 255) 0px 0px 0px 2px inset"]);
-  await expect(ringLayers(blonde)).toHaveLength(1);
-  await expect(ringLayers(blonde)[0]).toContain("0px 0px 0px 1px inset");
+  await expect(getComputedStyle(ring(any).parentElement as HTMLElement).backgroundColor).toBe(
+    token(any, media.fill),
+  );
+  await expect(ringLayers(brown)).toEqual([selectedRing]);
+  await expect(ringLayers(blonde)).toEqual([
+    `${token(blonde, "--color-neutral-alphas-50")} 0px 0px 0px 1px inset`,
+  ]);
   const caption = canvas.getByText("Blonde");
   await expect(getComputedStyle(caption).fontSize).toBe(captionSize);
   await expect(getComputedStyle(caption).fontWeight).toBe("500");
-  await expect(getComputedStyle(caption).color).toBe("rgb(141, 141, 141)");
-  await expect(getComputedStyle(canvas.getByText("Brown")).color).toBe("rgb(255, 255, 255)");
+  await expect(getComputedStyle(caption).color).toBe(token(blonde, "--color-content-tertiary"));
+  await expect(getComputedStyle(canvas.getByText("Brown")).color).toBe(
+    token(brown, "--color-content-primary"),
+  );
   await expect(caption.getBoundingClientRect().top - box.bottom).toBe(8);
   await expect(blonde.getBoundingClientRect().left - brown.getBoundingClientRect().right).toBe(8);
   await userEvent.click(brown);
   await userEvent.keyboard("{ArrowRight}");
   await expect(blonde.matches(":focus-visible")).toBe(true);
-  await expect(ringLayers(blonde)).toEqual(["rgb(255, 255, 255) 0px 0px 0px 2px inset"]);
+  await expect(ringLayers(blonde)).toEqual([
+    `${token(blonde, "--fv-focus-ring-color")} 0px 0px 0px 2px inset`,
+  ]);
   await expect(blonde).toHaveAttribute("aria-checked", "false");
-  await userEvent.click(canvas.getByRole("radio", { name: "Any" }));
-  await expect(canvas.getByRole("radio", { name: "Any" })).toHaveAttribute("aria-checked", "true");
+  await userEvent.click(any);
+  await expect(any).toHaveAttribute("aria-checked", "true");
 }
 
 export const Swatches: Story = {
-  globals: { palette: "v2", theme: "dark" },
   parameters: {
     design: {
       type: "figma",
@@ -235,11 +244,14 @@ export const Swatches: Story = {
   },
   render: () => <CaptionedRow shape="swatch" />,
   play: ({ canvasElement }) =>
-    measureCaptioned(canvasElement, { width: 48, height: 48, radius: "9999px" }, "10px"),
+    measureCaptioned(
+      canvasElement,
+      { width: 48, height: 48, radius: "9999px", fill: "--color-buttons-secondary-default" },
+      "10px",
+    ),
 };
 
 export const Photos: Story = {
-  globals: { palette: "v2", theme: "dark" },
   parameters: {
     design: {
       type: "figma",
@@ -248,5 +260,9 @@ export const Photos: Story = {
   },
   render: () => <CaptionedRow shape="photo" />,
   play: ({ canvasElement }) =>
-    measureCaptioned(canvasElement, { width: 80, height: 100, radius: "12px" }, "12px"),
+    measureCaptioned(
+      canvasElement,
+      { width: 80, height: 100, radius: "12px", fill: "--color-border-primary" },
+      "12px",
+    ),
 };

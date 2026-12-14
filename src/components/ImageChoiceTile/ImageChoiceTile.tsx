@@ -12,7 +12,7 @@ export interface ImageChoiceTileProps
     React.ComponentPropsWithoutRef<typeof RadioGroupPrimitive.Item>,
     "asChild" | "children" | "aria-label"
   > {
-  /** Image filling the tile, usually an `<img alt="">`, or an icon for an "Any" option. Images are cropped to cover. */
+  /** Image filling the tile, usually an `<img alt="">`, cropped to cover. On `swatch` and `photo` tiles an icon, such as for an "Any" option, is centred instead. */
   image: React.ReactNode;
   /** Name of the choice. Read by screen readers, and shown as the caption on `swatch` and `photo` tiles. */
   label: string;
