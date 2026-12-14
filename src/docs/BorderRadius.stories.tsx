@@ -1,4 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
+import { expect, within } from "storybook/test";
+import { V2_PALETTE_STORY_PARAMETERS } from "../storybook";
 
 const meta = {
   title: "Foundations/Border Radius",
@@ -184,4 +186,76 @@ export const Scale: Story = {
       ))}
     </div>
   ),
+};
+
+const smoothSizes = [
+  { name: "sm", round: "rounded-sm", smooth: "rounded-smooth-sm", px: 12 },
+  { name: "md", round: "rounded-md", smooth: "rounded-smooth-md", px: 16 },
+  { name: "lg", round: "rounded-lg", smooth: "rounded-smooth-lg", px: 24 },
+] as const;
+
+const SMOOTH_SCALE = 1.825;
+
+const RING =
+  "relative before:pointer-events-none before:absolute before:inset-0 before:rounded-[inherit] before:border before:border-border-strong before:content-['']";
+
+function CornerSample({ className, label }: { className: string; label: string }) {
+  return (
+    <figure className="m-0 flex flex-col items-center gap-2">
+      <div
+        data-testid={label}
+        className={`${RING} ${className} size-32 bg-surface-secondary shadow-sm`}
+      />
+      <figcaption className="typography-description-12px-regular font-mono text-content-secondary">
+        {label}
+      </figcaption>
+    </figure>
+  );
+}
+
+export const SmoothCorners: Story = {
+  name: "Smooth corners",
+  parameters: V2_PALETTE_STORY_PARAMETERS,
+  globals: { palette: "v2" },
+  render: () => (
+    <div className="flex flex-col gap-6 bg-background-primary p-10 text-content-primary">
+      <div className="max-w-xl">
+        <h1 className="typography-header-heading-sm m-0 mb-2">Smooth corners</h1>
+        <p className="typography-body-small-14px-regular m-0 text-content-secondary">
+          <code>rounded-smooth-*</code> matches Figma corner smoothing at 100% in browsers that
+          support <code>corner-shape</code>, and falls back to the plain <code>rounded-*</code>{" "}
+          radius elsewhere. A ring on <code>::before</code> or <code>::after</code> follows the
+          curve when it uses <code>border-radius: inherit</code>.
+        </p>
+      </div>
+      {smoothSizes.map((size) => (
+        <div key={size.name} className="flex gap-10">
+          <CornerSample className={size.round} label={size.round} />
+          <CornerSample className={size.smooth} label={size.smooth} />
+        </div>
+      ))}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const supported = CSS.supports("corner-shape", "squircle");
+    for (const size of smoothSizes) {
+      const round = getComputedStyle(canvas.getByTestId(size.round));
+      const smoothElement = canvas.getByTestId(size.smooth);
+      const smooth = getComputedStyle(smoothElement);
+      const ring = getComputedStyle(smoothElement, "::before");
+      await expect(round.borderTopLeftRadius).toBe(`${size.px}px`);
+      if (supported) {
+        await expect(round.getPropertyValue("corner-shape")).toBe("round");
+        await expect(smooth.getPropertyValue("corner-shape")).toBe("squircle");
+        await expect(Number.parseFloat(smooth.borderTopLeftRadius)).toBeCloseTo(
+          size.px * SMOOTH_SCALE,
+        );
+        await expect(ring.getPropertyValue("corner-shape")).toBe("squircle");
+        await expect(ring.borderTopLeftRadius).toBe(smooth.borderTopLeftRadius);
+      } else {
+        await expect(smooth.borderTopLeftRadius).toBe(`${size.px}px`);
+      }
+    }
+  },
 };

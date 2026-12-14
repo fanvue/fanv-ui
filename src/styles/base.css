@@ -638,3 +638,30 @@
     }
   }
 }
+
+/*
+ * Figma-smoothed corners. The kit's cards are drawn in Figma with corner
+ * smoothing at 100%, which stretches each curve along the edge to about twice
+ * the radius; `border-radius` alone draws a circular arc that reads as the wrong
+ * radius. In Chromium, `corner-shape: squircle` at 1.825x the token radius
+ * matches the Figma export (fitted at r16 at 3x: 29.2px leaves no corner pixel
+ * off by more than 8.5% grey, where a plain 16px arc leaves 179). Browsers
+ * without `corner-shape` keep the token radius exactly.
+ *
+ * `corner-shape` is not inherited, so the utility passes it to `::before` and
+ * `::after`; a ring drawn there must take `border-radius: inherit` to follow the
+ * curve, as `card-edge-v2` does.
+ */
+@utility rounded-smooth-* {
+  border-radius: --value(--radius-*);
+
+  @supports (corner-shape: squircle) {
+    corner-shape: squircle;
+    border-radius: calc(--value(--radius-*) * 1.825);
+
+    &::before,
+    &::after {
+      corner-shape: inherit;
+    }
+  }
+}

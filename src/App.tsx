@@ -6238,6 +6238,22 @@ function CardDemo() {
         )}
       </div>
 
+      <h3 className="typography-body-default-16px-semibold mt-4">Smooth corners</h3>
+      <div className="flex flex-wrap items-start gap-6">
+        {(["rounded-md", "rounded-smooth-md", "rounded-lg", "rounded-smooth-lg"] as const).map(
+          (corner) => (
+            <div
+              key={corner}
+              className={`flex size-32 items-end border border-border-strong bg-surface-secondary p-3 ${corner}`}
+            >
+              <code className="typography-description-12px-regular text-content-secondary">
+                {corner}
+              </code>
+            </div>
+          ),
+        )}
+      </div>
+
       <h3 className="typography-body-default-16px-semibold mt-4">Interactive</h3>
       <Card hierarchy="primary" type="header-only" interactive className="max-w-sm">
         <CardHeader>

@@ -71,8 +71,8 @@ const LEGACY_VARIANT_CLASSES: Record<CardVariant, string> = {
 
 const HIERARCHY_CLASSES: Record<CardHierarchy, string> = {
   primary:
-    "card-edge-v2 rounded-lg border border-border-primary bg-surface-primary theme-v2:shadow-sm theme-v2:dark:shadow-none",
-  secondary: "rounded-md border border-border-strong bg-surface-secondary shadow-sm",
+    "card-edge-v2 rounded-smooth-lg border border-border-primary bg-surface-primary theme-v2:shadow-sm theme-v2:dark:shadow-none",
+  secondary: "rounded-smooth-md border border-border-strong bg-surface-secondary shadow-sm",
 };
 
 const INTERACTIVE_CLASSES =
