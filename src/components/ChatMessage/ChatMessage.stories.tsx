@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { expect, within } from "storybook/test";
+import { expect, waitFor, within } from "storybook/test";
 import { ChatMessage } from "./ChatMessage";
 
 const AVATAR = "https://i.pravatar.cc/80?img=47";
@@ -113,8 +113,10 @@ export const Thinking: Story = {
     await expect(label.getBoundingClientRect().left - loaderBox.right).toBe(12);
     await expect(getComputedStyle(label).fontSize).toBe("14px");
     await expect(getComputedStyle(label).lineHeight).toBe("18px");
-    await expect(getComputedStyle(label).color).toBe(
-      globals.theme === "dark" ? "rgb(141, 141, 141)" : "rgb(100, 100, 100)",
+    await waitFor(() =>
+      expect(getComputedStyle(label).color).toBe(
+        globals.theme === "dark" ? "rgb(141, 141, 141)" : "rgb(100, 100, 100)",
+      ),
     );
   },
 };
