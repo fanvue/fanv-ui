@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { expect, waitFor, within } from "storybook/test";
+import { NON_VISUAL_STORY_PARAMETERS, V2_PALETTE_STORY_PARAMETERS } from "../../storybook";
 import { AIIcon } from "../Icons/AIIcon";
 import { UserIcon } from "../Icons/UserIcon";
 import { Radio } from "../Radio/Radio";
@@ -70,6 +71,8 @@ const ringColor = (element: HTMLElement) =>
   getComputedStyle(element).boxShadow.match(/(rgba?\([^)]*\)) 0px 0px 0px 1px inset/)?.[1];
 
 export const Card: Story = {
+  parameters: V2_PALETTE_STORY_PARAMETERS,
+  globals: { palette: "v2" },
   args: {
     defaultValue: "ai",
   },
@@ -97,6 +100,8 @@ export const Card: Story = {
 
 export const CardV2Dark: Story = {
   name: "Card (v2 dark)",
+  tags: ["!dev", "!autodocs"],
+  parameters: NON_VISUAL_STORY_PARAMETERS,
   args: Card.args,
   globals: { palette: "v2", theme: "dark" },
   render: Card.render,
@@ -153,6 +158,8 @@ export const CardV2Dark: Story = {
 };
 
 export const CardDisabled: Story = {
+  parameters: V2_PALETTE_STORY_PARAMETERS,
+  globals: { palette: "v2" },
   args: {
     defaultValue: "ai",
     disabled: true,
