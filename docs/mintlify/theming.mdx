@@ -121,7 +121,7 @@ Redefine a variable after importing the stylesheet. Both blocks are needed when 
 }
 ```
 
-Two tokens exist specifically to be overridden:
+Three tokens exist specifically to be overridden:
 
 <ParamField path="--fanvue-ui-portal-z-index" type="number" default="50">
   The `z-index` of every portal-rendered overlay: `Dialog`, `Drawer`, `Select`, `DropdownMenu`, `Tooltip`, `Autocomplete`, `InfoBox`, `Popover`, `BottomNavigation`. Raise it when an overlay renders behind a high-`z-index` container from another library, for example `:root { --fanvue-ui-portal-z-index: 1400; }`.
@@ -129,6 +129,10 @@ Two tokens exist specifically to be overridden:
 
 <ParamField path="--fv-focus-ring-color" type="color">
   The colour of the focus ring drawn by `--shadow-focus-ring`. Violet on light backgrounds, white in `.dark`. Override it in both blocks if you change it, and check the contrast against every surface it lands on.
+</ParamField>
+
+<ParamField path="--fv-focus-ring-on-light-color" type="color">
+  The focus-ring colour, in `.dark` only, on controls whose fill is white or near-white there: `primary` and `white` buttons and icon buttons, `negative` variants, the floating action button, the `Toast` close and `Banner` dismiss buttons, a selected `Chip`, `SegmentedControl` segment or pill `Tabs` tab, a pressed `SwitchButton`, a checked `Checkbox`, the selected `DatePicker` day and the current `Pagination` page. A white ring would vanish on those fills, so it is light mode's violet. Light mode does not set it, so there `--fv-focus-ring-color` applies everywhere. Override it in `.dark` when you change the dark ring colour.
 </ParamField>
 
 ## Do and do not
