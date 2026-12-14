@@ -7,7 +7,7 @@ import { EditIcon } from "../Icons/EditIcon";
 import { UserDisplayName } from "../UserDisplayName/UserDisplayName";
 import { UserHandle } from "../UserHandle/UserHandle";
 
-export interface ProfileHeaderProps extends React.HTMLAttributes<HTMLDivElement> {
+export interface ProfileHeaderProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "children"> {
   /** Creator display name. */
   name: React.ReactNode;
   /** Handle shown under the name, without the `@` (e.g. `"jane_doe"`). Rendered with {@link UserHandle}. */
