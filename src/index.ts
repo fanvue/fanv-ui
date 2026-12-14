@@ -779,6 +779,8 @@ export type {
   OnlineBlinkingIconSize,
 } from "./components/OnlineBlinkingIcon/OnlineBlinkingIcon";
 export { OnlineBlinkingIcon } from "./components/OnlineBlinkingIcon/OnlineBlinkingIcon";
+export type { OptionCarouselProps } from "./components/OptionCarousel/OptionCarousel";
+export { OptionCarousel } from "./components/OptionCarousel/OptionCarousel";
 export type { PageSelectorProps } from "./components/PageSelector/PageSelector";
 export { PageSelector } from "./components/PageSelector/PageSelector";
 export type {
