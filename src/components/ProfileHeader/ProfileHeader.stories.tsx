@@ -45,20 +45,21 @@ export const Editable: Story = {
     const avatar = box(canvas.getByRole("button", { name: "Edit profile picture" }));
     const badge = box(canvas.getByTestId("profile-header-edit-badge"));
     const action = canvas.getByRole("button", { name: "Edit banner" });
-    await expect(banner.width).toBe(361);
-    await expect(Math.round(banner.height)).toBe(101);
-    await expect([avatar.width, avatar.height]).toEqual([80, 80]);
-    await expect(avatar.left - banner.left).toBe(16);
+    await expect([banner.width, Math.round(banner.height)]).toEqual([361, 101]);
+    await expect([avatar.width, avatar.left - banner.left]).toEqual([80, 16]);
     await expect(Math.round(banner.bottom - avatar.top)).toBe(30);
     await expect([badge.width, badge.left - avatar.left, badge.top - avatar.top]).toEqual([
       28, 54, 54,
     ]);
-    await expect(box(action).height).toBe(28);
-    await expect(Math.round(banner.right - box(action).right)).toBe(8);
+    await expect([box(action).height, Math.round(banner.right - box(action).right)]).toEqual([
+      28, 8,
+    ]);
     const name = canvas.getByText("Jane Doe");
     await expect(box(name).left - avatar.right).toBe(16);
-    await expect(getComputedStyle(name).fontSize).toBe("16px");
-    await expect(getComputedStyle(name).fontWeight).toBe("600");
+    await expect([getComputedStyle(name).fontSize, getComputedStyle(name).fontWeight]).toEqual([
+      "16px",
+      "600",
+    ]);
     await expect(getComputedStyle(canvas.getByText("@jane_doe")).fontSize).toBe("14px");
   },
 };
@@ -70,24 +71,15 @@ export const Empty: Story = {
     const banner = box(canvas.getByTestId("profile-header-banner"));
     const addBanner = box(canvas.getByRole("button", { name: "Add banner" }));
     const addAvatar = canvas.getByRole("button", { name: "Add profile picture" });
-    await expect(addBanner.height).toBe(24);
-    await expect(Math.round(banner.right - addBanner.right)).toBe(13);
-    await expect(Math.round(addBanner.top - banner.top)).toBe(13);
+    const inset = [
+      Math.round(banner.right - addBanner.right),
+      Math.round(addBanner.top - banner.top),
+    ];
+    await expect([addBanner.height, ...inset]).toEqual([24, 13, 13]);
     await expect(box(addAvatar.querySelector("svg") as Element).width).toBe(32);
     await expect(getComputedStyle(addAvatar.firstElementChild as Element).borderStyle).toBe(
       "dashed",
     );
-  },
-};
-
-export const RefineBanner: Story = {
-  name: "Custom banner label",
-  args: {
-    avatarSrc,
-    bannerSrc,
-    onEditAvatar: fn(),
-    onEditBanner: fn(),
-    bannerLabel: "Refine banner",
   },
 };
 

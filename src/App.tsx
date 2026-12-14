@@ -2245,26 +2245,18 @@ function EmptyStateDemo() {
 }
 
 function ProfileHeaderDemo() {
+  const editable = { className: "w-90.25", onEditAvatar: () => {}, onEditBanner: () => {} };
   return (
     <div id="profile-header" className="flex scroll-mt-20 flex-col gap-4">
       <h2 className="typography-header-heading-sm mb-4">Profile Header</h2>
       <div className="flex flex-wrap items-start gap-8">
+        <ProfileHeader {...editable} name="Display Name" handle="handle" />
         <ProfileHeader
-          className="w-90.25"
-          name="Display Name"
-          handle="handle"
-          onEditAvatar={() => {}}
-          onEditBanner={() => {}}
-        />
-        <ProfileHeader
-          className="w-90.25"
+          {...editable}
           name="Jane Doe"
           handle="jane_doe"
           avatarSrc="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=160&h=160&fit=crop"
-          avatarAlt="Jane Doe"
           bannerSrc="https://images.unsplash.com/photo-1517457373958-b7bdd4587205?w=722&h=202&fit=crop"
-          onEditAvatar={() => {}}
-          onEditBanner={() => {}}
         />
       </div>
     </div>
@@ -6495,7 +6487,7 @@ function CreatorTileDemo() {
       <h2 className="typography-header-heading-xs mb-4">Creator Tile</h2>
 
       <h3 className="typography-body-default-16px-semibold">Default</h3>
-      <div className="w-90.25">
+      <div className="w-[361px]">
         <CreatorTile
           background={<img src={sampleImage} alt="" loading="lazy" />}
           avatar={{ src: sampleAvatar, alt: "Aitana Lopez", fallback: "AL" }}
@@ -6511,7 +6503,7 @@ function CreatorTileDemo() {
       </div>
 
       <h3 className="typography-body-default-16px-semibold mt-4">Without action</h3>
-      <div className="w-90.25">
+      <div className="w-[361px]">
         <CreatorTile
           background={<img src={sampleImage} alt="" loading="lazy" />}
           avatar={{ src: sampleAvatar, alt: "Aitana Lopez", fallback: "AL" }}

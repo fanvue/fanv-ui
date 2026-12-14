@@ -15,9 +15,10 @@ const filled = {
 
 describe("ProfileHeader", () => {
   describe("API", () => {
-    it("renders no buttons without edit handlers", () => {
+    it("renders no buttons without edit handlers and prefixes the handle with @", () => {
       render(<ProfileHeader {...filled} />);
       expect(screen.queryByRole("button")).not.toBeInTheDocument();
+      expect(screen.getByText("@jane_doe")).toBeInTheDocument();
     });
 
     it("offers add actions for an empty picture and banner", async () => {
@@ -46,11 +47,6 @@ describe("ProfileHeader", () => {
       expect(onEditBanner).toHaveBeenCalledOnce();
       expect(onEditAvatar).toHaveBeenCalledOnce();
       expect(screen.getByTestId("profile-header-edit-badge")).toBeInTheDocument();
-    });
-
-    it("prefixes the handle with @", () => {
-      render(<ProfileHeader {...filled} />);
-      expect(screen.getByText("@jane_doe")).toBeInTheDocument();
     });
 
     it("uses custom labels", () => {

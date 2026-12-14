@@ -30,9 +30,11 @@ export interface ProfileHeaderProps extends React.HTMLAttributes<HTMLDivElement>
 
 const EMPTY_SLOT = "border border-border-strong border-dashed bg-surface-primary";
 
-type BannerProps = Pick<ProfileHeaderProps, "bannerSrc" | "onEditBanner" | "bannerLabel">;
-
-function Banner({ bannerSrc, onEditBanner, bannerLabel }: BannerProps) {
+function Banner({
+  bannerSrc,
+  onEditBanner,
+  bannerLabel,
+}: Pick<ProfileHeaderProps, "bannerSrc" | "onEditBanner" | "bannerLabel">) {
   return (
     <div
       data-testid="profile-header-banner"
