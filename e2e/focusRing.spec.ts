@@ -48,6 +48,11 @@ const LIGHT_FILLED_IN_DARK: Case[] = [
     target: (root) => root.getByRole("button").first(),
   },
   {
+    name: "IconButton secondary negative",
+    storyId: "components-iconbutton--v-2-negative",
+    target: (root) => root.getByRole("button", { name: "secondary negative" }),
+  },
+  {
     name: "FloatingActionButton",
     storyId: "components-floatingactionbutton--default",
     target: (root) => root.getByRole("button").first(),
@@ -81,6 +86,11 @@ const LIGHT_FILLED_IN_DARK: Case[] = [
     name: "Checkbox checked",
     storyId: "components-checkbox--checked",
     target: (root) => root.getByRole("checkbox", { checked: true }),
+  },
+  {
+    name: "Checkbox indeterminate",
+    storyId: "components-checkbox--all-states",
+    target: (root) => root.getByRole("checkbox", { name: "Indeterminate" }),
   },
 ];
 
@@ -211,5 +221,20 @@ test("a consumer's --fv-focus-ring-color still reaches white-filled controls in 
 
   const { inset, ring } = await focusRing(target);
   expect(inset).toBe("rgb(0, 128, 0)");
+  expect(ring).toBeNull();
+});
+
+test("the selected SegmentedControl segment keeps the default inset ring in light mode", async ({
+  page,
+}) => {
+  await page.goto(
+    "/iframe.html?id=components-segmentedcontrol--controlled&globals=theme:light&viewMode=story",
+  );
+  const target = page.locator("body").getByRole("radio", { checked: true }).first();
+
+  await focusFromKeyboard(page, target);
+
+  const { inset, ring } = await focusRing(target);
+  expect(inset).toBe("rgb(124, 77, 255)");
   expect(ring).toBeNull();
 });
