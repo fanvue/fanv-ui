@@ -816,6 +816,8 @@ export {
   PopoverContent,
   PopoverTrigger,
 } from "./components/Popover/Popover";
+export type { ProfileHeaderProps } from "./components/ProfileHeader/ProfileHeader";
+export { ProfileHeader } from "./components/ProfileHeader/ProfileHeader";
 export type { ProfileOnlineStatusProps } from "./components/ProfileOnlineStatus/ProfileOnlineStatus";
 export { ProfileOnlineStatus } from "./components/ProfileOnlineStatus/ProfileOnlineStatus";
 export type {
