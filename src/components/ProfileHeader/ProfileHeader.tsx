@@ -52,7 +52,7 @@ function Banner({
         <img src={bannerSrc} alt="" className="absolute inset-0 size-full object-cover" />
       ) : (
         <svg aria-hidden="true" className="absolute inset-0 size-full">
-          <rect width="100%" height="calc(100% + 16px)" rx="16" {...DASH} />
+          <rect width="100%" height="200%" rx="16" {...DASH} />
           <line y1="100%" x2="100%" y2="100%" {...DASH} />
         </svg>
       )}
@@ -93,7 +93,7 @@ function AvatarSlot({ avatarSrc, avatarAlt = "", onEditAvatar, avatarLabel }: Av
     <span className="relative flex size-full items-center justify-center overflow-hidden rounded-full bg-surface-primary text-content-primary">
       {onEditAvatar ? <AddIcon size={32} aria-hidden /> : null}
       <svg aria-hidden="true" className="absolute inset-0 size-full text-border-strong">
-        <rect width="100%" height="100%" rx="50%" {...DASH} />
+        <rect width="100%" height="100%" rx="50%" pathLength="256" {...DASH} />
       </svg>
     </span>
   );
