@@ -33,13 +33,7 @@ const meta = {
   },
   tags: ["autodocs"],
   globals: { palette: "v2" },
-  decorators: [
-    (Story) => (
-      <div className="w-[393px] py-6">
-        <Story />
-      </div>
-    ),
-  ],
+  decorators: [(Story) => <div className="w-[393px] py-6">{Story()}</div>],
   args: { title: "Gym set", slideWidth: 240, children: pictures },
 } satisfies Meta<typeof OptionCarousel>;
 
@@ -85,9 +79,8 @@ export const LibraryMeasurements: Story = {
     await expect(getComputedStyle(canvas.getByText("Gym set · 1 of 4")).fontSize).toBe("14px");
     const dots = canvasElement.querySelectorAll("[aria-hidden='true'] > span");
     const [first, second] = Array.from(dots, (dot) => dot.getBoundingClientRect());
-    await expect([first?.width, first?.height, (second?.left ?? 0) - (first?.left ?? 0)]).toEqual([
-      6, 6, 12,
-    ]);
+    const pitch = (second?.left ?? 0) - (first?.left ?? 0);
+    await expect([first?.width, first?.height, pitch]).toEqual([6, 6, 12]);
     const active = canvas.getByRole("group", { name: "1 of 4" });
     const inactive = getComputedStyle(canvas.getByRole("group", { name: "2 of 4" }));
     await expect(getComputedStyle(active.parentElement as HTMLElement).columnGap).toBe("12px");

@@ -18,6 +18,8 @@ export interface OptionCarouselProps extends Omit<React.HTMLAttributes<HTMLEleme
   formatCounter?: (current: number, total: number) => string;
   /** Joins the title and the counter into the visible, announced line. @default (title, counter) => `${title} · ${counter}` */
   formatTitle?: (title: string, counter: string) => string;
+  /** Translated `aria-roledescription` words for the region and each slide. @default { carousel: "carousel", slide: "slide" } */
+  roleDescriptions?: { carousel: string; slide: string };
 }
 
 const defaultFormatCounter = (current: number, total: number) => `${current} of ${total}`;
@@ -52,6 +54,7 @@ export const OptionCarousel = React.forwardRef<HTMLElement, OptionCarouselProps>
       onIndexChange,
       formatCounter = defaultFormatCounter,
       formatTitle = defaultFormatTitle,
+      roleDescriptions = { carousel: "carousel", slide: "slide" },
       className,
       ...props
     },
@@ -109,7 +112,7 @@ export const OptionCarousel = React.forwardRef<HTMLElement, OptionCarouselProps>
     return (
       <section
         ref={ref}
-        aria-roledescription="carousel"
+        aria-roledescription={roleDescriptions.carousel}
         aria-label={title}
         className={cn("@container flex w-full flex-col items-center gap-3", className)}
         {...props}
@@ -139,7 +142,7 @@ export const OptionCarousel = React.forwardRef<HTMLElement, OptionCarouselProps>
             // biome-ignore lint/a11y/useSemanticElements: <fieldset> carries form semantics; the WAI-ARIA carousel pattern names each slide with role="group"
             <div
               role="group"
-              aria-roledescription="slide"
+              aria-roledescription={roleDescriptions.slide}
               aria-label={formatCounter(index + 1, total)}
               aria-current={index === active || undefined}
               data-state={index === active ? "active" : "inactive"}

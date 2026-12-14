@@ -38,10 +38,7 @@ describe("OptionCarousel", () => {
       expect(region).toHaveAttribute("aria-roledescription", "carousel");
       expect(ref.current).toBe(region);
       expect(screen.getByText("Gym set · 1 of 3")).toBeInTheDocument();
-      expect(screen.getByRole("group", { name: "2 of 3" })).toHaveAttribute(
-        "aria-roledescription",
-        "slide",
-      );
+      expect(document.querySelectorAll('[aria-roledescription="slide"]')).toHaveLength(3);
     });
 
     it("starts on defaultIndex and formats with formatCounter and formatTitle", () => {
@@ -49,10 +46,13 @@ describe("OptionCarousel", () => {
         defaultIndex: 2,
         formatCounter: (current, total) => `${current}/${total}`,
         formatTitle: (title, counter) => `${counter}: ${title}`,
+        roleDescriptions: { carousel: "carrusel", slide: "diapositiva" },
       });
       expect(screen.getByText("3/3: Gym set")).toBeInTheDocument();
       expect(screen.getByRole("group", { name: "3/3" })).toHaveAttribute("aria-current", "true");
       expect(screen.getByRole("group", { name: "1/3" })).not.toHaveAttribute("aria-current");
+      expect(document.querySelectorAll('[aria-roledescription="diapositiva"]')).toHaveLength(3);
+      expect(screen.getByRole("region")).toHaveAttribute("aria-roledescription", "carrusel");
     });
 
     it.each([
