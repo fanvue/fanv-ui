@@ -93,4 +93,9 @@ export const RefineBanner: Story = {
 
 export const ReadOnly: Story = {
   args: { avatarSrc, bannerSrc },
+  play: async ({ canvasElement }) => {
+    const picture = within(canvasElement).getByRole("img", { name: "Jane Doe" });
+    const { left, top, width } = box(picture);
+    await expect(picture.contains(document.elementFromPoint(left + width / 2, top + 4))).toBe(true);
+  },
 };

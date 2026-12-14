@@ -150,7 +150,7 @@ export const ProfileHeader = React.forwardRef<HTMLDivElement, ProfileHeaderProps
     return (
       <div ref={ref} className={cn("flex w-full flex-col", className)} {...props}>
         <Banner bannerSrc={bannerSrc} onEditBanner={onEditBanner} bannerLabel={bannerLabel} />
-        <div className="flex items-end gap-4 pl-4">
+        <div className="relative flex items-end gap-4 pl-4">
           <AvatarSlot
             avatarSrc={avatarSrc}
             avatarAlt={avatarAlt}
