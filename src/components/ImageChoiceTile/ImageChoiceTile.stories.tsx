@@ -43,38 +43,35 @@ export const Unselected: Story = {
   args: { value: "look-2", label: "Look 2" },
 };
 
-export const WithExpand: Story = {
-  args: { onExpand: () => {} },
-};
-
-function LooksGrid() {
+function LooksGrid({ name = "Looks" }: { name?: string }) {
   const [look, setLook] = useState("look-1");
-  const [expanded, setExpanded] = useState<string | null>(null);
   return (
-    <div className="flex w-[361px] flex-col gap-2">
-      <RadioGroup
-        aria-label="Looks"
-        className="grid grid-cols-2 gap-2"
-        value={look}
-        onValueChange={setLook}
-      >
-        {LOOKS.map((src, index) => (
-          <ImageChoiceTile
-            key={src}
-            value={`look-${index + 1}`}
-            label={`Look ${index + 1}`}
-            image={<img src={src} alt="" />}
-            onExpand={() => setExpanded(`Look ${index + 1}`)}
-            expandLabel={`Expand look ${index + 1}`}
-          />
-        ))}
-      </RadioGroup>
-      <p className="typography-body-small-14px-regular text-content-secondary">
-        {expanded ? `Expanded: ${expanded}` : "Nothing expanded"}
-      </p>
-    </div>
+    <RadioGroup
+      aria-label={name}
+      className="grid w-[361px] grid-cols-2 gap-2"
+      value={look}
+      onValueChange={setLook}
+    >
+      {LOOKS.map((src, index) => (
+        <ImageChoiceTile
+          key={src}
+          value={`look-${index + 1}`}
+          label={`${name} ${index + 1}`}
+          image={<img src={src} alt="" />}
+        />
+      ))}
+    </RadioGroup>
   );
 }
+
+const ring = (tile: HTMLElement) =>
+  tile.querySelector("[data-testid=image-choice-tile-ring]") as HTMLElement;
+
+const ringLayers = (tile: HTMLElement) =>
+  getComputedStyle(ring(tile))
+    .boxShadow.split(/,(?![^(]*\))/)
+    .map((layer) => layer.trim())
+    .filter((layer) => layer !== "none" && !layer.startsWith("rgba(0, 0, 0, 0)"));
 
 export const Grid: Story = {
   globals: { palette: "v2" },
@@ -86,8 +83,8 @@ export const GridMeasurements: Story = {
   render: () => <LooksGrid />,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const first = canvas.getByRole("radio", { name: "Look 1" });
-    const second = canvas.getByRole("radio", { name: "Look 2" });
+    const first = canvas.getByRole("radio", { name: "Looks 1" });
+    const second = canvas.getByRole("radio", { name: "Looks 2" });
     const firstBox = first.getBoundingClientRect();
     const secondBox = second.getBoundingClientRect();
     await expect(firstBox.width).toBeCloseTo(176.5, 1);
@@ -103,33 +100,49 @@ export const GridMeasurements: Story = {
     await expect(checkBox.width).toBe(24);
     await expect(firstBox.right - checkBox.right).toBe(8);
     await expect(firstBox.bottom - checkBox.bottom).toBe(8);
-
-    const ring = first.querySelector("[data-testid=image-choice-tile-ring]") as HTMLElement;
-    const unselectedRing = second.querySelector(
-      "[data-testid=image-choice-tile-ring]",
-    ) as HTMLElement;
-    await expect(getComputedStyle(unselectedRing).borderTopWidth).toBe("0px");
-    await expect(getComputedStyle(ring).borderTopWidth).toBe("2px");
-    await expect(getComputedStyle(ring).borderTopColor).toBe("rgb(255, 255, 255)");
     await expect(getComputedStyle(check).color).toBe("rgb(255, 255, 255)");
+
+    await expect(ringLayers(first)).toEqual(["rgb(255, 255, 255) 0px 0px 0px 2px inset"]);
+    await expect(ringLayers(second)).toEqual([]);
 
     await userEvent.click(second);
     await expect(second).toHaveAttribute("aria-checked", "true");
     await userEvent.keyboard("{ArrowRight}");
-    const third = canvas.getByRole("radio", { name: "Look 3" });
+    const third = canvas.getByRole("radio", { name: "Looks 3" });
     await expect(third).toHaveFocus();
-    await expect(
-      getComputedStyle(third.querySelector("[data-testid=image-choice-tile-ring]") as HTMLElement)
-        .boxShadow,
-    ).toContain("inset");
     await userEvent.keyboard(" ");
     await waitFor(() => expect(third).toHaveAttribute("aria-checked", "true"));
+  },
+};
 
-    await userEvent.click(canvas.getByRole("button", { name: "Expand look 4" }));
-    await expect(canvas.getByText("Expanded: Look 4")).toBeInTheDocument();
-    await expect(canvas.getByRole("radio", { name: "Look 4" })).toHaveAttribute(
-      "aria-checked",
-      "false",
-    );
+export const FocusRings: Story = {
+  globals: { palette: "v2", theme: "light" },
+  render: () => (
+    <div className="flex flex-col gap-4">
+      <LooksGrid name="Light" />
+      <div className="dark rounded-md bg-background-primary p-4">
+        <LooksGrid name="Dark" />
+      </div>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const light = canvas.getByRole("radio", { name: "Light 1" });
+    const dark = canvas.getByRole("radio", { name: "Dark 1" });
+
+    const widths: string[] = [];
+    for (const tile of [light, dark]) {
+      await expect(ringLayers(tile)).toHaveLength(1);
+      tile.focus();
+      await userEvent.keyboard("{Shift>}{Tab}{/Shift}{Tab}");
+      await expect(tile).toHaveFocus();
+      await expect(tile.matches(":focus-visible")).toBe(true);
+      const [layer, ...extra] = ringLayers(tile);
+      await expect(extra).toEqual([]);
+      await expect(getComputedStyle(tile).boxShadow).toBe("none");
+      widths.push(String(layer).replace(/^rgba?\([^)]*\) /, ""));
+      if (tile === light) await expect(layer).toContain("rgb(106, 56, 235)");
+    }
+    await expect(widths).toEqual(["0px 0px 0px 2px inset", "0px 0px 0px 2px inset"]);
   },
 };

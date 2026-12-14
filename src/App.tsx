@@ -5614,7 +5614,6 @@ function ImageChoiceTileDemo() {
             value={`look-${index + 1}`}
             label={`Look ${index + 1}`}
             image={<img src={src} alt="" />}
-            onExpand={() => {}}
           />
         ))}
       </RadioGroup>

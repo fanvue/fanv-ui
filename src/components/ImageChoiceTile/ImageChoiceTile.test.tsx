@@ -49,31 +49,7 @@ describe("ImageChoiceTile", () => {
       expect(screen.getByRole("radio", { name: "Look 2" })).toHaveFocus();
     });
 
-    it("renders no expand button without onExpand", () => {
-      renderGrid();
-      expect(screen.queryByRole("button", { name: "Expand image" })).not.toBeInTheDocument();
-    });
-
-    it("calls onExpand without changing the selection", async () => {
-      const onExpand = vi.fn();
-      const onValueChange = vi.fn();
-      render(
-        <RadioGroup aria-label="Looks" onValueChange={onValueChange}>
-          <ImageChoiceTile
-            value="a"
-            label="A"
-            image={null}
-            onExpand={onExpand}
-            expandLabel="View A"
-          />
-        </RadioGroup>,
-      );
-      await userEvent.click(screen.getByRole("button", { name: "View A" }));
-      expect(onExpand).toHaveBeenCalledTimes(1);
-      expect(onValueChange).not.toHaveBeenCalled();
-    });
-
-    it("applies className to the wrapper and forwards the ref to the radio", () => {
+    it("applies className and forwards the ref to the radio", () => {
       const ref = React.createRef<HTMLButtonElement>();
       render(
         <RadioGroup aria-label="Looks">
@@ -81,13 +57,13 @@ describe("ImageChoiceTile", () => {
         </RadioGroup>,
       );
       expect(ref.current).toBe(screen.getByRole("radio", { name: "A" }));
-      expect(ref.current?.parentElement).toHaveClass("custom");
+      expect(ref.current).toHaveClass("custom");
     });
   });
 
   describe("accessibility", () => {
     it("has no accessibility violations", async () => {
-      const { container } = renderGrid({ onExpand: () => {} });
+      const { container } = renderGrid();
       expect(await axe(container)).toHaveNoViolations();
     });
   });
