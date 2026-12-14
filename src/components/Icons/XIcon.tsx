@@ -2,7 +2,14 @@ import * as React from "react";
 import { cn } from "@/utils/cn";
 import type { IconProps } from "./types";
 
-/** X (formerly Twitter) logo. */
+/**
+ * X (formerly Twitter) logo. Inherits `currentColor`; size it with a class.
+ *
+ * @example
+ * ```tsx
+ * <XIcon className="size-5" />
+ * ```
+ */
 export const XIcon = React.forwardRef<SVGSVGElement, IconProps>(({ className, ...props }, ref) => {
   return (
     <svg

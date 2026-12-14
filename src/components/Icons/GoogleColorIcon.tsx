@@ -2,7 +2,15 @@ import * as React from "react";
 import { cn } from "@/utils/cn";
 import type { IconProps } from "./types";
 
-/** Google "G" in brand colours, for sign-in buttons. Use GoogleIcon for a single-colour mark. */
+/**
+ * Google "G" in brand colours, for sign-in buttons. It ignores `currentColor`;
+ * use {@link GoogleIcon} for a single-colour mark.
+ *
+ * @example
+ * ```tsx
+ * <GoogleColorIcon className="size-5" />
+ * ```
+ */
 export const GoogleColorIcon = React.forwardRef<SVGSVGElement, IconProps>(
   ({ className, ...props }, ref) => {
     const id = `gci-${Array.from(React.useId(), (c) => (c.codePointAt(0) ?? 0).toString(16).padStart(6, "0")).join("")}`;
