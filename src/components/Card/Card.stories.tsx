@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { useState } from "react";
+import { expect, within } from "storybook/test";
 import { Avatar } from "../Avatar/Avatar";
 import { Button } from "../Button/Button";
 import { IconButton } from "../IconButton/IconButton";
@@ -103,16 +104,10 @@ export const Secondary: Story = {
 
 export const Panel: Story = {
   globals: { palette: "v2" },
-  parameters: {
-    design: {
-      type: "figma",
-      url: "https://www.figma.com/design/VHEiyE3pDbhjnh90V8eTW1?node-id=11112-4819",
-    },
-  },
   render: (args) => (
-    <Card {...args} className="w-[361px]">
+    <Card {...args} data-testid="panel" className="w-[361px]">
       <CardHeader>
-        <CardTitle>How old are you?</CardTitle>
+        <CardTitle>Title goes here</CardTitle>
       </CardHeader>
       <CardContent>
         <p className="typography-body-small-14px-regular text-content-secondary">
@@ -132,6 +127,18 @@ export const Panel: Story = {
   args: {
     hierarchy: "panel",
     type: "default",
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const card = canvas.getByTestId("panel");
+    const surface = getComputedStyle(card);
+    await expect(surface.borderRadius).toBe("16px");
+    await expect(surface.borderTopWidth).toBe("0px");
+    await expect(surface.paddingTop).toBe("16px");
+    await expect(surface.backdropFilter).toBe("blur(4px)");
+    await expect(surface.backgroundColor).not.toBe("rgba(0, 0, 0, 0)");
+    await expect(getComputedStyle(card, "::before").boxShadow).toMatch(/0px 0px 0px 1px inset/);
+    await expect(getComputedStyle(canvas.getByRole("heading")).fontSize).toBe("16px");
   },
 };
 

@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react";
+import { expect, within } from "storybook/test";
 import { E2E_FIXTURE_PARAMETERS } from "../../storybook";
 import { ArrowRightIcon } from "../Icons/ArrowRightIcon";
 import { CrownIcon } from "../Icons/CrownIcon";
@@ -76,22 +77,25 @@ export const Tertiary: Story = {
 
 export const TertiaryMuted: Story = {
   globals: { palette: "v2" },
-  parameters: {
-    design: {
-      type: "figma",
-      url: "https://www.figma.com/design/VHEiyE3pDbhjnh90V8eTW1?node-id=11112-4843",
-    },
-  },
   render: () => (
     <div className="flex items-center gap-1">
+      <Button variant="tertiary" size="32">
+        Next
+      </Button>
       <Button variant="tertiaryMuted" size="32">
         Back
       </Button>
-      <Button variant="tertiaryMuted" size="32">
-        Skip
-      </Button>
     </div>
   ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const tertiary = getComputedStyle(canvas.getByRole("button", { name: "Next" }));
+    const muted = getComputedStyle(canvas.getByRole("button", { name: "Back" }));
+    await expect(muted.fontSize).toBe("14px");
+    await expect(Number(muted.fontWeight)).toBeLessThan(Number(tertiary.fontWeight));
+    await expect(muted.color).not.toBe(tertiary.color);
+    await expect(muted.backgroundColor).toBe("rgba(0, 0, 0, 0)");
+  },
 };
 
 export const Brand: Story = {

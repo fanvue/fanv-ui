@@ -1,8 +1,9 @@
 import { Slot } from "@radix-ui/react-slot";
 import * as React from "react";
 import { cn } from "../../utils/cn";
+import { FLOATING_CONTENT_SURFACE_CLASS } from "../../utils/floatingContentSurface";
 
-/** Visual hierarchy of the card. Primary is for prominent, content-carrying cards; secondary for supporting cards within denser layouts; panel is a floating surface on the modal tokens, such as the onboarding question panel. */
+/** Visual hierarchy of the card. Primary is for prominent, content-carrying cards; secondary for supporting cards within denser layouts; panel is the floating surface of menus and popovers, as a card. */
 export type CardHierarchy = "primary" | "secondary" | "panel";
 
 /** Structural type of the card. `default` has header, content and footer; `header-only` drops the footer; `container` is a bare surface. */
@@ -73,8 +74,7 @@ const HIERARCHY_CLASSES: Record<CardHierarchy, string> = {
   primary:
     "card-edge-v2 rounded-lg border border-border-primary bg-surface-primary theme-v2:shadow-sm theme-v2:dark:shadow-none",
   secondary: "rounded-md border border-border-strong bg-surface-secondary shadow-sm",
-  panel:
-    "rounded-md bg-modal-background shadow-blur-menu backdrop-blur-xs before:pointer-events-none before:absolute before:inset-0 before:rounded-[inherit] before:ring-1 before:ring-border-strong before:ring-inset",
+  panel: `${FLOATING_CONTENT_SURFACE_CLASS} border-0 before:pointer-events-none before:absolute before:inset-0 before:rounded-[inherit] before:ring-1 before:ring-border-strong before:ring-inset theme-v2:before:ring-modal-stroke`,
 };
 
 const TITLE_CLASSES: Record<CardHierarchy, string> = {
@@ -91,7 +91,7 @@ const INTERACTIVE_CLASSES =
  * {@link CardHeader}, {@link CardTitle}, {@link CardDescription},
  * {@link CardContent}, and {@link CardFooter} for structured layouts.
  *
- * The `hierarchy` prop drives the surface treatment (Primary vs Secondary) and
+ * The `hierarchy` prop drives the surface treatment (Primary, Secondary or Panel) and
  * the `type` prop drives the internal spacing (Default / Header Only / Container).
  *
  * @example

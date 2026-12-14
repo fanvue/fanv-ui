@@ -79,6 +79,13 @@ const ICON_SIDE_PADDING_CLASSES: Record<ButtonSize, { left: string; right: strin
   "24": { left: "pl-1", right: "pr-1" },
 };
 
+const MUTED_SIZE_CLASSES: Record<ButtonSize, string> = {
+  "48": "h-12 rounded-full px-6 py-3 typography-body-default-16px-regular",
+  "40": "h-10 rounded-full px-4 py-2 typography-body-default-16px-regular",
+  "32": "h-8 rounded-full px-3 py-[7px] typography-body-small-14px-regular",
+  "24": "h-6 rounded-xs px-2 py-1 typography-description-12px-regular",
+};
+
 const ICON_SIZE_CLASS: Record<ButtonSize, string> = {
   "48": "size-5",
   "40": "size-5",
@@ -359,9 +366,8 @@ function renderContent({
  * destructive actions that shouldn't shout (Revoke, Remove, Cancel invite, Delete the
  * content). Use `destructive` for a big, final delete.
  *
- * The `tertiaryMuted` variant is the tertiary button with a grey, regular-weight label, as
- * on the Back and Skip actions of the onboarding question panel: use it for low-emphasis
- * navigation that sits next to a primary action.
+ * The `tertiaryMuted` variant is the tertiary button with a grey, regular-weight label: use
+ * it for low-emphasis navigation such as Back and Skip.
  *
  * The `ai` variant ships with the AI sparkle icon baked in (locked at 16px
  * regardless of button size); pass `leftIcon` to override the default sparkle.
@@ -439,9 +445,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
           isInteractionDisabled && "pointer-events-none cursor-not-allowed",
           `${price ? "justify-between" : "justify-center"}`,
           fullWidth && "w-full",
-          variant === "tertiaryMuted"
-            ? SIZE_CLASSES[size].replace("-semibold", "-regular")
-            : SIZE_CLASSES[size],
+          variant === "tertiaryMuted" ? MUTED_SIZE_CLASSES[size] : SIZE_CLASSES[size],
           iconPaddingClasses,
           getVariantClasses(variant, negative, isDisabled),
           className,

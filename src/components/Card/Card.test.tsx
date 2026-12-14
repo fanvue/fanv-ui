@@ -165,35 +165,6 @@ describe("Card", () => {
     });
   });
 
-  describe("panel hierarchy", () => {
-    it("draws the modal surface with an inset stroke and 16px padding", () => {
-      render(<Card hierarchy="panel" data-testid="card" />);
-      const card = screen.getByTestId("card");
-      expect(card).toHaveClass(
-        "rounded-md",
-        "bg-modal-background",
-        "shadow-blur-menu",
-        "backdrop-blur-xs",
-        "before:ring-border-strong",
-        "before:ring-inset",
-        "p-4",
-      );
-      expect(card).not.toHaveClass("border");
-    });
-
-    it("has no accessibility violations", async () => {
-      const { container } = render(
-        <Card hierarchy="panel">
-          <CardHeader>
-            <CardTitle>Title</CardTitle>
-          </CardHeader>
-          <CardContent>Body</CardContent>
-        </Card>,
-      );
-      expect(await axe(container)).toHaveNoViolations();
-    });
-  });
-
   describe("CardHeader", () => {
     it("renders children", () => {
       render(<CardHeader>Header content</CardHeader>);
@@ -242,17 +213,6 @@ describe("Card", () => {
         </Card>,
       );
       expect(screen.getByText("Title")).toHaveClass("typography-body-small-14px-regular");
-    });
-
-    it("uses the regular body type within a panel card", () => {
-      render(
-        <Card hierarchy="panel">
-          <CardHeader>
-            <CardTitle>Title</CardTitle>
-          </CardHeader>
-        </Card>,
-      );
-      expect(screen.getByText("Title")).toHaveClass("typography-body-default-16px-regular");
     });
 
     it("forwards ref correctly", () => {

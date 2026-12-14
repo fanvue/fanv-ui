@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react";
+import { expect, within } from "storybook/test";
 import { ProgressBarSteps } from "./ProgressBarSteps";
 
 const meta = {
@@ -56,18 +57,25 @@ export const MonoSmall: Story = {
 
 export const StepProgressThin: Story = {
   globals: { palette: "v2" },
-  parameters: {
-    design: {
-      type: "figma",
-      url: "https://www.figma.com/design/VHEiyE3pDbhjnh90V8eTW1?node-id=11112-4822",
-    },
-  },
   args: {
     className: "w-[361px]",
     steps: 7,
     value: 2,
     variant: "stepProgress",
     size: "thin",
+  },
+  play: async ({ canvasElement }) => {
+    const segments = [...within(canvasElement).getByRole("progressbar").children];
+    const [first, second, third] = segments as [Element, Element, Element];
+    await expect(segments.map((segment) => segment.getBoundingClientRect().height)).toEqual(
+      Array(7).fill(2),
+    );
+    await expect(second.getBoundingClientRect().left - first.getBoundingClientRect().right).toBe(4);
+    const lit = getComputedStyle(first).backgroundColor;
+    const empty = getComputedStyle(third).backgroundColor;
+    await expect(lit).toBe("rgb(73, 242, 100)");
+    await expect(empty).not.toBe(lit);
+    await expect(empty).not.toBe("rgba(0, 0, 0, 0)");
   },
 };
 

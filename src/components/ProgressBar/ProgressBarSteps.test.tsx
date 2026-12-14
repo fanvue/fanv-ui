@@ -78,14 +78,4 @@ describe("ProgressBarItem", () => {
     rerender(<ProgressBarItem variant="brand" />);
     expect(container.firstChild).toHaveClass("bg-progress-bar-brand-inactive");
   });
-
-  it("draws a 2px step progress segment, green when lit and border grey when empty", () => {
-    const { container, rerender } = render(
-      <ProgressBarItem active variant="stepProgress" size="thin" />,
-    );
-    expect(container.firstChild).toHaveClass("h-0.5", "bg-progress-bar-brand-active");
-
-    rerender(<ProgressBarItem variant="stepProgress" size="thin" />);
-    expect(container.firstChild).toHaveClass("h-0.5", "bg-border-primary");
-  });
 });
