@@ -35,8 +35,9 @@ export interface PixelLoaderProps extends Omit<React.HTMLAttributes<HTMLDivEleme
   /** Accessible name of the progress bar, such as "Uploading media". */
   label: string;
   /**
-   * How much is done, 0 to 100, announced to assistive tech; the pixels loop regardless.
-   * Leave it unset while the work has no known progress, such as media processing.
+   * How much is done, 0 to 100, announced to assistive tech rounded down and clamped to
+   * that range; the pixels loop regardless. Leave it unset while the work has no known
+   * progress, such as media processing. A value that isn't a finite number counts as unset.
    */
   value?: number;
 }
@@ -46,7 +47,7 @@ export interface PixelLoaderProps extends Omit<React.HTMLAttributes<HTMLDivEleme
  * strengths, that build up over 1.2s in a scattered order (the same on every render),
  * hold, then dissolve, on a 3s loop. It fills its positioned parent on Surface
  * Secondary, so a 100 × 130 tile gets 10px pixels. With reduced motion the pixels
- * show still and pulse together.
+ * show still and pulse together, over a surface that stays opaque.
  *
  * @example
  * ```tsx
@@ -57,7 +58,7 @@ export interface PixelLoaderProps extends Omit<React.HTMLAttributes<HTMLDivEleme
  */
 export const PixelLoader = React.forwardRef<HTMLDivElement, PixelLoaderProps>(
   ({ label, value, className, ...props }, ref) => {
-    const hasValue = value !== undefined;
+    const hasValue = value !== undefined && Number.isFinite(value);
     return (
       <div
         ref={ref}
@@ -65,22 +66,24 @@ export const PixelLoader = React.forwardRef<HTMLDivElement, PixelLoaderProps>(
         aria-label={label}
         aria-valuemin={hasValue ? 0 : undefined}
         aria-valuemax={hasValue ? 100 : undefined}
-        aria-valuenow={hasValue ? Math.round(value) : undefined}
-        className={cn(
-          "absolute inset-0 grid grid-cols-10 grid-rows-[repeat(13,minmax(0,1fr))] bg-surface-secondary motion-reduce:animate-pixel-loader-pulse",
-          className,
-        )}
+        aria-valuenow={hasValue ? Math.min(100, Math.max(0, Math.floor(value))) : undefined}
+        className={cn("absolute inset-0 bg-surface-secondary", className)}
         {...props}
       >
-        {CELLS.map((cell) => (
-          <span
-            key={cell.id}
-            aria-hidden="true"
-            data-slot="pixel-loader-cell"
-            className={cn("m-px animate-pixel-loader-build rounded-3xs", cell.shade)}
-            style={{ animationDelay: `${cell.delayMs}ms` }}
-          />
-        ))}
+        <div
+          data-slot="pixel-loader-grid"
+          className="grid size-full grid-cols-10 grid-rows-[repeat(13,minmax(0,1fr))] motion-reduce:animate-pixel-loader-pulse"
+        >
+          {CELLS.map((cell) => (
+            <span
+              key={cell.id}
+              aria-hidden="true"
+              data-slot="pixel-loader-cell"
+              className={cn("m-px animate-pixel-loader-build rounded-3xs", cell.shade)}
+              style={{ animationDelay: `${cell.delayMs}ms` }}
+            />
+          ))}
+        </div>
       </div>
     );
   },

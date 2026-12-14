@@ -11,12 +11,31 @@ describe("PixelLoader", () => {
       expect(screen.getByRole("progressbar", { name: "Uploading media" })).toBeInTheDocument();
     });
 
-    it("announces how much is done, rounded, when it has a value", () => {
+    it("announces how much is done, rounded down, when it has a value", () => {
       render(<PixelLoader label="Uploading media" value={40.6} />);
       const progressbar = screen.getByRole("progressbar", { name: "Uploading media" });
-      expect(progressbar).toHaveAttribute("aria-valuenow", "41");
+      expect(progressbar).toHaveAttribute("aria-valuenow", "40");
       expect(progressbar).toHaveAttribute("aria-valuemin", "0");
       expect(progressbar).toHaveAttribute("aria-valuemax", "100");
+    });
+
+    it.each([
+      [99.5, "99"],
+      [120, "100"],
+      [-5, "0"],
+    ])("keeps %s within 0 to 100, announcing %s", (value, announced) => {
+      render(<PixelLoader label="Uploading media" value={value} />);
+      expect(screen.getByRole("progressbar", { name: "Uploading media" })).toHaveAttribute(
+        "aria-valuenow",
+        announced,
+      );
+    });
+
+    it.each([Number.NaN, Number.POSITIVE_INFINITY])("treats %s as no progress", (value) => {
+      render(<PixelLoader label="Uploading media" value={value} />);
+      const progressbar = screen.getByRole("progressbar", { name: "Uploading media" });
+      expect(progressbar).not.toHaveAttribute("aria-valuenow");
+      expect(progressbar).not.toHaveAttribute("aria-valuemax");
     });
 
     it("announces no progress while the work has none", () => {
@@ -31,11 +50,11 @@ describe("PixelLoader", () => {
       render(<PixelLoader label="Processing" />);
       const progressbar = screen.getByRole("progressbar", { name: "Processing" });
       const cells = progressbar.querySelectorAll('[data-slot="pixel-loader-cell"]');
-      expect(progressbar).toHaveClass(
-        "absolute",
-        "inset-0",
+      expect(progressbar).toHaveClass("absolute", "inset-0", "bg-surface-secondary");
+      expect(progressbar.querySelector('[data-slot="pixel-loader-grid"]')).toHaveClass(
+        "grid",
+        "size-full",
         "grid-cols-10",
-        "bg-surface-secondary",
       );
       expect(cells).toHaveLength(130);
       for (const cell of cells) {
@@ -63,10 +82,14 @@ describe("PixelLoader", () => {
       );
     });
 
-    it("animates every pixel, and pulses them together with reduced motion", () => {
+    it("animates every pixel, and with reduced motion pulses them together over an opaque surface", () => {
       render(<PixelLoader label="Processing" />);
       const progressbar = screen.getByRole("progressbar", { name: "Processing" });
-      expect(progressbar).toHaveClass("motion-reduce:animate-pixel-loader-pulse");
+      expect(progressbar.querySelector('[data-slot="pixel-loader-grid"]')).toHaveClass(
+        "motion-reduce:animate-pixel-loader-pulse",
+      );
+      expect(progressbar).toHaveClass("bg-surface-secondary");
+      expect(progressbar).not.toHaveClass("motion-reduce:animate-pixel-loader-pulse");
       for (const cell of progressbar.querySelectorAll('[data-slot="pixel-loader-cell"]')) {
         expect(cell).toHaveClass("animate-pixel-loader-build", "rounded-3xs");
       }
