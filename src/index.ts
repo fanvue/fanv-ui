@@ -727,6 +727,8 @@ export type { WifiOffIconProps } from "./components/Icons/WifiOffIcon";
 export { WifiOffIcon } from "./components/Icons/WifiOffIcon";
 export { WifiOnIcon } from "./components/Icons/WifiOnIcon";
 export { WrenchIcon } from "./components/Icons/WrenchIcon";
+export type { ImageChoiceTileProps } from "./components/ImageChoiceTile/ImageChoiceTile";
+export { ImageChoiceTile } from "./components/ImageChoiceTile/ImageChoiceTile";
 
 export type {
   InfoBoxAction,

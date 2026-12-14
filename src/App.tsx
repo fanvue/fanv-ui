@@ -152,6 +152,7 @@ import {
   HomeIcon,
   HourglassIcon,
   IconButton,
+  ImageChoiceTile,
   ImageIcon,
   InboxIcon,
   InfoBox,
@@ -5593,6 +5594,34 @@ function TooltipDemo() {
   );
 }
 
+function ImageChoiceTileDemo() {
+  const [look, setLook] = useState("look-1");
+  return (
+    <div id="image-choice-tile" className="flex scroll-mt-20 flex-col gap-4">
+      <h2 className="typography-header-heading-sm mb-4">ImageChoiceTile</h2>
+      <RadioGroup
+        aria-label="Looks"
+        className="grid w-[361px] grid-cols-2 gap-2"
+        value={look}
+        onValueChange={setLook}
+      >
+        {[
+          "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=400&h=400&fit=crop",
+          "https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?w=400&h=400&fit=crop",
+        ].map((src, index) => (
+          <ImageChoiceTile
+            key={src}
+            value={`look-${index + 1}`}
+            label={`Look ${index + 1}`}
+            image={<img src={src} alt="" />}
+            onExpand={() => {}}
+          />
+        ))}
+      </RadioGroup>
+    </div>
+  );
+}
+
 function InfoBoxDemo() {
   return (
     <div id="infobox" className="flex scroll-mt-20 flex-col gap-4">
@@ -6912,6 +6941,8 @@ function App() {
 
             {/* Tooltip */}
             <TooltipDemo />
+            <ImageChoiceTileDemo />
+
             <InfoBoxDemo />
 
             {/* Inline Edit */}
