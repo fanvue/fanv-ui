@@ -133,9 +133,10 @@ export const FocusRings: Story = {
     const widths: string[] = [];
     for (const tile of [light, dark]) {
       await expect(ringLayers(tile)).toHaveLength(1);
-      tile.focus();
-      await userEvent.keyboard("{Shift>}{Tab}{/Shift}{Tab}");
+      await userEvent.click(tile);
+      await userEvent.keyboard("{ArrowRight}{ArrowLeft}");
       await expect(tile).toHaveFocus();
+      await expect(tile).toHaveAttribute("aria-checked", "true");
       await expect(tile.matches(":focus-visible")).toBe(true);
       const [layer, ...extra] = ringLayers(tile);
       await expect(extra).toEqual([]);
