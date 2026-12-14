@@ -4487,6 +4487,8 @@ function DividerDemo() {
         <Divider />
         <Divider className="w-1/2" />
         <Divider label="or" />
+        <Divider variant="strong" />
+        <Divider variant="strong" label="or" />
         <div className="flex h-24 items-center gap-6">
           <Divider orientation="vertical" />
           <Divider orientation="vertical" className="h-1/2" />
