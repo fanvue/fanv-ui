@@ -22,15 +22,17 @@ export interface TextAreaProps
   label?: string;
   /** Helper text displayed below the textarea. Replaced by `errorMessage` when `error` is `true`. */
   helperText?: string;
-  /** Minimum height of the text area in pixels. @default "48" */
+  /** Size preset: minimum height and typography. In the `bare` variant, typography only. @default "48" */
   size?: TextAreaSize;
   /**
    * The field's box.
    * - `"default"` — the bordered input field
    * - `"bare"` — no border, fill, focus ring or minimum height, with the text padded
-   *   16px at the top and sides only: for a field inside a box the consumer draws, such
-   *   as a composer whose actions sit under the text. That box shows focus, for example
-   *   with `focus-within`. The text keeps the size's typography.
+   *   16px at the top and sides only, and the label, helper text and icons on the same
+   *   16px inset: for a field inside a box the consumer draws, such as a composer whose
+   *   actions sit under the text. That box shows the field's states, for example with
+   *   `focus-within`, `has-[textarea[aria-invalid]]` and `has-[textarea:disabled]`. The
+   *   text keeps the size's typography.
    *
    * @default "default"
    */
@@ -61,10 +63,18 @@ const CONTAINER_MIN_HEIGHT: Record<TextAreaSize, string> = {
   "32": "min-h-8",
 };
 
-const TEXTAREA_SIZE_CLASSES: Record<TextAreaSize, string> = {
-  "48": "py-3 typography-body-default-16px-regular autofill-body-lg",
-  "40": `py-4 ${FIELD_40_TEXT_CLASSES} ${FIELD_40_AUTOFILL_CLASSES}`,
-  "32": "py-2 typography-body-small-14px-regular autofill-body-md",
+const TEXTAREA_TYPOGRAPHY: Record<TextAreaSize, string> = {
+  "48": "typography-body-default-16px-regular autofill-body-lg",
+  "40": `${FIELD_40_TEXT_CLASSES} ${FIELD_40_AUTOFILL_CLASSES}`,
+  "32": "typography-body-small-14px-regular autofill-body-md",
+};
+
+/** Vertical padding of the default field: its class, and its top plus bottom in pixels for the `maxRows` cap. */
+const PADDING_VERTICAL: Record<TextAreaSize, { className: string; blockPx: number }> = {
+  // py-2 = 8px, py-3 = 12px, py-4 = 16px
+  "48": { className: "py-3", blockPx: 24 },
+  "40": { className: "py-4", blockPx: 32 },
+  "32": { className: "py-2", blockPx: 16 },
 };
 
 const PADDING_HORIZONTAL: Record<TextAreaSize, string> = {
@@ -85,13 +95,26 @@ const CLEAR_BUTTON_RIGHT: Record<TextAreaSize, string> = {
   "32": "right-3 top-2",
 };
 
+/**
+ * The `bare` variant's 16px inset, the same at every size: the text's padding (with its
+ * top plus bottom in pixels for the `maxRows` cap), the room it leaves for the clear
+ * button, where the icons sit, and the label and helper text inset.
+ */
+const BARE = {
+  textarea: "block px-4 pt-4 pb-0",
+  blockPx: 16,
+  withClearButton: "pr-11",
+  icon: "right-4 top-4",
+  inset: "px-4",
+};
+
 function getContainerClassName(
   size: TextAreaSize,
   error: boolean,
   disabled: boolean | undefined,
-  variant: TextAreaVariant,
+  isBare: boolean,
 ) {
-  if (variant === "bare") {
+  if (isBare) {
     return cn("relative", disabled && "opacity-50 theme-v2:opacity-100");
   }
   return cn(
@@ -108,26 +131,27 @@ function getTextareaClassName(
   hasClearButton: boolean,
   hasMinRows: boolean,
   resizable: boolean,
-  variant: TextAreaVariant,
+  isBare: boolean,
 ) {
-  const isBare = variant === "bare";
   return cn(
     "h-full w-full bg-transparent text-content-primary no-underline placeholder:text-content-tertiary focus:outline-none disabled:cursor-not-allowed theme-v2:disabled:text-content-disabled theme-v2:disabled:placeholder:text-content-disabled",
     resizable ? "resize-y" : "resize-none",
     !hasMinRows && !isBare && "min-h-[80px]",
-    TEXTAREA_SIZE_CLASSES[size],
-    isBare ? "block px-4 pt-4 pb-0" : PADDING_HORIZONTAL[size],
-    hasClearButton ? PADDING_RIGHT_WITH_CLEAR[size] : "",
+    TEXTAREA_TYPOGRAPHY[size],
+    isBare ? BARE.textarea : [PADDING_VERTICAL[size].className, PADDING_HORIZONTAL[size]],
+    hasClearButton && (isBare ? BARE.withClearButton : PADDING_RIGHT_WITH_CLEAR[size]),
   );
 }
 
 function TextAreaHelperText({
   id,
   error,
+  isBare,
   children,
 }: {
   id: string;
   error: boolean;
+  isBare: boolean;
   children: React.ReactNode;
 }) {
   return (
@@ -136,6 +160,7 @@ function TextAreaHelperText({
       className={cn(
         "typography-description-12px-regular pt-2",
         error ? "text-error-content" : "text-content-tertiary",
+        isBare && BARE.inset,
       )}
     >
       {children}
@@ -159,19 +184,14 @@ function warnMissingAccessibleName(label?: string, ariaLabel?: string, ariaLabel
  */
 function calculateMaxHeight(
   size: TextAreaSize,
-  variant: TextAreaVariant,
+  isBare: boolean,
   maxRows?: number,
 ): string | undefined {
   if (!maxRows) return undefined;
 
-  if (variant === "bare") {
-    return `calc(${maxRows}lh + 16px)`;
-  }
+  const blockPx = isBare ? BARE.blockPx : PADDING_VERTICAL[size].blockPx;
 
-  // py-2 = 8px, py-3 = 12px, py-4 = 16px
-  const verticalPadding = size === "32" ? 8 : size === "40" ? 16 : 12;
-
-  return `calc(${maxRows}lh + ${verticalPadding * 2}px)`;
+  return `calc(${maxRows}lh + ${blockPx}px)`;
 }
 
 function useTextAreaValue(
@@ -260,7 +280,9 @@ export const TextArea = React.forwardRef<HTMLTextAreaElement, TextAreaProps>(
     const inputId = id || generatedId;
     const helperTextId = `${inputId}-helper`;
     const bottomText = error && errorMessage ? errorMessage : helperText;
-    const maxHeight = calculateMaxHeight(size, variant, maxRows);
+    const isBare = variant === "bare";
+    const maxHeight = calculateMaxHeight(size, isBare, maxRows);
+    const iconPosition = isBare ? BARE.icon : CLEAR_BUTTON_RIGHT[size];
 
     const internalRef = React.useRef<HTMLTextAreaElement>(null);
 
@@ -292,20 +314,23 @@ export const TextArea = React.forwardRef<HTMLTextAreaElement, TextAreaProps>(
         {label && (
           <label
             htmlFor={inputId}
-            className="typography-description-12px-semibold pb-2 text-content-primary"
+            className={cn(
+              "typography-description-12px-semibold pb-2 text-content-primary",
+              isBare && BARE.inset,
+            )}
           >
             {label}
           </label>
         )}
 
-        <div className={getContainerClassName(size, error, disabled, variant)}>
+        <div className={getContainerClassName(size, error, disabled, isBare)}>
           <textarea
             ref={mergedRef}
             id={inputId}
             disabled={disabled}
             aria-describedby={ariaDescribedBy}
             aria-invalid={error || undefined}
-            className={getTextareaClassName(size, showClear, !!minRows, resizable, variant)}
+            className={getTextareaClassName(size, showClear, !!minRows, resizable, isBare)}
             value={displayValue}
             defaultValue={resolvedDefaultValue}
             onChange={handleChange}
@@ -323,7 +348,7 @@ export const TextArea = React.forwardRef<HTMLTextAreaElement, TextAreaProps>(
               onClick={handleClear}
               className={cn(
                 "absolute flex size-5 items-center justify-center self-end",
-                CLEAR_BUTTON_RIGHT[size],
+                iconPosition,
               )}
             />
           )}
@@ -331,7 +356,7 @@ export const TextArea = React.forwardRef<HTMLTextAreaElement, TextAreaProps>(
             <div
               className={cn(
                 "pointer-events-none absolute flex size-5 items-center justify-center",
-                CLEAR_BUTTON_RIGHT[size],
+                iconPosition,
               )}
             >
               <CheckOutlineIcon className="text-success-content" />
@@ -340,7 +365,7 @@ export const TextArea = React.forwardRef<HTMLTextAreaElement, TextAreaProps>(
         </div>
 
         {bottomText && (
-          <TextAreaHelperText id={helperTextId} error={error}>
+          <TextAreaHelperText id={helperTextId} error={error} isBare={isBare}>
             {bottomText}
           </TextAreaHelperText>
         )}

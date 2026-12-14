@@ -247,6 +247,83 @@ describe("TextArea", () => {
       expect(screen.getByRole("textbox")).toHaveStyle({ maxHeight: "calc(4lh + 16px)" });
     });
 
+    it.each([
+      "48",
+      "40",
+      "32",
+    ] as const)("leaves the size's vertical padding out at %spx", (size) => {
+      render(<TextArea aria-label="Caption" size={size} variant="bare" />);
+      const textarea = screen.getByRole("textbox");
+      expect(textarea).toHaveClass("pt-4", "pb-0");
+      for (const padding of ["py-2", "py-3", "py-4"]) {
+        expect(textarea).not.toHaveClass(padding);
+      }
+    });
+
+    it.each([
+      "48",
+      "40",
+      "32",
+    ] as const)("puts the clear button on the text's 16px inset at %spx, with room for it", (size) => {
+      render(
+        <TextArea aria-label="Caption" size={size} variant="bare" showClearButton value="hi" />,
+      );
+      expect(screen.getByRole("button", { name: "Clear text" })).toHaveClass("right-4", "top-4");
+      expect(screen.getByRole("textbox")).toHaveClass("pr-11");
+    });
+
+    it.each([
+      "48",
+      "40",
+      "32",
+    ] as const)("puts the validated icon on the text's 16px inset at %spx", (size) => {
+      const { container } = render(
+        <TextArea aria-label="Caption" size={size} variant="bare" validated defaultValue="hi" />,
+      );
+      const icon = container.querySelector(".text-success-content")?.parentElement;
+      expect(icon).toHaveClass("right-4", "top-4");
+    });
+
+    it("insets the label and helper text with the text", () => {
+      render(<TextArea label="Caption" helperText="Up to 4 lines" variant="bare" />);
+      expect(screen.getByText("Caption")).toHaveClass("px-4");
+      expect(screen.getByText("Up to 4 lines")).toHaveClass("px-4");
+    });
+
+    it("marks an invalid field on the textarea for the consumer's box, with the error inset", () => {
+      render(<TextArea aria-label="Caption" variant="bare" error errorMessage="Too long" />);
+      const textarea = screen.getByRole("textbox");
+      expect(textarea).toHaveAttribute("aria-invalid", "true");
+      expect(textarea.parentElement).not.toHaveClass("border-error-content");
+      expect(screen.getByText("Too long")).toHaveClass("px-4", "text-error-content");
+    });
+
+    it("disables the textarea itself, for the consumer's box to match", () => {
+      render(<TextArea aria-label="Caption" variant="bare" disabled />);
+      expect(screen.getByRole("textbox")).toBeDisabled();
+    });
+
+    it("has no accessibility violations with a label, helper text and clear button", async () => {
+      const { container } = render(
+        <TextArea
+          label="Caption"
+          helperText="Up to 4 lines"
+          variant="bare"
+          showClearButton
+          value="hi"
+          onChange={() => {}}
+        />,
+      );
+      expect(await axe(container)).toHaveNoViolations();
+    });
+
+    it("has no accessibility violations with an error", async () => {
+      const { container } = render(
+        <TextArea aria-label="Caption" variant="bare" error errorMessage="Too long" />,
+      );
+      expect(await axe(container)).toHaveNoViolations();
+    });
+
     it("keeps the bordered field by default", () => {
       render(<TextArea aria-label="Caption" size="40" />);
       const textarea = screen.getByRole("textbox");
