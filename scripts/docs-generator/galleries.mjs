@@ -10,6 +10,7 @@
  * where a story genuinely shows what the page is about.
  */
 
+import { iconAliasTarget } from "../icon-files.mjs";
 import { declarationDescription } from "./docgen.mjs";
 import { embedHeight } from "./examples-snippet.mjs";
 import { GENERATED_BANNER, jsdocToMdx } from "./mdx.mjs";
@@ -39,6 +40,9 @@ export function renderIconsPage(context) {
 
   const untagged = [];
   const rows = names.map((name) => {
+    const file = `src/components/Icons/${name}.tsx`;
+    const aliasOf = context.fileExists(file) ? iconAliasTarget(context.readSource(file)) : null;
+    if (aliasOf) return `| \`${name}\` | deprecated alias of \`${aliasOf}\` | | | |`;
     const entry = propBased.get(name);
     const sizes = entry ? entry.sizes.join(", ") : "any (via `className`)";
     const filled = entry?.hasFilled ? "yes" : "no";
