@@ -81,9 +81,12 @@ export const Empty: Story = {
     ];
     await expect([addBanner.height, ...inset]).toEqual([24, 13, 13]);
     await expect(box(addAvatar.querySelector("svg") as Element).width).toBe(32);
-    await expect(getComputedStyle(addAvatar.firstElementChild as Element).borderStyle).toBe(
-      "dashed",
-    );
+    const token = getComputedStyle(canvas.getByTestId("profile-header-banner")).color;
+    const dashes = [...canvasElement.querySelectorAll("rect, line")].map((shape) => {
+      const { strokeDasharray, strokeWidth, stroke } = getComputedStyle(shape);
+      return `${strokeDasharray} ${strokeWidth} ${stroke}`;
+    });
+    await expect(dashes).toEqual(Array(3).fill(`8px, 8px 2px ${token}`));
   },
 };
 

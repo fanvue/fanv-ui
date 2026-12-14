@@ -28,7 +28,12 @@ export interface ProfileHeaderProps extends React.HTMLAttributes<HTMLDivElement>
   bannerLabel?: string;
 }
 
-const EMPTY_SLOT = "border border-border-strong border-dashed bg-surface-primary";
+const DASH = {
+  fill: "none",
+  stroke: "currentColor",
+  strokeWidth: 2,
+  strokeDasharray: "8 8",
+} as const;
 
 function Banner({
   bannerSrc,
@@ -40,19 +45,24 @@ function Banner({
       data-testid="profile-header-banner"
       className={cn(
         "relative -mb-7.5 aspect-356/100 w-full overflow-hidden rounded-t-md",
-        !bannerSrc && EMPTY_SLOT,
+        !bannerSrc && "bg-surface-primary text-border-strong",
       )}
     >
       {bannerSrc ? (
         <img src={bannerSrc} alt="" className="absolute inset-0 size-full object-cover" />
-      ) : null}
+      ) : (
+        <svg aria-hidden="true" className="absolute inset-0 size-full">
+          <rect width="100%" height="calc(100% + 16px)" rx="16" {...DASH} />
+          <line y1="100%" x2="100%" y2="100%" {...DASH} />
+        </svg>
+      )}
       {onEditBanner && !bannerSrc ? (
         <Button
           variant="secondary"
           size="24"
           leftIcon={<AddIcon size={16} />}
           onClick={onEditBanner}
-          className="absolute top-3 right-3"
+          className="absolute top-3.25 right-3.25"
         >
           {bannerLabel ?? "Add banner"}
         </Button>
@@ -80,13 +90,11 @@ function AvatarSlot({ avatarSrc, avatarAlt = "", onEditAvatar, avatarLabel }: Av
   const picture = avatarSrc ? (
     <Avatar src={avatarSrc} alt={avatarAlt} size={88} className="size-20" />
   ) : (
-    <span
-      className={cn(
-        "flex size-full items-center justify-center rounded-full text-content-primary",
-        EMPTY_SLOT,
-      )}
-    >
+    <span className="relative flex size-full items-center justify-center overflow-hidden rounded-full bg-surface-primary text-content-primary">
       {onEditAvatar ? <AddIcon size={32} aria-hidden /> : null}
+      <svg aria-hidden="true" className="absolute inset-0 size-full text-border-strong">
+        <rect width="100%" height="100%" rx="50%" {...DASH} />
+      </svg>
     </span>
   );
 
