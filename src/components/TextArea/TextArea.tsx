@@ -194,6 +194,19 @@ function calculateMaxHeight(
   return `calc(${maxRows}lh + ${blockPx}px)`;
 }
 
+function getVariantLayout(size: TextAreaSize, variant: TextAreaVariant, maxRows?: number) {
+  const isBare = variant === "bare";
+  return {
+    isBare,
+    maxHeight: calculateMaxHeight(size, isBare, maxRows),
+    iconPosition: isBare ? BARE.icon : CLEAR_BUTTON_RIGHT[size],
+    labelClassName: cn(
+      "typography-description-12px-semibold pb-2 text-content-primary",
+      isBare && BARE.inset,
+    ),
+  };
+}
+
 function useTextAreaValue(
   value: React.TextareaHTMLAttributes<HTMLTextAreaElement>["value"],
   defaultValue: React.TextareaHTMLAttributes<HTMLTextAreaElement>["defaultValue"],
@@ -280,9 +293,11 @@ export const TextArea = React.forwardRef<HTMLTextAreaElement, TextAreaProps>(
     const inputId = id || generatedId;
     const helperTextId = `${inputId}-helper`;
     const bottomText = error && errorMessage ? errorMessage : helperText;
-    const isBare = variant === "bare";
-    const maxHeight = calculateMaxHeight(size, isBare, maxRows);
-    const iconPosition = isBare ? BARE.icon : CLEAR_BUTTON_RIGHT[size];
+    const { isBare, maxHeight, iconPosition, labelClassName } = getVariantLayout(
+      size,
+      variant,
+      maxRows,
+    );
 
     const internalRef = React.useRef<HTMLTextAreaElement>(null);
 
@@ -312,13 +327,7 @@ export const TextArea = React.forwardRef<HTMLTextAreaElement, TextAreaProps>(
         data-error={error ? "" : undefined}
       >
         {label && (
-          <label
-            htmlFor={inputId}
-            className={cn(
-              "typography-description-12px-semibold pb-2 text-content-primary",
-              isBare && BARE.inset,
-            )}
-          >
+          <label htmlFor={inputId} className={labelClassName}>
             {label}
           </label>
         )}
