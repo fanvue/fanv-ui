@@ -1,5 +1,12 @@
 # Changelog
 
+## [3.59.1](https://github.com/fanvue/fanv-ui/compare/ui-v3.59.0...ui-v3.59.1) (2026-12-15)
+
+
+### Bug Fixes
+
+* **theme-v2:** soften the selected menu row and add a trailing tick ([#900](https://github.com/fanvue/fanv-ui/issues/900)) ([a06dfa0](https://github.com/fanvue/fanv-ui/commit/a06dfa0f7cfe748714c4322fc3f31bb9a075ed8d))
+
 ## [3.59.0](https://github.com/fanvue/fanv-ui/compare/ui-v3.58.0...ui-v3.59.0) (2026-12-15)
 
 
