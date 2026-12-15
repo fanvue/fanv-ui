@@ -80,7 +80,10 @@ describe("ImageChoiceTile", () => {
       const radio = screen.getByRole("radio", { name: "Brown" });
       expect(radio).toHaveTextContent("Brown");
       expect(screen.getAllByText("Brown")).toHaveLength(1);
-      expect([...radio.querySelectorAll("svg")]).toEqual([screen.getByTestId("any-icon")]);
+      const icons = radio.querySelectorAll("svg");
+      expect(icons).toHaveLength(1);
+      expect(icons[0]).toBe(screen.getByTestId("any-icon"));
+      expect(screen.getByText("Brown")).toHaveAttribute("title", "Brown");
     });
 
     it.each([

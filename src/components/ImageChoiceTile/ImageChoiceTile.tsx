@@ -85,6 +85,7 @@ export const ImageChoiceTile = React.forwardRef<
             "w-full truncate text-center text-content-tertiary group-data-[state=checked]:text-content-primary",
             caption,
           )}
+          title={label}
         >
           {label}
         </span>
