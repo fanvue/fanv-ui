@@ -137,7 +137,8 @@ export const Panel: Story = {
     await expect(surface.paddingTop).toBe("16px");
     await expect(surface.backdropFilter).toBe("blur(4px)");
     await expect(surface.backgroundColor).not.toBe("rgba(0, 0, 0, 0)");
-    await expect(getComputedStyle(card, "::before").boxShadow).toMatch(/0px 0px 0px 1px inset/);
+    const { outlineStyle, outlineWidth, outlineOffset } = getComputedStyle(card);
+    await expect([outlineStyle, outlineWidth, outlineOffset]).toEqual(["solid", "1px", "-1px"]);
     await expect(getComputedStyle(canvas.getByRole("heading")).fontSize).toBe("16px");
   },
 };

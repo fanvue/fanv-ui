@@ -74,7 +74,7 @@ const HIERARCHY_CLASSES: Record<CardHierarchy, string> = {
   primary:
     "card-edge-v2 rounded-lg border border-border-primary bg-surface-primary theme-v2:shadow-sm theme-v2:dark:shadow-none",
   secondary: "rounded-md border border-border-strong bg-surface-secondary shadow-sm",
-  panel: `${FLOATING_CONTENT_SURFACE_CLASS} border-0 before:pointer-events-none before:absolute before:inset-0 before:rounded-[inherit] before:ring-1 before:ring-border-strong before:ring-inset theme-v2:before:ring-modal-stroke`,
+  panel: `${FLOATING_CONTENT_SURFACE_CLASS} border-0 outline-1 -outline-offset-1 outline-border-strong theme-v2:outline-modal-stroke`,
 };
 
 const TITLE_CLASSES: Record<CardHierarchy, string> = {
