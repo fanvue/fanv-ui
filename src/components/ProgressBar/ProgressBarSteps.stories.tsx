@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { expect, within } from "storybook/test";
+import { expect, waitFor, within } from "storybook/test";
 import { ProgressBarSteps } from "./ProgressBarSteps";
 
 const meta = {
@@ -64,19 +64,22 @@ export const StepProgressThin: Story = {
     size: "thin",
   },
   play: async ({ canvasElement }) => {
-    const segments = [...within(canvasElement).getByRole("progressbar").children];
+    const bar = within(canvasElement).getByRole("progressbar");
+    const segments = [...bar.children];
     const [first, second, third] = segments as [Element, Element, Element];
     await expect(segments.map((segment) => segment.getBoundingClientRect().height)).toEqual(
       Array(7).fill(2),
     );
     await expect(second.getBoundingClientRect().left - first.getBoundingClientRect().right).toBe(4);
-    const lit = getComputedStyle(first).backgroundColor;
-    const empty = getComputedStyle(third).backgroundColor;
-    await expect(lit).toBe("rgb(73, 242, 100)");
+    await expect(getComputedStyle(first).backgroundColor).toBe("rgb(73, 242, 100)");
     const borderPrimary = document.createElement("div");
     borderPrimary.style.backgroundColor = "var(--color-border-primary)";
-    canvasElement.append(borderPrimary);
-    await expect(empty).toBe(getComputedStyle(borderPrimary).backgroundColor);
+    bar.after(borderPrimary);
+    await waitFor(() =>
+      expect(getComputedStyle(third).backgroundColor).toBe(
+        getComputedStyle(borderPrimary).backgroundColor,
+      ),
+    );
     borderPrimary.remove();
   },
 };
