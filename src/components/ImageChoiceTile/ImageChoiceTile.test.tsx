@@ -83,6 +83,28 @@ describe("ImageChoiceTile", () => {
       expect([...radio.querySelectorAll("svg")]).toEqual([screen.getByTestId("any-icon")]);
     });
 
+    it.each([
+      "swatch",
+      "photo",
+    ] as const)("applies className and forwards the ref to the %s radio", (shape) => {
+      const ref = React.createRef<HTMLButtonElement>();
+      render(
+        <RadioGroup aria-label="Hair colour">
+          <ImageChoiceTile
+            ref={ref}
+            shape={shape}
+            value="brown"
+            label="Brown"
+            image={null}
+            className="custom"
+          />
+        </RadioGroup>,
+      );
+      const radio = screen.getByRole("radio", { name: "Brown" });
+      expect(ref.current).toBe(radio);
+      expect(radio).toHaveClass("custom");
+    });
+
     it("has no accessibility violations", async () => {
       const { container } = render(
         <RadioGroup aria-label="Hair colour" defaultValue="any">
