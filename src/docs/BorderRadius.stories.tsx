@@ -244,12 +244,18 @@ export const SmoothCorners: Story = {
           className="rounded-md md:rounded-[16px]"
           label="rounded-md md:rounded-[16px]"
         />
+        <CornerSample
+          className="rounded-md [--radius-md:4px]"
+          label="rounded-md [--radius-md:4px]"
+        />
+        <CornerSample className="rounded-[8px] rounded-tl-xs" label="rounded-[8px] rounded-tl-xs" />
       </div>
     </div>
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const supported = CSS.supports("corner-shape", "squircle");
+    const shape = (smooth: boolean) => (supported ? (smooth ? "squircle" : "round") : "");
     for (const size of smoothSizes) {
       const round = getComputedStyle(canvas.getByTestId(size.round));
       const element = canvas.getByTestId(size.token);
@@ -260,38 +266,36 @@ export const SmoothCorners: Story = {
       await expect(ring.borderTopLeftRadius).toBe(smooth.borderTopLeftRadius);
       const child = getComputedStyle(canvas.getByTestId(`${size.token} child`));
       await expect(child.borderTopLeftRadius).toBe(smooth.borderTopLeftRadius);
-      if (supported) {
-        await expect(round.getPropertyValue("corner-shape")).toBe("round");
-        await expect(smooth.getPropertyValue("corner-shape")).toBe("squircle");
-        await expect(ring.getPropertyValue("corner-shape")).toBe("squircle");
-        await expect(child.getPropertyValue("corner-shape")).toBe("squircle");
-      }
+      await expect(round.getPropertyValue("corner-shape")).toBe(shape(false));
+      await expect(smooth.getPropertyValue("corner-shape")).toBe(shape(true));
+      await expect(ring.getPropertyValue("corner-shape")).toBe(shape(true));
+      await expect(child.getPropertyValue("corner-shape")).toBe(shape(true));
+      await expect(getComputedStyle(element, "::after").getPropertyValue("corner-shape")).toBe(
+        shape(false),
+      );
     }
     const wide = window.matchMedia("(width >= 1024px)").matches;
-    const side = getComputedStyle(canvas.getByTestId("rounded-t-lg"));
-    await expect(side.borderTopLeftRadius).toBe(tokenRadius(24));
-    await expect(side.borderBottomLeftRadius).toBe("0px");
-    const responsive = getComputedStyle(canvas.getByTestId("rounded-sm md:rounded-lg"));
-    const responsivePx = wide ? 24 : 12;
-    await expect(responsive.borderTopLeftRadius).toBe(tokenRadius(responsivePx));
-    const reader = getComputedStyle(canvas.getByTestId("rounded-lg token reader"));
-    await expect(reader.borderTopLeftRadius).toBe("16px");
-    const mixed = getComputedStyle(canvas.getByTestId("rounded-md rounded-t-full"));
-    await expect(mixed.borderBottomLeftRadius).toBe(tokenRadius(16));
-    const override = getComputedStyle(canvas.getByTestId("rounded-md md:rounded-[16px]"));
-    await expect(override.borderTopLeftRadius).toBe(wide ? "16px" : tokenRadius(16));
-    const pill = getComputedStyle(canvas.getByTestId("rounded-full"));
-    await expect(pill.borderTopLeftRadius).toBe("9999px");
-    if (supported) {
-      await expect(side.getPropertyValue("corner-top-left-shape")).toBe("squircle");
-      await expect(side.getPropertyValue("corner-bottom-left-shape")).toBe("round");
-      await expect(responsive.getPropertyValue("corner-shape")).toBe("squircle");
-      await expect(pill.getPropertyValue("corner-shape")).toBe("round");
-      await expect(mixed.getPropertyValue("corner-top-left-shape")).toBe("round");
-      await expect(override.getPropertyValue("corner-top-left-shape")).toBe(
-        wide ? "round" : "squircle",
-      );
-      await expect(mixed.getPropertyValue("corner-bottom-left-shape")).toBe("squircle");
+    const expectations: [string, string, string][] = [
+      ["rounded-t-lg", "border-top-left-radius", tokenRadius(24)],
+      ["rounded-t-lg", "corner-top-left-shape", shape(true)],
+      ["rounded-t-lg", "border-bottom-left-radius", "0px"],
+      ["rounded-t-lg", "corner-bottom-left-shape", shape(false)],
+      ["rounded-sm md:rounded-lg", "border-top-left-radius", tokenRadius(wide ? 24 : 12)],
+      ["rounded-sm md:rounded-lg", "corner-top-left-shape", shape(true)],
+      ["rounded-lg token reader", "border-top-left-radius", "16px"],
+      ["rounded-md rounded-t-full", "corner-top-left-shape", shape(false)],
+      ["rounded-md rounded-t-full", "border-bottom-left-radius", tokenRadius(16)],
+      ["rounded-md rounded-t-full", "corner-bottom-left-shape", shape(true)],
+      ["rounded-md md:rounded-[16px]", "border-top-left-radius", wide ? "16px" : tokenRadius(16)],
+      ["rounded-md md:rounded-[16px]", "corner-top-left-shape", shape(!wide)],
+      ["rounded-md [--radius-md:4px]", "border-top-left-radius", tokenRadius(4)],
+      ["rounded-[8px] rounded-tl-xs", "border-top-left-radius", "8px"],
+      ["rounded-full", "border-top-left-radius", "9999px"],
+      ["rounded-full", "corner-top-left-shape", shape(false)],
+    ];
+    for (const [id, property, value] of expectations) {
+      const style = getComputedStyle(canvas.getByTestId(id));
+      await expect(style.getPropertyValue(property), `${id} ${property}`).toBe(value);
     }
   },
 };

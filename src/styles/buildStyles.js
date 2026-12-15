@@ -327,14 +327,21 @@ const getTypographyClasses = (typographyTokens) => {
 
 const RADIUS_ORDER = ["3xs", "2xs", "xs", "sm", "md", "lg", "xl", "2xl", "full"];
 
-const getRadiusEntries = (radiusTokens) =>
-  Object.entries(radiusTokens)
+const getRadiusVars = (radiusTokens) => {
+  const entries = Object.entries(radiusTokens)
     .filter(([name]) => !SKIP_KEYS.has(name))
     .map(([name, entry]) => {
       const kebab = toKebab(name.replace(/^rounded/, ""));
       return { kebab, value: entry.value };
     })
     .sort((a, b) => RADIUS_ORDER.indexOf(a.kebab) - RADIUS_ORDER.indexOf(b.kebab));
+
+  let output = "";
+  for (const { kebab, value } of entries) {
+    output += `  --radius-${kebab}: ${value}px;\n`;
+  }
+  return output;
+};
 
 const getSpacingVars = (spacingTokens) => {
   const flat = flattenTokens(spacingTokens);
@@ -466,7 +473,7 @@ const buildThemeCss = (rawTokens, v2Tokens) => {
     .map(([legacy, current]) => `  ${legacy}: var(${current});\n`)
     .join("");
   const effectVars = getEffectTokens(rawTokens.effect);
-  const radiusEntries = getRadiusEntries(rawTokens.primitives.light.radius);
+  const radiusVars = getRadiusVars(rawTokens.primitives.light.radius);
   const primitiveSpacingVars = getPrimitiveSpacingVars(rawTokens.primitives.light.spacing);
   const spacingVars = getSpacingVars(rawTokens.semantic.light.spacing);
   const opacityVars = getOpacityVars(rawTokens.semantic.light.opacity);
@@ -496,9 +503,15 @@ const buildThemeCss = (rawTokens, v2Tokens) => {
     themeVars.trimEnd(),
     `}`,
     ``,
-    getRadiusTheme(radiusEntries),
+    getRadiusTheme(RADIUS_ORDER),
     ``,
-    getSmoothCorners(radiusEntries),
+    `@layer theme {`,
+    `:root, :host {`,
+    radiusVars.trimEnd(),
+    `}`,
+    `}`,
+    ``,
+    getSmoothCorners(),
     ``,
     `:root {`,
     `  /* Stacking layer for portal-rendered overlays (Select, Tooltip).`,

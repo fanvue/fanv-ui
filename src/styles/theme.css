@@ -369,16 +369,16 @@
   --color-menu-item-selected-hover-secondary: var(--color-content-secondary);
 }
 
-@theme inline {
-  --radius-3xs: calc(2px * var(--fv-corner-scale, 1));
-  --radius-2xs: calc(4px * var(--fv-corner-scale, 1));
-  --radius-xs: calc(8px * var(--fv-corner-scale, 1));
-  --radius-sm: calc(12px * var(--fv-corner-scale, 1));
-  --radius-md: calc(16px * var(--fv-corner-scale, 1));
-  --radius-lg: calc(24px * var(--fv-corner-scale, 1));
-  --radius-xl: calc(32px * var(--fv-corner-scale, 1));
-  --radius-2xl: calc(40px * var(--fv-corner-scale, 1));
-  --radius-full: 9999px;
+@theme inline reference {
+  --radius-3xs: calc(var(--radius-3xs) * var(--fv-corner-scale, 1));
+  --radius-2xs: calc(var(--radius-2xs) * var(--fv-corner-scale, 1));
+  --radius-xs: calc(var(--radius-xs) * var(--fv-corner-scale, 1));
+  --radius-sm: calc(var(--radius-sm) * var(--fv-corner-scale, 1));
+  --radius-md: calc(var(--radius-md) * var(--fv-corner-scale, 1));
+  --radius-lg: calc(var(--radius-lg) * var(--fv-corner-scale, 1));
+  --radius-xl: calc(var(--radius-xl) * var(--fv-corner-scale, 1));
+  --radius-2xl: calc(var(--radius-2xl) * var(--fv-corner-scale, 1));
+  --radius-full: var(--radius-full);
   --corner-shape-3xs: squircle;
   --corner-shape-2xs: squircle;
   --corner-shape-xs: squircle;
@@ -388,69 +388,39 @@
   --corner-shape-xl: squircle;
   --corner-shape-2xl: squircle;
   --corner-shape-full: round;
+  --corner-scale-3xs: 1.825;
+  --corner-scale-2xs: 1.825;
+  --corner-scale-xs: 1.825;
+  --corner-scale-sm: 1.825;
+  --corner-scale-md: 1.825;
+  --corner-scale-lg: 1.825;
+  --corner-scale-xl: 1.825;
+  --corner-scale-2xl: 1.825;
 }
 
-@property --radius-3xs {
-  syntax: "<length>";
-  inherits: true;
-  initial-value: 2px;
+@layer theme {
+:root, :host {
+  --radius-3xs: 2px;
+  --radius-2xs: 4px;
+  --radius-xs: 8px;
+  --radius-sm: 12px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-xl: 32px;
+  --radius-2xl: 40px;
+  --radius-full: 9999px;
 }
-@property --radius-2xs {
-  syntax: "<length>";
-  inherits: true;
-  initial-value: 4px;
 }
-@property --radius-xs {
-  syntax: "<length>";
-  inherits: true;
-  initial-value: 8px;
-}
-@property --radius-sm {
-  syntax: "<length>";
-  inherits: true;
-  initial-value: 12px;
-}
-@property --radius-md {
-  syntax: "<length>";
-  inherits: true;
-  initial-value: 16px;
-}
-@property --radius-lg {
-  syntax: "<length>";
-  inherits: true;
-  initial-value: 24px;
-}
-@property --radius-xl {
-  syntax: "<length>";
-  inherits: true;
-  initial-value: 32px;
-}
-@property --radius-2xl {
-  syntax: "<length>";
-  inherits: true;
-  initial-value: 40px;
-}
-@property --radius-full {
-  syntax: "<length>";
-  inherits: true;
-  initial-value: 9999px;
-}
+
 @property --fv-corner-scale {
   syntax: "<number>";
   inherits: false;
   initial-value: 1;
 }
 
-@layer base {
-  *::before,
-  *::after {
-    corner-shape: inherit;
-  }
-}
-
 @utility rounded-* {
   @supports (corner-shape: squircle) {
-    --fv-corner-scale: 1.825;
+    --fv-corner-scale: --value(--corner-scale-*);
     corner-top-left-shape: round;
     corner-top-right-shape: round;
     corner-bottom-right-shape: round;
@@ -463,7 +433,7 @@
 }
 @utility rounded-t-* {
   @supports (corner-shape: squircle) {
-    --fv-corner-scale: 1.825;
+    --fv-corner-scale: --value(--corner-scale-*);
     corner-top-left-shape: round;
     corner-top-right-shape: round;
   }
@@ -472,7 +442,7 @@
 }
 @utility rounded-r-* {
   @supports (corner-shape: squircle) {
-    --fv-corner-scale: 1.825;
+    --fv-corner-scale: --value(--corner-scale-*);
     corner-top-right-shape: round;
     corner-bottom-right-shape: round;
   }
@@ -481,7 +451,7 @@
 }
 @utility rounded-b-* {
   @supports (corner-shape: squircle) {
-    --fv-corner-scale: 1.825;
+    --fv-corner-scale: --value(--corner-scale-*);
     corner-bottom-right-shape: round;
     corner-bottom-left-shape: round;
   }
@@ -490,7 +460,7 @@
 }
 @utility rounded-l-* {
   @supports (corner-shape: squircle) {
-    --fv-corner-scale: 1.825;
+    --fv-corner-scale: --value(--corner-scale-*);
     corner-top-left-shape: round;
     corner-bottom-left-shape: round;
   }
