@@ -267,7 +267,7 @@ function BannerSubtleBody({
   primaryAction,
   labelledBy,
 }: SubtleBodyProps) {
-  const mediaSizeDefault = "size-12 shrink-0 overflow-hidden rounded-full";
+  const mediaSizeDefault = "size-12 shrink-0 overflow-hidden rounded-sm";
   return (
     <>
       {media !== undefined && media !== null && <div className={mediaSizeDefault}>{media}</div>}
@@ -329,7 +329,7 @@ function BannerInverseBody({
   labelledBy,
   dismissSlot,
 }: InverseBodyProps) {
-  const mediaSizeDefault = "size-12 shrink-0 overflow-hidden rounded-full";
+  const mediaSizeDefault = "size-12 shrink-0 overflow-hidden rounded-sm";
   const titleClassInverse = "typography-header-heading-xs text-content-primary-inverted";
   const textColumn = (
     <div className="flex min-w-0 flex-1 flex-col gap-1">
