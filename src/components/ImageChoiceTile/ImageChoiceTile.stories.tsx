@@ -187,7 +187,15 @@ function CaptionedRow({ shape }: { shape: "swatch" | "photo" }) {
           shape={shape}
           value={label}
           label={label}
-          image={<img src={LOOKS[index]} alt="" />}
+          image={
+            label === "Black" ? (
+              <picture>
+                <img src={LOOKS[index]} alt="" className="size-full object-cover" />
+              </picture>
+            ) : (
+              <img src={LOOKS[index]} alt="" />
+            )
+          }
         />
       ))}
     </RadioGroup>
@@ -211,6 +219,12 @@ async function measureCaptioned(
   await expect(getComputedStyle(ring(any).parentElement as HTMLElement).backgroundColor).toBe(
     token(any, media.fill),
   );
+  const anyIcon = any.querySelector("svg") as SVGElement;
+  await expect(anyIcon.getBoundingClientRect().width).toBe(24);
+  const black = canvas.getByRole("radio", { name: "Black" });
+  const picture = black.querySelector("picture") as HTMLElement;
+  await expect(picture.getBoundingClientRect().width).toBe(media.width);
+  await expect(picture.getBoundingClientRect().height).toBe(media.height);
   await expect(ringLayers(brown)).toEqual([selectedRing]);
   await expect(ringLayers(blonde)).toEqual([
     `${token(blonde, "--color-neutral-alphas-50")} 0px 0px 0px 1px inset`,

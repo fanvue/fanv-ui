@@ -12,7 +12,7 @@ export interface ImageChoiceTileProps
     React.ComponentPropsWithoutRef<typeof RadioGroupPrimitive.Item>,
     "asChild" | "children" | "aria-label"
   > {
-  /** Image filling the tile, usually an `<img alt="">`, cropped to cover. On `swatch` and `photo` tiles an icon, such as for an "Any" option, is centred instead. */
+  /** Image filling the tile, usually an `<img alt="">`, cropped to cover. On `swatch` and `photo` tiles an `<svg>` icon, such as for an "Any" option, is centred at its own size instead. */
   image: React.ReactNode;
   /** Name of the choice. Read by screen readers, and shown as the caption on `swatch` and `photo` tiles, truncated to the tile width. */
   label: string;
@@ -72,7 +72,7 @@ export const ImageChoiceTile = React.forwardRef<
         {...props}
       >
         <span className={cn("relative shrink-0 overflow-hidden text-icons-primary", media)}>
-          <span className="pointer-events-none absolute inset-0 flex select-none items-center justify-center [&>img]:size-full [&>img]:object-cover">
+          <span className="pointer-events-none absolute inset-0 flex select-none items-center justify-center [&>:not(svg)]:size-full [&>:not(svg)]:object-cover">
             {image}
           </span>
           <span
