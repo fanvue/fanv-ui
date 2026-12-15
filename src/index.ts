@@ -730,7 +730,10 @@ export { WifiOnIcon } from "./components/Icons/WifiOnIcon";
 export { WrenchIcon } from "./components/Icons/WrenchIcon";
 export { XIcon } from "./components/Icons/XIcon";
 
-export type { ImageChoiceTileProps } from "./components/ImageChoiceTile/ImageChoiceTile";
+export type {
+  ImageChoiceTileProps,
+  ImageChoiceTileShape,
+} from "./components/ImageChoiceTile/ImageChoiceTile";
 export { ImageChoiceTile } from "./components/ImageChoiceTile/ImageChoiceTile";
 
 export type {
