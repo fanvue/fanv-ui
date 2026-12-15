@@ -109,10 +109,12 @@ describe("buildThemeCss", () => {
     ]);
   });
 
-  it("names the missing token when the light palette has no focus colour", () => {
+  it("refuses to build the dark focus ring when the light palette has no focus colour", () => {
     const tokens = structuredClone(rawTokens);
     delete tokens.semantic.light.color.interaction.focus;
-    expect(() => buildThemeCss(tokens, v2Tokens)).toThrow("--color-interaction-focus");
+    expect(() => buildThemeCss(tokens, v2Tokens)).toThrow(
+      "the dark focus ring needs a light --color-interaction-focus",
+    );
   });
 
   it("produces CSS with no dangling variable references", () => {
