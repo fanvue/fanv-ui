@@ -77,7 +77,7 @@ Component-scoped families also exist and are used by the components themselves: 
 | Prefix | Contents | Notes |
 | --- | --- | --- |
 | `--primitives-color-*` | The raw palette: `gray`, `green`, `emerald`, `purple`, `pink`, `red`, `amber`, `blue`, plus `alpha`, `blackalpha`, and `whitealpha` ramps. | Every semantic token resolves to one of these. Read them for reference, build against the semantic layer. |
-| `--radius-*` | `3xs` 2px, `2xs` 4px, `xs` 8px, `sm` 12px, `md` 16px, `lg` 24px, `xl` 32px, `2xl` 40px, `full` 9999px. | Also `rounded-*` utilities. |
+| `--radius-*` | `3xs` 2px, `2xs` 4px, `xs` 8px, `sm` 12px, `md` 16px, `lg` 24px, `xl` 32px, `2xl` 40px, `full` 9999px. | Also `rounded-*` utilities, which draw Figma corner smoothing where the browser supports `corner-shape`. |
 | `--shadow-*` | `sm`, `md`, `lg`, `blur-menu`, `blur-floating`, `ai-button-glow`, `focus-ring`. | Also `shadow-*` utilities. `focus-ring` is an inset ring that reads its colour from `--fv-focus-ring-color`. |
 | `--primitives-spacing-*`, `--spacing-global-*`, `--spacing-vertical-*`, `--spacing-horizontal-*` | The spacing scale and the named gaps between paired elements, in `:root` rather than `@theme`. | Kept out of `@theme` on purpose so Tailwind's own `p-*` and `gap-*` scale is untouched. |
 | `--breakpoint-*` | `sm` 850px, `md` 1024px, `lg` 1280px. | Replaces Tailwind's defaults. See [Tailwind setup](/ui/tailwind-setup). |

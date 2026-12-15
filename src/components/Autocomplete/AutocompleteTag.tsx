@@ -25,7 +25,7 @@ export function AutocompleteTag({
         type="button"
         tabIndex={-1}
         aria-label={`Remove ${getLabel(option)}`}
-        className="flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-xs text-content-secondary hover:text-content-primary active:scale-95"
+        className="flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-full text-content-secondary hover:text-content-primary active:scale-95"
         onClick={(e) => {
           e.stopPropagation();
           onRemove();

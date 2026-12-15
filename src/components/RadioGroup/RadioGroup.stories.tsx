@@ -1,6 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { expect, waitFor, within } from "storybook/test";
-import { NON_VISUAL_STORY_PARAMETERS, V2_PALETTE_STORY_PARAMETERS } from "../../storybook";
+import {
+  NON_VISUAL_STORY_PARAMETERS,
+  tokenRadius,
+  V2_PALETTE_STORY_PARAMETERS,
+} from "../../storybook";
 import { AIIcon } from "../Icons/AIIcon";
 import { UserIcon } from "../Icons/UserIcon";
 import { Radio } from "../Radio/Radio";
@@ -115,7 +119,7 @@ export const CardV2Dark: Story = {
     await expect(ai.getBoundingClientRect().height).toBe(78);
     await expect(person.getBoundingClientRect().bottom + 12).toBe(ai.getBoundingClientRect().top);
     await expect(card.padding).toBe("16px");
-    await expect(card.borderRadius).toBe("16px");
+    await expect(card.borderRadius).toBe(tokenRadius(16));
     await expect(card.columnGap).toBe("16px");
 
     const title = within(ai).getByText("I'm an AI creator");
@@ -149,7 +153,7 @@ export const CardV2Dark: Story = {
     await waitFor(() => expect(ai).toHaveFocus());
     await expect(ringColor(ai)).toBe("rgba(0, 0, 0, 0)");
     await expect(card.boxShadow).toContain("rgb(255, 255, 255) 0px 0px 0px 2px inset");
-    await expect(card.borderRadius).toBe("16px");
+    await expect(card.borderRadius).toBe(tokenRadius(16));
 
     ai.blur();
     await waitFor(() => expect(ringColor(ai)).toBe("rgb(255, 255, 255)"));

@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { useState } from "react";
 import { expect, within } from "storybook/test";
+import { tokenRadius } from "../../storybook";
 import { Avatar } from "../Avatar/Avatar";
 import { Button } from "../Button/Button";
 import { IconButton } from "../IconButton/IconButton";
@@ -132,7 +133,7 @@ export const Panel: Story = {
     const canvas = within(canvasElement);
     const card = canvas.getByTestId("panel");
     const surface = getComputedStyle(card);
-    await expect(surface.borderRadius).toBe("16px");
+    await expect(surface.borderRadius).toBe(tokenRadius(16));
     await expect(surface.borderTopWidth).toBe("0px");
     await expect(surface.paddingTop).toBe("16px");
     await expect(surface.backdropFilter).toBe("blur(4px)");

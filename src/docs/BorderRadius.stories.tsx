@@ -1,4 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
+import { expect, within } from "storybook/test";
+import { tokenRadius, V2_PALETTE_STORY_PARAMETERS } from "../storybook";
 
 const meta = {
   title: "Foundations/Border Radius",
@@ -41,13 +43,13 @@ function RadiusCard({ token }: { token: RadiusToken }) {
       }}
     >
       <div
+        className={token.tailwind}
         style={{
           width: 80,
           height: 80,
           flexShrink: 0,
           backgroundColor: "var(--color-brand-secondary-muted)",
           border: "2px solid var(--color-brand-secondary-default)",
-          borderRadius: `var(${token.variable})`,
         }}
       />
       <div style={{ minWidth: 0 }}>
@@ -184,4 +186,112 @@ export const Scale: Story = {
       ))}
     </div>
   ),
+};
+
+const smoothSizes = [
+  { token: "rounded-md", round: "rounded-[16px]", px: 16 },
+  { token: "rounded-lg", round: "rounded-[24px]", px: 24 },
+] as const;
+
+const RING =
+  "relative before:pointer-events-none before:absolute before:inset-0 before:rounded-[inherit] before:border before:border-border-strong before:content-['']";
+
+function CornerSample({ className, label }: { className: string; label: string }) {
+  return (
+    <figure className="m-0 flex flex-col items-center gap-2">
+      <div
+        data-testid={label}
+        className={`${RING} ${className} size-32 bg-surface-secondary shadow-sm`}
+      >
+        <div data-testid={`${label} child`} className="size-full rounded-[inherit]" />
+        <div data-testid={`${label} token reader`} style={{ borderRadius: "var(--radius-md)" }} />
+      </div>
+      <figcaption className="typography-description-12px-regular font-mono text-content-secondary">
+        {label}
+      </figcaption>
+    </figure>
+  );
+}
+
+export const SmoothCorners: Story = {
+  name: "Smooth corners",
+  parameters: V2_PALETTE_STORY_PARAMETERS,
+  globals: { palette: "v2" },
+  render: () => (
+    <div className="flex flex-col gap-6 bg-background-primary p-10 text-content-primary">
+      <div className="max-w-xl">
+        <h1 className="typography-header-heading-sm m-0 mb-2">Smooth corners</h1>
+        <p className="typography-body-small-14px-regular m-0 text-content-secondary">
+          Token radii draw Figma corner smoothing where <code>corner-shape</code> is supported.
+        </p>
+      </div>
+      {smoothSizes.map((size) => (
+        <div key={size.token} className="flex gap-10">
+          <CornerSample className={size.round} label={size.round} />
+          <CornerSample className={size.token} label={size.token} />
+        </div>
+      ))}
+      <div className="flex gap-10">
+        <CornerSample className="rounded-t-lg" label="rounded-t-lg" />
+        <CornerSample className="rounded-sm md:rounded-lg" label="rounded-sm md:rounded-lg" />
+        <CornerSample className="rounded-full" label="rounded-full" />
+        <CornerSample className="rounded-md rounded-t-full" label="rounded-md rounded-t-full" />
+        <CornerSample
+          className="rounded-md md:rounded-[16px]"
+          label="rounded-md md:rounded-[16px]"
+        />
+        <CornerSample
+          className="rounded-md [--radius-md:4px]"
+          label="rounded-md [--radius-md:4px]"
+        />
+        <CornerSample className="rounded-[8px] rounded-tl-xs" label="rounded-[8px] rounded-tl-xs" />
+      </div>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const supported = CSS.supports("corner-shape", "squircle");
+    const shape = (smooth: boolean) => (supported ? (smooth ? "squircle" : "round") : "");
+    for (const size of smoothSizes) {
+      const round = getComputedStyle(canvas.getByTestId(size.round));
+      const element = canvas.getByTestId(size.token);
+      const smooth = getComputedStyle(element);
+      const ring = getComputedStyle(element, "::before");
+      await expect(round.borderTopLeftRadius).toBe(`${size.px}px`);
+      await expect(smooth.borderTopLeftRadius).toBe(tokenRadius(size.px));
+      await expect(ring.borderTopLeftRadius).toBe(smooth.borderTopLeftRadius);
+      const child = getComputedStyle(canvas.getByTestId(`${size.token} child`));
+      await expect(child.borderTopLeftRadius).toBe(smooth.borderTopLeftRadius);
+      await expect(round.getPropertyValue("corner-shape")).toBe(shape(false));
+      await expect(smooth.getPropertyValue("corner-shape")).toBe(shape(true));
+      await expect(ring.getPropertyValue("corner-shape")).toBe(shape(true));
+      await expect(child.getPropertyValue("corner-shape")).toBe(shape(true));
+      await expect(getComputedStyle(element, "::after").getPropertyValue("corner-shape")).toBe(
+        shape(false),
+      );
+    }
+    const wide = window.matchMedia("(width >= 1024px)").matches;
+    const expectations: [string, string, string][] = [
+      ["rounded-t-lg", "border-top-left-radius", tokenRadius(24)],
+      ["rounded-t-lg", "corner-top-left-shape", shape(true)],
+      ["rounded-t-lg", "border-bottom-left-radius", "0px"],
+      ["rounded-t-lg", "corner-bottom-left-shape", shape(false)],
+      ["rounded-sm md:rounded-lg", "border-top-left-radius", tokenRadius(wide ? 24 : 12)],
+      ["rounded-sm md:rounded-lg", "corner-top-left-shape", shape(true)],
+      ["rounded-lg token reader", "border-top-left-radius", "16px"],
+      ["rounded-md rounded-t-full", "corner-top-left-shape", shape(false)],
+      ["rounded-md rounded-t-full", "border-bottom-left-radius", tokenRadius(16)],
+      ["rounded-md rounded-t-full", "corner-bottom-left-shape", shape(true)],
+      ["rounded-md md:rounded-[16px]", "border-top-left-radius", wide ? "16px" : tokenRadius(16)],
+      ["rounded-md md:rounded-[16px]", "corner-top-left-shape", shape(!wide)],
+      ["rounded-md [--radius-md:4px]", "border-top-left-radius", tokenRadius(4)],
+      ["rounded-[8px] rounded-tl-xs", "border-top-left-radius", "8px"],
+      ["rounded-full", "border-top-left-radius", "9999px"],
+      ["rounded-full", "corner-top-left-shape", shape(false)],
+    ];
+    for (const [id, property, value] of expectations) {
+      const style = getComputedStyle(canvas.getByTestId(id));
+      await expect(style.getPropertyValue(property), `${id} ${property}`).toBe(value);
+    }
+  },
 };

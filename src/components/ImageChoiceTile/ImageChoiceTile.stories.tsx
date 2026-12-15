@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { useState } from "react";
 import { expect, userEvent, waitFor, within } from "storybook/test";
-import { V2_PALETTE_STORY_PARAMETERS } from "../../storybook";
+import { tokenRadius, V2_PALETTE_STORY_PARAMETERS } from "../../storybook";
 import { RadioGroup } from "../RadioGroup/RadioGroup";
 import { ImageChoiceTile } from "./ImageChoiceTile";
 
@@ -96,7 +96,7 @@ export const Grid: Story = {
     await expect(firstBox.width).toBeCloseTo(176.5, 1);
     await expect(firstBox.height).toBeCloseTo(176.5, 1);
     await expect(secondBox.left - firstBox.right).toBeCloseTo(8, 1);
-    await expect(getComputedStyle(first).borderTopLeftRadius).toBe("16px");
+    await expect(getComputedStyle(first).borderTopLeftRadius).toBe(tokenRadius(16));
 
     const visibleIcon = (tile: HTMLElement) => {
       const icon = [...tile.querySelectorAll("svg")].find(

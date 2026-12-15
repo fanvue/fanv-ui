@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { getRadiusTheme, getSmoothCorners } from "./smoothCorners.ts";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const tokensPath = path.join(__dirname, "styleTokens.json");
@@ -498,10 +499,19 @@ const buildThemeCss = (rawTokens, v2Tokens) => {
     ``,
     `@theme {`,
     effectVars.trimEnd(),
-    radiusVars.trimEnd(),
     ``,
     themeVars.trimEnd(),
     `}`,
+    ``,
+    getRadiusTheme(RADIUS_ORDER),
+    ``,
+    `@layer theme {`,
+    `:root, :host {`,
+    radiusVars.trimEnd(),
+    `}`,
+    `}`,
+    ``,
+    getSmoothCorners(),
     ``,
     `:root {`,
     `  /* Stacking layer for portal-rendered overlays (Select, Tooltip).`,

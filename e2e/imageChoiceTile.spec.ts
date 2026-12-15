@@ -17,7 +17,9 @@ test.describe("ImageChoiceTile", () => {
       "3px",
     );
     await selected.click();
+    await expect(selected).toBeFocused();
     await page.keyboard.press("ArrowRight");
+    await expect(unselected).toBeFocused();
     await page.keyboard.press("ArrowLeft");
     await expect(selected).toBeFocused();
     await expect(selected).toHaveCSS("outline-style", "solid");

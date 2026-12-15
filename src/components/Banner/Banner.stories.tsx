@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import type { ReactNode } from "react";
 import { useState } from "react";
+import { expect } from "storybook/test";
+import { tokenRadius } from "../../storybook";
 import { Badge } from "../Badge/Badge";
 import { Button } from "../Button/Button";
 import { ArrowRightIcon } from "../Icons/ArrowRightIcon";
@@ -71,8 +73,14 @@ function BannerTertiaryTextAction({ label }: { label: string }) {
   );
 }
 
+const mediaIsRoundedSquare: Story["play"] = async ({ canvasElement }) => {
+  const tile = canvasElement.querySelector("img")?.parentElement as HTMLElement;
+  await expect(getComputedStyle(tile).borderTopLeftRadius).toBe(tokenRadius(12));
+};
+
 /** Figma `Type`: Default, `Orientation`: Vertical */
 export const DefaultVertical: Story = {
+  play: mediaIsRoundedSquare,
   args: {
     variant: "Default",
     layout: "vertical",
@@ -86,6 +94,7 @@ export const DefaultVertical: Story = {
 
 /** Figma `Type`: Default, `Orientation`: Horizontal */
 export const DefaultHorizontal: Story = {
+  play: mediaIsRoundedSquare,
   args: {
     variant: "Default",
     layout: "horizontal",

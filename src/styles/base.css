@@ -196,6 +196,7 @@
     inset: 0;
     z-index: -1;
     border-radius: inherit;
+    corner-shape: inherit;
     padding: 1px;
     pointer-events: none;
     background: linear-gradient(
@@ -263,6 +264,7 @@
     inset: -3px;
     z-index: -1;
     border-radius: inherit;
+    corner-shape: inherit;
     pointer-events: none;
     transition: box-shadow 400ms ease-out;
     box-shadow:
@@ -285,6 +287,7 @@
     position: absolute;
     inset: 0;
     border-radius: inherit;
+    corner-shape: inherit;
     pointer-events: none;
     opacity: 0;
     filter: brightness(150%) saturate(140%);
@@ -387,6 +390,7 @@
     inset: 0;
     z-index: -1;
     border-radius: inherit;
+    corner-shape: inherit;
     pointer-events: none;
     box-shadow: var(--fv-upsell-glow);
   }
@@ -450,6 +454,7 @@
     position: absolute;
     inset: 0;
     border-radius: inherit;
+    corner-shape: inherit;
     padding: 1.5px;
     pointer-events: none;
     background: conic-gradient(
@@ -638,6 +643,7 @@
         z-index: 1;
         padding: 1px;
         border-radius: inherit;
+        corner-shape: inherit;
         background: linear-gradient(
           to bottom,
           var(--primitives-color-blackalpha-50),
