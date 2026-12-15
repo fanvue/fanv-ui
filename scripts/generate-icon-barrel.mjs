@@ -16,7 +16,8 @@ const ICONS_DIR = path.join(REPO_ROOT, "src/components/Icons");
 const INDEX = path.join(REPO_ROOT, "src/index.ts");
 
 const START = `export { IconButton } from "./components/IconButton/IconButton";\n`;
-const END_PREFIX = "export type {\n  InfoBoxAction";
+const FIRST_EXPORT_AFTER_ICONS =
+  /^export (?:type )?\{[^}]*\} from "\.\/(?!components\/Icons\/)[^"]*";$/m;
 
 const files = listIconComponents(ICONS_DIR)
   // Biome's organizeImports uses case-insensitive ordering (add, AI, Ai2),
@@ -59,8 +60,9 @@ const source = fs.readFileSync(INDEX, "utf8");
 const startIdx = source.indexOf(START);
 if (startIdx === -1) throw new Error("Could not find icons block start marker");
 const afterStart = startIdx + START.length;
-const endIdx = source.indexOf(END_PREFIX, afterStart);
-if (endIdx === -1) throw new Error("Could not find icons block end marker");
+const endMatch = FIRST_EXPORT_AFTER_ICONS.exec(source.slice(afterStart));
+if (!endMatch) throw new Error("Could not find the first export after the icons block");
+const endIdx = afterStart + endMatch.index;
 
 const updated = `${source.slice(0, afterStart)}${block}\n${source.slice(endIdx)}`;
 fs.writeFileSync(INDEX, updated);

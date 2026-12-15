@@ -5,6 +5,9 @@ import { cn } from "../../utils/cn";
 /** Placement of the radio button relative to its label. */
 export type RadioLayout = "leading" | "trailing";
 
+/** Visual style of the radio option. */
+export type RadioVariant = "default" | "card";
+
 export interface RadioProps
   extends Omit<React.ComponentPropsWithoutRef<typeof RadioGroupPrimitive.Item>, "asChild"> {
   /** Size variant controlling label and helper text typography. @default "default" */
@@ -23,17 +26,83 @@ export interface RadioProps
    * person or account. Pass an {@link Avatar} sized to `32`.
    */
   avatar?: React.ReactNode;
+  /**
+   * `"card"` renders the whole option as a selectable card: `label` as the title,
+   * `helperText` as the description and `icon` at the trailing edge, with a ring
+   * when selected. `size`, `layout` and `avatar` apply to `"default"` only. @default "default"
+   */
+  variant?: RadioVariant;
+  /** Trailing icon for the `"card"` variant, e.g. a 24px icon. Decorative: hidden from screen readers. */
+  icon?: React.ReactNode;
 }
+
+type RadioCardProps = Omit<RadioProps, "size" | "layout" | "avatar" | "variant"> & { id: string };
+
+const RadioCard = React.forwardRef<
+  React.ComponentRef<typeof RadioGroupPrimitive.Item>,
+  RadioCardProps
+>(({ className, label, helperText, icon, id, ...props }, ref) => {
+  const labelId = `${id}-label`;
+  const helperTextId = `${id}-helper`;
+  return (
+    <RadioGroupPrimitive.Item
+      ref={ref}
+      id={id}
+      data-testid="radio"
+      aria-labelledby={label ? labelId : undefined}
+      aria-describedby={helperText ? helperTextId : undefined}
+      className={cn(
+        "group flex w-full cursor-pointer items-center gap-4 rounded-md bg-surface-primary p-4 text-left shadow-sm ring-1 ring-border-primary ring-inset transition-colors focus-visible:shadow-focus-ring focus-visible:outline-hidden focus-visible:ring-transparent disabled:cursor-not-allowed data-[state=checked]:not-focus-visible:ring-border-selected forced-colors:border forced-colors:data-[state=checked]:border-3",
+        className,
+      )}
+      {...props}
+    >
+      <span className="flex min-w-0 flex-1 flex-col gap-1 break-words">
+        {label && (
+          <span
+            id={labelId}
+            className="typography-body-default-16px-semibold text-content-primary group-disabled:text-content-tertiary"
+          >
+            {label}
+          </span>
+        )}
+        {helperText && (
+          <span
+            id={helperTextId}
+            className="typography-body-small-14px-regular text-content-secondary group-disabled:text-content-tertiary"
+          >
+            {helperText}
+          </span>
+        )}
+      </span>
+      {icon && (
+        <span
+          aria-hidden="true"
+          className="flex size-6 shrink-0 items-center justify-center text-content-secondary group-disabled:text-content-tertiary group-enabled:group-data-[state=checked]:text-content-primary"
+        >
+          {icon}
+        </span>
+      )}
+    </RadioGroupPrimitive.Item>
+  );
+});
+
+RadioCard.displayName = "RadioCard";
 
 /**
  * A single radio option within a {@link RadioGroup}. Supports leading or
- * trailing button placement, an optional avatar, a label, and helper text.
+ * trailing button placement, an optional avatar, a label, and helper text,
+ * or a `"card"` variant where the whole card is the radio.
  *
  * @example
  * ```tsx
  * <RadioGroup value={value} onValueChange={setValue}>
  *   <Radio value="a" label="Option A" />
  *   <Radio value="b" label="Option B" layout="trailing" />
+ * </RadioGroup>
+ *
+ * <RadioGroup value={type} onValueChange={setType} className="flex flex-col gap-3">
+ *   <Radio variant="card" value="ai" label="I'm an AI creator" helperText="Your content is made using AI." icon={<AIIcon />} />
  * </RadioGroup>
  * ```
  */
@@ -42,12 +111,38 @@ export const Radio = React.forwardRef<
   RadioProps
 >(
   (
-    { className, size = "default", label, helperText, layout = "leading", avatar, id, ...props },
+    {
+      className,
+      size = "default",
+      label,
+      helperText,
+      layout = "leading",
+      avatar,
+      variant = "default",
+      icon,
+      id,
+      ...props
+    },
     ref,
   ) => {
     const generatedId = React.useId();
     const inputId = id || generatedId;
     const helperTextId = `${inputId}-helper`;
+
+    if (variant === "card") {
+      return (
+        <RadioCard
+          ref={ref}
+          id={inputId}
+          label={label}
+          helperText={helperText}
+          icon={icon}
+          className={className}
+          {...props}
+        />
+      );
+    }
+
     const hasContent = Boolean(label || helperText || avatar);
     // Avatar + helper text reads better centered as a group; otherwise align to the first line.
     const centerWithAvatar = Boolean(avatar && helperText);

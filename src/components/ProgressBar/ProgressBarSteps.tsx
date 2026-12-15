@@ -13,7 +13,7 @@ export interface ProgressBarStepsProps extends React.HTMLAttributes<HTMLDivEleme
   value: number;
   /** Colour mode. @default "brand" */
   variant?: ProgressBarItemVariant;
-  /** Pill thickness — `"default"` (8px) or `"small"` (4px). @default "default" */
+  /** Pill thickness: `"default"` (8px), `"small"` (4px) or `"thin"` (2px). @default "default" */
   size?: ProgressBarItemSize;
   /** Accessible label for the `progressbar` role. @default "Progress" */
   ariaLabel?: string;

@@ -235,7 +235,7 @@ export {
   DialogTitle,
   DialogTrigger,
 } from "./components/Dialog/Dialog";
-export type { DividerProps } from "./components/Divider/Divider";
+export type { DividerProps, DividerVariant } from "./components/Divider/Divider";
 export { Divider } from "./components/Divider/Divider";
 export type {
   DrawerCloseProps,
@@ -500,6 +500,7 @@ export type { GifIconProps } from "./components/Icons/GifIcon";
 export { GifIcon } from "./components/Icons/GifIcon";
 export type { GiftIconProps } from "./components/Icons/GiftIcon";
 export { GiftIcon } from "./components/Icons/GiftIcon";
+export { GoogleColorIcon } from "./components/Icons/GoogleColorIcon";
 export { GoogleIcon } from "./components/Icons/GoogleIcon";
 export type { Grid4IconProps } from "./components/Icons/Grid4Icon";
 export { Grid4Icon } from "./components/Icons/Grid4Icon";
@@ -727,6 +728,10 @@ export type { WifiOffIconProps } from "./components/Icons/WifiOffIcon";
 export { WifiOffIcon } from "./components/Icons/WifiOffIcon";
 export { WifiOnIcon } from "./components/Icons/WifiOnIcon";
 export { WrenchIcon } from "./components/Icons/WrenchIcon";
+export { XIcon } from "./components/Icons/XIcon";
+
+export type { ImageChoiceTileProps } from "./components/ImageChoiceTile/ImageChoiceTile";
+export { ImageChoiceTile } from "./components/ImageChoiceTile/ImageChoiceTile";
 
 export type {
   InfoBoxAction,
@@ -779,6 +784,8 @@ export type {
   OnlineBlinkingIconSize,
 } from "./components/OnlineBlinkingIcon/OnlineBlinkingIcon";
 export { OnlineBlinkingIcon } from "./components/OnlineBlinkingIcon/OnlineBlinkingIcon";
+export type { OptionCarouselProps } from "./components/OptionCarousel/OptionCarousel";
+export { OptionCarousel } from "./components/OptionCarousel/OptionCarousel";
 export type { PageSelectorProps } from "./components/PageSelector/PageSelector";
 export { PageSelector } from "./components/PageSelector/PageSelector";
 export type {
@@ -814,6 +821,8 @@ export {
   PopoverContent,
   PopoverTrigger,
 } from "./components/Popover/Popover";
+export type { ProfileHeaderProps } from "./components/ProfileHeader/ProfileHeader";
+export { ProfileHeader } from "./components/ProfileHeader/ProfileHeader";
 export type { ProfileOnlineStatusProps } from "./components/ProfileOnlineStatus/ProfileOnlineStatus";
 export { ProfileOnlineStatus } from "./components/ProfileOnlineStatus/ProfileOnlineStatus";
 export type {
@@ -835,7 +844,7 @@ export type {
 export { ProgressBarItem } from "./components/ProgressBar/ProgressBarItem";
 export type { ProgressBarStepsProps } from "./components/ProgressBar/ProgressBarSteps";
 export { ProgressBarSteps } from "./components/ProgressBar/ProgressBarSteps";
-export type { RadioLayout, RadioProps } from "./components/Radio/Radio";
+export type { RadioLayout, RadioProps, RadioVariant } from "./components/Radio/Radio";
 export { Radio } from "./components/Radio/Radio";
 export type { RadioGroupProps } from "./components/RadioGroup/RadioGroup";
 export { RadioGroup } from "./components/RadioGroup/RadioGroup";
