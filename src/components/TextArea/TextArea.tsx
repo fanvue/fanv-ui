@@ -98,13 +98,15 @@ const CLEAR_BUTTON_RIGHT: Record<TextAreaSize, string> = {
 /**
  * The `bare` variant's 16px inset, the same at every size: the text's padding (with its
  * top plus bottom in pixels for the `maxRows` cap), the room it leaves for the clear
- * button, where the icons sit, and the label and helper text inset.
+ * button, where the icons sit, the label 16px in from the box's top with the text's own
+ * 16px below it, and the helper text inset.
  */
 const BARE = {
   textarea: "block px-4 pt-4 pb-0",
   blockPx: 16,
   withClearButton: "pr-11",
   icon: "right-4 top-4",
+  label: "px-4 pt-4 pb-0",
   inset: "px-4",
 };
 
@@ -202,7 +204,7 @@ function getVariantLayout(size: TextAreaSize, variant: TextAreaVariant, maxRows?
     iconPosition: isBare ? BARE.icon : CLEAR_BUTTON_RIGHT[size],
     labelClassName: cn(
       "typography-description-12px-semibold pb-2 text-content-primary",
-      isBare && BARE.inset,
+      isBare && BARE.label,
     ),
   };
 }

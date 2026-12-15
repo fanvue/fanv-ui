@@ -286,7 +286,8 @@ describe("TextArea", () => {
 
     it("insets the label and helper text with the text", () => {
       render(<TextArea label="Caption" helperText="Up to 4 lines" variant="bare" />);
-      expect(screen.getByText("Caption")).toHaveClass("px-4");
+      expect(screen.getByText("Caption")).toHaveClass("px-4", "pt-4", "pb-0");
+      expect(screen.getByText("Caption")).not.toHaveClass("pb-2");
       expect(screen.getByText("Up to 4 lines")).toHaveClass("px-4");
     });
 

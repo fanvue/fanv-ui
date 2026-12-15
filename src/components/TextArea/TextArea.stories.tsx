@@ -282,7 +282,7 @@ export const Bare: Story = {
 };
 
 const BARE_BOX_CLASSES =
-  "flex w-[452px] flex-col rounded-md bg-surface-secondary ring-inset focus-within:ring-1 focus-within:ring-border-primary has-[textarea[aria-invalid]]:ring-1 has-[textarea[aria-invalid]]:ring-error-content has-[textarea:disabled]:opacity-50";
+  "flex w-[452px] flex-col rounded-md bg-surface-secondary pb-4 ring-inset focus-within:ring-1 focus-within:ring-border-primary has-[textarea[aria-invalid]]:ring-1 has-[textarea[aria-invalid]]:ring-error-content has-[textarea:disabled]:opacity-50";
 
 /**
  * The bare field in the box a consumer draws, at each size and in each state. The box
