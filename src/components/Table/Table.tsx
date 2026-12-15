@@ -122,7 +122,7 @@ export const TableToolbar = React.forwardRef<HTMLDivElement, TableToolbarProps>(
       >
         <div className="flex min-w-24 flex-1 items-center">{search}</div>
         {children != null && (
-          <div className="-mx-2 flex min-w-0 items-center gap-6 overflow-x-auto px-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <div className="-mx-2 -my-1 flex min-w-0 items-center gap-6 overflow-x-auto px-2 py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {children}
           </div>
         )}

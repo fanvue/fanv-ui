@@ -78,6 +78,11 @@ const LIGHT_FILLED_IN_DARK: Case[] = [
     target: (root) => root.locator("[aria-current=page]"),
   },
   {
+    name: "Table toolbar button",
+    storyId: "components-table--with-toolbar",
+    target: (root) => root.getByRole("button", { name: "Create" }),
+  },
+  {
     name: "Checkbox checked",
     storyId: "components-checkbox--checked",
     target: (root) => root.getByRole("checkbox", { checked: true }),
@@ -93,6 +98,28 @@ async function focusFromKeyboard(page: Page, target: Locator) {
   await page.keyboard.press("Shift");
   await target.focus();
   expect(await target.evaluate((el) => el.matches(":focus-visible")), "keyboard focus").toBe(true);
+}
+
+function roomForOuterRing(target: Locator) {
+  return target.evaluate((el) => {
+    const rect = el.getBoundingClientRect();
+    let room = Number.POSITIVE_INFINITY;
+    for (let box = el.parentElement; box; box = box.parentElement) {
+      const style = getComputedStyle(box);
+      if (style.overflowX === "visible" && style.overflowY === "visible") continue;
+      const clip = box.getBoundingClientRect();
+      const left = clip.left + box.clientLeft;
+      const top = clip.top + box.clientTop;
+      room = Math.min(
+        room,
+        rect.left - left,
+        rect.top - top,
+        left + box.clientWidth - rect.right,
+        top + box.clientHeight - rect.bottom,
+      );
+    }
+    return room;
+  });
 }
 
 function focusRing(target: Locator) {
@@ -177,6 +204,10 @@ test.describe("Focus ring on controls with a light fill in dark", () => {
           focus.ringOnBackdrop,
           `ring ${focus.ring} on backdrop ${focus.backdrop}`,
         ).toBeGreaterThanOrEqual(3);
+        expect(
+          await roomForOuterRing(target),
+          "room inside the nearest clipping box",
+        ).toBeGreaterThanOrEqual(4);
       });
     }
   }
