@@ -205,6 +205,7 @@ function CornerSample({ className, label }: { className: string; label: string }
         className={`${RING} ${className} size-32 bg-surface-secondary shadow-sm`}
       >
         <div data-testid={`${label} child`} className="size-full rounded-[inherit]" />
+        <div data-testid={`${label} token reader`} style={{ borderRadius: "var(--radius-md)" }} />
       </div>
       <figcaption className="typography-description-12px-regular font-mono text-content-secondary">
         {label}
@@ -238,6 +239,11 @@ export const SmoothCorners: Story = {
         <CornerSample className="rounded-t-lg" label="rounded-t-lg" />
         <CornerSample className="rounded-sm md:rounded-lg" label="rounded-sm md:rounded-lg" />
         <CornerSample className="rounded-full" label="rounded-full" />
+        <CornerSample className="rounded-md rounded-t-full" label="rounded-md rounded-t-full" />
+        <CornerSample
+          className="rounded-md md:rounded-[16px]"
+          label="rounded-md md:rounded-[16px]"
+        />
       </div>
     </div>
   ),
@@ -261,18 +267,31 @@ export const SmoothCorners: Story = {
         await expect(child.getPropertyValue("corner-shape")).toBe("squircle");
       }
     }
+    const wide = window.matchMedia("(width >= 1024px)").matches;
     const side = getComputedStyle(canvas.getByTestId("rounded-t-lg"));
     await expect(side.borderTopLeftRadius).toBe(tokenRadius(24));
     await expect(side.borderBottomLeftRadius).toBe("0px");
     const responsive = getComputedStyle(canvas.getByTestId("rounded-sm md:rounded-lg"));
-    const responsivePx = window.matchMedia("(width >= 1024px)").matches ? 24 : 12;
+    const responsivePx = wide ? 24 : 12;
     await expect(responsive.borderTopLeftRadius).toBe(tokenRadius(responsivePx));
+    const reader = getComputedStyle(canvas.getByTestId("rounded-lg token reader"));
+    await expect(reader.borderTopLeftRadius).toBe("16px");
+    const mixed = getComputedStyle(canvas.getByTestId("rounded-md rounded-t-full"));
+    await expect(mixed.borderBottomLeftRadius).toBe(tokenRadius(16));
+    const override = getComputedStyle(canvas.getByTestId("rounded-md md:rounded-[16px]"));
+    await expect(override.borderTopLeftRadius).toBe(wide ? "16px" : tokenRadius(16));
     const pill = getComputedStyle(canvas.getByTestId("rounded-full"));
     await expect(pill.borderTopLeftRadius).toBe("9999px");
     if (supported) {
-      await expect(side.getPropertyValue("corner-shape")).toBe("squircle");
+      await expect(side.getPropertyValue("corner-top-left-shape")).toBe("squircle");
+      await expect(side.getPropertyValue("corner-bottom-left-shape")).toBe("round");
       await expect(responsive.getPropertyValue("corner-shape")).toBe("squircle");
       await expect(pill.getPropertyValue("corner-shape")).toBe("round");
+      await expect(mixed.getPropertyValue("corner-top-left-shape")).toBe("round");
+      await expect(override.getPropertyValue("corner-top-left-shape")).toBe(
+        wide ? "round" : "squircle",
+      );
+      await expect(mixed.getPropertyValue("corner-bottom-left-shape")).toBe("squircle");
     }
   },
 };

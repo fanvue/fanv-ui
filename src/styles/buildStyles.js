@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { getRadiusTheme, getSmoothCorners } from "./smoothCorners.ts";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const tokensPath = path.join(__dirname, "styleTokens.json");
@@ -335,63 +336,6 @@ const getRadiusEntries = (radiusTokens) =>
     })
     .sort((a, b) => RADIUS_ORDER.indexOf(a.kebab) - RADIUS_ORDER.indexOf(b.kebab));
 
-const getRadiusVars = (entries) =>
-  entries
-    .map(
-      ({ kebab, value }) =>
-        `  --radius-${kebab}: ${value}px;\n  --corner-shape-${kebab}: ${kebab === "full" ? "round" : "squircle"};\n`,
-    )
-    .join("");
-
-// A squircle at 1.825x the Figma radius matches Figma corner smoothing 1.
-const SMOOTH_CORNER_SCALE = 1.825;
-const ROUNDED_SIDES = [
-  "",
-  "-s",
-  "-e",
-  "-t",
-  "-r",
-  "-b",
-  "-l",
-  "-ss",
-  "-se",
-  "-ee",
-  "-es",
-  "-tl",
-  "-tr",
-  "-br",
-  "-bl",
-];
-
-const getSmoothCorners = (entries) => {
-  const scaled = entries
-    .filter(({ kebab }) => kebab !== "full")
-    .map(
-      ({ kebab, value }) => `      --radius-${kebab}: calc(${value}px * ${SMOOTH_CORNER_SCALE});`,
-    );
-  const utilities = ROUNDED_SIDES.map(
-    (side) =>
-      `@utility rounded${side}-* {\n  @supports (corner-shape: squircle) {\n    corner-shape: --value(--corner-shape-*, [*]);\n  }\n}`,
-  );
-  return [
-    `@layer base {`,
-    `  @supports (corner-shape: squircle) {`,
-    `    :root,`,
-    `    :host {`,
-    ...scaled,
-    `    }`,
-    ``,
-    `    *::before,`,
-    `    *::after {`,
-    `      corner-shape: inherit;`,
-    `    }`,
-    `  }`,
-    `}`,
-    ``,
-    utilities.join("\n\n"),
-  ].join("\n");
-};
-
 const getSpacingVars = (spacingTokens) => {
   const flat = flattenTokens(spacingTokens);
   let output = "";
@@ -523,7 +467,6 @@ const buildThemeCss = (rawTokens, v2Tokens) => {
     .join("");
   const effectVars = getEffectTokens(rawTokens.effect);
   const radiusEntries = getRadiusEntries(rawTokens.primitives.light.radius);
-  const radiusVars = getRadiusVars(radiusEntries);
   const primitiveSpacingVars = getPrimitiveSpacingVars(rawTokens.primitives.light.spacing);
   const spacingVars = getSpacingVars(rawTokens.semantic.light.spacing);
   const opacityVars = getOpacityVars(rawTokens.semantic.light.opacity);
@@ -549,10 +492,11 @@ const buildThemeCss = (rawTokens, v2Tokens) => {
     ``,
     `@theme {`,
     effectVars.trimEnd(),
-    radiusVars.trimEnd(),
     ``,
     themeVars.trimEnd(),
     `}`,
+    ``,
+    getRadiusTheme(radiusEntries),
     ``,
     getSmoothCorners(radiusEntries),
     ``,

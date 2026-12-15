@@ -1,3 +1,4 @@
+import { smoothRadius } from "./styles/smoothCorners";
 /**
  * Storybook parameters for stories whose value is not their pixels — an
  * interaction test, a controlled/uncontrolled wiring demo, or a prop permutation
@@ -43,10 +44,6 @@ export const V2_PALETTE_STORY_PARAMETERS = {
   },
 } as const;
 
-const SMOOTH_CORNER_SCALE = 1.825;
-
 /** The border radius a Figma radius token computes to: enlarged where `corner-shape` smooths it. */
-export const tokenRadius = (figmaPx: number) => {
-  const smooth = CSS.supports("corner-shape", "squircle");
-  return `${smooth ? Math.round(figmaPx * SMOOTH_CORNER_SCALE * 100) / 100 : figmaPx}px`;
-};
+export const tokenRadius = (figmaPx: number) =>
+  smoothRadius(figmaPx, CSS.supports("corner-shape", "squircle"));
