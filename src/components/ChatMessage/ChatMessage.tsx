@@ -1,6 +1,7 @@
 import * as React from "react";
 import { cn } from "@/utils/cn";
 import { Avatar } from "../Avatar/Avatar";
+import { DotMatrixLoader } from "../DotMatrixLoader/DotMatrixLoader";
 import { DoubleTickIcon } from "../Icons/DoubleTickIcon";
 import { TrashIcon } from "../Icons/TrashIcon";
 
@@ -70,15 +71,6 @@ export interface ChatMessageProps extends React.HTMLAttributes<HTMLDivElement> {
 const DEFAULT_WAVEFORM = Array.from({ length: 64 }, () => 0);
 const WAVEFORM_MIN_HEIGHT = 4;
 const WAVEFORM_MAX_HEIGHT = 24;
-
-const THINKING_GRID_SIZE = 5;
-const THINKING_DOT_DELAYS_MS = Array.from(
-  { length: THINKING_GRID_SIZE * THINKING_GRID_SIZE },
-  (_, index) => {
-    const diagonal = (index % THINKING_GRID_SIZE) - Math.floor(index / THINKING_GRID_SIZE);
-    return (THINKING_GRID_SIZE - 1 - diagonal) * 37.5 + (Math.abs(diagonal) % 2 === 1 ? 750 : 0);
-  },
-);
 
 const bubbleColors: Record<ChatMessageUser, string> = {
   sender: "bg-messages-background-sender border-messages-background-sender-stroke",
@@ -150,19 +142,7 @@ const ThinkingRow = React.forwardRef<
       aria-labelledby={labelId}
       className={cn("flex w-full items-center justify-start gap-3 pl-2", className)}
     >
-      <svg aria-hidden="true" viewBox="0 0 27 27" className="size-5 shrink-0 fill-content-primary">
-        {THINKING_DOT_DELAYS_MS.map((delay, index) => (
-          <circle
-            // biome-ignore lint/suspicious/noArrayIndexKey: dots are positional and have no stable id
-            key={index}
-            cx={3.5 + (index % THINKING_GRID_SIZE) * 5}
-            cy={3.5 + Math.floor(index / THINKING_GRID_SIZE) * 5}
-            r={1.5}
-            className="[animation:fv-thinking-dot_1.5s_linear_infinite_both] motion-reduce:opacity-30 motion-reduce:[animation:none]"
-            style={{ animationDelay: `${delay}ms` }}
-          />
-        ))}
-      </svg>
+      <DotMatrixLoader />
       <span id={labelId} className="typography-body-small-14px-regular text-content-tertiary">
         {label}
       </span>
