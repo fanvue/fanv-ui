@@ -669,7 +669,7 @@
 @utility fv-shimmer-text {
   color: var(--color-content-tertiary);
 
-  @media (prefers-reduced-motion: no-preference) {
+  @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
     color: transparent;
     background-image: linear-gradient(
       90deg,

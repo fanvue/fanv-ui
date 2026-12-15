@@ -51,7 +51,8 @@ describe("GenerationStatus", () => {
     ["failed", 0],
     ["rejected", 0],
   ] as const)("shows one icon and no button when %s without an action", async (state, dots) => {
-    const { container } = render(<GenerationStatus state={state} title="Her looks" />);
+    const { container } = render(<GenerationStatus state={state} title="Looks" description={0} />);
+    expect(screen.getByText("0")).toHaveClass("text-content-tertiary");
     expect(container.querySelectorAll("svg")).toHaveLength(1);
     expect(container.querySelectorAll("circle")).toHaveLength(dots);
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
