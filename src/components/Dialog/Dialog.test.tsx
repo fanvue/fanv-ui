@@ -925,6 +925,91 @@ describe("Dialog", () => {
       expect(aside).not.toHaveClass(other);
     });
 
+    it.each([
+      ["sm", "min-[1360px]:hidden"],
+      ["md", "min-[1360px]:hidden"],
+      ["lg", "min-[1440px]:hidden"],
+    ] as const)("ends a %s card with the aside fallback, hidden where the aside shows", (size, hidden) => {
+      const onOpenList = vi.fn();
+      renderDialog({
+        size,
+        aside: <p>Step list</p>,
+        asideFallback: (
+          <button type="button" className="flex" onClick={onOpenList}>
+            Open the step list
+          </button>
+        ),
+      });
+
+      const card = screen.getByRole("dialog").querySelector('[data-slot="dialog-card"]');
+      const fallback = screen.getByRole("button", { name: "Open the step list" });
+      expect(card?.lastElementChild).toBe(fallback);
+      expect(fallback).toHaveAttribute("data-slot", "dialog-aside-fallback");
+      expect(fallback).toHaveClass("flex", hidden);
+      fireEvent.click(fallback);
+      expect(onOpenList).toHaveBeenCalledTimes(1);
+    });
+
+    it("ignores the aside fallback without an aside", () => {
+      renderDialog({ asideFallback: <button type="button">Open the step list</button> });
+
+      expect(screen.getByText("Test Dialog")).toBeInTheDocument();
+      expect(screen.queryByRole("button", { name: "Open the step list" })).not.toBeInTheDocument();
+    });
+
+    it("docks the aside fallback to the bottom edge of a fullscreen dialog below sm", () => {
+      renderDialog({
+        mobilePresentation: "fullscreen",
+        aside: <p>Step list</p>,
+        asideFallback: <button type="button">Open the step list</button>,
+      });
+
+      const dialog = screen.getByRole("dialog");
+      expect(screen.getByRole("button", { name: "Open the step list" })).toHaveClass(
+        "max-sm:-mx-4",
+        "max-sm:mt-auto",
+        "max-sm:rounded-t-lg",
+        "max-sm:bg-surface-primary",
+        "max-sm:pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))]",
+      );
+      expect(dialog).toHaveClass("pb-0", "px-4");
+      expect(dialog).not.toHaveClass("pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))]");
+    });
+
+    it("overrides a card-styled fallback's own corners, shadow and bottom margin when it docks", () => {
+      renderDialog({
+        mobilePresentation: "fullscreen",
+        aside: <p>Step list</p>,
+        asideFallback: (
+          <button type="button" className="mb-2 rounded-sm shadow-md">
+            Open the step list
+          </button>
+        ),
+      });
+
+      expect(screen.getByRole("button", { name: "Open the step list" })).toHaveClass(
+        "rounded-sm",
+        "max-sm:rounded-t-lg",
+        "max-sm:rounded-b-none",
+        "max-sm:shadow-none",
+        "max-sm:mb-0",
+      );
+    });
+
+    it("leaves the aside fallback in the card on a mobile sheet", () => {
+      renderDialog({
+        aside: <p>Step list</p>,
+        asideFallback: <button type="button">Open the step list</button>,
+      });
+
+      const fallback = screen.getByRole("button", { name: "Open the step list" });
+      expect(fallback).toHaveClass("min-[1360px]:hidden");
+      expect(fallback).not.toHaveClass("max-sm:-mx-4");
+      expect(screen.getByRole("dialog")).toHaveClass(
+        "pb-[calc(1rem+env(safe-area-inset-bottom,0px))]",
+      );
+    });
+
     it("renders the aside inside the dialog, next to the card", () => {
       renderDialog({ aside: <p>Step list</p> });
 

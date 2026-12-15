@@ -151,6 +151,18 @@ export interface DialogContentProps
   /** Accessible name of the `aside` landmark, such as the title of the list it holds. */
   asideLabel?: string;
   /**
+   * Entry point to the aside's content where the aside does not fit (below 1360px,
+   * 1440px for `size="lg"`), such as a bar that opens the same list in a sheet. Pass
+   * a single element: it renders at the end of the card and is hidden wherever the
+   * aside shows. On a `mobilePresentation="fullscreen"` dialog below `sm` it docks
+   * to the bottom edge as the v2 bar (Surface Primary with a Border Primary edge,
+   * 24px top corners, 16px padding and 24px plus the safe-area inset at the
+   * bottom), and the dialog drops its own bottom padding. The bar sets its own corners,
+   * border, surface, shadow, padding and outer margins there, so the element can keep
+   * its card styling unprefixed. Ignored without `aside`.
+   */
+  asideFallback?: React.ReactElement;
+  /**
    * Edge treatment of the card.
    * - `"default"` — the neutral modal stroke
    * - `"ai"` — the v2 Create Post card: Surface Primary, no shadow, and a 0.5px stroke
@@ -273,6 +285,7 @@ export const DialogContent = React.forwardRef<
       overlayProps,
       aside,
       asideLabel,
+      asideFallback,
       accent = "default",
       step,
       style,
@@ -284,6 +297,7 @@ export const DialogContent = React.forwardRef<
     const closeRef = React.useRef<HTMLButtonElement>(null);
     const isFull = size === "full";
     const hasAside = !!aside && !isFull;
+    const isDocked = hasAside && !!asideFallback && mobilePresentation === "fullscreen";
     const chrome = CHROME[accent];
     const contentProps = useDragToDismiss(
       {
@@ -317,6 +331,7 @@ export const DialogContent = React.forwardRef<
             : cn(
                 getFrameChrome(chrome, mobilePresentation, hasAside),
                 MOBILE_PRESENTATION_CLASSES[mobilePresentation],
+                isDocked && "pb-0",
                 "sm:dialog-max-h-dynamic sm:inset-auto sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2",
                 hasAside
                   ? "sm:w-max sm:max-w-[calc(100vw-2rem)] sm:overflow-visible sm:rounded-lg sm:p-0"
@@ -339,6 +354,8 @@ export const DialogContent = React.forwardRef<
             aside={aside}
             asideLabel={asideLabel}
             wide={size === "lg"}
+            fallback={asideFallback}
+            docked={isDocked}
             step={step}
             cardClassName={cn(chrome.sm, SIZE_CLASSES[size], className)}
           >
