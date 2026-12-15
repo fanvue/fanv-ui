@@ -417,7 +417,6 @@
   inherits: false;
   initial-value: 1;
 }
-
 @utility rounded-* {
   @supports (corner-shape: squircle) {
     --fv-corner-scale: --value(--corner-scale-*);

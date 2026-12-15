@@ -49,6 +49,5 @@ export const getSmoothCorners = () =>
     "  inherits: false;",
     "  initial-value: 1;",
     "}",
-    "",
     Object.entries(ROUNDED_SIDE_CORNERS).map(roundedUtility).join("\n"),
   ].join("\n");

@@ -223,10 +223,7 @@ export const SmoothCorners: Story = {
       <div className="max-w-xl">
         <h1 className="typography-header-heading-sm m-0 mb-2">Smooth corners</h1>
         <p className="typography-body-small-14px-regular m-0 text-content-secondary">
-          Every <code>rounded-*</code> radius token draws Figma corner smoothing at 100% in browsers
-          that support <code>corner-shape</code>, and the plain token radius elsewhere. Pills stay
-          round, and so do arbitrary values such as <code>rounded-[16px]</code>, shown here for
-          comparison.
+          Token radii draw Figma corner smoothing where <code>corner-shape</code> is supported.
         </p>
       </div>
       {smoothSizes.map((size) => (
