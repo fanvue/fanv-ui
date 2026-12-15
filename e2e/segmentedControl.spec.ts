@@ -1,5 +1,5 @@
 import { expect, type Locator, test } from "@playwright/test";
-import { getStoryUrl } from "./utils/storybook";
+import { getStoryUrl, tokenRadius } from "./utils/storybook";
 
 const style = (locator: Locator, property: string) =>
   locator.evaluate((element, name) => getComputedStyle(element).getPropertyValue(name), property);
@@ -12,7 +12,7 @@ test.describe("SegmentedControl", () => {
       const track = page.getByRole("radiogroup", { name: "Date range" });
       await expect(track).toBeVisible();
       expect((await track.boundingBox())?.height).toBe(32);
-      expect(await style(track, "border-top-left-radius")).toBe("8px");
+      expect(await style(track, "border-top-left-radius")).toBe(await tokenRadius(page, 8));
       expect(await style(track, "border-top-width")).toBe("1px");
     });
 
@@ -23,7 +23,7 @@ test.describe("SegmentedControl", () => {
       const unselected = page.getByRole("radio", { name: "7 days" });
       await expect(selected).toHaveAttribute("aria-checked", "true");
       expect((await selected.boundingBox())?.height).toBe(26);
-      expect(await style(selected, "border-top-left-radius")).toBe("4px");
+      expect(await style(selected, "border-top-left-radius")).toBe(await tokenRadius(page, 4));
       expect(await style(selected, "font-weight")).toBe("500");
       expect(await style(selected, "font-size")).toBe("12px");
       expect(await style(selected, "background-color")).not.toBe(

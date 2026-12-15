@@ -1,3 +1,6 @@
+import type { Page } from "@playwright/test";
+import { smoothRadius } from "../../src/styles/smoothCorners";
+
 export function getStoryUrl(component: string, story: string): string {
   const toKebabCase = (str: string) =>
     str
@@ -24,4 +27,8 @@ export function getStoryUrlWithArgs(
   }
 
   return url;
+}
+
+export async function tokenRadius(page: Page, figmaPx: number): Promise<string> {
+  return smoothRadius(figmaPx, await page.evaluate(() => CSS.supports("corner-shape", "squircle")));
 }

@@ -1,5 +1,5 @@
 import { expect, type Locator, test } from "@playwright/test";
-import { getStoryUrl } from "./utils/storybook";
+import { getStoryUrl, tokenRadius } from "./utils/storybook";
 
 const look = (element: Element) => {
   const style = getComputedStyle(element);
@@ -35,7 +35,7 @@ test.describe("TableToolbarAction", () => {
     expect(action.paddingRight).toBe("8px");
     expect(action.marginLeft).toBe("-8px");
     expect(action.marginRight).toBe("-8px");
-    expect(action.borderRadius).toBe("8px");
+    expect(action.borderRadius).toBe(await tokenRadius(page, 8));
   });
 
   test("keeps labels 24px apart, so fills sit 8px apart", async ({ page }) => {

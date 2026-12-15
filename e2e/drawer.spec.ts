@@ -1,5 +1,5 @@
 import { expect, type Locator, test } from "@playwright/test";
-import { getStoryUrl } from "./utils/storybook";
+import { getStoryUrl, tokenRadius } from "./utils/storybook";
 
 const style = (locator: Locator, property: string) =>
   locator.evaluate((element, name) => getComputedStyle(element).getPropertyValue(name), property);
@@ -36,8 +36,8 @@ test.describe("Drawer", () => {
           return color;
         }),
       );
-      expect(await style(panel, "border-top-left-radius")).toBe("16px");
-      expect(await style(panel, "border-top-right-radius")).toBe("16px");
+      expect(await style(panel, "border-top-left-radius")).toBe(await tokenRadius(page, 16));
+      expect(await style(panel, "border-top-right-radius")).toBe(await tokenRadius(page, 16));
       expect(await style(panel, "border-bottom-left-radius")).toBe("0px");
       expect(await style(panel, "border-top-width")).toBe("1px");
       expect(await style(panel, "border-left-width")).toBe("1px");
