@@ -22,12 +22,14 @@ test("a scrolling panel card keeps its top edge in place", async ({ page }) => {
   await card.evaluate((element) => {
     Object.assign((element as HTMLElement).style, { maxHeight: "160px", overflowY: "auto" });
     const filler = document.createElement("div");
-    filler.style.height = "800px";
+    Object.assign(filler.style, { height: "800px", flexShrink: "0" });
     element.append(filler);
   });
   const edge = await pixel(page, card);
-  await card.evaluate((element) => {
+  const scrolled = await card.evaluate((element) => {
     element.scrollTop = 300;
+    return element.scrollTop;
   });
+  expect(scrolled).toBe(300);
   expect(await pixel(page, card)).toEqual(edge);
 });
