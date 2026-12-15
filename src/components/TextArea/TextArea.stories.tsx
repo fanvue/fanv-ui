@@ -281,6 +281,83 @@ export const Bare: Story = {
   ),
 };
 
+const BARE_BOX_CLASSES =
+  "flex w-[452px] flex-col rounded-md bg-surface-secondary ring-inset focus-within:ring-1 focus-within:ring-border-primary has-[textarea[aria-invalid]]:ring-1 has-[textarea[aria-invalid]]:ring-error-content has-[textarea:disabled]:opacity-50";
+
+/**
+ * The bare field in the box a consumer draws, at each size and in each state. The box
+ * shows focus, error and disabled with `focus-within`, `has-[textarea[aria-invalid]]`
+ * and `has-[textarea:disabled]`.
+ */
+export const BareStates: Story = {
+  render: () => (
+    <div className="grid grid-cols-1 gap-6">
+      {(["48", "40", "32"] as const).map((size) => (
+        <div key={size} className={BARE_BOX_CLASSES}>
+          <TextArea
+            variant="bare"
+            size={size}
+            aria-label={`Caption, size ${size}`}
+            placeholder={`Size ${size}`}
+            minRows={2}
+          />
+        </div>
+      ))}
+      <div className={BARE_BOX_CLASSES}>
+        <TextArea
+          variant="bare"
+          size="40"
+          aria-label="Caption with a clear button"
+          defaultValue="A caption the creator can clear"
+          showClearButton
+          minRows={2}
+        />
+      </div>
+      <div className={BARE_BOX_CLASSES}>
+        <TextArea
+          variant="bare"
+          size="40"
+          aria-label="Validated caption"
+          defaultValue="A caption that passed validation"
+          validated
+          minRows={2}
+        />
+      </div>
+      <div className={BARE_BOX_CLASSES}>
+        <TextArea
+          variant="bare"
+          size="40"
+          label="Caption"
+          helperText="Up to 4 lines"
+          placeholder="Write a caption..."
+          minRows={2}
+        />
+      </div>
+      <div className={BARE_BOX_CLASSES}>
+        <TextArea
+          variant="bare"
+          size="40"
+          aria-label="Caption with an error"
+          defaultValue="A caption that is too long"
+          error
+          errorMessage="Keep it under 4 lines"
+          minRows={2}
+        />
+      </div>
+      <div className={BARE_BOX_CLASSES}>
+        <TextArea
+          variant="bare"
+          size="40"
+          aria-label="Disabled caption"
+          defaultValue="A caption that can't be edited"
+          disabled
+          minRows={2}
+        />
+      </div>
+    </div>
+  ),
+};
+
 /**
  * The input border token and the 1px focus stroke under the v2 palette. Snapshotted
  * with the v2 palette only; switch the Palette toolbar to compare with Current.
