@@ -14,7 +14,7 @@ export interface ChartCardProps extends Omit<React.HTMLAttributes<HTMLDivElement
    * strong border, 12px radius); `secondary` uses the {@link Card} secondary
    * surface. @default "primary"
    */
-  hierarchy?: Exclude<CardHierarchy, "panel">;
+  hierarchy?: CardHierarchy;
   /** Card title text. Pass translated string for i18n. */
   title: React.ReactNode;
   /** Large subtitle value (e.g. formatted price or count). */
