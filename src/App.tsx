@@ -5900,6 +5900,7 @@ function LoaderDemo() {
 function DialogDemo() {
   const [basicOpen, setBasicOpen] = useState(false);
   const [destructiveOpen, setDestructiveOpen] = useState(false);
+  const [fullscreenOpen, setFullscreenOpen] = useState(false);
   const [upsellOpen, setUpsellOpen] = useState(false);
   const [backOpen, setBackOpen] = useState(false);
   const [graphicOpen, setGraphicOpen] = useState(false);
@@ -5975,6 +5976,25 @@ function DialogDemo() {
             <DialogBody>
               <DialogDescription>
                 The card stays centred and the aside hangs off it.
+              </DialogDescription>
+            </DialogBody>
+            <DialogFooter>
+              <Button>CTA</Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        <Dialog open={fullscreenOpen} onOpenChange={setFullscreenOpen}>
+          <DialogTrigger asChild>
+            <Button variant="secondary">Full screen on mobile</Button>
+          </DialogTrigger>
+          <DialogContent mobilePresentation="fullscreen" accent="ai">
+            <DialogHeader>
+              <DialogTitle>Title goes here</DialogTitle>
+            </DialogHeader>
+            <DialogBody>
+              <DialogDescription>
+                Below sm the dialog fills the screen like a page. From sm up it is the card.
               </DialogDescription>
             </DialogBody>
             <DialogFooter>

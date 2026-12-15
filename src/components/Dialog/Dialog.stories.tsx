@@ -969,6 +969,44 @@ export const MobileCard: Story = {
   play: openDialog,
 };
 
+export const MobileFullscreen: Story = {
+  name: "Mobile Fullscreen (375px)",
+  tags: ["!autodocs"],
+  parameters: {
+    viewport: { defaultViewport: "mobile1" },
+    chromatic: {
+      modes: {
+        "light-mobile": { theme: "light", viewport: 375 },
+        "dark-mobile": { theme: "dark", viewport: 375 },
+      },
+    },
+  },
+  render: () => (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button>Open Dialog</Button>
+      </DialogTrigger>
+      <DialogContent size="md" mobilePresentation="fullscreen" accent="ai">
+        <DialogHeader closeLabel="Close">
+          <DialogTitle>New post</DialogTitle>
+        </DialogHeader>
+        <DialogBody>
+          <DialogDescription>
+            Below sm the dialog fills the screen like a page, padded for the safe areas. From sm up
+            it is the card at its size.
+          </DialogDescription>
+        </DialogBody>
+        <DialogFooter>
+          <Button size="40" className="w-full">
+            Create
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  ),
+  play: openDialog,
+};
+
 export const MobileSheetTallContent: Story = {
   name: "Mobile Sheet — Tall Content (ENG-12221)",
   tags: ["!autodocs"],
