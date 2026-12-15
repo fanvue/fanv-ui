@@ -158,7 +158,7 @@ export const Pagination = React.forwardRef<HTMLElement, PaginationProps>(
               >
                 <span
                   className={cn(
-                    "block size-2 rounded-2xs motion-safe:transition-colors motion-safe:duration-150",
+                    "block size-2 rounded-full motion-safe:transition-colors motion-safe:duration-150",
                     page === currentPage ? "bg-surface-primary-inverted" : PAGE_DOT,
                   )}
                 />
