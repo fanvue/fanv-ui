@@ -50,13 +50,8 @@
 }
 
 /*
- * Focus ring for a control whose fill is white or near-white in dark mode (a
- * primary or selected fill, or a negative variant on an inverted surface). The
- * white dark-mode inset ring vanishes there, so in dark this draws the library's
- * Focus ring style instead: a 2px gap in the page surface, then a 2px ring in
- * light mode's violet, outside the control. It sets the ring-offset shadow and
- * clears the inset ring's colour rather than box-shadow, so it does not depend
- * on rule order against shadow-focus-ring. Light mode is untouched.
+ * Sets the ring-offset shadow and clears the inset ring's colour rather than
+ * box-shadow, so it does not depend on rule order against shadow-focus-ring.
  */
 @utility focus-ring-on-light {
   @variant dark {
@@ -68,12 +63,6 @@
   }
 }
 
-/*
- * The same control inside a track with no room outside it, such as the selected
- * SegmentedControl segment or the active tab of a scrolling pill TabsList: the
- * outer ring would sit on the grey track or be cut off at the scroll edge, so it
- * keeps an inset ring in the same violet instead.
- */
 @utility focus-ring-on-light-inset {
   @variant dark {
     &:focus-visible {
