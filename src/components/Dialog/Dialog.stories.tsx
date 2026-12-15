@@ -641,6 +641,38 @@ export const LargeDialog: Story = {
   play: openDialog,
 };
 
+/** A 500px card for creation flows with media, such as the post composer. */
+export const CreationFlow: Story = {
+  name: "Creation flow (500px)",
+  parameters: {
+    chromatic: {
+      modes: {
+        "light-1280": { theme: "light", viewport: 1280 },
+        "dark-1280": { theme: "dark", viewport: 1280 },
+      },
+    },
+  },
+  render: () => (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button>Open Dialog</Button>
+      </DialogTrigger>
+      <DialogContent size="500" accent="ai">
+        <DialogHeader>
+          <DialogTitle>New item</DialogTitle>
+        </DialogHeader>
+        <DialogBody>
+          <TextArea placeholder="Describe the item..." aria-label="Description" />
+        </DialogBody>
+        <DialogFooter>
+          <Button>Create</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  ),
+  play: openDialog,
+};
+
 export const WithInputContent: Story = {
   name: "With Input Content",
   render: () => (
