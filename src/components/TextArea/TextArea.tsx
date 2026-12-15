@@ -117,7 +117,7 @@ function getContainerClassName(
   isBare: boolean,
 ) {
   if (isBare) {
-    return cn("relative", disabled && "opacity-50 theme-v2:opacity-100");
+    return "relative";
   }
   return cn(
     "relative rounded-sm border bg-inputs-inputs-primary after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] has-focus-visible:outline-none has-focus-visible:after:shadow-focus-ring motion-safe:transition-colors",

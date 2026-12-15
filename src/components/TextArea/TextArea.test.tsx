@@ -304,6 +304,14 @@ describe("TextArea", () => {
       expect(screen.getByRole("textbox")).toBeDisabled();
     });
 
+    it("leaves the disabled fade to the consumer's box, so the text isn't dimmed twice", () => {
+      render(<TextArea aria-label="Caption" variant="bare" disabled />);
+      const textarea = screen.getByRole("textbox");
+      expect(textarea).toBeDisabled();
+      expect(textarea.parentElement).toHaveClass("relative");
+      expect(textarea.parentElement).not.toHaveClass("opacity-50");
+    });
+
     it("has no accessibility violations with a label, helper text and clear button", async () => {
       const { container } = render(
         <TextArea
