@@ -232,12 +232,14 @@ async function measureCaptioned(
     long.getBoundingClientRect().right,
   );
   await userEvent.click(brown);
-  await userEvent.keyboard("{ArrowRight}");
+  await userEvent.keyboard("{ArrowRight>}");
+  await waitFor(() => expect(blonde).toHaveFocus());
+  await userEvent.keyboard("{/ArrowRight}");
   await expect(blonde.matches(":focus-visible")).toBe(true);
   await expect(ringLayers(blonde)).toEqual([
     `${token(blonde, "--fv-focus-ring-color")} 0px 0px 0px 2px inset`,
   ]);
-  await expect(blonde).toHaveAttribute("aria-checked", "false");
+  await expect(blonde).toHaveAttribute("aria-checked", "true");
   await userEvent.click(any);
   await expect(any).toHaveAttribute("aria-checked", "true");
 }
