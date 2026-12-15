@@ -78,11 +78,6 @@ const LIGHT_FILLED_IN_DARK: Case[] = [
     target: (root) => root.locator("[aria-current=page]"),
   },
   {
-    name: "Tabs pill active",
-    storyId: "components-tabs--pill",
-    target: (root) => root.getByRole("tab", { selected: true }),
-  },
-  {
     name: "Checkbox checked",
     storyId: "components-checkbox--checked",
     target: (root) => root.getByRole("checkbox", { checked: true }),
@@ -187,26 +182,40 @@ test.describe("Focus ring on controls with a light fill in dark", () => {
   }
 });
 
-test.describe("Focus ring on the selected SegmentedControl segment in dark", () => {
-  for (const [themeName, globals] of Object.entries(DARK_THEMES)) {
-    test(`keeps an inset ring at 3:1 or more against the pill in ${themeName}, as the track leaves no room outside`, async ({
-      page,
-    }) => {
-      await page.goto(
-        `/iframe.html?id=components-segmentedcontrol--controlled&globals=${globals}&viewMode=story`,
-      );
-      await expect(page.locator("html")).toHaveClass(/\bdark\b/);
-      const target = page.locator("body").getByRole("radio", { checked: true }).first();
-      await expect(target).toBeVisible();
+const IN_A_TRACK: Case[] = [
+  {
+    name: "SegmentedControl selected",
+    storyId: "components-segmentedcontrol--controlled",
+    target: (root) => root.getByRole("radio", { checked: true }),
+  },
+  {
+    name: "Tabs pill active",
+    storyId: "components-tabs--pill",
+    target: (root) => root.getByRole("tab", { selected: true }),
+  },
+];
 
-      await focusFromKeyboard(page, target);
+test.describe("Focus ring on a light pill inside a scrolling or tight track in dark", () => {
+  for (const control of IN_A_TRACK) {
+    for (const [themeName, globals] of Object.entries(DARK_THEMES)) {
+      test(`${control.name} in ${themeName} keeps an inset ring at 3:1 or more against the pill, as the track leaves no room outside`, async ({
+        page,
+      }) => {
+        await page.goto(`/iframe.html?id=${control.storyId}&globals=${globals}&viewMode=story`);
+        await expect(page.locator("html")).toHaveClass(/\bdark\b/);
+        const target = control.target(page.locator("body")).first();
+        await expect(target).toBeVisible();
 
-      const focus = await focusRing(target);
-      expect(focus.ring, "no outer ring on the track").toBeNull();
-      expect(focus.insetOnFill, `ring ${focus.inset} on fill ${focus.fill}`).toBeGreaterThanOrEqual(
-        3,
-      );
-    });
+        await focusFromKeyboard(page, target);
+
+        const focus = await focusRing(target);
+        expect(focus.ring, "no outer ring on the track").toBeNull();
+        expect(
+          focus.insetOnFill,
+          `ring ${focus.inset} on fill ${focus.fill}`,
+        ).toBeGreaterThanOrEqual(3);
+      });
+    }
   }
 });
 

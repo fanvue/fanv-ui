@@ -70,8 +70,9 @@
 
 /*
  * The same control inside a track with no room outside it, such as the selected
- * SegmentedControl segment: the outer ring would sit on the grey track, so it
- * keeps the inset ring in light mode's violet instead.
+ * SegmentedControl segment or the active tab of a scrolling pill TabsList: the
+ * outer ring would sit on the grey track or be cut off at the scroll edge, so it
+ * keeps an inset ring in the same violet instead.
  */
 @utility focus-ring-on-light-inset {
   @variant dark {
