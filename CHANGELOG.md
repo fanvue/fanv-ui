@@ -1,5 +1,20 @@
 # Changelog
 
+## [3.59.0](https://github.com/fanvue/fanv-ui/compare/ui-v3.58.0...ui-v3.59.0) (2026-12-15)
+
+
+### Features
+
+* add the tertiaryMuted button, panel card and thin stepProgress bar (ENG-20137) ([#922](https://github.com/fanvue/fanv-ui/issues/922)) ([2d9b13b](https://github.com/fanvue/fanv-ui/commit/2d9b13bd159d437368d403f43539e94503b65858))
+* **ChatMessage:** add the thinking variant (ENG-20138) ([#911](https://github.com/fanvue/fanv-ui/issues/911)) ([da7e8fe](https://github.com/fanvue/fanv-ui/commit/da7e8fef2d161bdaf9b5d5ec985169d648b85882))
+* **Divider:** add the strong variant ([#919](https://github.com/fanvue/fanv-ui/issues/919)) ([0f3fdff](https://github.com/fanvue/fanv-ui/commit/0f3fdff7a19ad8ad26064566f892bd06c1d069f0))
+* **Icons:** add GoogleColorIcon and XIcon from the creator sign-up design ([#918](https://github.com/fanvue/fanv-ui/issues/918)) ([8fcbc46](https://github.com/fanvue/fanv-ui/commit/8fcbc4692714efc3450ccf9dca1a941c46d136f0))
+* **ImageChoiceTile:** add a selectable image tile for picker grids (ENG-20133) ([#912](https://github.com/fanvue/fanv-ui/issues/912)) ([a258d87](https://github.com/fanvue/fanv-ui/commit/a258d872f6771cb225c46d458a7bd2b880b50316))
+* **ImageChoiceTile:** add swatch and photo shapes with captions (ENG-20133) ([#916](https://github.com/fanvue/fanv-ui/issues/916)) ([4129800](https://github.com/fanvue/fanv-ui/commit/41298002d6d8b91ee5dba90fa470d32d4967f67d))
+* **OptionCarousel:** add a swipeable option carousel with counter and dots (ENG-20135) ([#914](https://github.com/fanvue/fanv-ui/issues/914)) ([e4d938c](https://github.com/fanvue/fanv-ui/commit/e4d938c4e4b135e38d361ea0d4b64307e62c4d9d))
+* **ProfileHeader:** add the creator profile header with edit and add states ([#915](https://github.com/fanvue/fanv-ui/issues/915)) ([8a00e84](https://github.com/fanvue/fanv-ui/commit/8a00e848a93150af46e759ae0ecc8bfa4b62b503))
+* **Radio:** add a card variant for selectable options (ENG-20132) ([#913](https://github.com/fanvue/fanv-ui/issues/913)) ([123aaaa](https://github.com/fanvue/fanv-ui/commit/123aaaabd393e6fd3fe27774d450b5476397b395))
+
 ## [3.58.0](https://github.com/fanvue/fanv-ui/compare/ui-v3.57.0...ui-v3.58.0) (2026-12-09)
 
 
