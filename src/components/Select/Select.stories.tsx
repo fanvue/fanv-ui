@@ -461,7 +461,7 @@ export const V2Palette: Story = {
     const resolve = (background: string) => {
       const probe = document.createElement("span");
       probe.style.backgroundColor = background;
-      probe.style.color = "var(--color-content-primary-inverted)";
+      probe.style.color = "var(--color-content-primary)";
       document.body.appendChild(probe);
       const { backgroundColor, color } = getComputedStyle(probe);
       probe.remove();
