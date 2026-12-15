@@ -189,7 +189,6 @@ export const Scale: Story = {
 };
 
 const smoothSizes = [
-  { token: "rounded-sm", round: "rounded-[12px]", px: 12 },
   { token: "rounded-md", round: "rounded-[16px]", px: 16 },
   { token: "rounded-lg", round: "rounded-[24px]", px: 24 },
 ] as const;
