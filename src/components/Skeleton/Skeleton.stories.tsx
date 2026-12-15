@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { expect } from "storybook/test";
+import { tokenRadius } from "../../storybook";
 import { Skeleton } from "./Skeleton";
 
 const meta = {
@@ -53,11 +54,11 @@ export const Default: Story = {
 };
 
 const RADIUS_CASES = [
-  { id: "unset", radius: undefined, className: undefined, expected: "0px" },
-  { id: "sm", radius: "sm", className: undefined, expected: "12px" },
-  { id: "md", radius: "md", className: undefined, expected: "16px" },
-  { id: "lg", radius: "lg", className: undefined, expected: "24px" },
-  { id: "sm-class-xl", radius: "sm", className: "rounded-xl", expected: "32px" },
+  { id: "unset", radius: undefined, className: undefined, expected: 0 },
+  { id: "sm", radius: "sm", className: undefined, expected: 12 },
+  { id: "md", radius: "md", className: undefined, expected: 16 },
+  { id: "lg", radius: "lg", className: undefined, expected: 24 },
+  { id: "sm-class-xl", radius: "sm", className: "rounded-xl", expected: 32 },
 ] as const;
 
 /**
@@ -86,7 +87,7 @@ export const Radius: Story = {
       const el = canvasElement.querySelector(`[data-testid="skeleton-${id}"]`);
       expect(el).not.toBeNull();
       if (el) {
-        expect(getComputedStyle(el).borderTopLeftRadius).toBe(expected);
+        expect(getComputedStyle(el).borderTopLeftRadius).toBe(tokenRadius(expected));
       }
     }
   },

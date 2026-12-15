@@ -18,12 +18,6 @@ describe("cn", () => {
     expect(cn("foo", undefined, null, "bar")).toBe("foo bar");
   });
 
-  it("treats rounded-smooth-* as a border radius, so either side overrides the other", () => {
-    expect(cn("rounded-smooth-md", "rounded-none")).toBe("rounded-none");
-    expect(cn("rounded-lg", "rounded-smooth-lg")).toBe("rounded-smooth-lg");
-    expect(cn("rounded-smooth-md", "rounded-smooth-2xl")).toBe("rounded-smooth-2xl");
-  });
-
   it("handles empty input", () => {
     expect(cn()).toBe("");
   });

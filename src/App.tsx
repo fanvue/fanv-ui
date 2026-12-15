@@ -6339,7 +6339,7 @@ function CardDemo() {
 
       <h3 className="typography-body-default-16px-semibold mt-4">Smooth corners</h3>
       <div className="flex flex-wrap items-start gap-6">
-        {(["rounded-md", "rounded-smooth-md", "rounded-lg", "rounded-smooth-lg"] as const).map(
+        {(["rounded-[16px]", "rounded-md", "rounded-[24px]", "rounded-lg"] as const).map(
           (corner) => (
             <div
               key={corner}

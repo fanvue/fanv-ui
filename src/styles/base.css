@@ -655,23 +655,3 @@
     }
   }
 }
-
-/* 1.825x the token radius in a squircle matches Figma corner smoothing 1. */
-@utility rounded-smooth-* {
-  border-radius: --value(--radius-*);
-
-  @supports (corner-shape: squircle) {
-    corner-shape: squircle;
-    border-radius: calc(--value(--radius-*) * 1.825);
-
-    &::before,
-    &::after {
-      corner-shape: inherit;
-    }
-  }
-}
-
-@utility rounded-smooth-full {
-  border-radius: var(--radius-full);
-  corner-shape: round;
-}

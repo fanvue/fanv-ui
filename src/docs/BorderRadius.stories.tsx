@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { expect, within } from "storybook/test";
-import { V2_PALETTE_STORY_PARAMETERS } from "../storybook";
+import { tokenRadius, V2_PALETTE_STORY_PARAMETERS } from "../storybook";
 
 const meta = {
   title: "Foundations/Border Radius",
@@ -43,13 +43,13 @@ function RadiusCard({ token }: { token: RadiusToken }) {
       }}
     >
       <div
+        className={token.tailwind}
         style={{
           width: 80,
           height: 80,
           flexShrink: 0,
           backgroundColor: "var(--color-brand-secondary-muted)",
           border: "2px solid var(--color-brand-secondary-default)",
-          borderRadius: `var(${token.variable})`,
         }}
       />
       <div style={{ minWidth: 0 }}>
@@ -189,12 +189,10 @@ export const Scale: Story = {
 };
 
 const smoothSizes = [
-  { name: "sm", round: "rounded-sm", smooth: "rounded-smooth-sm", px: 12 },
-  { name: "md", round: "rounded-md", smooth: "rounded-smooth-md", px: 16 },
-  { name: "lg", round: "rounded-lg", smooth: "rounded-smooth-lg", px: 24 },
+  { token: "rounded-sm", round: "rounded-[12px]", px: 12 },
+  { token: "rounded-md", round: "rounded-[16px]", px: 16 },
+  { token: "rounded-lg", round: "rounded-[24px]", px: 24 },
 ] as const;
-
-const SMOOTH_SCALE = 1.825;
 
 const RING =
   "relative before:pointer-events-none before:absolute before:inset-0 before:rounded-[inherit] before:border before:border-border-strong before:content-['']";
@@ -205,7 +203,9 @@ function CornerSample({ className, label }: { className: string; label: string }
       <div
         data-testid={label}
         className={`${RING} ${className} size-32 bg-surface-secondary shadow-sm`}
-      />
+      >
+        <div data-testid={`${label} child`} className="size-full rounded-[inherit]" />
+      </div>
       <figcaption className="typography-description-12px-regular font-mono text-content-secondary">
         {label}
       </figcaption>
@@ -222,21 +222,22 @@ export const SmoothCorners: Story = {
       <div className="max-w-xl">
         <h1 className="typography-header-heading-sm m-0 mb-2">Smooth corners</h1>
         <p className="typography-body-small-14px-regular m-0 text-content-secondary">
-          <code>rounded-smooth-*</code> matches Figma corner smoothing at 100% in browsers that
-          support <code>corner-shape</code>, and falls back to the plain <code>rounded-*</code>{" "}
-          radius elsewhere. A ring on <code>::before</code> or <code>::after</code> follows the
-          curve when it uses <code>border-radius: inherit</code>.
+          Every <code>rounded-*</code> radius token draws Figma corner smoothing at 100% in browsers
+          that support <code>corner-shape</code>, and the plain token radius elsewhere. Pills stay
+          round, and so do arbitrary values such as <code>rounded-[16px]</code>, shown here for
+          comparison.
         </p>
       </div>
       {smoothSizes.map((size) => (
-        <div key={size.name} className="flex gap-10">
+        <div key={size.token} className="flex gap-10">
           <CornerSample className={size.round} label={size.round} />
-          <CornerSample className={size.smooth} label={size.smooth} />
+          <CornerSample className={size.token} label={size.token} />
         </div>
       ))}
       <div className="flex gap-10">
+        <CornerSample className="rounded-t-lg" label="rounded-t-lg" />
+        <CornerSample className="rounded-sm md:rounded-lg" label="rounded-sm md:rounded-lg" />
         <CornerSample className="rounded-full" label="rounded-full" />
-        <CornerSample className="rounded-smooth-full" label="rounded-smooth-full" />
       </div>
     </div>
   ),
@@ -245,27 +246,33 @@ export const SmoothCorners: Story = {
     const supported = CSS.supports("corner-shape", "squircle");
     for (const size of smoothSizes) {
       const round = getComputedStyle(canvas.getByTestId(size.round));
-      const smoothElement = canvas.getByTestId(size.smooth);
-      const smooth = getComputedStyle(smoothElement);
-      const ring = getComputedStyle(smoothElement, "::before");
+      const element = canvas.getByTestId(size.token);
+      const smooth = getComputedStyle(element);
+      const ring = getComputedStyle(element, "::before");
       await expect(round.borderTopLeftRadius).toBe(`${size.px}px`);
+      await expect(smooth.borderTopLeftRadius).toBe(tokenRadius(size.px));
+      await expect(ring.borderTopLeftRadius).toBe(smooth.borderTopLeftRadius);
+      const child = getComputedStyle(canvas.getByTestId(`${size.token} child`));
+      await expect(child.borderTopLeftRadius).toBe(smooth.borderTopLeftRadius);
       if (supported) {
         await expect(round.getPropertyValue("corner-shape")).toBe("round");
         await expect(smooth.getPropertyValue("corner-shape")).toBe("squircle");
-        await expect(Number.parseFloat(smooth.borderTopLeftRadius)).toBeCloseTo(
-          size.px * SMOOTH_SCALE,
-        );
         await expect(ring.getPropertyValue("corner-shape")).toBe("squircle");
-        await expect(ring.borderTopLeftRadius).toBe(smooth.borderTopLeftRadius);
-      } else {
-        await expect(smooth.borderTopLeftRadius).toBe(`${size.px}px`);
+        await expect(child.getPropertyValue("corner-shape")).toBe("squircle");
       }
     }
+    const side = getComputedStyle(canvas.getByTestId("rounded-t-lg"));
+    await expect(side.borderTopLeftRadius).toBe(tokenRadius(24));
+    await expect(side.borderBottomLeftRadius).toBe("0px");
+    const responsive = getComputedStyle(canvas.getByTestId("rounded-sm md:rounded-lg"));
+    const responsivePx = window.matchMedia("(width >= 1024px)").matches ? 24 : 12;
+    await expect(responsive.borderTopLeftRadius).toBe(tokenRadius(responsivePx));
     const pill = getComputedStyle(canvas.getByTestId("rounded-full"));
-    const smoothPill = getComputedStyle(canvas.getByTestId("rounded-smooth-full"));
-    await expect(smoothPill.borderTopLeftRadius).toBe(pill.borderTopLeftRadius);
-    await expect(smoothPill.getPropertyValue("corner-shape")).toBe(
-      pill.getPropertyValue("corner-shape"),
-    );
+    await expect(pill.borderTopLeftRadius).toBe("9999px");
+    if (supported) {
+      await expect(side.getPropertyValue("corner-shape")).toBe("squircle");
+      await expect(responsive.getPropertyValue("corner-shape")).toBe("squircle");
+      await expect(pill.getPropertyValue("corner-shape")).toBe("round");
+    }
   },
 };

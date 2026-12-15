@@ -326,8 +326,8 @@ const getTypographyClasses = (typographyTokens) => {
 
 const RADIUS_ORDER = ["3xs", "2xs", "xs", "sm", "md", "lg", "xl", "2xl", "full"];
 
-const getRadiusVars = (radiusTokens) => {
-  const entries = Object.entries(radiusTokens)
+const getRadiusEntries = (radiusTokens) =>
+  Object.entries(radiusTokens)
     .filter(([name]) => !SKIP_KEYS.has(name))
     .map(([name, entry]) => {
       const kebab = toKebab(name.replace(/^rounded/, ""));
@@ -335,11 +335,61 @@ const getRadiusVars = (radiusTokens) => {
     })
     .sort((a, b) => RADIUS_ORDER.indexOf(a.kebab) - RADIUS_ORDER.indexOf(b.kebab));
 
-  let output = "";
-  for (const { kebab, value } of entries) {
-    output += `  --radius-${kebab}: ${value}px;\n`;
-  }
-  return output;
+const getRadiusVars = (entries) =>
+  entries
+    .map(
+      ({ kebab, value }) =>
+        `  --radius-${kebab}: ${value}px;\n  --corner-shape-${kebab}: ${kebab === "full" ? "round" : "squircle"};\n`,
+    )
+    .join("");
+
+// A squircle at 1.825x the Figma radius matches Figma corner smoothing 1.
+const SMOOTH_CORNER_SCALE = 1.825;
+const ROUNDED_SIDES = [
+  "",
+  "-s",
+  "-e",
+  "-t",
+  "-r",
+  "-b",
+  "-l",
+  "-ss",
+  "-se",
+  "-ee",
+  "-es",
+  "-tl",
+  "-tr",
+  "-br",
+  "-bl",
+];
+
+const getSmoothCorners = (entries) => {
+  const scaled = entries
+    .filter(({ kebab }) => kebab !== "full")
+    .map(
+      ({ kebab, value }) => `      --radius-${kebab}: calc(${value}px * ${SMOOTH_CORNER_SCALE});`,
+    );
+  const utilities = ROUNDED_SIDES.map(
+    (side) =>
+      `@utility rounded${side}-* {\n  @supports (corner-shape: squircle) {\n    corner-shape: --value(--corner-shape-*, [*]);\n  }\n}`,
+  );
+  return [
+    `@layer base {`,
+    `  @supports (corner-shape: squircle) {`,
+    `    :root,`,
+    `    :host {`,
+    ...scaled,
+    `    }`,
+    ``,
+    `    *::before,`,
+    `    *::after {`,
+    `      corner-shape: inherit;`,
+    `    }`,
+    `  }`,
+    `}`,
+    ``,
+    utilities.join("\n\n"),
+  ].join("\n");
 };
 
 const getSpacingVars = (spacingTokens) => {
@@ -472,7 +522,8 @@ const buildThemeCss = (rawTokens, v2Tokens) => {
     .map(([legacy, current]) => `  ${legacy}: var(${current});\n`)
     .join("");
   const effectVars = getEffectTokens(rawTokens.effect);
-  const radiusVars = getRadiusVars(rawTokens.primitives.light.radius);
+  const radiusEntries = getRadiusEntries(rawTokens.primitives.light.radius);
+  const radiusVars = getRadiusVars(radiusEntries);
   const primitiveSpacingVars = getPrimitiveSpacingVars(rawTokens.primitives.light.spacing);
   const spacingVars = getSpacingVars(rawTokens.semantic.light.spacing);
   const opacityVars = getOpacityVars(rawTokens.semantic.light.opacity);
@@ -502,6 +553,8 @@ const buildThemeCss = (rawTokens, v2Tokens) => {
     ``,
     themeVars.trimEnd(),
     `}`,
+    ``,
+    getSmoothCorners(radiusEntries),
     ``,
     `:root {`,
     `  /* Stacking layer for portal-rendered overlays (Select, Tooltip).`,
