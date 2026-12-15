@@ -73,8 +73,11 @@ export const StepProgressThin: Story = {
     const lit = getComputedStyle(first).backgroundColor;
     const empty = getComputedStyle(third).backgroundColor;
     await expect(lit).toBe("rgb(73, 242, 100)");
-    await expect(empty).not.toBe(lit);
-    await expect(empty).not.toBe("rgba(0, 0, 0, 0)");
+    const borderPrimary = document.createElement("div");
+    borderPrimary.style.backgroundColor = "var(--color-border-primary)";
+    canvasElement.append(borderPrimary);
+    await expect(empty).toBe(getComputedStyle(borderPrimary).backgroundColor);
+    borderPrimary.remove();
   },
 };
 
