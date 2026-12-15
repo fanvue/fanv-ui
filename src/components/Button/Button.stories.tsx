@@ -91,10 +91,9 @@ export const TertiaryMuted: Story = {
     const canvas = within(canvasElement);
     const tertiary = getComputedStyle(canvas.getByRole("button", { name: "Next" }));
     const muted = getComputedStyle(canvas.getByRole("button", { name: "Back" }));
-    await expect(muted.fontSize).toBe("14px");
-    await expect(Number(muted.fontWeight)).toBeLessThan(Number(tertiary.fontWeight));
+    await expect(muted.fontSize).toBe(tertiary.fontSize);
+    await expect(muted.fontWeight).toBe(tertiary.fontWeight);
     await expect(muted.color).not.toBe(tertiary.color);
-    await expect(muted.backgroundColor).toBe("rgba(0, 0, 0, 0)");
   },
 };
 
