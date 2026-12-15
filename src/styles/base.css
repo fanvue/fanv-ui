@@ -656,10 +656,15 @@
   }
 }
 
+/* Dark-mode colours in every theme. https://www.figma.com/design/S8zFdcOjt4qN4PrwntuCdt/?node-id=24206-1266 */
+@theme {
+  --color-error-content-always-dark: var(--primitives-color-red-400);
+  --color-warning-content-always-dark: var(--primitives-color-amber-300);
+}
+
 /*
- * Title of a GenerationStatus in progress: a Content/Primary band crossing Content/Tertiary
- * text. At 260% width the band, 60% of the text wide, is fully off the text at both ends of
- * the sweep, so the loop has no visible jump. Halfway through is the still Figma draws.
+ * A Content/Primary band crossing Content/Tertiary text. The band is 60% of the text wide, so at
+ * 260% it is fully off the text at both ends of the sweep and the loop never jumps.
  */
 @utility fv-shimmer-text {
   color: var(--color-content-tertiary);

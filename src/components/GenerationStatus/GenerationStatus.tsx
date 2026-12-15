@@ -39,11 +39,11 @@ const STATES: Record<GenerationStatusState, { icon: React.ReactNode; titleClass:
   working: PROGRESS,
   slow: PROGRESS,
   failed: {
-    icon: <WarningIcon filled className="size-5 shrink-0 text-[var(--primitives-color-red-400)]" />,
+    icon: <WarningIcon filled className="size-5 shrink-0 text-error-content-always-dark" />,
     titleClass: "text-content-primary",
   },
   rejected: {
-    icon: <AlertIcon filled className="size-5 shrink-0 text-[var(--primitives-color-amber-300)]" />,
+    icon: <AlertIcon filled className="size-5 shrink-0 text-warning-content-always-dark" />,
     titleClass: "text-content-primary",
   },
 };
@@ -54,7 +54,8 @@ const STATES: Record<GenerationStatusState, { icon: React.ReactNode; titleClass:
  *
  * The title and description sit in a polite status region. Keep one instance mounted
  * and change its props as the generation moves on, so screen readers announce the new
- * text without focus moving.
+ * text without focus moving. If the action goes away while it has focus, focus moves to
+ * the text instead of being lost.
  *
  * @example
  * ```tsx
@@ -69,12 +70,24 @@ const STATES: Record<GenerationStatusState, { icon: React.ReactNode; titleClass:
 export const GenerationStatus = React.forwardRef<HTMLDivElement, GenerationStatusProps>(
   ({ state, title, description, action, className, ...props }, ref) => {
     const { icon, titleClass } = STATES[state];
+    const textRef = React.useRef<HTMLDivElement>(null);
+    const buttonRef = React.useRef<HTMLButtonElement | null>(null);
+    // React detaches refs before it removes the node, so the button still has focus here.
+    const moveFocusOnRemoval = React.useCallback((node: HTMLButtonElement | null) => {
+      if (!node && buttonRef.current === document.activeElement) textRef.current?.focus();
+      buttonRef.current = node;
+    }, []);
     return (
       <div ref={ref} className={cn("flex w-full items-start gap-3 pl-2", className)} {...props}>
         {icon}
         <div className="flex min-w-0 flex-1 flex-col items-start gap-3">
           {/* biome-ignore lint/a11y/useSemanticElements: <output> is for form results; role="status" is the correct live-region pattern */}
-          <div role="status" className="flex w-full flex-col items-start gap-1">
+          <div
+            ref={textRef}
+            role="status"
+            tabIndex={-1}
+            className="flex w-full flex-col items-start gap-1 outline-none"
+          >
             <p className={cn("typography-body-small-14px-regular", titleClass)}>{title}</p>
             {description && (
               <p className="typography-description-12px-regular text-content-tertiary">
@@ -83,7 +96,13 @@ export const GenerationStatus = React.forwardRef<HTMLDivElement, GenerationStatu
             )}
           </div>
           {action && (
-            <Button type="button" variant="secondary" size="24" onClick={() => action.onClick?.()}>
+            <Button
+              ref={moveFocusOnRemoval}
+              type="button"
+              variant="secondary"
+              size="24"
+              onClick={() => action.onClick?.()}
+            >
               {action.label}
             </Button>
           )}

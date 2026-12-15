@@ -5672,17 +5672,8 @@ function GenerationStatusDemo() {
   return (
     <div id="generation-status" className="flex scroll-mt-20 flex-col gap-4">
       <h2 className="typography-header-heading-sm mb-4">GenerationStatus</h2>
-      <div className="flex w-90.25 flex-col gap-8">
-        {(["working", "slow", "failed", "rejected"] as const).map((state) => (
-          <GenerationStatus
-            key={state}
-            state={state}
-            title={`Generation ${state}`}
-            description="Supporting text for this state."
-            action={state === "working" ? undefined : { label: "Action" }}
-          />
-        ))}
-      </div>
+      <GenerationStatus state="working" title="Creating her looks" />
+      <GenerationStatus state="failed" title="Failed" action={{ label: "Try again" }} />
     </div>
   );
 }

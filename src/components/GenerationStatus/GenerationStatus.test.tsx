@@ -33,6 +33,14 @@ describe("GenerationStatus", () => {
     expect(button).toHaveAccessibleName("Try again");
   });
 
+  it("keeps focus in the row when the pressed action goes away", async () => {
+    const { rerender } = render(<GenerationStatus {...FAILED} action={{ label: "Try again" }} />);
+    await userEvent.tab();
+    expect(screen.getByRole("button", { name: "Try again" })).toHaveFocus();
+    rerender(<GenerationStatus state="working" title="Creating her looks" />);
+    expect(screen.getByRole("status")).toHaveFocus();
+  });
+
   it("calls the action from a button outside the status region", async () => {
     const onClick = vi.fn();
     render(<GenerationStatus {...FAILED} action={{ label: "Try again", onClick }} />);
@@ -42,20 +50,17 @@ describe("GenerationStatus", () => {
     expect(onClick).toHaveBeenCalledOnce();
   });
 
-  it("renders no button without an action", () => {
-    render(<GenerationStatus state="working" title="Creating her looks" />);
-    expect(screen.queryByRole("button")).not.toBeInTheDocument();
-  });
-
   it.each([
     ["working", 25],
     ["slow", 25],
     ["failed", 0],
     ["rejected", 0],
-  ] as const)("shows one icon when %s, with %i loader dots", (state, dots) => {
+  ] as const)("shows one icon and no button when %s without an action", async (state, dots) => {
     const { container } = render(<GenerationStatus state={state} title="Her looks" />);
     expect(container.querySelectorAll("svg")).toHaveLength(1);
     expect(container.querySelectorAll("circle")).toHaveLength(dots);
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+    expect(await axe(container)).toHaveNoViolations();
   });
 
   it("forwards ref, className and HTML attributes to the row", () => {
@@ -65,15 +70,8 @@ describe("GenerationStatus", () => {
     expect(ref.current).toHaveClass("custom");
   });
 
-  it.each([
-    "working",
-    "slow",
-    "failed",
-    "rejected",
-  ] as const)("has no accessibility violations when %s", async (state) => {
-    const { container } = render(
-      <GenerationStatus {...FAILED} state={state} action={{ label: "Try again" }} />,
-    );
+  it("has no accessibility violations with an action", async () => {
+    const { container } = render(<GenerationStatus {...FAILED} action={{ label: "Try again" }} />);
     expect(await axe(container)).toHaveNoViolations();
   });
 });
