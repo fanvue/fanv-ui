@@ -2325,6 +2325,7 @@ function ButtonDemo() {
         <Button variant="primary">Label</Button>
         <Button variant="secondary">Label</Button>
         <Button variant="tertiary">Label</Button>
+        <Button variant="tertiaryMuted">Label</Button>
         <Button variant="outline">Label</Button>
         <Button variant="brand">Label</Button>
         <Button variant="destructive">Label</Button>
@@ -5206,6 +5207,7 @@ function ProgressBarDemo() {
         <ProgressBarSteps steps={4} value={1} variant="brand" />
         <ProgressBarSteps steps={4} value={2} variant="mono" />
         <ProgressBarSteps steps={6} value={3} size="small" variant="brand" />
+        <ProgressBarSteps steps={7} value={2} size="thin" variant="stepProgress" />
 
         {/* Default variant — color-coded by value */}
         <ProgressBar value={20} />
@@ -6309,7 +6311,7 @@ function CardDemo() {
 
       <h3 className="typography-body-default-16px-semibold">Hierarchy × Type</h3>
       <div className="flex flex-wrap items-start gap-6">
-        {(["primary", "secondary"] as const).map((hierarchy) =>
+        {(["primary", "secondary", "panel"] as const).map((hierarchy) =>
           (["default", "header-only", "container"] as const).map((type) => (
             <Card key={`${hierarchy}-${type}`} hierarchy={hierarchy} type={type} className="w-64">
               {type !== "container" && (
