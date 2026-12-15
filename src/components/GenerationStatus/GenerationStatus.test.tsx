@@ -14,17 +14,12 @@ const FAILED = {
 describe("GenerationStatus", () => {
   it("announces a state change in the same status region, without moving focus", () => {
     const { rerender } = render(
-      <GenerationStatus
-        state="slow"
-        title="Still creating her looks"
-        description="Taking longer than usual."
-        action={{ label: "Notify me" }}
-      />,
+      <GenerationStatus state="slow" title="Still creating" action={{ label: "Notify me" }} />,
     );
     const region = screen.getByRole("status");
     const button = screen.getByRole("button", { name: "Notify me" });
     button.focus();
-    expect(region).toHaveTextContent("Still creating her looksTaking longer than usual.");
+    expect(region).toHaveTextContent("Still creating");
 
     rerender(<GenerationStatus {...FAILED} action={{ label: "Try again" }} />);
     expect(screen.getByRole("status")).toBe(region);

@@ -74,7 +74,7 @@ export const GenerationStatus = React.forwardRef<HTMLDivElement, GenerationStatu
     const buttonRef = React.useRef<HTMLButtonElement | null>(null);
     // React detaches refs before it removes the node, so the button still has focus here.
     const moveFocusOnRemoval = React.useCallback((node: HTMLButtonElement | null) => {
-      if (!node && buttonRef.current === document.activeElement) textRef.current?.focus();
+      if (!node && buttonRef.current?.matches(":focus")) textRef.current?.focus();
       buttonRef.current = node;
     }, []);
     return (
@@ -86,13 +86,13 @@ export const GenerationStatus = React.forwardRef<HTMLDivElement, GenerationStatu
             ref={textRef}
             role="status"
             tabIndex={-1}
-            className="flex w-full flex-col items-start gap-1 outline-none"
+            className="flex w-full flex-col items-start gap-1 rounded-xs outline-(--fv-focus-ring-color) outline-offset-4 focus-visible:outline-2"
           >
-            <p className={cn("typography-body-small-14px-regular", titleClass)}>{title}</p>
+            <div className={cn("typography-body-small-14px-regular", titleClass)}>{title}</div>
             {description && (
-              <p className="typography-description-12px-regular text-content-tertiary">
+              <div className="typography-description-12px-regular text-content-tertiary">
                 {description}
-              </p>
+              </div>
             )}
           </div>
           {action && (

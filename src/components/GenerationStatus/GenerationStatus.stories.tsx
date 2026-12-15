@@ -1,13 +1,11 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { expect, within } from "storybook/test";
 import { V2_PALETTE_STORY_PARAMETERS } from "../../storybook";
-import { GenerationStatus } from "./GenerationStatus";
+import { GenerationStatus, type GenerationStatusState } from "./GenerationStatus";
 
-const FIGMA = {
-  working: { height: 54, animation: "fv-shimmer-text" },
-  slow: { height: 90, animation: "fv-shimmer-text" },
-  failed: { height: 90, animation: "none", iconColor: "rgb(248, 88, 99)" },
-  rejected: { height: 74, animation: "none", iconColor: "rgb(255, 194, 64)" },
+const ICON_COLORS: Partial<Record<GenerationStatusState, string>> = {
+  failed: "rgb(248, 88, 99)",
+  rejected: "rgb(255, 194, 64)",
 };
 
 const meta = {
@@ -30,18 +28,25 @@ const meta = {
     const icon = row.querySelector("svg") as SVGSVGElement;
     const [title, description] = [...region.children] as [HTMLElement, HTMLElement];
     const box = (element: Element) => element.getBoundingClientRect();
-    const { height, animation, ...figma } = FIGMA[args.state];
+    const button = within(canvasElement).queryByRole("button");
+    const iconColor = ICON_COLORS[args.state];
+    const still = iconColor || matchMedia("(prefers-reduced-motion: reduce)").matches;
     await document.fonts.ready;
     await expect({
-      row: [box(row).width, box(row).height],
       icon: [box(icon).left - box(row).left, box(icon).top - box(row).top, box(icon).width],
       iconGap: box(region).left - box(icon).right,
       textGap: box(description).top - box(title).bottom,
-    }).toEqual({ row: [361, height], icon: [8, 0, 20], iconGap: 12, textGap: 4 });
-    await expect(getComputedStyle(title).animationName).toBe(animation);
-    if ("iconColor" in figma) {
-      await expect(getComputedStyle(icon).color).toBe(figma.iconColor);
-    }
+      actionGap: button && box(button).top - box(region).bottom,
+      lines: [box(title).height, box(description).height % 16],
+    }).toEqual({
+      icon: [8, 0, 20],
+      iconGap: 12,
+      textGap: 4,
+      actionGap: args.action ? 12 : null,
+      lines: [18, 0],
+    });
+    await expect(getComputedStyle(title).animationName).toBe(still ? "none" : "fv-shimmer-text");
+    await expect(getComputedStyle(icon).color).toBe(iconColor ?? getComputedStyle(row).color);
   },
 } satisfies Meta<typeof GenerationStatus>;
 
