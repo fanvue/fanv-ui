@@ -94,6 +94,7 @@ import { GenderIcon } from "./GenderIcon";
 import { Gif2Icon } from "./Gif2Icon";
 import { GifIcon } from "./GifIcon";
 import { GiftIcon } from "./GiftIcon";
+import { GoogleColorIcon } from "./GoogleColorIcon";
 import { GoogleIcon } from "./GoogleIcon";
 import { Grid4Icon } from "./Grid4Icon";
 import { Grid9Icon } from "./Grid9Icon";
@@ -210,6 +211,7 @@ import { WifiIcon } from "./WifiIcon";
 import { WifiOffIcon } from "./WifiOffIcon";
 import { WifiOnIcon } from "./WifiOnIcon";
 import { WrenchIcon } from "./WrenchIcon";
+import { XIcon } from "./XIcon";
 
 const legacyIcons = [
   { name: "ArrowUpRightIcon", Component: ArrowUpRightIcon },
@@ -225,6 +227,7 @@ const legacyIcons = [
   { name: "EyeSlashIcon", Component: EyeSlashIcon },
   { name: "FacebookIcon", Component: FacebookIcon },
   { name: "GalleryIcon", Component: GalleryIcon },
+  { name: "GoogleColorIcon", Component: GoogleColorIcon },
   { name: "GoogleIcon", Component: GoogleIcon },
   { name: "InfoCircleIcon", Component: InfoCircleIcon },
   { name: "LockerOnIcon", Component: LockerOnIcon },
@@ -243,6 +246,7 @@ const legacyIcons = [
   { name: "WarningTriangleIcon", Component: WarningTriangleIcon },
   { name: "WifiOnIcon", Component: WifiOnIcon },
   { name: "WrenchIcon", Component: WrenchIcon },
+  { name: "XIcon", Component: XIcon },
 ];
 
 const propBasedIcons = [
