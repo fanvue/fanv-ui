@@ -5961,7 +5961,7 @@ function DialogDemo() {
             <Button variant="secondary">With aside</Button>
           </DialogTrigger>
           <DialogContent
-            size="mdWide"
+            size="500"
             accent="ai"
             asideLabel="Items in this flow"
             aside={
@@ -5988,7 +5988,7 @@ function DialogDemo() {
           <DialogTrigger asChild>
             <Button variant="secondary">Destructive</Button>
           </DialogTrigger>
-          <DialogContent size="sm" mobilePresentation="card">
+          <DialogContent size="400" mobilePresentation="card">
             <DialogHeader>
               <DialogTitle>Remove member?</DialogTitle>
             </DialogHeader>
@@ -6010,7 +6010,7 @@ function DialogDemo() {
           <DialogTrigger asChild>
             <Button variant="secondary">Upsell</Button>
           </DialogTrigger>
-          <DialogContent size="sm">
+          <DialogContent size="400">
             <DialogHeader>
               <DialogTitle>Upgrade plan</DialogTitle>
             </DialogHeader>

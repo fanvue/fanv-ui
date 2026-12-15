@@ -5,14 +5,14 @@ import { withMorphPanel } from "../MorphPanel/MorphPanel";
 export function DialogAsideLayout({
   aside,
   asideLabel,
-  wide,
+  shownClassName,
   step,
   cardClassName,
   children,
 }: {
   aside: React.ReactNode;
   asideLabel?: string;
-  wide: boolean;
+  shownClassName: string;
   step?: number;
   cardClassName?: string;
   children: React.ReactNode;
@@ -34,7 +34,7 @@ export function DialogAsideLayout({
         aria-label={asideLabel}
         className={cn(
           "absolute top-0 left-full ml-10 hidden w-[370px] flex-col",
-          wide ? "min-[1440px]:flex" : "min-[1360px]:flex",
+          shownClassName,
           "dialog-max-h-dynamic overflow-y-auto rounded-lg border border-border-primary bg-surface-primary p-6",
         )}
       >

@@ -151,7 +151,7 @@ export const AllStatesV2: Story = {
             <DialogTrigger asChild>
               <Button variant="secondary">Destructive</Button>
             </DialogTrigger>
-            <DialogContent size="sm">
+            <DialogContent size="400">
               <DialogHeader>
                 <DialogTitle>Remove member?</DialogTitle>
               </DialogHeader>
@@ -173,7 +173,7 @@ export const AllStatesV2: Story = {
             <DialogTrigger asChild>
               <Button variant="secondary">Upsell</Button>
             </DialogTrigger>
-            <DialogContent size="sm">
+            <DialogContent size="400">
               <DialogHeader>
                 <DialogTitle>Upgrade plan</DialogTitle>
               </DialogHeader>
@@ -319,7 +319,7 @@ export const SimpleDefault: Story = {
       <DialogTrigger asChild>
         <Button>Open Dialog</Button>
       </DialogTrigger>
-      <DialogContent size="md">
+      <DialogContent size="440">
         <DialogHeader showClose={false}>
           <DialogTitle>Your funds are on the way!</DialogTitle>
         </DialogHeader>
@@ -495,7 +495,7 @@ export const Confirmation: Story = {
       <DialogTrigger asChild>
         <Button>Open Dialog</Button>
       </DialogTrigger>
-      <DialogContent size="sm">
+      <DialogContent size="400">
         <DialogHeader>
           <DialogTitle>Are you sure?</DialogTitle>
         </DialogHeader>
@@ -525,7 +525,7 @@ export const Referrals: Story = {
       <DialogTrigger asChild>
         <Button>Open Dialog</Button>
       </DialogTrigger>
-      <DialogContent size="md">
+      <DialogContent size="440">
         <DialogHeader showClose={false}>
           <DialogTitle>Referrals</DialogTitle>
         </DialogHeader>
@@ -607,7 +607,7 @@ export const LargeDialog: Story = {
       <DialogTrigger asChild>
         <Button>Open Dialog</Button>
       </DialogTrigger>
-      <DialogContent size="lg">
+      <DialogContent size="600">
         <DialogHeader>
           <DialogTitle>Team Roles</DialogTitle>
         </DialogHeader>
@@ -674,7 +674,7 @@ export const NoHeader: Story = {
       <DialogTrigger asChild>
         <Button>Open Dialog</Button>
       </DialogTrigger>
-      <DialogContent size="sm" aria-label="Sell 5 PTV pieces" aria-describedby={undefined}>
+      <DialogContent size="400" aria-label="Sell 5 PTV pieces" aria-describedby={undefined}>
         <DialogBody>
           <p className="typography-header-heading-sm text-content-primary">Sell 5 PTV pieces</p>
           <p className="typography-body-default-16px-regular mt-2 text-content-secondary">
@@ -747,7 +747,7 @@ function EdgeControlsDialog() {
       <DialogTrigger asChild>
         <Button>Open Dialog</Button>
       </DialogTrigger>
-      <DialogContent size="sm">
+      <DialogContent size="400">
         <DialogHeader>
           <DialogTitle>Choose a plan</DialogTitle>
         </DialogHeader>
@@ -865,7 +865,7 @@ export const SingleAction: Story = {
       <DialogTrigger asChild>
         <Button>Open Dialog</Button>
       </DialogTrigger>
-      <DialogContent size="md">
+      <DialogContent size="440">
         <DialogHeader showClose={false}>
           <DialogTitle>Creating your avatar</DialogTitle>
         </DialogHeader>
@@ -941,7 +941,7 @@ export const MobileCard: Story = {
       <DialogTrigger asChild>
         <Button>Open Dialog</Button>
       </DialogTrigger>
-      <DialogContent size="sm" mobilePresentation="card">
+      <DialogContent size="400" mobilePresentation="card">
         <DialogHeader description="They'll no longer have access. You can invite them again anytime.">
           <DialogTitle>Remove a member</DialogTitle>
         </DialogHeader>
@@ -1031,7 +1031,7 @@ export const WithoutPortal: Story = {
         <DialogTrigger asChild>
           <Button>Open Inline Dialog</Button>
         </DialogTrigger>
-        <DialogContent portal={false} size="sm">
+        <DialogContent portal={false} size="400">
           <DialogHeader>
             <DialogTitle>Inline dialog</DialogTitle>
           </DialogHeader>
@@ -1114,7 +1114,7 @@ export const RemoveMembers: Story = {
       <DialogTrigger asChild>
         <Button>Open Dialog</Button>
       </DialogTrigger>
-      <DialogContent size="sm">
+      <DialogContent size="400">
         <DialogHeader>
           <DialogTitle>Are you sure?</DialogTitle>
         </DialogHeader>
@@ -1227,7 +1227,7 @@ export const WithAside: Story = {
           <Button>Open dialog</Button>
         </DialogTrigger>
         <DialogContent
-          size="mdWide"
+          size="500"
           accent="ai"
           asideLabel="Items in this flow"
           aside={
@@ -1368,7 +1368,7 @@ export const MobileCardConfirmation: Story = {
       <DialogTrigger asChild>
         <Button>Open Dialog</Button>
       </DialogTrigger>
-      <DialogContent size="sm" mobilePresentation="card">
+      <DialogContent size="400" mobilePresentation="card">
         <DialogHeader>
           <DialogTitle>Delete this tag?</DialogTitle>
           <DialogDescription>

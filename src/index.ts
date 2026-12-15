@@ -209,11 +209,13 @@ export { CyclingText } from "./components/CyclingText/CyclingText";
 export type { DemographicsProps } from "./components/Demographics/Demographics";
 export { Demographics } from "./components/Demographics/Demographics";
 export type {
+  DeprecatedDialogContentSize,
   DialogBodyProps,
   DialogCloseProps,
   DialogContentAccent,
   DialogContentProps,
   DialogContentSize,
+  DialogContentWidth,
   DialogDescriptionProps,
   DialogFooterProps,
   DialogHeaderProps,

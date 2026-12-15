@@ -85,8 +85,18 @@ export const DialogOverlay = React.forwardRef<
 ));
 DialogOverlay.displayName = "DialogOverlay";
 
-/** Size preset of {@link DialogContent}. */
-export type DialogContentSize = "sm" | "md" | "mdWide" | "lg" | "full";
+/** Max width of a {@link DialogContent} card, in pixels. */
+export type DialogContentWidth = "400" | "440" | "500" | "600";
+
+/**
+ * Former names of three widths: `"sm"` is `"400"`, `"md"` is `"440"` and `"lg"` is `"600"`.
+ *
+ * @deprecated Use the widths in pixels.
+ */
+export type DeprecatedDialogContentSize = "sm" | "md" | "lg";
+
+/** Size preset of {@link DialogContent}: the card's max width in pixels, or `"full"`. */
+export type DialogContentSize = DialogContentWidth | "full" | DeprecatedDialogContentSize;
 
 /** Edge treatment of a {@link DialogContent} card; see {@link DialogContentProps.accent}. */
 export type DialogContentAccent = "default" | "ai";
@@ -94,18 +104,20 @@ export type DialogContentAccent = "default" | "ai";
 export interface DialogContentProps
   extends React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> {
   /**
-   * Size preset for the dialog.
-   * - `"sm"` — 400px max-width (confirmations, simple forms)
-   * - `"md"` — 440px max-width (default, standard dialogs)
-   * - `"mdWide"` — 500px max-width (creation flows with media, such as the post composer)
-   * - `"lg"` — 600px max-width (complex content, tables)
+   * Size preset for the dialog: the card's max width in pixels.
+   * - `"400"` — confirmations, simple forms
+   * - `"440"` — default, standard dialogs
+   * - `"500"` — creation flows with media, such as the post composer
+   * - `"600"` — complex content, tables
    * - `"full"` — edge to edge with no border, radius, padding or pull handle, on the
    *   theme's `bg-background-primary` surface, for media viewers. A viewer that wants a
    *   black stage passes its own surface through `className`. Its height follows
    *   `--visual-viewport-h` when the page sets it (to track the on-screen keyboard)
    *   and falls back to `100dvh`.
    *
-   * @default "md"
+   * `"sm"`, `"md"` and `"lg"` are deprecated names for `"400"`, `"440"` and `"600"`.
+   *
+   * @default "440"
    */
   size?: DialogContentSize;
   /** When true, renders overlay automatically. @default true */
@@ -135,7 +147,7 @@ export interface DialogContentProps
    * to the flow but not to the form, such as the list of items being created. It is a
    * 370px Surface Primary card with a Border Primary edge. It sits inside the dialog,
    * so it shares its focus trap and clicking it does not dismiss the dialog. It shows
-   * from 1360px wide (1440px for `size="lg"`), the narrowest screens with room for it
+   * from 1360px wide (1440px for `size="600"`), the narrowest screens with room for it
    * beside a centred card; below that give its content another entry point. Ignored
    * when `size` is `"full"`. When set, `className` styles the card rather than the
    * outer frame.
@@ -168,11 +180,29 @@ export interface DialogContentProps
   step?: number;
 }
 
-const SIZE_CLASSES: Record<Exclude<DialogContentSize, "full">, string> = {
-  sm: "sm:max-w-[400px]",
-  md: "sm:max-w-[440px]",
-  mdWide: "sm:max-w-[500px]",
-  lg: "sm:max-w-[600px]",
+const WIDTH_OF_DEPRECATED_SIZE: Record<DeprecatedDialogContentSize, DialogContentWidth> = {
+  sm: "400",
+  md: "440",
+  lg: "600",
+};
+
+function resolveSize(size: DialogContentSize): DialogContentWidth | "full" {
+  return size === "sm" || size === "md" || size === "lg" ? WIDTH_OF_DEPRECATED_SIZE[size] : size;
+}
+
+const WIDTH_CLASSES: Record<DialogContentWidth, string> = {
+  "400": "sm:max-w-[400px]",
+  "440": "sm:max-w-[440px]",
+  "500": "sm:max-w-[500px]",
+  "600": "sm:max-w-[600px]",
+};
+
+/** The narrowest screen with room for the aside beside each width's centred card. */
+const ASIDE_SHOWN_CLASSES: Record<DialogContentWidth, string> = {
+  "400": "min-[1360px]:flex",
+  "440": "min-[1360px]:flex",
+  "500": "min-[1360px]:flex",
+  "600": "min-[1440px]:flex",
 };
 
 const FULL_CLASSES =
@@ -224,7 +254,7 @@ export const DialogContent = React.forwardRef<
     {
       className,
       children,
-      size = "md",
+      size = "440",
       overlay = true,
       portal = true,
       showMobileHandle = true,
@@ -241,7 +271,8 @@ export const DialogContent = React.forwardRef<
     ref,
   ) => {
     const closeRef = React.useRef<HTMLButtonElement>(null);
-    const isFull = size === "full";
+    const width = resolveSize(size);
+    const isFull = width === "full";
     const hasAside = !!aside && !isFull;
     const chrome = CHROME[accent];
     const contentProps = useDragToDismiss(
@@ -264,7 +295,7 @@ export const DialogContent = React.forwardRef<
           e.preventDefault();
           (e.currentTarget as HTMLElement).focus();
         }}
-        data-size={size}
+        data-size={width}
         className={cn(
           "group/dialog fixed flex flex-col overflow-hidden focus:outline-none",
           "data-[state=open]:fade-in-0 data-[state=open]:animate-in",
@@ -295,7 +326,7 @@ export const DialogContent = React.forwardRef<
                 "sm:dialog-max-h-dynamic sm:inset-auto sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2",
                 hasAside
                   ? "sm:w-max sm:max-w-[calc(100vw-2rem)] sm:overflow-visible sm:rounded-lg sm:p-0"
-                  : cn("sm:w-full sm:rounded-lg sm:p-6", SIZE_CLASSES[size]),
+                  : cn("sm:w-full sm:rounded-lg sm:p-6", WIDTH_CLASSES[width]),
               ),
           !hasAside && className,
         )}
@@ -313,9 +344,9 @@ export const DialogContent = React.forwardRef<
           <DialogAsideLayout
             aside={aside}
             asideLabel={asideLabel}
-            wide={size === "lg"}
+            shownClassName={ASIDE_SHOWN_CLASSES[width]}
             step={step}
-            cardClassName={cn(chrome.sm, SIZE_CLASSES[size], className)}
+            cardClassName={cn(chrome.sm, WIDTH_CLASSES[width], className)}
           >
             {children}
           </DialogAsideLayout>

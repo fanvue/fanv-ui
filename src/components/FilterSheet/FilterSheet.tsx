@@ -108,7 +108,7 @@ export const FilterSheet = React.forwardRef<HTMLDivElement, FilterSheetProps>(
           aria-describedby={undefined}
           {...props}
           ref={setPanel}
-          size="sm"
+          size="400"
           mobilePresentation="card"
         >
           <DialogHeader closeLabel={closeLabel}>
