@@ -20,12 +20,35 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  already-built:
+    # Re-labelling a commit Chromatic already built makes it re-photograph
+    # every story (it treats that as a deliberate rerun). Skip instead; a
+    # failed run can still be retried, and a manual run always builds.
+    name: Check for an existing build
+    if: github.event_name == 'pull_request' && github.event.label.name == 'chromatic'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+    outputs:
+      built: ${{ steps.check.outputs.built }}
+    steps:
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          n=$(gh api "repos/${{ github.repository }}/actions/workflows/chromatic.yml/runs?head_sha=$SHA&status=success" --jq '.total_count')
+          echo "built=$([ "$n" -gt 0 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
   chromatic:
     name: Visual Regression
+    needs: already-built
     if: >-
+      !cancelled() &&
+      needs.already-built.outputs.built != 'true' && (
       github.event_name == 'push' ||
       github.event_name == 'workflow_dispatch' ||
-      (github.event_name == 'pull_request' && github.event.label.name == 'chromatic')
+      (github.event_name == 'pull_request' && github.event.label.name == 'chromatic'))
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
