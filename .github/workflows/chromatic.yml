@@ -63,6 +63,10 @@ jobs:
           labels=$(gh api "repos/${{ github.repository }}/issues/$PR/labels" --jq '.[].name')
           want_light=false
           if echo "$labels" | grep -qx chromatic-light; then want_light=true; fi
+          # Theme, token and CSS changes are where light-only bugs come from,
+          # so they capture light without the label.
+          files=$(gh api --paginate "repos/${{ github.repository }}/pulls/$PR/files?per_page=100" --jq '.[].filename')
+          if echo "$files" | grep -v '\.test\.' | grep -qE '^\.storybook/|^src/styles/|\.css$'; then want_light=true; fi
           ids=$(gh api --paginate "repos/${{ github.repository }}/actions/workflows/chromatic.yml/runs?head_sha=$SHA&event=pull_request&status=success&per_page=100" --jq '.workflow_runs[].id')
           dark=false light=false
           for id in $ids; do
