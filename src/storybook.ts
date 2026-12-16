@@ -1,3 +1,4 @@
+import { themeModes } from "../.storybook/chromaticModes";
 /**
  * Storybook parameters for stories whose value is not their pixels — an
  * interaction test, a controlled/uncontrolled wiring demo, or a prop permutation
@@ -37,8 +38,7 @@ export const V2_PALETTE_STORY_PARAMETERS = {
     modes: {
       light: { disable: true },
       dark: { disable: true },
-      "v2-light": { theme: "light", palette: "v2" },
-      "v2-dark": { theme: "dark", palette: "v2" },
+      ...themeModes("", { palette: "v2" }, "v2-"),
     },
   },
 } as const;

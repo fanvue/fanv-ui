@@ -135,7 +135,7 @@ export const NarrowViewport: Story = {
   parameters: {
     layout: "fullscreen",
     chromatic: {
-      modes: themeModes("-narrow", 375),
+      modes: themeModes("-narrow", { viewport: 375 }),
     },
   },
   decorators: [

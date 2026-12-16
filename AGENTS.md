@@ -649,7 +649,7 @@ return <button ref={ref} className={className} {...props}>{children}</button>;
 - Remind users to link components via Storybook Connect plugin (manual step)
 - Chromatic publishes Storybook automatically on PR/main
 - Chromatic bills every snapshot. Add the `chromatic` label once, when the PR is ready to merge; never remove and re-add it on the same commit
-- PR builds capture dark mode only. Add the `chromatic-light` label before `chromatic` to capture light too; main always captures both
+- PR builds capture dark mode only; main always captures both. Add the `chromatic-light` label to capture light too, ideally before `chromatic`: added after a dark build, it rebuilds that commit in full once
 - Per-story Chromatic modes use `themeModes()` from `.storybook/chromaticModes.ts`, never hand-written light/dark pairs
 
 ## Troubleshooting

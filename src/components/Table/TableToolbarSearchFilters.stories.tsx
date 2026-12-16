@@ -19,8 +19,8 @@ const meta = {
     chromatic: {
       modes: {
         ...themeModes(),
-        ...themeModes("-mobile", 375),
-        ...themeModes("-mobile-320", 320),
+        ...themeModes("-mobile", { viewport: 375 }),
+        ...themeModes("-mobile-320", { viewport: 320 }),
       },
     },
   },

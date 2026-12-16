@@ -6,10 +6,9 @@
 // Mode names must not change: Chromatic matches baselines by mode name.
 const captureLight = import.meta.env.STORYBOOK_CHROMATIC_LIGHT === "true";
 
-export function themeModes(suffix = "", viewport?: number) {
-  const size = viewport === undefined ? {} : { viewport };
+export function themeModes(suffix = "", settings: Record<string, unknown> = {}, prefix = "") {
   return {
-    [`dark${suffix}`]: { theme: "dark", ...size },
-    ...(captureLight && { [`light${suffix}`]: { theme: "light", ...size } }),
+    [`${prefix}dark${suffix}`]: { theme: "dark", ...settings },
+    ...(captureLight && { [`${prefix}light${suffix}`]: { theme: "light", ...settings } }),
   };
 }

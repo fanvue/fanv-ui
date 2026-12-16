@@ -626,7 +626,7 @@ export const SheetWithViews: Story = {
   parameters: {
     viewport: { defaultViewport: "mobile1" },
     chromatic: {
-      modes: themeModes("-mobile", 375),
+      modes: themeModes("-mobile", { viewport: 375 }),
     },
   },
   render: () => <SheetWithViewsDemo />,

@@ -417,7 +417,7 @@ export const WithHeaderActionsMobile: Story = {
   parameters: {
     viewport: { defaultViewport: "mobile1" },
     chromatic: {
-      modes: themeModes("-mobile", 375),
+      modes: themeModes("-mobile", { viewport: 375 }),
     },
   },
   render: () => (
@@ -891,7 +891,7 @@ export const MobileSheet: Story = {
   parameters: {
     viewport: { defaultViewport: "mobile1" },
     chromatic: {
-      modes: themeModes("-mobile", 375),
+      modes: themeModes("-mobile", { viewport: 375 }),
     },
   },
   render: () => (
@@ -927,7 +927,7 @@ export const MobileCard: Story = {
   parameters: {
     viewport: { defaultViewport: "mobile1" },
     chromatic: {
-      modes: themeModes("-mobile", 375),
+      modes: themeModes("-mobile", { viewport: 375 }),
     },
   },
   render: () => (
@@ -969,7 +969,7 @@ export const MobileFullscreen: Story = {
   parameters: {
     viewport: { defaultViewport: "mobile1" },
     chromatic: {
-      modes: themeModes("-mobile", 375),
+      modes: themeModes("-mobile", { viewport: 375 }),
     },
   },
   render: () => (
@@ -1004,7 +1004,7 @@ export const MobileSheetTallContent: Story = {
   parameters: {
     viewport: { defaultViewport: "mobile1" },
     chromatic: {
-      modes: themeModes("-mobile", 375),
+      modes: themeModes("-mobile", { viewport: 375 }),
     },
   },
   render: () => (
@@ -1237,7 +1237,7 @@ export const WithAside: Story = {
   parameters: {
     layout: "fullscreen",
     chromatic: {
-      modes: themeModes("-1440", 1440),
+      modes: themeModes("-1440", { viewport: 1440 }),
     },
     design: {
       type: "figma",
@@ -1366,7 +1366,7 @@ export const MultiStepMobile: Story = {
   parameters: {
     viewport: { defaultViewport: "mobile1" },
     chromatic: {
-      modes: themeModes("-mobile", 375),
+      modes: themeModes("-mobile", { viewport: 375 }),
     },
   },
   render: () => <MultiStepDialog />,
@@ -1380,7 +1380,7 @@ export const MobileCardConfirmation: Story = {
   parameters: {
     viewport: { defaultViewport: "mobile1" },
     chromatic: {
-      modes: themeModes("-mobile", 375),
+      modes: themeModes("-mobile", { viewport: 375 }),
     },
   },
   render: () => (

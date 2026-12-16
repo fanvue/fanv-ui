@@ -84,7 +84,7 @@ export const LongListNothingPicked: Story = {
   tags: ["!autodocs"],
   parameters: {
     viewport: { defaultViewport: "mobile1" },
-    chromatic: { modes: themeModes("-mobile", 375) },
+    chromatic: { modes: themeModes("-mobile", { viewport: 375 }) },
   },
   render: function LongListStory() {
     const [open, setOpen] = React.useState(true);
