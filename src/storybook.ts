@@ -16,6 +16,15 @@ export const NON_VISUAL_STORY_PARAMETERS = {
 } as const;
 
 /**
+ * For a story whose pixels already appear in another story's snapshot (usually a
+ * gallery or matrix story with the same props). The story stays for docs, but
+ * Chromatic does not bill a second identical snapshot.
+ */
+export const SNAPSHOT_IN_GALLERY_PARAMETERS = {
+  chromatic: { disableSnapshot: true },
+} as const;
+
+/**
  * As {@link NON_VISUAL_STORY_PARAMETERS}, for a story that exists because the
  * Playwright suite in `e2e/` navigates to it directly. Those specs assert against a
  * single instance (`getByRole`, `getByTestId`), so they cannot target a cell inside
