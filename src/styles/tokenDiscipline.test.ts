@@ -90,10 +90,10 @@ for (const [file, hits] of hitsByFile) {
 }
 
 if (UPDATE) {
-  const entries = Object.keys(counts)
-    .sort()
-    .map((file) => {
-      const rules = Object.entries(counts[file]).map(([rule, n]) => `"${rule}": ${n}`);
+  const entries = Object.entries(counts)
+    .sort(([a], [b]) => (a < b ? -1 : 1))
+    .map(([file, fileCounts]) => {
+      const rules = Object.entries(fileCounts ?? {}).map(([rule, n]) => `"${rule}": ${n}`);
       return `  ${JSON.stringify(file)}: { ${rules.join(", ")} }`;
     });
   writeFileSync(BASELINE_PATH, `{\n${entries.join(",\n")}\n}\n`);
