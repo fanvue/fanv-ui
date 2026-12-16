@@ -12,12 +12,12 @@ permissions:
   contents: read
   pull-requests: write
 
-# A newer chromatic-labelled run on the same PR cancels the older one. Pushes
-# to main group by sha so baseline builds are never cancelled, and other
-# labels get their own group so they cannot cancel a running build.
+# A newer chromatic-labelled run on the same PR cancels the older one. Push
+# and manual runs never cancel (baseline builds on main must finish), and
+# other labels get their own group so they cannot cancel a running build.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}-${{ github.event.label.name }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.sha }}-${{ github.event.label.name }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   already-built:
@@ -36,9 +36,15 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           SHA: ${{ github.event.pull_request.head.sha }}
+        # Count only runs whose Visual Regression job succeeded: a run for
+        # another label can succeed with every job skipped.
         run: |
-          n=$(gh api "repos/${{ github.repository }}/actions/workflows/chromatic.yml/runs?head_sha=$SHA&status=success" --jq '.total_count')
-          echo "built=$([ "$n" -gt 0 ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+          built=false
+          for id in $(gh api "repos/${{ github.repository }}/actions/workflows/chromatic.yml/runs?head_sha=$SHA&status=success" --jq '.workflow_runs[].id'); do
+            n=$(gh api "repos/${{ github.repository }}/actions/runs/$id/jobs" --jq '[.jobs[] | select(.name == "Visual Regression" and .conclusion == "success")] | length')
+            if [ "$n" -gt 0 ]; then built=true; break; fi
+          done
+          echo "built=$built" >> "$GITHUB_OUTPUT"
 
   chromatic:
     name: Visual Regression
@@ -79,9 +85,9 @@ jobs:
           projectId: ${{ secrets.CHROMATIC_PROJECT_ID }}
           storybookBuildDir: storybook-static
           onlyChanged: true
-          # Release PRs only bump versions and the changelog; Chromatic passes
-          # the build without capturing anything.
-          skip: "release-please--**"
+          # Labelled release PRs only bump versions and the changelog; Chromatic
+          # passes them without capturing. A manual run still builds.
+          skip: ${{ github.event_name == 'pull_request' && 'release-please--**' || '' }}
           # Version and changelog bumps never change a story.
           untraced: |
             .release-please-manifest.json
@@ -90,7 +96,7 @@ jobs:
           exitZeroOnChanges: true
 
       - name: Comment on PR
-        if: github.event_name == 'pull_request'
+        if: github.event_name == 'pull_request' && steps.chromatic.outputs.storybookUrl != ''
         uses: marocchino/sticky-pull-request-comment@v2
         with:
           header: chromatic
