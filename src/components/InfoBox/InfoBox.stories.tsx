@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react";
+import { themeModes } from "../../../.storybook/chromaticModes";
 import { InfoCircleIcon } from "../Icons/InfoCircleIcon";
 import { InfoBox, InfoBoxContent, InfoBoxTrigger } from "./InfoBox";
 
@@ -134,10 +135,7 @@ export const NarrowViewport: Story = {
   parameters: {
     layout: "fullscreen",
     chromatic: {
-      modes: {
-        "light-narrow": { theme: "light", viewport: 375 },
-        "dark-narrow": { theme: "dark", viewport: 375 },
-      },
+      modes: themeModes("-narrow", 375),
     },
   },
   decorators: [

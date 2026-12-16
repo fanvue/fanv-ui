@@ -648,6 +648,9 @@ return <button ref={ref} className={className} {...props}>{children}</button>;
 - Add Figma links to stories using `design` parameter (Design tab)
 - Remind users to link components via Storybook Connect plugin (manual step)
 - Chromatic publishes Storybook automatically on PR/main
+- Chromatic bills every snapshot. Add the `chromatic` label once, when the PR is ready to merge; never remove and re-add it on the same commit
+- PR builds capture dark mode only. Add the `chromatic-light` label before `chromatic` to capture light too; main always captures both
+- Per-story Chromatic modes use `themeModes()` from `.storybook/chromaticModes.ts`, never hand-written light/dark pairs
 
 ## Troubleshooting
 

@@ -25,7 +25,10 @@ jobs:
     # every story (it treats that as a deliberate rerun). Skip instead; a
     # failed run can still be retried, and a manual run always builds.
     name: Check for an existing build
-    if: github.event_name == 'pull_request' && github.event.label.name == 'chromatic'
+    # A PR that asks for light after a dark-only build must still build.
+    if: >-
+      github.event_name == 'pull_request' && github.event.label.name == 'chromatic' &&
+      !contains(github.event.pull_request.labels.*.name, 'chromatic-light')
     runs-on: ubuntu-latest
     permissions:
       actions: read
@@ -78,6 +81,10 @@ jobs:
 
       - name: Build Storybook
         run: pnpm build-storybook
+        env:
+          # Dark only on PRs unless labelled chromatic-light; main and manual
+          # runs capture light too so light always has baselines.
+          STORYBOOK_CHROMATIC_LIGHT: ${{ github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'chromatic-light') }}
 
       - name: Run Chromatic
         id: chromatic

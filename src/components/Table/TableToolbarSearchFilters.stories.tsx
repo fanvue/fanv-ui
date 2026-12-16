@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import * as React from "react";
 import { expect, userEvent, within } from "storybook/test";
+import { themeModes } from "../../../.storybook/chromaticModes";
 import { DownloadIcon } from "../Icons/DownloadIcon";
 import { PlusIcon } from "../Icons/PlusIcon";
 import { SettingsIcon } from "../Icons/SettingsIcon";
@@ -17,10 +18,9 @@ const meta = {
     },
     chromatic: {
       modes: {
-        light: { theme: "light" },
-        dark: { theme: "dark" },
-        "light-mobile": { theme: "light", viewport: 375 },
-        "light-mobile-320": { theme: "light", viewport: 320 },
+        ...themeModes(),
+        ...themeModes("-mobile", 375),
+        ...themeModes("-mobile-320", 320),
       },
     },
   },
@@ -156,6 +156,7 @@ export const LongFilterOnPhone: Story = {
         light: { disable: true },
         dark: { disable: true },
         "light-mobile-320": { disable: true },
+        "dark-mobile-320": { disable: true },
       },
     },
   },

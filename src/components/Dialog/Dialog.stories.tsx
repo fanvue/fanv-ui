@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { useState } from "react";
 import { expect, screen, userEvent, waitFor, within } from "storybook/test";
+import { themeModes } from "../../../.storybook/chromaticModes";
 import { cn } from "../../utils/cn";
 import { Avatar } from "../Avatar/Avatar";
 import { Button } from "../Button/Button";
@@ -416,10 +417,7 @@ export const WithHeaderActionsMobile: Story = {
   parameters: {
     viewport: { defaultViewport: "mobile1" },
     chromatic: {
-      modes: {
-        "light-mobile": { theme: "light", viewport: 375 },
-        "dark-mobile": { theme: "dark", viewport: 375 },
-      },
+      modes: themeModes("-mobile", 375),
     },
   },
   render: () => (
@@ -893,9 +891,7 @@ export const MobileSheet: Story = {
   parameters: {
     viewport: { defaultViewport: "mobile1" },
     chromatic: {
-      modes: {
-        "light-mobile": { theme: "light", viewport: 375 },
-      },
+      modes: themeModes("-mobile", 375),
     },
   },
   render: () => (
@@ -931,9 +927,7 @@ export const MobileCard: Story = {
   parameters: {
     viewport: { defaultViewport: "mobile1" },
     chromatic: {
-      modes: {
-        "light-mobile": { theme: "light", viewport: 375 },
-      },
+      modes: themeModes("-mobile", 375),
     },
   },
   render: () => (
@@ -975,10 +969,7 @@ export const MobileFullscreen: Story = {
   parameters: {
     viewport: { defaultViewport: "mobile1" },
     chromatic: {
-      modes: {
-        "light-mobile": { theme: "light", viewport: 375 },
-        "dark-mobile": { theme: "dark", viewport: 375 },
-      },
+      modes: themeModes("-mobile", 375),
     },
   },
   render: () => (
@@ -1013,9 +1004,7 @@ export const MobileSheetTallContent: Story = {
   parameters: {
     viewport: { defaultViewport: "mobile1" },
     chromatic: {
-      modes: {
-        "light-mobile": { theme: "light", viewport: 375 },
-      },
+      modes: themeModes("-mobile", 375),
     },
   },
   render: () => (
@@ -1248,10 +1237,7 @@ export const WithAside: Story = {
   parameters: {
     layout: "fullscreen",
     chromatic: {
-      modes: {
-        "light-1440": { theme: "light", viewport: 1440 },
-        "dark-1440": { theme: "dark", viewport: 1440 },
-      },
+      modes: themeModes("-1440", 1440),
     },
     design: {
       type: "figma",
@@ -1380,9 +1366,7 @@ export const MultiStepMobile: Story = {
   parameters: {
     viewport: { defaultViewport: "mobile1" },
     chromatic: {
-      modes: {
-        "light-mobile": { theme: "light", viewport: 375 },
-      },
+      modes: themeModes("-mobile", 375),
     },
   },
   render: () => <MultiStepDialog />,
@@ -1396,9 +1380,7 @@ export const MobileCardConfirmation: Story = {
   parameters: {
     viewport: { defaultViewport: "mobile1" },
     chromatic: {
-      modes: {
-        "light-mobile": { theme: "light", viewport: 375 },
-      },
+      modes: themeModes("-mobile", 375),
     },
   },
   render: () => (
