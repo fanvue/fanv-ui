@@ -90,12 +90,13 @@ for (const [file, hits] of hitsByFile) {
 }
 
 if (UPDATE) {
-  const sorted = Object.fromEntries(
-    Object.keys(counts)
-      .sort()
-      .map((file) => [file, counts[file]]),
-  );
-  writeFileSync(BASELINE_PATH, `${JSON.stringify(sorted, null, 2)}\n`);
+  const entries = Object.keys(counts)
+    .sort()
+    .map((file) => {
+      const rules = Object.entries(counts[file]).map(([rule, n]) => `"${rule}": ${n}`);
+      return `  ${JSON.stringify(file)}: { ${rules.join(", ")} }`;
+    });
+  writeFileSync(BASELINE_PATH, `{\n${entries.join(",\n")}\n}\n`);
 }
 
 const baseline: Counts = JSON.parse(readFileSync(BASELINE_PATH, "utf-8"));
