@@ -410,6 +410,70 @@ describe("Dialog", () => {
       expect(document.querySelector('[data-slot="dialog-handle"]')).not.toBeInTheDocument();
     });
 
+    it("fills the screen below sm as a page when mobilePresentation is fullscreen", () => {
+      renderDialog({ mobilePresentation: "fullscreen", size: "md" });
+      const dialog = screen.getByRole("dialog");
+      expect(dialog).toHaveClass(
+        "inset-x-0",
+        "h-[var(--visual-viewport-h,100dvh)]",
+        "w-screen",
+        "bg-background-primary",
+        "px-4",
+        "pt-[calc(1rem+env(safe-area-inset-top,0px))]",
+        "pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))]",
+      );
+      for (const mobileClass of [
+        "rounded-t-xl",
+        "rounded-xl",
+        "bottom-0",
+        "dialog-max-h-dynamic",
+      ]) {
+        expect(dialog).not.toHaveClass(mobileClass);
+      }
+      expect(document.querySelector('[data-slot="dialog-handle"]')).not.toBeInTheDocument();
+    });
+
+    it("is the card at its size from sm up when mobilePresentation is fullscreen", () => {
+      renderDialog({ mobilePresentation: "fullscreen", size: "md" });
+      const dialog = screen.getByRole("dialog");
+      expect(dialog).toHaveClass(
+        "sm:h-auto",
+        "sm:w-full",
+        "sm:rounded-lg",
+        "sm:p-6",
+        "sm:max-w-[440px]",
+        "sm:dialog-max-h-dynamic",
+      );
+    });
+
+    it.each(
+      Object.entries(CHROME),
+    )("keeps the %s accent's chrome to sm up when mobilePresentation is fullscreen", (accent, chrome) => {
+      renderDialog({
+        mobilePresentation: "fullscreen",
+        accent: accent as keyof typeof CHROME,
+      });
+      const dialog = screen.getByRole("dialog");
+      expect(dialog).toHaveClass(...chrome.sm.split(" "));
+      for (const mobileClass of chrome.all.split(" ")) {
+        expect(dialog).not.toHaveClass(mobileClass);
+      }
+    });
+
+    it("puts the chrome on the card only when a fullscreen dialog has an aside", () => {
+      renderDialog({ mobilePresentation: "fullscreen", aside: <p>Step list</p> });
+      const dialog = screen.getByRole("dialog");
+      const card = dialog.querySelector('[data-slot="dialog-card"]');
+      expect(card).toHaveClass(...CHROME.default.sm.split(" "));
+      for (const frameClass of [
+        ...CHROME.default.sm.split(" "),
+        ...CHROME.default.maxSm.split(" "),
+      ]) {
+        expect(dialog).not.toHaveClass(frameClass);
+      }
+      expect(dialog).toHaveClass("px-4", "bg-background-primary");
+    });
+
     // ENG-12221: iOS in-app browsers (e.g. Instagram) report a `vh` taller than
     // the actually-visible viewport, so a static `max-h-[85vh]` squishes/clips
     // dialog content. `dialog-max-h-dynamic` (base.css) declares `max-height`
