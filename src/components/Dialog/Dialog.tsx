@@ -152,14 +152,16 @@ export interface DialogContentProps
   asideLabel?: string;
   /**
    * Entry point to the aside's content where the aside does not fit (below 1360px,
-   * 1440px for `size="lg"`), such as a bar that opens the same list in a sheet. Pass
-   * a single element: it renders at the end of the card and is hidden wherever the
-   * aside shows. On a `mobilePresentation="fullscreen"` dialog below `sm` it docks
-   * to the bottom edge as the v2 bar (Surface Primary with a Border Primary edge,
-   * 24px top corners, 16px padding and 24px plus the safe-area inset at the
-   * bottom), and the dialog drops its own bottom padding. The bar sets its own corners,
-   * border, surface, shadow, padding and outer margins there, so the element can keep
-   * its card styling unprefixed. Ignored without `aside`.
+   * 1440px for `size="lg"`), such as a bar that opens the same list in a sheet. Pass a
+   * single element that puts `className` and `data-slot` on its DOM node, such as a
+   * button or a component that spreads its props, not a Fragment: it renders at the end
+   * of the card and is hidden wherever the aside shows. On a
+   * `mobilePresentation="fullscreen"` dialog below `sm` it docks to the bottom edge as
+   * the v2 bar (Surface Primary with a Border Primary edge, 24px top corners, 16px
+   * padding and 24px plus the safe-area inset at the bottom), and the dialog drops its
+   * own bottom padding. The bar sets its own size, corners, border, surface, shadow,
+   * padding and outer margins there, so the element can keep its card styling
+   * unprefixed. Ignored without `aside`.
    */
   asideFallback?: React.ReactElement;
   /**

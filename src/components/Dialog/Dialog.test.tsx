@@ -996,6 +996,27 @@ describe("Dialog", () => {
       );
     });
 
+    it("resets a full-width, fixed-height fallback's size when it docks", () => {
+      renderDialog({
+        mobilePresentation: "fullscreen",
+        aside: <p>Step list</p>,
+        asideFallback: (
+          <button type="button" className="h-12 w-full">
+            Open the step list
+          </button>
+        ),
+      });
+
+      expect(screen.getByRole("button", { name: "Open the step list" })).toHaveClass(
+        "h-12",
+        "w-full",
+        "max-sm:w-auto",
+        "max-sm:max-w-none",
+        "max-sm:h-auto",
+        "max-sm:self-stretch",
+      );
+    });
+
     it("leaves the aside fallback in the card on a mobile sheet", () => {
       renderDialog({
         aside: <p>Step list</p>,

@@ -3,9 +3,10 @@ import type * as React from "react";
 import { cn } from "../../utils/cn";
 import { withMorphPanel } from "../MorphPanel/MorphPanel";
 
-// Slot joins the child's classes without tailwind-merge, so every docked edge is set here.
+// Slot joins the child's classes without tailwind-merge, so every docked edge and size is set here.
 const DOCKED_FALLBACK_CLASSES = cn(
   "max-sm:-mx-4 max-sm:mt-auto max-sm:mb-0 max-sm:min-h-[66px] max-sm:rounded-t-lg max-sm:rounded-b-none",
+  "max-sm:w-auto max-sm:max-w-none max-sm:h-auto max-sm:self-stretch",
   "max-sm:border max-sm:border-b-0 max-sm:shadow-none",
   "max-sm:border-border-primary max-sm:bg-surface-primary max-sm:px-4 max-sm:pt-[15px]",
   "max-sm:pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))]",
