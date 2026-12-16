@@ -40,34 +40,44 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       actions: read
+      pull-requests: read
     outputs:
       built: ${{ steps.check.outputs.built }}
       upgrade: ${{ steps.check.outputs.upgrade }}
+      light: ${{ steps.check.outputs.light }}
     steps:
       - id: check
         env:
           GH_TOKEN: ${{ github.token }}
           SHA: ${{ github.event.pull_request.head.sha }}
-          WANT_LIGHT: ${{ contains(github.event.pull_request.labels.*.name, 'chromatic-light') }}
+          PR: ${{ github.event.pull_request.number }}
         # Count only labelled PR runs whose Visual Regression job succeeded: a
         # run for another label can succeed with every job skipped, and a
         # manual run does not publish the PR preview. A base-branch move alone
         # does not trigger a rebuild; push a commit for a fresh build. The
         # Build Storybook step name records whether a run captured light, so
         # asking for light after a dark-only build forces one rebuild.
+        # Labels come from the PR now, not the event payload, so whichever
+        # label event runs last still sees chromatic-light.
         run: |
+          labels=$(gh api "repos/${{ github.repository }}/issues/$PR/labels" --jq '.[].name')
+          want_light=false
+          if echo "$labels" | grep -qx chromatic-light; then want_light=true; fi
+          ids=$(gh api --paginate "repos/${{ github.repository }}/actions/workflows/chromatic.yml/runs?head_sha=$SHA&event=pull_request&status=success&per_page=100" --jq '.workflow_runs[].id')
           dark=false light=false
-          for id in $(gh api --paginate "repos/${{ github.repository }}/actions/workflows/chromatic.yml/runs?head_sha=$SHA&event=pull_request&status=success&per_page=100" --jq '.workflow_runs[].id'); do
-            for steps in $(gh api "repos/${{ github.repository }}/actions/runs/$id/jobs" --jq '.jobs[] | select(.name == "Visual Regression" and .conclusion == "success") | [.steps[].name] | join("|") | @base64'); do
+          for id in $ids; do
+            jobs=$(gh api "repos/${{ github.repository }}/actions/runs/$id/jobs" --jq '.jobs[] | select(.name == "Visual Regression" and .conclusion == "success") | [.steps[].name] | join("|") | @base64')
+            for steps in $jobs; do
               dark=true
               # A plain "Build Storybook" step predates dark-only builds and captured both.
               if echo "$steps" | base64 -d | grep -qE "Build Storybook( \(light and dark\))?(\||$)"; then light=true; fi
             done
           done
           built=$dark upgrade=false
-          if [ "$WANT_LIGHT" = true ] && [ "$light" = false ]; then built=false; upgrade=true; fi
+          if [ "$want_light" = true ] && [ "$light" = false ]; then built=false; upgrade=true; fi
           echo "built=$built" >> "$GITHUB_OUTPUT"
           echo "upgrade=$upgrade" >> "$GITHUB_OUTPUT"
+          echo "light=$want_light" >> "$GITHUB_OUTPUT"
 
   chromatic:
     name: Visual Regression
@@ -82,7 +92,7 @@ jobs:
     env:
       # Dark only on PRs unless labelled chromatic-light; main and manual runs
       # capture light too so light always has baselines.
-      CAPTURE_LIGHT: ${{ github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'chromatic-light') }}
+      CAPTURE_LIGHT: ${{ github.event_name != 'pull_request' || needs.already-built.outputs.light == 'true' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
