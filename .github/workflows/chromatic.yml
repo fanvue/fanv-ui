@@ -4,6 +4,15 @@ name: Chromatic
 on:
   push:
     branches: [main]
+    # Merges that change no story input still pay for every skipped snapshot.
+    paths:
+      - "**"
+      - "!**/*.md"
+      - "!**/*.test.ts"
+      - "!**/*.test.tsx"
+      - "!.github/**"
+      - ".github/workflows/chromatic.yml"
+      - "!.release-please-manifest.json"
   pull_request:
     types: [labeled]
   workflow_dispatch:
@@ -16,7 +25,7 @@ permissions:
 # and manual runs each get their own group, so main baseline builds and
 # requested builds always finish; other labels get their own group too.
 concurrency:
-  group: ${{ github.event_name == 'pull_request' && format('{0}-pr-{1}-{2}', github.workflow, github.event.pull_request.number, github.event.label.name) || format('{0}-run-{1}', github.workflow, github.run_id) }}
+  group: ${{ github.event_name == 'pull_request' && format('{0}-pr-{1}-{2}', github.workflow, github.event.pull_request.number, (github.event.label.name == 'chromatic' || (github.event.label.name == 'chromatic-light' && contains(github.event.pull_request.labels.*.name, 'chromatic'))) && 'chromatic' || github.event.label.name) || format('{0}-run-{1}', github.workflow, github.run_id) }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
@@ -25,28 +34,54 @@ jobs:
     # every story (it treats that as a deliberate rerun). Skip instead; a
     # failed run can still be retried, and a manual run always builds.
     name: Check for an existing build
-    if: github.event_name == 'pull_request' && github.event.label.name == 'chromatic'
+    if: >-
+      github.event_name == 'pull_request' && (github.event.label.name == 'chromatic' ||
+      (github.event.label.name == 'chromatic-light' && contains(github.event.pull_request.labels.*.name, 'chromatic')))
     runs-on: ubuntu-latest
     permissions:
       actions: read
+      pull-requests: read
     outputs:
       built: ${{ steps.check.outputs.built }}
+      upgrade: ${{ steps.check.outputs.upgrade }}
+      light: ${{ steps.check.outputs.light }}
     steps:
       - id: check
         env:
           GH_TOKEN: ${{ github.token }}
           SHA: ${{ github.event.pull_request.head.sha }}
+          PR: ${{ github.event.pull_request.number }}
         # Count only labelled PR runs whose Visual Regression job succeeded: a
         # run for another label can succeed with every job skipped, and a
         # manual run does not publish the PR preview. A base-branch move alone
-        # does not trigger a rebuild; push a commit for a fresh build.
+        # does not trigger a rebuild; push a commit for a fresh build. The
+        # Build Storybook step name records whether a run captured light, so
+        # asking for light after a dark-only build forces one rebuild.
+        # Labels come from the PR now, not the event payload, so whichever
+        # label event runs last still sees chromatic-light.
         run: |
-          built=false
-          for id in $(gh api --paginate "repos/${{ github.repository }}/actions/workflows/chromatic.yml/runs?head_sha=$SHA&event=pull_request&status=success&per_page=100" --jq '.workflow_runs[].id'); do
-            n=$(gh api "repos/${{ github.repository }}/actions/runs/$id/jobs" --jq '[.jobs[] | select(.name == "Visual Regression" and .conclusion == "success")] | length')
-            if [ "$n" -gt 0 ]; then built=true; break; fi
+          labels=$(gh api "repos/${{ github.repository }}/issues/$PR/labels" --jq '.[].name')
+          want_light=false
+          if echo "$labels" | grep -qx chromatic-light; then want_light=true; fi
+          # Theme, token and CSS changes are where light-only bugs come from,
+          # so they capture light without the label.
+          files=$(gh api --paginate "repos/${{ github.repository }}/pulls/$PR/files?per_page=100" --jq '.[].filename')
+          if echo "$files" | grep -v '\.test\.' | grep -qE '^\.storybook/|^src/styles/|\.css$'; then want_light=true; fi
+          ids=$(gh api --paginate "repos/${{ github.repository }}/actions/workflows/chromatic.yml/runs?head_sha=$SHA&event=pull_request&status=success&per_page=100" --jq '.workflow_runs[].id')
+          dark=false light=false
+          for id in $ids; do
+            jobs=$(gh api "repos/${{ github.repository }}/actions/runs/$id/jobs" --jq '.jobs[] | select(.name == "Visual Regression" and .conclusion == "success") | [.steps[].name] | join("|") | @base64')
+            for steps in $jobs; do
+              dark=true
+              # A plain "Build Storybook" step predates dark-only builds and captured both.
+              if echo "$steps" | base64 -d | grep -qE "Build Storybook( \(light and dark\))?(\||$)"; then light=true; fi
+            done
           done
+          built=$dark upgrade=false
+          if [ "$want_light" = true ] && [ "$light" = false ]; then built=false; upgrade=true; fi
           echo "built=$built" >> "$GITHUB_OUTPUT"
+          echo "upgrade=$upgrade" >> "$GITHUB_OUTPUT"
+          echo "light=$want_light" >> "$GITHUB_OUTPUT"
 
   chromatic:
     name: Visual Regression
@@ -56,8 +91,12 @@ jobs:
       needs.already-built.outputs.built != 'true' && (
       github.event_name == 'push' ||
       github.event_name == 'workflow_dispatch' ||
-      (github.event_name == 'pull_request' && github.event.label.name == 'chromatic'))
+      (github.event_name == 'pull_request' && needs.already-built.result == 'success'))
     runs-on: ubuntu-latest
+    env:
+      # Dark only on PRs unless labelled chromatic-light; main and manual runs
+      # capture light too so light always has baselines.
+      CAPTURE_LIGHT: ${{ github.event_name != 'pull_request' || needs.already-built.outputs.light == 'true' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -76,8 +115,10 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Build Storybook
+      - name: Build Storybook (${{ env.CAPTURE_LIGHT == 'true' && 'light and dark' || 'dark only' }})
         run: pnpm build-storybook
+        env:
+          STORYBOOK_CHROMATIC_LIGHT: ${{ env.CAPTURE_LIGHT }}
 
       - name: Run Chromatic
         id: chromatic
@@ -87,6 +128,10 @@ jobs:
           projectId: ${{ secrets.CHROMATIC_PROJECT_ID }}
           storybookBuildDir: storybook-static
           onlyChanged: true
+          # Chromatic reuses a passed build of the same commit, which may be
+          # dark only. Rebuild when light is asked for and no light build is
+          # confirmed, and on manual runs.
+          forceRebuild: ${{ github.event_name == 'workflow_dispatch' || needs.already-built.outputs.upgrade == 'true' }}
           # Labelled release PRs only bump versions and the changelog; Chromatic
           # passes them without capturing. A manual run still builds.
           skip: ${{ github.event_name == 'pull_request' && 'release-please--**' || '' }}

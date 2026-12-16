@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import * as React from "react";
+import { themeModes } from "../../../.storybook/chromaticModes";
 import { Button } from "../Button/Button";
 import { FilterSheet, FilterSheetCheckList } from "./FilterSheet";
 
@@ -83,7 +84,7 @@ export const LongListNothingPicked: Story = {
   tags: ["!autodocs"],
   parameters: {
     viewport: { defaultViewport: "mobile1" },
-    chromatic: { modes: { "light-mobile": { theme: "light", viewport: 375 } } },
+    chromatic: { modes: themeModes("-mobile", { viewport: 375 }) },
   },
   render: function LongListStory() {
     const [open, setOpen] = React.useState(true);

@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { expect, fireEvent, waitFor, within } from "storybook/test";
+import { themeModes } from "../../../.storybook/chromaticModes";
 import { Avatar } from "../Avatar/Avatar";
 import { HomeIcon } from "../Icons/HomeIcon";
 import { StarIcon } from "../Icons/StarIcon";
@@ -360,10 +361,7 @@ export const NarrowViewport: Story = {
   parameters: {
     layout: "fullscreen",
     chromatic: {
-      modes: {
-        "light-narrow": { theme: "light", viewport: 375 },
-        "dark-narrow": { theme: "dark", viewport: 375 },
-      },
+      modes: themeModes("-narrow", { viewport: 375 }),
     },
   },
   decorators: [
