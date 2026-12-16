@@ -12,6 +12,13 @@ permissions:
   contents: read
   pull-requests: write
 
+# A newer chromatic-labelled run on the same PR cancels the older one. Pushes
+# to main group by sha so baseline builds are never cancelled, and other
+# labels get their own group so they cannot cancel a running build.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.sha }}-${{ github.event.label.name }}
+  cancel-in-progress: true
+
 jobs:
   chromatic:
     name: Visual Regression
@@ -49,6 +56,13 @@ jobs:
           projectId: ${{ secrets.CHROMATIC_PROJECT_ID }}
           storybookBuildDir: storybook-static
           onlyChanged: true
+          # Release PRs only bump versions and the changelog; Chromatic passes
+          # the build without capturing anything.
+          skip: "release-please--**"
+          # Version and changelog bumps never change a story.
+          untraced: |
+            .release-please-manifest.json
+            **/CHANGELOG.md
           autoAcceptChanges: main
           exitZeroOnChanges: true
 
