@@ -13,10 +13,10 @@ permissions:
   pull-requests: write
 
 # A newer chromatic-labelled run on the same PR cancels the older one. Push
-# and manual runs never cancel (baseline builds on main must finish), and
-# other labels get their own group so they cannot cancel a running build.
+# and manual runs each get their own group, so main baseline builds and
+# requested builds always finish; other labels get their own group too.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.sha }}-${{ github.event.label.name }}
+  group: ${{ github.event_name == 'pull_request' && format('{0}-pr-{1}-{2}', github.workflow, github.event.pull_request.number, github.event.label.name) || format('{0}-run-{1}', github.workflow, github.run_id) }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
@@ -36,11 +36,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           SHA: ${{ github.event.pull_request.head.sha }}
-        # Count only runs whose Visual Regression job succeeded: a run for
-        # another label can succeed with every job skipped.
+        # Count only labelled PR runs whose Visual Regression job succeeded: a
+        # run for another label can succeed with every job skipped, and a
+        # manual run does not publish the PR preview. A base-branch move alone
+        # does not trigger a rebuild; push a commit for a fresh build.
         run: |
           built=false
-          for id in $(gh api "repos/${{ github.repository }}/actions/workflows/chromatic.yml/runs?head_sha=$SHA&status=success" --jq '.workflow_runs[].id'); do
+          for id in $(gh api --paginate "repos/${{ github.repository }}/actions/workflows/chromatic.yml/runs?head_sha=$SHA&event=pull_request&status=success&per_page=100" --jq '.workflow_runs[].id'); do
             n=$(gh api "repos/${{ github.repository }}/actions/runs/$id/jobs" --jq '[.jobs[] | select(.name == "Visual Regression" and .conclusion == "success")] | length')
             if [ "$n" -gt 0 ]; then built=true; break; fi
           done
