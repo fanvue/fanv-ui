@@ -200,6 +200,7 @@ import {
   PhoneOffIcon,
   Pill,
   PinIcon,
+  PixelLoader,
   PlayIcon,
   PlusIcon,
   Popover,
@@ -5892,6 +5893,15 @@ function LoaderDemo() {
         <Loader show centerX minHeight={80} />
         <Loader show centerY minHeight={120} />
         <Loader show minHeight={80} />
+      </div>
+      <h3 className="typography-header-heading-xs">PixelLoader</h3>
+      <div className="flex gap-2">
+        <div className="relative h-32.5 w-25 overflow-hidden rounded-md">
+          <PixelLoader label="Uploading media" value={40} />
+        </div>
+        <div className="relative h-32.5 w-25 overflow-hidden rounded-md">
+          <PixelLoader label="Your content is being processed" />
+        </div>
       </div>
     </div>
   );

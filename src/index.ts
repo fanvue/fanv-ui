@@ -808,6 +808,8 @@ export type {
 export { PhoneField } from "./components/PhoneField/PhoneField";
 export type { PillProps, PillVariant } from "./components/Pill/Pill";
 export { Pill } from "./components/Pill/Pill";
+export type { PixelLoaderProps } from "./components/PixelLoader/PixelLoader";
+export { PixelLoader } from "./components/PixelLoader/PixelLoader";
 export type {
   PopoverAnchorProps,
   PopoverCloseProps,
