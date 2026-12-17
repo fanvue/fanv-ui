@@ -2,8 +2,8 @@ import * as DropdownMenuPrimitive from "@radix-ui/react-dropdown-menu";
 import { Slot, Slottable } from "@radix-ui/react-slot";
 import * as React from "react";
 import { cn } from "../../utils/cn";
-import { CheckIcon } from "../Icons/CheckIcon";
 import { MenuRowIcon } from "../Icons/MenuRowIcon";
+import { TickIcon } from "../Icons/TickIcon";
 import { DropdownMenuVariantContext, ToggleOpenContext } from "./context";
 
 /** Vertical placement of a {@link DropdownMenuLabel} within its group. */
@@ -290,7 +290,7 @@ export const DropdownMenuItem = React.forwardRef<
           "group-disabled:text-icons-disabled group-aria-disabled:text-icons-disabled group-data-[disabled]:text-icons-disabled",
         )}
       >
-        <CheckIcon className="size-4" />
+        <TickIcon size={16} />
       </span>
     );
 
