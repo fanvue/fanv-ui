@@ -486,6 +486,45 @@ export const WithGraphic: Story = {
   play: openDialog,
 };
 
+export const ExtraSmall: Story = {
+  name: "Extra Small",
+  render: () => (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button>Open Dialog</Button>
+      </DialogTrigger>
+      <DialogContent size="xs">
+        <DialogHeader
+          graphic={
+            <span className="flex size-20 items-center justify-center rounded-lg bg-buttons-secondary-default">
+              <LockerIcon size={32} aria-hidden="true" />
+            </span>
+          }
+        >
+          <DialogTitle>Hide this post?</DialogTitle>
+          <DialogDescription>Only you will see it on your profile.</DialogDescription>
+        </DialogHeader>
+        <DialogBody>
+          <p className="typography-body-default-16px-regular text-center text-content-secondary">
+            You can unhide it at any time.
+          </p>
+        </DialogBody>
+        <DialogFooter>
+          <DialogClose asChild>
+            <Button variant="secondary">Cancel</Button>
+          </DialogClose>
+          <Button>Hide post</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  ),
+  play: async (context) => {
+    await openDialog(context);
+    const dialog = await screen.findByRole("dialog");
+    await waitFor(() => expect(dialog.getBoundingClientRect().width).toBe(343));
+  },
+};
+
 export const Confirmation: Story = {
   name: "Confirmation (Destructive)",
   render: () => (

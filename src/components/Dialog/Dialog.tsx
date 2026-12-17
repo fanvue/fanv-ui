@@ -86,7 +86,7 @@ export const DialogOverlay = React.forwardRef<
 DialogOverlay.displayName = "DialogOverlay";
 
 /** Size preset of {@link DialogContent}. */
-export type DialogContentSize = "sm" | "md" | "lg" | "full";
+export type DialogContentSize = "xs" | "sm" | "md" | "lg" | "full";
 
 /** How a {@link DialogContent} presents below the `sm` breakpoint; see {@link DialogContentProps.mobilePresentation}. */
 export type DialogMobilePresentation = "sheet" | "card" | "fullscreen";
@@ -98,6 +98,7 @@ export interface DialogContentProps
   extends React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> {
   /**
    * Size preset for the dialog.
+   * - `"xs"` — 343px max-width (compact illustrated confirmations)
    * - `"sm"` — 400px max-width (confirmations, simple forms)
    * - `"md"` — 440px max-width (default, standard dialogs)
    * - `"lg"` — 600px max-width (complex content, tables)
@@ -176,6 +177,7 @@ export interface DialogContentProps
 }
 
 const SIZE_CLASSES: Record<Exclude<DialogContentSize, "full">, string> = {
+  xs: "sm:max-w-85.75",
   sm: "sm:max-w-[400px]",
   md: "sm:max-w-[440px]",
   lg: "sm:max-w-[600px]",
