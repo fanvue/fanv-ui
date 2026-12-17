@@ -152,6 +152,7 @@
   "SunIcon": ["sun", "light", "day", "theme"],
   "Support2Icon": ["support", "help", "lifebuoy"],
   "SupportIcon": ["support", "help", "headset"],
+  "SwapIcon": ["swap", "switch", "exchange", "toggle", "arrows", "view"],
   "TagIcon": ["tag", "label", "category"],
   "TaskIcon": ["task", "todo", "checklist"],
   "TickCircleIcon": ["tick", "circle", "check", "done"],

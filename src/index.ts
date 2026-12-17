@@ -661,6 +661,8 @@ export type { Support2IconProps } from "./components/Icons/Support2Icon";
 export { Support2Icon } from "./components/Icons/Support2Icon";
 export type { SupportIconProps } from "./components/Icons/SupportIcon";
 export { SupportIcon } from "./components/Icons/SupportIcon";
+export type { SwapIconProps } from "./components/Icons/SwapIcon";
+export { SwapIcon } from "./components/Icons/SwapIcon";
 export type { TagIconProps } from "./components/Icons/TagIcon";
 export { TagIcon } from "./components/Icons/TagIcon";
 export type { TaskIconProps } from "./components/Icons/TaskIcon";

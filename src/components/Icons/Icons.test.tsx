@@ -176,6 +176,7 @@ import { SuccessIcon } from "./SuccessIcon";
 import { SunIcon } from "./SunIcon";
 import { Support2Icon } from "./Support2Icon";
 import { SupportIcon } from "./SupportIcon";
+import { SwapIcon } from "./SwapIcon";
 import { TagIcon } from "./TagIcon";
 import { TaskIcon } from "./TaskIcon";
 import { ThumbDownFilledIcon } from "./ThumbDownFilledIcon";
@@ -402,6 +403,7 @@ const propBasedIcons = [
   { name: "SunIcon", Component: SunIcon, hasFilled: true },
   { name: "Support2Icon", Component: Support2Icon, hasFilled: true },
   { name: "SupportIcon", Component: SupportIcon, hasFilled: true },
+  { name: "SwapIcon", Component: SwapIcon, hasFilled: false },
   { name: "TagIcon", Component: TagIcon, hasFilled: true },
   { name: "TaskIcon", Component: TaskIcon, hasFilled: false },
   { name: "ThumbDownIcon", Component: ThumbDownIcon, hasFilled: true },
