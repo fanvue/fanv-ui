@@ -810,6 +810,8 @@ export type {
 export { PhoneField } from "./components/PhoneField/PhoneField";
 export type { PillProps, PillVariant } from "./components/Pill/Pill";
 export { Pill } from "./components/Pill/Pill";
+export type { PixelLoaderProps } from "./components/PixelLoader/PixelLoader";
+export { PixelLoader } from "./components/PixelLoader/PixelLoader";
 export type {
   PopoverAnchorProps,
   PopoverCloseProps,
@@ -1053,6 +1055,7 @@ export { TagPicker } from "./components/TagPicker/TagPicker";
 export type {
   TextAreaProps,
   TextAreaSize,
+  TextAreaVariant,
 } from "./components/TextArea/TextArea";
 export { TextArea } from "./components/TextArea/TextArea";
 export type {

@@ -200,6 +200,7 @@ import {
   PhoneOffIcon,
   Pill,
   PinIcon,
+  PixelLoader,
   PlayIcon,
   PlusIcon,
   Popover,
@@ -668,6 +669,19 @@ function TextAreaShowcase() {
         <TextArea label="Size 48" placeholder="Enter description..." size="48" />
         <TextArea label="Size 40" placeholder="Enter description..." size="40" />
         <TextArea label="Size 32" placeholder="Enter description..." size="32" />
+        <div className="flex flex-col rounded-md bg-surface-secondary focus-within:ring-1 focus-within:ring-border-primary focus-within:ring-inset">
+          <TextArea
+            variant="bare"
+            size="40"
+            aria-label="Bare"
+            placeholder="Bare, inside a box the page draws..."
+            minRows={4}
+            maxRows={4}
+          />
+          <div className="flex justify-end p-4">
+            <Button size="32">Generate</Button>
+          </div>
+        </div>
         <TextArea
           label="With helper"
           placeholder="Enter description..."
@@ -5895,6 +5909,15 @@ function LoaderDemo() {
         <Loader show centerY minHeight={120} />
         <Loader show minHeight={80} />
       </div>
+      <h3 className="typography-header-heading-xs">PixelLoader</h3>
+      <div className="flex gap-2">
+        <div className="relative h-32.5 w-25 overflow-hidden rounded-md">
+          <PixelLoader label="Uploading media" value={40} />
+        </div>
+        <div className="relative h-32.5 w-25 overflow-hidden rounded-md">
+          <PixelLoader label="Your content is being processed" />
+        </div>
+      </div>
     </div>
   );
 }
@@ -5970,6 +5993,14 @@ function DialogDemo() {
               <p className="typography-body-small-14px-regular text-content-tertiary">
                 Items in this flow. The aside shows from 1360px wide.
               </p>
+            }
+            asideFallback={
+              <button
+                type="button"
+                className="typography-body-small-14px-regular rounded-sm bg-surface-secondary px-4 py-3 text-left text-content-tertiary"
+              >
+                Below 1360px the fallback stands in for the aside.
+              </button>
             }
           >
             <DialogHeader>
