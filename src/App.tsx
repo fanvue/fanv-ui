@@ -5992,6 +5992,14 @@ function DialogDemo() {
                 Items in this flow. The aside shows from 1360px wide.
               </p>
             }
+            asideFallback={
+              <button
+                type="button"
+                className="typography-body-small-14px-regular rounded-sm bg-surface-secondary px-4 py-3 text-left text-content-tertiary"
+              >
+                Below 1360px the fallback stands in for the aside.
+              </button>
+            }
           >
             <DialogHeader>
               <DialogTitle>Title goes here</DialogTitle>
