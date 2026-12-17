@@ -180,7 +180,7 @@ export const SwitchButton = React.forwardRef<HTMLButtonElement, SwitchButtonProp
           !disabled &&
             pressed &&
             !isAi &&
-            "bg-buttons-switch-active text-content-primary-inverted shadow-sm",
+            "focus-ring-on-light bg-buttons-switch-active text-content-primary-inverted shadow-sm",
           !disabled && pressed && isAi && `text-content-primary shadow-sm ${AI_PRESSED_FILL}`,
           disabled && "cursor-not-allowed text-content-disabled",
           className,

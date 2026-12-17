@@ -135,7 +135,7 @@ type VariantClasses = {
 const VARIANT_CLASSES: Record<IconButtonVariant, VariantClasses> = {
   primary: {
     default:
-      "bg-buttons-primary-default text-content-primary-inverted not-disabled:hover:bg-buttons-primary-hover not-disabled:active:bg-buttons-primary-hover",
+      "focus-ring-on-light bg-buttons-primary-default text-content-primary-inverted not-disabled:hover:bg-buttons-primary-hover not-disabled:active:bg-buttons-primary-hover",
     disabled: DISABLED_FILL,
     negative:
       "bg-buttons-primary-negative-default text-content-primary not-disabled:hover:bg-buttons-primary-negative-hover not-disabled:active:bg-buttons-primary-negative-hover",
@@ -146,7 +146,7 @@ const VARIANT_CLASSES: Record<IconButtonVariant, VariantClasses> = {
       "bg-buttons-secondary-default text-content-primary not-disabled:hover:bg-buttons-secondary-hover not-disabled:active:bg-buttons-secondary-hover",
     disabled: DISABLED_FILL_SECONDARY,
     negative:
-      "bg-buttons-secondary-negative-default text-content-primary-inverted not-disabled:hover:bg-buttons-secondary-negative-hover not-disabled:active:bg-buttons-secondary-negative-hover",
+      "focus-ring-on-light bg-buttons-secondary-negative-default text-content-primary-inverted not-disabled:hover:bg-buttons-secondary-negative-hover not-disabled:active:bg-buttons-secondary-negative-hover",
     negativeDisabled: DISABLED_FILL_NEGATIVE,
   },
   tertiary: {
@@ -154,7 +154,7 @@ const VARIANT_CLASSES: Record<IconButtonVariant, VariantClasses> = {
       "bg-transparent text-content-primary not-disabled:hover:bg-buttons-tertiary-hover not-disabled:active:bg-buttons-tertiary-hover",
     disabled: DISABLED_TRANSPARENT,
     negative:
-      "bg-transparent text-content-primary-inverted not-disabled:hover:bg-buttons-tertiary-negative-hover not-disabled:active:bg-buttons-tertiary-negative-hover",
+      "focus-ring-on-light bg-transparent text-content-primary-inverted not-disabled:hover:bg-buttons-tertiary-negative-hover not-disabled:active:bg-buttons-tertiary-negative-hover",
     negativeDisabled: DISABLED_TRANSPARENT,
   },
   outline: {
@@ -162,7 +162,7 @@ const VARIANT_CLASSES: Record<IconButtonVariant, VariantClasses> = {
       "border border-buttons-outline-default bg-transparent text-content-primary not-disabled:hover:bg-buttons-outline-hover not-disabled:active:bg-buttons-outline-hover",
     disabled: "disabled:border-buttons-disabled-default disabled:text-content-disabled",
     negative:
-      "border border-buttons-outline-negative-default bg-transparent text-content-primary-inverted not-disabled:hover:bg-buttons-outline-negative-hover not-disabled:active:bg-buttons-outline-negative-hover",
+      "focus-ring-on-light border border-buttons-outline-negative-default bg-transparent text-content-primary-inverted not-disabled:hover:bg-buttons-outline-negative-hover not-disabled:active:bg-buttons-outline-negative-hover",
     negativeDisabled: "disabled:border-buttons-disabled-negative disabled:text-content-disabled",
   },
   error: {
@@ -172,7 +172,7 @@ const VARIANT_CLASSES: Record<IconButtonVariant, VariantClasses> = {
   },
   white: {
     default:
-      "bg-buttons-always-white-default text-content-always-black not-disabled:hover:bg-buttons-always-white-hover not-disabled:active:bg-buttons-always-white-hover",
+      "focus-ring-on-light bg-buttons-always-white-default text-content-always-black not-disabled:hover:bg-buttons-always-white-hover not-disabled:active:bg-buttons-always-white-hover",
     disabled: DISABLED_FILL,
   },
   black: {
@@ -213,12 +213,12 @@ const VARIANT_CLASSES: Record<IconButtonVariant, VariantClasses> = {
   },
   stop: {
     default:
-      "bg-buttons-primary-default text-content-primary-inverted hover:bg-buttons-brand-default hover:text-content-always-black not-disabled:active:bg-buttons-brand-default not-disabled:active:text-content-always-black",
+      "focus-ring-on-light bg-buttons-primary-default text-content-primary-inverted hover:bg-buttons-brand-default hover:text-content-always-black not-disabled:active:bg-buttons-brand-default not-disabled:active:text-content-always-black",
     disabled: DISABLED_OPACITY,
   },
   microphone: {
     default:
-      "bg-buttons-primary-default text-content-primary-inverted hover:bg-buttons-brand-default hover:text-content-always-black not-disabled:active:bg-buttons-brand-default not-disabled:active:text-content-always-black",
+      "focus-ring-on-light bg-buttons-primary-default text-content-primary-inverted hover:bg-buttons-brand-default hover:text-content-always-black not-disabled:active:bg-buttons-brand-default not-disabled:active:text-content-always-black",
     disabled: DISABLED_OPACITY,
   },
   overlay: {

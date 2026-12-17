@@ -164,7 +164,7 @@ export const Toast = React.forwardRef<React.ComponentRef<typeof ToastPrimitive.R
             <button
               type="button"
               aria-label={closeLabel}
-              className="flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-xs bg-buttons-secondary-negative-default text-content-primary-inverted transition-colors hover:bg-buttons-secondary-negative-hover focus-visible:shadow-focus-ring focus-visible:outline-none"
+              className="focus-ring-on-light flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-xs bg-buttons-secondary-negative-default text-content-primary-inverted transition-colors hover:bg-buttons-secondary-negative-hover focus-visible:shadow-focus-ring focus-visible:outline-none"
             >
               <CloseIcon size={16} aria-hidden="true" />
             </button>
