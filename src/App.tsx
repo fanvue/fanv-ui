@@ -5982,6 +5982,29 @@ function DialogDemo() {
           </DialogContent>
         </Dialog>
 
+        <Dialog>
+          <DialogTrigger asChild>
+            <Button variant="secondary">Extra small</Button>
+          </DialogTrigger>
+          <DialogContent size="xs">
+            <DialogHeader>
+              <DialogTitle>Hide this post?</DialogTitle>
+              <DialogDescription>Only you will see it on your profile.</DialogDescription>
+            </DialogHeader>
+            <DialogBody>
+              <p className="typography-body-default-16px-regular text-center text-content-secondary">
+                You can unhide it at any time.
+              </p>
+            </DialogBody>
+            <DialogFooter>
+              <DialogClose asChild>
+                <Button variant="secondary">Cancel</Button>
+              </DialogClose>
+              <Button>Hide post</Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
         <Dialog open={asideOpen} onOpenChange={setAsideOpen}>
           <DialogTrigger asChild>
             <Button variant="secondary">With aside</Button>
