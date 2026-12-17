@@ -31,6 +31,7 @@ export type SwapIconProps = BaseIconProps;
 
 /**
  * Swap icon. Renders at sizes 16, 24, or 32 px.
+ * Solid by design, to match the profile menu's Switch to Fan View row; the Fanvue Library has no linear variant.
  *
  * @example
  * ```tsx

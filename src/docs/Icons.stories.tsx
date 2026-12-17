@@ -1412,7 +1412,7 @@ const icons: IconEntry[] = [
     name: "SwapIcon",
     component: SwapIcon,
     animated: null,
-    tags: ["swap", "switch", "exchange", "toggle", "arrows", "view"],
+    tags: ["swap", "switch", "exchange", "toggle", "arrows", "view", "transfer", "horizontal"],
     propBased: true,
   },
   {
