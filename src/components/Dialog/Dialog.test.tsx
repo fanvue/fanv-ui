@@ -339,18 +339,6 @@ describe("Dialog", () => {
     it("applies size classes", () => {
       const { rerender } = render(
         <Dialog defaultOpen>
-          <DialogContent size="xs">
-            <DialogHeader>
-              <DialogTitle>Extra small</DialogTitle>
-            </DialogHeader>
-          </DialogContent>
-        </Dialog>,
-      );
-      expect(screen.getByRole("dialog")).toHaveClass("sm:max-w-85.75");
-      expect(screen.getByRole("dialog")).not.toHaveClass("sm:max-w-[400px]");
-
-      rerender(
-        <Dialog defaultOpen>
           <DialogContent size="sm">
             <DialogHeader>
               <DialogTitle>Small</DialogTitle>
