@@ -111,7 +111,7 @@
 }
 
 /*
- * ChatMessage "thinking" loader. Each dot's delay is set inline from its
+ * DotMatrixLoader. Each dot's delay is set inline from its
  * diagonal in the 5x5 grid, which sweeps the flash across it corner to corner.
  */
 @keyframes fv-thinking-dot {
@@ -691,5 +691,41 @@
         pointer-events: none;
       }
     }
+  }
+}
+
+/* Dark-mode colours in every theme. https://www.figma.com/design/S8zFdcOjt4qN4PrwntuCdt/?node-id=24206-1266 */
+@theme {
+  --color-error-content-always-dark: var(--primitives-color-red-400);
+  --color-warning-content-always-dark: var(--primitives-color-amber-300);
+}
+
+/*
+ * A Content/Primary band crossing Content/Tertiary text. The band is 60% of the text wide, so at
+ * 260% it is fully off the text at both ends of the sweep and the loop never jumps.
+ */
+@utility fv-shimmer-text {
+  color: var(--color-content-tertiary);
+
+  @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    color: transparent;
+    background-image: linear-gradient(
+      90deg,
+      var(--color-content-tertiary) calc(50% - 30% / 2.6),
+      var(--color-content-primary) 50%,
+      var(--color-content-tertiary) calc(50% + 30% / 2.6)
+    );
+    background-size: 260% 100%;
+    background-clip: text;
+    animation: fv-shimmer-text 2s linear infinite;
+  }
+}
+
+@keyframes fv-shimmer-text {
+  from {
+    background-position-x: 100%;
+  }
+  to {
+    background-position-x: 0%;
   }
 }
