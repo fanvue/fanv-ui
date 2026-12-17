@@ -1,5 +1,21 @@
 # Changelog
 
+## [3.60.0](https://github.com/fanvue/fanv-ui/compare/ui-v3.59.1...ui-v3.60.0) (2026-12-17)
+
+
+### Features
+
+* **Dialog:** add a fullscreen mobile presentation (DES-1091) ([#907](https://github.com/fanvue/fanv-ui/issues/907)) ([cea7cad](https://github.com/fanvue/fanv-ui/commit/cea7cad9b57b86385f7e4ac02b91111e0e4acb66))
+* **Dialog:** add asideFallback, the aside's entry point where it doesn't fit (DES-1091) ([#908](https://github.com/fanvue/fanv-ui/issues/908)) ([f21cc78](https://github.com/fanvue/fanv-ui/commit/f21cc78d3b8d13881e16e75212029cc6d89fd370))
+* **Icons:** add SwapIcon ([#933](https://github.com/fanvue/fanv-ui/issues/933)) ([e39d2ef](https://github.com/fanvue/fanv-ui/commit/e39d2ef53bd74aff7a76ad3211d9dce961bf51a4))
+* **PixelLoader:** add the media tile's pixel loader (DES-1091) ([#910](https://github.com/fanvue/fanv-ui/issues/910)) ([0a1571b](https://github.com/fanvue/fanv-ui/commit/0a1571b7b10c17f9601584ed2ba4719ea5c23053))
+* **TextArea:** add a bare variant for a field inside a box the page draws (DES-1091) ([#909](https://github.com/fanvue/fanv-ui/issues/909)) ([207ee53](https://github.com/fanvue/fanv-ui/commit/207ee53b8c18348e1292199b84a7584af3f46e5d))
+
+
+### Bug Fixes
+
+* **deps:** bump vite to 7.3.8 to clear the critical dev server advisory ([#937](https://github.com/fanvue/fanv-ui/issues/937)) ([fb714da](https://github.com/fanvue/fanv-ui/commit/fb714da898aa0198973942ee9812ac1de70897e0))
+
 ## [3.59.1](https://github.com/fanvue/fanv-ui/compare/ui-v3.59.0...ui-v3.59.1) (2026-12-15)
 
 
