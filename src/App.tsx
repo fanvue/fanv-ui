@@ -168,6 +168,7 @@ import {
   LinkIcon,
   LiveStatus,
   Loader,
+  LoadingStatus,
   LocationIcon,
   LockerIcon,
   LockerOffIcon,
@@ -6275,6 +6276,33 @@ function BreadcrumbDemo() {
   );
 }
 
+function LoadingStatusDemo() {
+  const [loading, setLoading] = useState(true);
+  return (
+    <div id="loadingstatus" className="flex scroll-mt-20 flex-col gap-4">
+      <h2 className="typography-header-heading-xs mb-4">Loading Status</h2>
+      <p className="typography-body-small-14px-regular text-content-secondary">
+        A visually hidden status region. Screen readers hear "Loading earnings" while the skeletons
+        show, and the region stays mounted when loading ends.
+      </p>
+      <div className="flex w-64 flex-col gap-3">
+        <LoadingStatus loading={loading} label="Loading earnings" />
+        {loading ? (
+          <div aria-hidden="true">
+            <Skeleton variant="text" width="60%" />
+            <Skeleton variant="text" width="40%" />
+          </div>
+        ) : (
+          <p className="typography-body-default-16px-regular text-content-primary">$1,234.56</p>
+        )}
+        <Button variant="secondary" size="32" onClick={() => setLoading((value) => !value)}>
+          {loading ? "Finish loading" : "Load again"}
+        </Button>
+      </div>
+    </div>
+  );
+}
+
 function SkeletonDemo() {
   return (
     <div id="skeleton" className="flex scroll-mt-20 flex-col gap-4">
@@ -6779,6 +6807,7 @@ function App() {
     { id: "inlineedit", label: "Inline Edit" },
     { id: "link", label: "Link" },
     { id: "loader", label: "Loader" },
+    { id: "loadingstatus", label: "Loading Status" },
     { id: "logo", label: "Logo" },
     { id: "mediaplaychip", label: "Media Play Chip" },
     { id: "segmentedcontrol", label: "Segmented Control" },
@@ -7122,6 +7151,8 @@ function App() {
 
             {/* Skeleton */}
             <SkeletonDemo />
+
+            <LoadingStatusDemo />
 
             {/* Card */}
             <CardDemo />
