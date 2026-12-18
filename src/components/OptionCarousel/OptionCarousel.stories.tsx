@@ -69,7 +69,9 @@ export const KeyboardNavigation: Story = {
     await waitFor(() => expect(canvas.getByText("Gym set · 2 of 4")).toBeVisible());
     await waitFor(() => expect(args.onIndexChange).toHaveBeenCalledWith(1));
     const slide = canvas.getByRole("group", { name: "2 of 4" });
-    await expect(getComputedStyle(slide, "::after").boxShadow).toMatch(/0px 0px 0px 2px inset$/);
+    await expect(getComputedStyle(slide.firstElementChild as Element, "::after").boxShadow).toMatch(
+      /0px 0px 0px 2px inset$/,
+    );
   },
 };
 
@@ -82,7 +84,8 @@ export const LibraryMeasurements: Story = {
     const pitch = (second?.left ?? 0) - (first?.left ?? 0);
     await expect([first?.width, first?.height, pitch]).toEqual([6, 6, 12]);
     const active = canvas.getByRole("group", { name: "1 of 4" });
-    const inactive = getComputedStyle(canvas.getByRole("group", { name: "2 of 4" }));
+    const next = canvas.getByRole("group", { name: "2 of 4" });
+    const inactive = getComputedStyle(next.firstElementChild as Element);
     await expect(getComputedStyle(active.parentElement as HTMLElement).columnGap).toBe("12px");
     await expect([inactive.opacity, inactive.scale]).toEqual(["0.5", "0.85"]);
     await expect(active.getBoundingClientRect().width).toBe(240);

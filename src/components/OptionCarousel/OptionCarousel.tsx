@@ -146,15 +146,19 @@ export const OptionCarousel = React.forwardRef<HTMLElement, OptionCarouselProps>
               aria-label={formatCounter(index + 1, total)}
               aria-current={index === active || undefined}
               data-state={index === active ? "active" : "inactive"}
-              className={cn(
-                "relative w-(--option-carousel-slide-width) shrink-0 snap-center overflow-hidden after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] motion-safe:transition-[scale,opacity] motion-safe:duration-200",
-                slideRadius === "md" ? "rounded-md" : "rounded-lg",
-                index === active && "group-focus-visible/carousel:after:shadow-focus-ring",
-                index < active && "origin-right scale-[0.85] opacity-50",
-                index > active && "origin-left scale-[0.85] opacity-50",
-              )}
+              className="w-(--option-carousel-slide-width) shrink-0 snap-center"
             >
-              {slide}
+              <div
+                className={cn(
+                  "relative overflow-hidden after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] motion-safe:transition-[scale,opacity] motion-safe:duration-200",
+                  slideRadius === "md" ? "rounded-md" : "rounded-lg",
+                  index === active && "group-focus-visible/carousel:after:shadow-focus-ring",
+                  index < active && "origin-right scale-[0.85] opacity-50",
+                  index > active && "origin-left scale-[0.85] opacity-50",
+                )}
+              >
+                {slide}
+              </div>
             </div>
           ))}
         </div>
