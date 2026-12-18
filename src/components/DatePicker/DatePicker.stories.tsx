@@ -29,6 +29,10 @@ const meta = {
       options: ["single", "double"],
     },
     showFooter: { control: "boolean" },
+    surface: {
+      control: "select",
+      options: ["card", "none"],
+    },
     cancelLabel: { control: "text" },
     applyLabel: { control: "text" },
   },
@@ -119,6 +123,24 @@ export const WithoutFooter: Story = {
         onSelect={setSelected}
         showFooter={false}
       />
+    );
+  },
+};
+
+export const WithoutSurface: Story = {
+  render: () => {
+    const [range, setRange] = useState<DateRange | undefined>();
+    return (
+      <div className="rounded-xl bg-surface-secondary p-4">
+        <DatePicker
+          mode="range"
+          surface="none"
+          defaultMonth={DEFAULT_MONTH}
+          selected={range}
+          onSelect={setRange}
+          showFooter={false}
+        />
+      </div>
     );
   },
 };
