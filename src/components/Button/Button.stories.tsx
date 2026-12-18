@@ -77,6 +77,7 @@ export const Tertiary: Story = {
 
 export const TertiaryMuted: Story = {
   globals: { palette: "v2" },
+  parameters: { controls: { disable: true } },
   render: () => (
     <div className="flex items-center gap-1">
       <Button variant="tertiary" size="32">
