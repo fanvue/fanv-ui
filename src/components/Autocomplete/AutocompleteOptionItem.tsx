@@ -1,6 +1,6 @@
 import type * as React from "react";
 import { cn } from "@/utils/cn";
-import { CheckIcon } from "../Icons/CheckIcon";
+import { TickIcon } from "../Icons/TickIcon";
 import type { AutocompleteOption, AutocompleteSize } from "./Autocomplete";
 import { CREATE_PREFIX, getLabel } from "./constants";
 
@@ -83,7 +83,7 @@ export function AutocompleteOptionItem({
               aria-hidden="true"
               className="theme-v2:flex ml-auto hidden size-4 shrink-0 items-center justify-center"
             >
-              <CheckIcon className="size-4 text-content-primary" />
+              <TickIcon size={16} className="text-content-primary" />
             </span>
           )}
         </>
@@ -92,7 +92,7 @@ export function AutocompleteOptionItem({
           <span className="min-w-0 flex-1 truncate">{getLabel(option)}</span>
           {isSelected && (
             <span className="ml-auto flex size-4 shrink-0 items-center justify-center">
-              <CheckIcon className="size-4 text-content-primary" />
+              <TickIcon size={16} className="text-content-primary" />
             </span>
           )}
         </>

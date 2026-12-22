@@ -3,7 +3,7 @@ import { forwardRef, useRef, useState } from "react";
 import type { DateRange, DayPickerProps } from "react-day-picker";
 import { cn } from "../../utils/cn";
 import { Button } from "../Button/Button";
-import { CheckIcon } from "../Icons/CheckIcon";
+import { TickIcon } from "../Icons/TickIcon";
 import { RadioGroup } from "../RadioGroup/RadioGroup";
 import { DatePicker } from "./DatePicker";
 
@@ -75,7 +75,7 @@ function DateRangeRow({ value, onClick, children }: DateRangeRowProps) {
     <RadioGroupPrimitive.Item value={value} onClick={onClick} className={ROW_CLASS_NAME}>
       <span className="min-w-0 flex-1 truncate">{children}</span>
       <RadioGroupPrimitive.Indicator>
-        <CheckIcon className="size-4 shrink-0" />
+        <TickIcon size={16} className="shrink-0" />
       </RadioGroupPrimitive.Indicator>
     </RadioGroupPrimitive.Item>
   );

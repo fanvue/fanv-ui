@@ -7,10 +7,10 @@ import {
   FLOATING_CONTENT_Z_INDEX,
 } from "@/utils/floatingContentSurface";
 import { FIELD_40_TEXT_CLASSES } from "@/utils/inputFieldClasses";
-import { CheckIcon } from "../Icons/CheckIcon";
 import { ChevronDownIcon } from "../Icons/ChevronDownIcon";
 import { IconDefaultsContext, NO_ICON_DEFAULTS } from "../Icons/IconDefaults";
 import { MenuRowIcon } from "../Icons/MenuRowIcon";
+import { TickIcon } from "../Icons/TickIcon";
 
 /** Select field height in pixels. */
 export type SelectSize = "48" | "40" | "32";
@@ -496,7 +496,10 @@ export const SelectItem = React.forwardRef<
           hasDescription ? "h-4.5 self-start" : "h-4",
         )}
       >
-        <CheckIcon className="size-4 text-content-primary group-data-[disabled]:text-content-disabled" />
+        <TickIcon
+          size={16}
+          className="text-content-primary group-data-[disabled]:text-content-disabled"
+        />
       </SelectPrimitive.ItemIndicator>
     </SelectPrimitive.Item>
   );
