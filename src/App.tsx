@@ -145,6 +145,7 @@ import {
   ForwardIcon,
   GalleryIcon,
   GenderIcon,
+  GenerationStatus,
   GifIcon,
   GiftIcon,
   GoogleColorIcon,
@@ -5683,6 +5684,16 @@ function TooltipDemo() {
   );
 }
 
+function GenerationStatusDemo() {
+  return (
+    <div id="generation-status" className="flex scroll-mt-20 flex-col gap-4">
+      <h2 className="typography-header-heading-sm mb-4">GenerationStatus</h2>
+      <GenerationStatus state="working" title="Creating her looks" />
+      <GenerationStatus state="failed" title="Failed" action={{ label: "Try again" }} />
+    </div>
+  );
+}
+
 function ImageChoiceTileDemo() {
   const [look, setLook] = useState("look-1");
   return (
@@ -6774,6 +6785,7 @@ function App() {
     { id: "favouritebutton", label: "Favourite Button" },
     { id: "audiorecordbutton", label: "Audio Record Button" },
     { id: "icons", label: "Icons" },
+    { id: "generation-status", label: "Generation Status" },
     { id: "image-choice-tile", label: "Image Choice Tile" },
     { id: "infobox", label: "InfoBox" },
     { id: "inlineedit", label: "Inline Edit" },
@@ -7102,6 +7114,8 @@ function App() {
 
             {/* Tooltip */}
             <TooltipDemo />
+
+            <GenerationStatusDemo />
 
             {/* Image Choice Tile */}
             <ImageChoiceTileDemo />
