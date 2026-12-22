@@ -1,3 +1,4 @@
+import { themeModes } from "../.storybook/chromaticModes";
 /**
  * Storybook parameters for stories whose value is not their pixels — an
  * interaction test, a controlled/uncontrolled wiring demo, or a prop permutation
@@ -15,6 +16,15 @@ export const NON_VISUAL_STORY_PARAMETERS = {
 } as const;
 
 /**
+ * For a story whose pixels already appear in another story's snapshot (usually a
+ * gallery or matrix story with the same props). The story stays for docs, but
+ * Chromatic does not bill a second identical snapshot.
+ */
+export const SNAPSHOT_IN_GALLERY_PARAMETERS = {
+  chromatic: { disableSnapshot: true },
+} as const;
+
+/**
  * As {@link NON_VISUAL_STORY_PARAMETERS}, for a story that exists because the
  * Playwright suite in `e2e/` navigates to it directly. Those specs assert against a
  * single instance (`getByRole`, `getByTestId`), so they cannot target a cell inside
@@ -24,3 +34,20 @@ export const NON_VISUAL_STORY_PARAMETERS = {
  * Renaming or removing a story marked with this will fail the E2E job.
  */
 export const E2E_FIXTURE_PARAMETERS = NON_VISUAL_STORY_PARAMETERS;
+
+/**
+ * Storybook parameters for a story that shows a component under the opt-in v2
+ * palette (`theme-v2`). Chromatic snapshots it in light and dark with the v2
+ * palette only, so the baselines of the current palette stay untouched. Story
+ * parameters merge with the global ones, so the global `light` and `dark` modes are
+ * switched off here rather than left out.
+ */
+export const V2_PALETTE_STORY_PARAMETERS = {
+  chromatic: {
+    modes: {
+      light: { disable: true },
+      dark: { disable: true },
+      ...themeModes("", { palette: "v2" }, "v2-"),
+    },
+  },
+} as const;

@@ -6,7 +6,7 @@ import { TrashIcon } from "../Icons/TrashIcon";
 
 export type ChatMessageUser = "sender" | "receiver";
 
-export type ChatMessageVariant = "text" | "typing" | "audio" | "deleted";
+export type ChatMessageVariant = "text" | "typing" | "audio" | "deleted" | "thinking";
 
 export type ChatMessageStatus = "delivered" | "read";
 
@@ -17,7 +17,11 @@ export interface ChatMessageProps extends React.HTMLAttributes<HTMLDivElement> {
    * bubble, with avatar). @default "receiver"
    */
   user?: ChatMessageUser;
-  /** The kind of content the message carries. @default "text" */
+  /**
+   * The kind of content the message carries. `"thinking"` renders a left-aligned
+   * loader row with no bubble and no avatar, ignoring `user`, `showAvatar`, `time`
+   * and `status`. @default "text"
+   */
   variant?: ChatMessageVariant;
   /** Message body for the `"text"` variant. Keep it to inline content. */
   message?: React.ReactNode;
@@ -53,6 +57,8 @@ export interface ChatMessageProps extends React.HTMLAttributes<HTMLDivElement> {
   online?: boolean;
   /** Accessible label for the typing indicator. @default "Typing" */
   typingLabel?: string;
+  /** Visible label for the `"thinking"` variant and the only way to rename its status region; `role`, `aria-label` and `aria-labelledby` are ignored. @default "Thinking..." */
+  thinkingLabel?: string;
   /** Text shown for the `"deleted"` variant. @default "Message deleted" */
   deletedLabel?: string;
   /** Accessible label for the audio play button. @default "Play" */
@@ -64,6 +70,15 @@ export interface ChatMessageProps extends React.HTMLAttributes<HTMLDivElement> {
 const DEFAULT_WAVEFORM = Array.from({ length: 64 }, () => 0);
 const WAVEFORM_MIN_HEIGHT = 4;
 const WAVEFORM_MAX_HEIGHT = 24;
+
+const THINKING_GRID_SIZE = 5;
+const THINKING_DOT_DELAYS_MS = Array.from(
+  { length: THINKING_GRID_SIZE * THINKING_GRID_SIZE },
+  (_, index) => {
+    const diagonal = (index % THINKING_GRID_SIZE) - Math.floor(index / THINKING_GRID_SIZE);
+    return (THINKING_GRID_SIZE - 1 - diagonal) * 37.5 + (Math.abs(diagonal) % 2 === 1 ? 750 : 0);
+  },
+);
 
 const bubbleColors: Record<ChatMessageUser, string> = {
   sender: "bg-messages-background-sender border-messages-background-sender-stroke",
@@ -99,7 +114,9 @@ function ChatMessageMeta({
           aria-label={status === "read" ? "Read" : "Delivered"}
           className={cn(
             "size-4 shrink-0",
-            status === "read" ? "text-messages-read" : "text-icons-disabled",
+            status === "read"
+              ? "text-messages-read"
+              : "text-icons-disabled theme-v2:text-icons-secondary",
           )}
         />
       ) : null}
@@ -118,6 +135,42 @@ function TypingIndicator({ label }: { label: string }) {
     </span>
   );
 }
+
+const ThinkingRow = React.forwardRef<
+  HTMLDivElement,
+  React.HTMLAttributes<HTMLDivElement> & { label: string }
+>(({ label, className, ...props }, ref) => {
+  const labelId = React.useId();
+  return (
+    // biome-ignore lint/a11y/useSemanticElements: <output> is not appropriate for a progress row; role="status" is the correct live-region pattern
+    <div
+      {...props}
+      ref={ref}
+      role="status"
+      aria-labelledby={labelId}
+      className={cn("flex w-full items-center justify-start gap-3 pl-2", className)}
+    >
+      <svg aria-hidden="true" viewBox="0 0 27 27" className="size-5 shrink-0 fill-content-primary">
+        {THINKING_DOT_DELAYS_MS.map((delay, index) => (
+          <circle
+            // biome-ignore lint/suspicious/noArrayIndexKey: dots are positional and have no stable id
+            key={index}
+            cx={3.5 + (index % THINKING_GRID_SIZE) * 5}
+            cy={3.5 + Math.floor(index / THINKING_GRID_SIZE) * 5}
+            r={1.5}
+            className="[animation:fv-thinking-dot_1.5s_linear_infinite_both] motion-reduce:opacity-30 motion-reduce:[animation:none]"
+            style={{ animationDelay: `${delay}ms` }}
+          />
+        ))}
+      </svg>
+      <span id={labelId} className="typography-body-small-14px-regular text-content-tertiary">
+        {label}
+      </span>
+    </div>
+  );
+});
+
+ThinkingRow.displayName = "ThinkingRow";
 
 function Waveform({ bars }: { bars: number[] }) {
   return (
@@ -159,7 +212,8 @@ function PauseGlyph() {
  * A single chat message rendered as a bubble. Sender messages sit on the right
  * with a green bubble and a delivery tick; receiver messages sit on the left
  * with a grey bubble and an avatar. Supports plain text, a typing indicator, a
- * voice message with waveform, and a deleted-message placeholder.
+ * voice message with waveform, a deleted-message placeholder, and a "Thinking..."
+ * row with an animated dot grid for AI replies in progress.
  *
  * Text bubbles place the timestamp inline after short messages and drop it to
  * the bottom-right corner once the text wraps, so no variant switch is needed
@@ -170,6 +224,7 @@ function PauseGlyph() {
  * <ChatMessage user="sender" message="On my way!" time="16:00" status="read" />
  * <ChatMessage user="receiver" message="See you soon" time="16:01" avatarSrc="/jane.jpg" online />
  * <ChatMessage user="receiver" variant="typing" avatarSrc="/jane.jpg" />
+ * <ChatMessage variant="thinking" />
  * ```
  */
 export const ChatMessage = React.forwardRef<HTMLDivElement, ChatMessageProps>(
@@ -192,6 +247,7 @@ export const ChatMessage = React.forwardRef<HTMLDivElement, ChatMessageProps>(
       avatarFallback,
       online = false,
       typingLabel = "Typing",
+      thinkingLabel = "Thinking...",
       deletedLabel = "Message deleted",
       playLabel = "Play",
       pauseLabel = "Pause",
@@ -209,6 +265,10 @@ export const ChatMessage = React.forwardRef<HTMLDivElement, ChatMessageProps>(
       if (playing === undefined) setInternalPlaying(next);
       onPlayingChange?.(next);
     };
+
+    if (variant === "thinking") {
+      return <ThinkingRow ref={ref} label={thinkingLabel} className={className} {...props} />;
+    }
 
     const bubbleBase = cn(
       "w-fit min-w-0 max-w-full rounded-md border border-solid",
@@ -247,7 +307,9 @@ export const ChatMessage = React.forwardRef<HTMLDivElement, ChatMessageProps>(
                 aria-pressed={isPlaying}
                 aria-label={isPlaying ? pauseLabel : playLabel}
                 className={cn(
-                  "flex size-12 shrink-0 items-center justify-center rounded-full bg-buttons-secondary-default text-icons-primary",
+                  // Under the v2 palette the play button keeps a 10% fill; the secondary
+                  // button's 5% rest would all but vanish on the message bubble.
+                  "flex size-12 shrink-0 items-center justify-center rounded-full bg-buttons-secondary-default text-icons-primary theme-v2:bg-neutral-alphas-100",
                   "focus-visible:shadow-focus-ring focus-visible:outline-none motion-safe:transition-colors motion-safe:duration-150",
                 )}
               >

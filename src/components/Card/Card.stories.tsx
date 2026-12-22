@@ -1,8 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { useState } from "react";
+import { expect, within } from "storybook/test";
 import { Avatar } from "../Avatar/Avatar";
 import { Button } from "../Button/Button";
 import { IconButton } from "../IconButton/IconButton";
+import { CogIcon } from "../Icons/CogIcon";
 import { ExpandIcon } from "../Icons/ExpandIcon";
 import { LoveIcon } from "../Icons/LoveIcon";
 import { MessageIcon } from "../Icons/MessageIcon";
@@ -26,7 +28,7 @@ const meta = {
   argTypes: {
     hierarchy: {
       control: "select",
-      options: ["primary", "secondary"],
+      options: ["primary", "secondary", "panel"],
     },
     type: {
       control: "select",
@@ -100,6 +102,47 @@ export const Secondary: Story = {
   },
 };
 
+export const Panel: Story = {
+  globals: { palette: "v2" },
+  render: (args) => (
+    <Card {...args} data-testid="panel" className="max-w-sm">
+      <CardHeader>
+        <CardTitle>Title goes here</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <p className="typography-body-small-14px-regular text-content-secondary">
+          Content goes here
+        </p>
+      </CardContent>
+      <CardFooter className="justify-between">
+        <Button variant="tertiaryMuted" size="32">
+          Back
+        </Button>
+        <Button variant="tertiaryMuted" size="32">
+          Skip
+        </Button>
+      </CardFooter>
+    </Card>
+  ),
+  args: {
+    hierarchy: "panel",
+    type: "default",
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const card = canvas.getByTestId("panel");
+    const surface = getComputedStyle(card);
+    await expect(surface.borderRadius).toBe("16px");
+    await expect(surface.borderTopWidth).toBe("0px");
+    await expect(surface.paddingTop).toBe("16px");
+    await expect(surface.backdropFilter).toBe("blur(4px)");
+    await expect(surface.backgroundColor).not.toBe("rgba(0, 0, 0, 0)");
+    const { outlineStyle, outlineWidth, outlineOffset } = getComputedStyle(card);
+    await expect([outlineStyle, outlineWidth, outlineOffset]).toEqual(["solid", "1px", "-1px"]);
+    await expect(getComputedStyle(canvas.getByRole("heading")).fontSize).toBe("16px");
+  },
+};
+
 export const HeaderOnly: Story = {
   render: (args) => (
     <Card {...args} className="max-w-sm">
@@ -152,6 +195,25 @@ export const Interactive: Story = {
   args: {
     hierarchy: "primary",
     type: "header-only",
+    interactive: true,
+  },
+};
+
+/** With `asChild`, a button (or a link) is the card itself, so it can be a menu trigger or a navigation row. */
+export const AsButton: Story = {
+  render: (args) => (
+    <Card {...args} asChild className="max-w-sm flex-row items-center gap-2">
+      <button type="button">
+        <CogIcon filled size={16} className="shrink-0 text-icons-secondary" />
+        <span className="typography-body-default-16px-regular flex-1 text-content-primary">
+          Settings
+        </span>
+      </button>
+    </Card>
+  ),
+  args: {
+    hierarchy: "primary",
+    type: "container",
     interactive: true,
   },
 };

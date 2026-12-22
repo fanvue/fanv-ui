@@ -186,4 +186,18 @@ describe("Pagination", () => {
       expect(await axe(container)).toHaveNoViolations();
     });
   });
+
+  describe("v2 palette", () => {
+    it("gives the dots for other pages their own 20% fill, and the current dot the inverted fill", () => {
+      render(<Pagination variant="dots" totalPages={3} currentPage={1} />);
+      const other = screen.getByRole("button", { name: "Page 2" }).firstElementChild;
+      expect(other).toHaveClass(
+        "theme-v2:bg-neutral-alphas-200",
+        "theme-v2:group-hover:bg-neutral-alphas-300",
+      );
+      const current = screen.getByRole("button", { name: "Page 1" }).firstElementChild;
+      expect(current).toHaveClass("bg-surface-primary-inverted");
+      expect(current).not.toHaveClass("theme-v2:bg-neutral-alphas-200");
+    });
+  });
 });

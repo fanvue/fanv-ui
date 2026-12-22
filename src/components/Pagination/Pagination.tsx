@@ -28,6 +28,14 @@ export interface PaginationProps extends Omit<React.HTMLAttributes<HTMLElement>,
 
 type PageItem = number | "ellipsis-start" | "ellipsis-end";
 
+/**
+ * A dot for a page other than the current one. Under the v2 palette the button resting
+ * fill is a 5% wash, too faint to show that more pages exist, so the dots take their own
+ * 20% step, with 30% on hover.
+ */
+const PAGE_DOT =
+  "bg-buttons-secondary-default group-hover:bg-buttons-secondary-hover group-active:bg-buttons-secondary-hover theme-v2:bg-neutral-alphas-200 theme-v2:group-hover:bg-neutral-alphas-300 theme-v2:group-active:bg-neutral-alphas-300";
+
 function getVisiblePages(currentPage: number, totalPages: number): PageItem[] {
   if (totalPages <= 7) {
     return Array.from({ length: totalPages }, (_, i) => i + 1);
@@ -127,7 +135,7 @@ export const Pagination = React.forwardRef<HTMLElement, PaginationProps>(
                     "typography-description-12px-regular flex min-w-6 cursor-pointer items-center justify-center rounded-2xs p-1 focus-visible:shadow-focus-ring focus-visible:outline-none motion-safe:transition-colors motion-safe:duration-150",
                     page === currentPage
                       ? "bg-surface-primary-inverted text-content-primary-inverted"
-                      : "text-content-primary hover:bg-buttons-secondary-default active:bg-buttons-secondary-hover",
+                      : "text-content-primary hover:bg-buttons-secondary-default active:bg-buttons-secondary-hover theme-v2:hover:bg-buttons-secondary-hover",
                   )}
                 >
                   {page}
@@ -151,9 +159,7 @@ export const Pagination = React.forwardRef<HTMLElement, PaginationProps>(
                 <span
                   className={cn(
                     "block size-2 rounded-2xs motion-safe:transition-colors motion-safe:duration-150",
-                    page === currentPage
-                      ? "bg-surface-primary-inverted"
-                      : "bg-buttons-secondary-default group-hover:bg-buttons-secondary-hover group-active:bg-buttons-secondary-hover",
+                    page === currentPage ? "bg-surface-primary-inverted" : PAGE_DOT,
                   )}
                 />
               </button>

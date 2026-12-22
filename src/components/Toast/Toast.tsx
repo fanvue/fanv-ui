@@ -34,6 +34,15 @@ export interface ToastProps
   avatarAlt?: string;
   /** Fallback content for the avatar (e.g. initials). */
   avatarFallback?: string;
+  /**
+   * Where the toast goes when it closes by timeout or its close button. `"down"` reverses its
+   * slide-in. With the default `ToastProvider` `swipeDirection`, a swipe dismisses it to the right
+   * with either value. Use `"down"` for a viewport
+   * that shows one toast at a time: in a stack, a toast leaving downwards passes over the
+   * toasts below it.
+   * @default "right"
+   */
+  exitDirection?: "right" | "down";
 }
 
 /** Props for the {@link ToastProvider}. Wraps Radix `Toast.Provider`. */
@@ -101,6 +110,7 @@ export const Toast = React.forwardRef<React.ComponentRef<typeof ToastPrimitive.R
       avatarSrc,
       avatarAlt,
       avatarFallback,
+      exitDirection = "right",
       children,
       ...props
     },
@@ -112,7 +122,10 @@ export const Toast = React.forwardRef<React.ComponentRef<typeof ToastPrimitive.R
         data-testid="toast"
         className={cn(
           "group pointer-events-auto relative flex w-full items-start gap-6 overflow-hidden rounded-md border-none bg-surface-primary-inverted py-3 pr-3 pl-4 text-content-primary-inverted shadow-md transition-all",
-          "data-[state=closed]:fade-out-80 data-[state=closed]:slide-out-to-right-full data-[state=open]:slide-in-from-bottom-full data-[swipe=cancel]:translate-x-0 data-[swipe=end]:translate-x-(--radix-toast-swipe-end-x) data-[swipe=move]:translate-x-(--radix-toast-swipe-move-x) data-[state=closed]:animate-out data-[state=open]:animate-in data-[swipe=end]:animate-out data-[swipe=move]:transition-none",
+          exitDirection === "down"
+            ? "data-[state=closed]:not-data-[swipe=end]:slide-out-to-bottom-full data-[swipe=end]:slide-out-to-right-full"
+            : "data-[state=closed]:slide-out-to-right-full",
+          "data-[state=closed]:fade-out-80 data-[state=open]:slide-in-from-bottom-full data-[swipe=cancel]:translate-x-0 data-[swipe=end]:translate-x-(--radix-toast-swipe-end-x) data-[swipe=move]:translate-x-(--radix-toast-swipe-move-x) data-[state=closed]:animate-out data-[state=open]:animate-in data-[swipe=end]:animate-out data-[swipe=move]:transition-none",
           className,
         )}
         {...props}
