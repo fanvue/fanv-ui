@@ -34,9 +34,9 @@ const CIRCLE_RING_MASK: React.CSSProperties = {
 
 const SQUARE_RING_MASK: React.CSSProperties = {
   padding: "2%",
-  WebkitMask: "linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)",
+  WebkitMask: "linear-gradient(black 0 0) content-box, linear-gradient(black 0 0)",
   WebkitMaskComposite: "xor",
-  mask: "linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0)",
+  mask: "linear-gradient(black 0 0) content-box exclude, linear-gradient(black 0 0)",
 };
 
 /** Shared avatar styling props. */
