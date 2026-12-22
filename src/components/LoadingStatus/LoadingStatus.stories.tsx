@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import * as React from "react";
-import { expect, userEvent, within } from "storybook/test";
+import { expect, userEvent, waitFor, within } from "storybook/test";
+import { NON_VISUAL_STORY_PARAMETERS } from "../../storybook";
 import { Button } from "../Button/Button";
 import { Skeleton } from "../Skeleton/Skeleton";
 import { LoadingStatus } from "./LoadingStatus";
@@ -9,6 +10,7 @@ const meta = {
   title: "Components/LoadingStatus",
   component: LoadingStatus,
   parameters: {
+    ...NON_VISUAL_STORY_PARAMETERS,
     layout: "centered",
   },
   tags: ["autodocs"],
@@ -25,7 +27,10 @@ export const Default: Story = {
   args: { loading: true, label: "Loading" },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    await expect(canvas.getByRole("status")).toHaveTextContent("Loading");
+    const region = canvas.getByRole("status");
+    await waitFor(() => expect(region).toHaveTextContent("Loading"));
+    const { width, height } = region.getBoundingClientRect();
+    await expect({ width, height }).toEqual({ width: 1, height: 1 });
   },
 };
 
@@ -54,7 +59,7 @@ export const WithSkeletons: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const region = canvas.getByRole("status");
-    await expect(region).toHaveTextContent("Loading earnings");
+    await waitFor(() => expect(region).toHaveTextContent("Loading earnings"));
     await userEvent.click(canvas.getByRole("button", { name: "Finish loading" }));
     await expect(canvas.getByRole("status")).toBe(region);
     await expect(region.textContent).toBe("");
