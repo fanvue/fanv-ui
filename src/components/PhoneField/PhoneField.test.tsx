@@ -19,6 +19,47 @@ describe("PhoneField", () => {
       expect(screen.getByRole("textbox")).toHaveAttribute("type", "tel");
     });
 
+    it("sets 40px text in Body Small (14px) and 48px text in Body Default (16px)", () => {
+      const { rerender } = render(<PhoneField label="Phone" size="40" dialCode="+39" />);
+      expect(screen.getByRole("textbox")).toHaveClass(
+        "typography-body-small-14px-regular",
+        "autofill-body-md",
+      );
+      expect(screen.getByText("+39")).toHaveClass("typography-body-small-14px-regular");
+      rerender(<PhoneField label="Phone" size="48" dialCode="+39" />);
+      expect(screen.getByRole("textbox")).toHaveClass(
+        "typography-body-default-16px-regular",
+        "autofill-body-lg",
+      );
+      expect(screen.getByText("+39")).toHaveClass("typography-body-default-16px-regular");
+    });
+
+    it("keeps 40px text at 16px on touch screens", () => {
+      render(<PhoneField label="Phone" size="40" dialCode="+39" />);
+      expect(screen.getByRole("textbox")).toHaveClass(
+        "pointer-coarse:typography-body-default-16px-regular",
+        "pointer-coarse:autofill-body-lg",
+      );
+      expect(screen.getByText("+39")).toHaveClass(
+        "pointer-coarse:typography-body-default-16px-regular",
+      );
+    });
+
+    it.each([
+      ["32", "typography-body-small-14px-regular"],
+      ["48", "typography-body-default-16px-regular"],
+    ] as const)("keeps %spx text at its own size on touch screens", (size, typography) => {
+      render(<PhoneField label="Phone" size={size} dialCode="+39" />);
+      expect(screen.getByRole("textbox")).toHaveClass(typography);
+      expect(screen.getByRole("textbox")).not.toHaveClass(
+        "pointer-coarse:typography-body-default-16px-regular",
+      );
+      expect(screen.getByText("+39")).toHaveClass(typography);
+      expect(screen.getByText("+39")).not.toHaveClass(
+        "pointer-coarse:typography-body-default-16px-regular",
+      );
+    });
+
     it("associates the label with the input", () => {
       render(<PhoneField id="phone" label="Phone number" />);
       const input = screen.getByRole("textbox");
@@ -119,6 +160,47 @@ describe("PhoneField", () => {
         "has-focus-visible:after:shadow-focus-ring",
       );
       expect(fieldContainer).not.toHaveClass("has-focus-visible:shadow-focus-ring");
+    });
+
+    it("swaps the focus ring for a 1px selected stroke under theme-v2", () => {
+      const { container } = render(<PhoneField aria-label="Phone" />);
+      const fieldContainer = container.querySelector('[class*="has-focus-visible"]') as HTMLElement;
+      expect(fieldContainer).toHaveClass(
+        "border-border-input",
+        "hover:border-border-input-hover",
+        "has-focus-visible:after:shadow-focus-ring",
+        "theme-v2:has-focus-visible:border-border-selected",
+        "theme-v2:has-focus-visible:after:shadow-none",
+      );
+    });
+
+    it("uses the disabled tokens in place of the fade under theme-v2", () => {
+      const { container } = render(<PhoneField aria-label="Phone" dialCode="+39" disabled />);
+      const fieldContainer = container.querySelector('[class*="has-focus-visible"]') as HTMLElement;
+      expect(fieldContainer).toHaveClass(
+        "opacity-50",
+        "theme-v2:opacity-100",
+        "theme-v2:bg-inputs-inputs-disabled",
+        "theme-v2:border-transparent",
+      );
+      expect(screen.getByRole("textbox")).toHaveClass(
+        "theme-v2:disabled:text-content-disabled",
+        "theme-v2:disabled:placeholder:text-content-disabled",
+      );
+      expect(screen.getByText("+39")).toHaveClass("theme-v2:text-content-disabled");
+      expect(fieldContainer.querySelector("button svg")).toHaveClass(
+        "theme-v2:group-disabled:text-icons-disabled",
+      );
+    });
+
+    it("keeps the current focus ring on an errored field under theme-v2", () => {
+      const { container } = render(<PhoneField aria-label="Phone" error />);
+      const fieldContainer = container.querySelector('[class*="has-focus-visible"]') as HTMLElement;
+      expect(fieldContainer).toHaveClass(
+        "border-error-content",
+        "has-focus-visible:after:shadow-focus-ring",
+      );
+      expect(fieldContainer).not.toHaveClass("theme-v2:has-focus-visible:border-border-selected");
     });
   });
 

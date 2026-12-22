@@ -22,6 +22,12 @@ export type IconPath = {
   sw?: number;
   /** When `true`, render the fill with `fill-rule="evenodd"` (compound paths with cutouts). */
   eo?: boolean;
+  /** When `true`, the stroke cuts through the other paths of its variant instead of drawing. Needs `sw`. */
+  ko?: boolean;
+  /** Shape the stroke is clipped to, so it only draws inside it (Figma's inside stroke). Needs `sw`. */
+  clip?: string;
+  /** Opacity for a secondary tone, from 0 to 1. Draws at full opacity when unset. */
+  op?: number;
 };
 
 /**
@@ -45,4 +51,9 @@ export interface BaseIconProps extends Omit<React.SVGAttributes<SVGSVGElement>, 
   size?: IconSize;
   /** Render the filled variant when available; falls back to outlined. @default false */
   filled?: boolean;
+  /**
+   * Rotate the icon continuously, for loading and busy states. Under
+   * `prefers-reduced-motion` it pulses in place instead. @default false
+   */
+  spin?: boolean;
 }

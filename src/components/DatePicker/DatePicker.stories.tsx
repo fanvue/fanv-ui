@@ -1,9 +1,22 @@
-import type { Meta, StoryObj } from "@storybook/react";
+import type { Decorator, Meta, StoryObj } from "@storybook/react";
 import { useState } from "react";
 import type { DateRange } from "react-day-picker";
+import { expect, within } from "storybook/test";
 import { DatePicker } from "./DatePicker";
 
 const DEFAULT_MONTH = new Date(2026, 1);
+
+const pickerStyles = (grid: HTMLElement) => {
+  const picker = grid.closest("[data-mode]")?.parentElement;
+  if (!picker) throw new Error("No DatePicker around the grid");
+  return getComputedStyle(picker);
+};
+
+const withShadowRoom: Decorator = (Story) => (
+  <div className="p-8">
+    <Story />
+  </div>
+);
 
 const meta = {
   title: "Components/DatePicker",
@@ -16,12 +29,17 @@ const meta = {
     },
   },
   tags: ["autodocs"],
+  decorators: [withShadowRoom],
   argTypes: {
     variant: {
       control: "select",
       options: ["single", "double"],
     },
     showFooter: { control: "boolean" },
+    surface: {
+      control: "select",
+      options: ["card", "none"],
+    },
     cancelLabel: { control: "text" },
     applyLabel: { control: "text" },
   },
@@ -43,6 +61,15 @@ export const Default: Story = {
         onCancel={() => setSelected(undefined)}
       />
     );
+  },
+  play: async ({ canvasElement }) => {
+    const styles = pickerStyles(within(canvasElement).getByRole("grid"));
+    await expect(styles.padding).toBe("24px");
+    await expect(styles.borderWidth).toBe("1px");
+    await expect(styles.borderRadius).not.toBe("0px");
+    await expect(styles.backgroundColor).not.toBe("rgba(0, 0, 0, 0)");
+    await expect(styles.boxShadow).not.toBe("none");
+    await expect(styles.backdropFilter).not.toBe("none");
   },
 };
 
@@ -113,6 +140,41 @@ export const WithoutFooter: Story = {
         showFooter={false}
       />
     );
+  },
+};
+
+export const WithoutSurface: Story = {
+  render: () => {
+    const [range, setRange] = useState<DateRange | undefined>();
+    return (
+      <div className="flex flex-col items-center gap-6 rounded-xl bg-surface-secondary p-4">
+        {(["40", "32"] as const).map((size) => (
+          <DatePicker
+            key={size}
+            mode="range"
+            surface="none"
+            size={size}
+            defaultMonth={DEFAULT_MONTH}
+            selected={range}
+            onSelect={setRange}
+            showFooter={false}
+          />
+        ))}
+      </div>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const grids = within(canvasElement).getAllByRole("grid");
+    await expect(grids).toHaveLength(2);
+    for (const grid of grids) {
+      const styles = pickerStyles(grid);
+      await expect(styles.padding).toBe("0px");
+      await expect(styles.borderWidth).toBe("0px");
+      await expect(styles.borderRadius).toBe("0px");
+      await expect(styles.backgroundColor).toBe("rgba(0, 0, 0, 0)");
+      await expect(styles.boxShadow).toBe("none");
+      await expect(styles.backdropFilter).toBe("none");
+    }
   },
 };
 
@@ -189,6 +251,62 @@ export const WithInputTrigger: Story = {
           </div>
         )}
       </div>
+    );
+  },
+};
+
+export const CompactSingle: Story = {
+  render: () => {
+    const [selected, setSelected] = useState<Date | undefined>(new Date(2026, 1, 15));
+    return (
+      <DatePicker
+        mode="single"
+        size="32"
+        defaultMonth={DEFAULT_MONTH}
+        selected={selected}
+        onSelect={setSelected}
+        showFooter={false}
+      />
+    );
+  },
+};
+
+export const CompactDoubleMonth: Story = {
+  render: () => {
+    const [range, setRange] = useState<DateRange | undefined>({
+      from: new Date(2026, 1, 9),
+      to: new Date(2026, 2, 4),
+    });
+    return (
+      <DatePicker
+        mode="range"
+        variant="double"
+        size="32"
+        defaultMonth={DEFAULT_MONTH}
+        selected={range}
+        onSelect={setRange}
+        onCancel={() => setRange(undefined)}
+      />
+    );
+  },
+};
+
+export const CompactRange: Story = {
+  render: () => {
+    const [range, setRange] = useState<DateRange | undefined>({
+      from: new Date(2026, 1, 9),
+      to: new Date(2026, 1, 19),
+    });
+    return (
+      <DatePicker
+        mode="range"
+        size="32"
+        defaultMonth={DEFAULT_MONTH}
+        selected={range}
+        onSelect={setRange}
+        onApply={() => console.log("Applied:", range)}
+        onCancel={() => setRange(undefined)}
+      />
     );
   },
 };

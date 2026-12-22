@@ -17,8 +17,7 @@ interface MenuRowIconProps {
  * The icon slot of a menu or select row: a 16px box in `Icons/Secondary`, with
  * prop-based icons drawn filled at 16px unless they set their own `filled` or
  * `size`. The disabled variants cover every way a row is disabled: Radix's
- * `data-disabled`, a native `disabled` button and `aria-disabled`. Internal to
- * the package.
+ * `data-disabled`, a native `disabled` button and `aria-disabled`. Internal to the package.
  */
 export function MenuRowIcon({ children, inheritColor, alignToTitle, className }: MenuRowIconProps) {
   return (

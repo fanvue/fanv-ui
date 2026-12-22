@@ -12,6 +12,41 @@ const ToastWrapper = ({ children }: { children: React.ReactNode }) => (
 
 describe("Toast", () => {
   describe("API", () => {
+    it("leaves to the right by default", () => {
+      render(
+        <ToastWrapper>
+          <Toast open title="Test">
+            Test Toast
+          </Toast>
+        </ToastWrapper>,
+      );
+      const toast = screen.getByTestId("toast");
+      expect(toast).toHaveClass(
+        "data-[state=open]:slide-in-from-bottom-full",
+        "data-[state=closed]:slide-out-to-right-full",
+      );
+      expect(toast).not.toHaveClass(
+        "data-[state=closed]:not-data-[swipe=end]:slide-out-to-bottom-full",
+      );
+    });
+
+    it("leaves the way it came in with exitDirection down, unless swiped away", () => {
+      render(
+        <ToastWrapper>
+          <Toast open title="Test" exitDirection="down">
+            Test Toast
+          </Toast>
+        </ToastWrapper>,
+      );
+      const toast = screen.getByTestId("toast");
+      expect(toast).toHaveClass(
+        "data-[state=open]:slide-in-from-bottom-full",
+        "data-[state=closed]:not-data-[swipe=end]:slide-out-to-bottom-full",
+        "data-[swipe=end]:slide-out-to-right-full",
+      );
+      expect(toast).not.toHaveClass("data-[state=closed]:slide-out-to-right-full");
+    });
+
     it("applies custom className", () => {
       render(
         <ToastWrapper>

@@ -22,6 +22,16 @@ import {
   DropdownMenuTrigger,
 } from "./DropdownMenu";
 
+const DISPLAY_CLASS = /^(?:[\w-]+:)*(?:flex|block|inline|inline-flex|grid)$/;
+
+function expectV2OnlyCheck(check: Element | null | undefined) {
+  expect(check).toHaveAttribute("aria-hidden", "true");
+  expect(check?.querySelector("svg")).toHaveClass("size-4");
+  expect(check).toHaveClass("hidden");
+  const displays = (check?.className.split(" ") ?? []).filter((cls) => DISPLAY_CLASS.test(cls));
+  expect(displays).toEqual(["theme-v2:flex"]);
+}
+
 function renderMenu(ui: React.ReactNode, { defaultOpen = true } = {}) {
   return render(
     <DropdownMenu defaultOpen={defaultOpen}>
@@ -48,6 +58,13 @@ describe("DropdownMenu", () => {
         >
           Alex Smith
         </DropdownMenuItem>,
+      );
+      expect(await axe(container)).toHaveNoViolations();
+    });
+
+    it("item with a trailing action has no a11y violations", async () => {
+      const { container } = renderMenu(
+        <DropdownMenuItem trailingAction={<span>Download</span>}>Earnings Report</DropdownMenuItem>,
       );
       expect(await axe(container)).toHaveNoViolations();
     });
@@ -91,10 +108,17 @@ describe("DropdownMenu", () => {
     it("gives the panel the V2 Menu Dropdown surface, padding, stroke and shadow", () => {
       renderMenu(<DropdownMenuItem>Item</DropdownMenuItem>);
       const panel = screen.getByRole("menu");
-      expect(panel).toHaveClass("bg-background-secondary");
+      expect(panel).toHaveClass("bg-modal-background");
       expect(panel).toHaveClass("border-border-strong");
       expect(panel).toHaveClass("p-2");
       expect(panel).toHaveClass("shadow-blur-menu");
+    });
+
+    it("strokes the panel with Modal/Stroke under the v2 palette only", () => {
+      renderMenu(<DropdownMenuItem>Item</DropdownMenuItem>);
+      const panel = screen.getByRole("menu");
+      expect(panel).toHaveClass("border-border-strong", "theme-v2:border-modal-stroke");
+      expect(panel).not.toHaveClass("border-modal-stroke");
     });
 
     // Each of these three drifted from the design unnoticed, so they are asserted
@@ -159,6 +183,37 @@ describe("DropdownMenu", () => {
       const item = screen.getByRole("menuitemradio");
       expect(item).toHaveClass("px-3");
       expect(item).not.toHaveClass("px-4");
+    });
+
+    it("spaces rows 2px apart inside a group and a radio group", () => {
+      renderMenu(
+        <>
+          <DropdownMenuGroup data-testid="group">
+            <DropdownMenuItem>A</DropdownMenuItem>
+          </DropdownMenuGroup>
+          <DropdownMenuRadioGroup value="b" data-testid="radio-group">
+            <DropdownMenuRadioItem value="b">B</DropdownMenuRadioItem>
+          </DropdownMenuRadioGroup>
+        </>,
+      );
+      const group = screen.getByTestId("group");
+      const radioGroup = screen.getByTestId("radio-group");
+      expect(group).toContainElement(screen.getByRole("menuitem", { name: "A" }));
+      expect(radioGroup).toContainElement(screen.getByRole("menuitemradio", { name: "B" }));
+      expect(group).toHaveClass("flex", "flex-col", "gap-0.5");
+      expect(radioGroup).toHaveClass("flex", "flex-col", "gap-0.5");
+    });
+
+    it("keeps a separator 8px from the rows on either side of the 2px gap", () => {
+      renderMenu(
+        <>
+          <DropdownMenuItem>A</DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem>B</DropdownMenuItem>
+        </>,
+      );
+      expect(screen.getByRole("menu")).toHaveClass("gap-0.5");
+      expect(screen.getByRole("separator")).toHaveClass("my-1.5");
     });
 
     it("draws the count at 14px at both row heights", () => {
@@ -659,15 +714,124 @@ describe("DropdownMenuItem", () => {
       expect(screen.getByTestId("item")).toHaveClass("min-h-10");
     });
 
-    it("renders the selected state with the regular-weight hover highlight", () => {
+    it("renders the selected state on its own fill with a semibold title, apart from hover", () => {
       renderMenu(
-        <DropdownMenuItem selected data-testid="item">
-          Item
-        </DropdownMenuItem>,
+        <>
+          <DropdownMenuItem selected data-testid="item">
+            Item
+          </DropdownMenuItem>
+          <DropdownMenuItem data-testid="other">Other</DropdownMenuItem>
+        </>,
       );
       const item = screen.getByTestId("item");
-      expect(item).toHaveClass("bg-interaction-hover", "typography-body-small-14px-regular");
-      expect(item).not.toHaveClass("typography-body-small-14px-semibold");
+      expect(item).toHaveClass("bg-menu-item-selected");
+      expect(item).not.toHaveClass("bg-interaction-hover");
+      expect(screen.getByText("Item")).toHaveClass("font-semibold");
+      expect(screen.getByTestId("other")).not.toHaveClass("bg-menu-item-selected");
+      expect(screen.getByText("Other")).not.toHaveClass("font-semibold");
+    });
+
+    it("keeps the selected row's content in its normal colours under the v2 palette, hover included", () => {
+      renderMenu(
+        <>
+          <DropdownMenuItem
+            selected
+            data-testid="item"
+            leadingIcon={<svg data-icon="leading" />}
+            description="Secondary line"
+            count="3"
+          >
+            Item
+          </DropdownMenuItem>
+          <DropdownMenuItem data-testid="other">Other</DropdownMenuItem>
+        </>,
+      );
+      const item = screen.getByTestId("item");
+      expect(item).toHaveClass(
+        "bg-menu-item-selected",
+        "theme-v2:data-[highlighted]:bg-menu-item-selected-hover",
+      );
+      expect(item.className).not.toContain("inverted");
+      const icon = item.querySelector('[data-icon="leading"]')?.parentElement;
+      expect(icon).toHaveClass("text-icons-secondary");
+      expect(icon?.className).not.toContain("inverted");
+      expect(screen.getByText("Secondary line")).toHaveClass("text-content-secondary");
+      expect(screen.getByText("Secondary line").className).not.toContain("inverted");
+      expect(screen.getByText("3")).toHaveClass("text-content-tertiary");
+      expect(screen.getByText("3").className).not.toContain("inverted");
+      expect(screen.getByTestId("other")).toHaveClass("data-[highlighted]:bg-interaction-hover");
+      expect(screen.getByTestId("other")).not.toHaveClass(
+        "theme-v2:data-[highlighted]:bg-menu-item-selected-hover",
+      );
+    });
+
+    it("ends a selected row with a hidden check that only the v2 palette shows", () => {
+      renderMenu(
+        <>
+          <DropdownMenuItem
+            selected
+            data-testid="item"
+            count="3"
+            trailingIcon={<svg data-icon="trailing" />}
+            trailingAction={<span data-testid="action" />}
+          >
+            Item
+          </DropdownMenuItem>
+          <DropdownMenuItem data-testid="other" trailingIcon={<svg data-icon="other-trailing" />}>
+            Other
+          </DropdownMenuItem>
+        </>,
+      );
+      const item = screen.getByTestId("item");
+      const check = item.lastElementChild;
+      expect(check).toHaveAttribute("aria-hidden", "true");
+      expect(check).toHaveClass("hidden", "theme-v2:flex", "text-icons-primary");
+      expect(check?.querySelector("svg")).toHaveClass("size-4");
+      expect(check?.previousElementSibling).toBe(screen.getByTestId("action").parentElement);
+      const other = screen.getByTestId("other");
+      expect(other.lastElementChild).toBe(
+        other.querySelector('[data-icon="other-trailing"]')?.parentElement,
+      );
+      expect(other.querySelector(".theme-v2\\:flex")).toBeNull();
+    });
+
+    it("follows the library's Disabled state under the v2 palette when selected", () => {
+      renderMenu(
+        <>
+          <DropdownMenuItem
+            selected
+            disabled
+            data-testid="item"
+            leadingIcon={<svg data-icon="leading" />}
+            description="Secondary line"
+            count="3"
+          >
+            Item
+          </DropdownMenuItem>
+          <DropdownMenuItem selected disabled avatar={<span data-testid="avatar" />}>
+            Person
+          </DropdownMenuItem>
+        </>,
+      );
+      const item = screen.getByTestId("item");
+      expect(item).toHaveAttribute("data-disabled");
+      expect(item).toHaveClass(
+        "bg-menu-item-selected",
+        "data-[disabled]:text-content-disabled",
+        "theme-v2:bg-transparent",
+      );
+      expect(item.className).not.toContain("inverted");
+      expect(item.className).not.toContain(
+        "theme-v2:data-[highlighted]:bg-menu-item-selected-hover",
+      );
+      const icon = item.querySelector('[data-icon="leading"]')?.parentElement;
+      expect(icon).toHaveClass("group-data-[disabled]:text-icons-disabled");
+      expect(icon?.className).not.toContain("inverted");
+      expect(screen.getByText("Secondary line")).toHaveClass("theme-v2:text-content-disabled");
+      expect(screen.getByText("Secondary line").className).not.toContain("inverted");
+      expect(screen.getByText("3")).toHaveClass("group-data-[disabled]:text-content-disabled");
+      expect(screen.getByText("3").className).not.toContain("inverted");
+      expect(screen.getByTestId("avatar").parentElement).toHaveClass("theme-v2:opacity-60");
     });
 
     it("renders leading and trailing icons at 16px in the secondary icon colour", () => {
@@ -808,13 +972,112 @@ describe("DropdownMenuItem", () => {
       expect(item).not.toHaveAttribute("aria-current");
     });
 
-    it("renders no check indicator on the selected item", () => {
+    it("keeps the selected item's check hidden outside the v2 palette", () => {
       renderMenu(
         <DropdownMenuItem selected data-testid="item">
           Item
         </DropdownMenuItem>,
       );
-      expect(screen.getByTestId("item").querySelector("svg")).not.toBeInTheDocument();
+      const svgs = screen.getByTestId("item").querySelectorAll("svg");
+      expect(svgs).toHaveLength(1);
+      expectV2OnlyCheck(svgs[0]?.parentElement);
+    });
+
+    it("ends a selected asChild row with the v2 check, pushed to the row's end", () => {
+      renderMenu(
+        <DropdownMenuItem asChild selected>
+          <a href="/settings">Settings</a>
+        </DropdownMenuItem>,
+      );
+      const row = screen.getByRole("menuitem", { name: "Settings" });
+      expect(row.tagName).toBe("A");
+      const check = row.lastElementChild;
+      expectV2OnlyCheck(check);
+      expect(check).toHaveClass("ms-auto");
+    });
+
+    it("puts the v2 check after a selected asChild row's trailing icon, which takes the row's end", () => {
+      renderMenu(
+        <DropdownMenuItem asChild selected trailingIcon={<svg data-icon="trailing" />}>
+          <a href="/settings">Settings</a>
+        </DropdownMenuItem>,
+      );
+      const row = screen.getByRole("menuitem", { name: "Settings" });
+      const trailing = row.querySelector('[data-icon="trailing"]')?.parentElement;
+      expect(trailing).toHaveClass("ms-auto");
+      const check = row.lastElementChild;
+      expectV2OnlyCheck(check);
+      expect(check?.previousElementSibling).toBe(trailing);
+      expect(check).not.toHaveClass("ms-auto");
+    });
+
+    it("leaves ms-auto off the v2 check when an asChild row has a trailing action or the row is not asChild", () => {
+      renderMenu(
+        <>
+          <DropdownMenuItem asChild selected trailingAction={<span data-testid="action" />}>
+            <a href="/settings">Settings</a>
+          </DropdownMenuItem>
+          <DropdownMenuItem selected data-testid="plain">
+            Plain
+          </DropdownMenuItem>
+        </>,
+      );
+      const row = screen.getByRole("menuitem", { name: "Settings" });
+      const action = screen.getByTestId("action").parentElement;
+      expect(action).toHaveClass("ms-auto");
+      expect(row.lastElementChild?.previousElementSibling).toBe(action);
+      expectV2OnlyCheck(row.lastElementChild);
+      expect(row.lastElementChild).not.toHaveClass("ms-auto");
+      const plainCheck = screen.getByTestId("plain").lastElementChild;
+      expectV2OnlyCheck(plainCheck);
+      expect(plainCheck).not.toHaveClass("ms-auto");
+    });
+
+    it("colours the v2 check with the row's error colour on a destructive selected row", () => {
+      renderMenu(
+        <DropdownMenuItem selected destructive data-testid="item">
+          Delete
+        </DropdownMenuItem>,
+      );
+      const check = screen.getByTestId("item").lastElementChild;
+      expectV2OnlyCheck(check);
+      expect(check).toHaveClass("text-error-content");
+      expect(check).not.toHaveClass("text-icons-primary");
+    });
+
+    it("greys the v2 check with the disabled icon colour on a disabled selected row", () => {
+      renderMenu(
+        <DropdownMenuItem selected disabled data-testid="item">
+          Item
+        </DropdownMenuItem>,
+      );
+      const check = screen.getByTestId("item").lastElementChild;
+      expectV2OnlyCheck(check);
+      expect(check).toHaveClass(
+        "text-icons-primary",
+        "group-data-[disabled]:text-icons-disabled",
+        "group-disabled:text-icons-disabled",
+        "group-aria-disabled:text-icons-disabled",
+      );
+    });
+
+    it("centres the v2 check on the title line of a two-line selected row only", () => {
+      renderMenu(
+        <>
+          <DropdownMenuItem selected description="Secondary line" data-testid="two-line">
+            Item
+          </DropdownMenuItem>
+          <DropdownMenuItem selected data-testid="one-line">
+            Other
+          </DropdownMenuItem>
+        </>,
+      );
+      const twoLine = screen.getByTestId("two-line").lastElementChild;
+      expectV2OnlyCheck(twoLine);
+      expect(twoLine).toHaveClass("h-4.5");
+      const oneLine = screen.getByTestId("one-line").lastElementChild;
+      expectV2OnlyCheck(oneLine);
+      expect(oneLine).not.toHaveClass("h-4.5");
     });
 
     it("renders a caller-supplied trailingIcon on a selected item", () => {
@@ -899,6 +1162,102 @@ describe("DropdownMenuItem", () => {
         </DropdownMenuItem>,
       );
       await user.click(screen.getByTestId("item"));
+      expect(onSelect).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe("trailingAction", () => {
+    it("draws the action at the end of the row, after the trailing icon", () => {
+      renderMenu(
+        <DropdownMenuItem
+          trailingIcon={<EditIcon data-testid="trailing-icon" />}
+          trailingAction={<span data-testid="action">Download</span>}
+        >
+          Earnings Report
+        </DropdownMenuItem>,
+      );
+      const item = screen.getByRole("menuitem");
+      expect(item).toHaveTextContent("Earnings Report");
+      const action = screen.getByTestId("action");
+      expect(item).toContainElement(action);
+      expect(
+        screen.getByTestId("trailing-icon").compareDocumentPosition(action) &
+          Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+    });
+
+    it("selects the row when the action is clicked", async () => {
+      const onSelect = vi.fn();
+      renderMenu(
+        <DropdownMenuItem onSelect={onSelect} trailingAction={<span>Download</span>}>
+          Earnings Report
+        </DropdownMenuItem>,
+      );
+      await userEvent.click(screen.getByText("Download"));
+      expect(onSelect).toHaveBeenCalledTimes(1);
+    });
+
+    it("names the row with both its label and the action's", () => {
+      renderMenu(
+        <DropdownMenuItem trailingAction={<span>Download</span>}>Earnings Report</DropdownMenuItem>,
+      );
+      expect(
+        screen.getByRole("menuitem", { name: /^Earnings Report ?Download$/ }),
+      ).toBeInTheDocument();
+    });
+
+    it("draws the action last inside an asChild row", () => {
+      renderMenu(
+        <DropdownMenuItem
+          asChild
+          leadingIcon={<EditIcon data-testid="leading-icon" />}
+          trailingAction={<span data-testid="action">Open</span>}
+        >
+          <a href="/reports">Reports</a>
+        </DropdownMenuItem>,
+      );
+      const item = screen.getByRole("menuitem", { name: /^Reports ?Open$/ });
+      expect(item).toHaveAttribute("href", "/reports");
+      expect(item.lastElementChild).toContainElement(screen.getByTestId("action"));
+    });
+
+    it("tightens padding so a 24px action keeps the 32px row height", () => {
+      renderMenu(
+        <DropdownMenuItem size="32" trailingAction={<span>Download</span>} data-testid="item">
+          Earnings Report
+        </DropdownMenuItem>,
+      );
+      const item = screen.getByTestId("item");
+      expect(item).toHaveClass("min-h-8", "py-1");
+      expect(item).not.toHaveClass("py-[7px]");
+    });
+
+    it("renders nothing extra without an action", () => {
+      renderMenu(<DropdownMenuItem>Earnings Report</DropdownMenuItem>);
+      expect(screen.getByRole("menuitem", { name: "Earnings Report" })).toBeInTheDocument();
+    });
+
+    it("draws the action at the end of a sheet row, which the action also selects", async () => {
+      const user = userEvent.setup();
+      const onSelect = vi.fn();
+      render(
+        <DropdownMenu variant="sheet" defaultOpen={false}>
+          <DropdownMenuTrigger>trigger</DropdownMenuTrigger>
+          <DropdownMenuContent>
+            <DropdownMenuItem
+              onSelect={onSelect}
+              trailingAction={<span data-testid="action">Download</span>}
+            >
+              Earnings Report
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>,
+      );
+      await user.click(screen.getByText("trigger"));
+      const row = screen.getByRole("option", { name: /^Earnings Report ?Download$/ });
+      expect(row.lastElementChild).toContainElement(screen.getByTestId("action"));
+
+      await user.click(screen.getByTestId("action"));
       expect(onSelect).toHaveBeenCalledTimes(1);
     });
   });
@@ -1151,8 +1510,65 @@ describe("DropdownMenuCheckboxItem", () => {
     // A menu that opens fully selected would otherwise render every row shaded.
     for (const name of ["@sofiabloom", "@aria.lane"]) {
       const row = screen.getByRole("menuitemcheckbox", { name });
-      expect(row.className).not.toContain("data-[state=checked]:bg-");
+      const unscopedFills = row.className
+        .split(" ")
+        .filter((cls) => cls.startsWith("data-[state=checked]:bg-"));
+      expect(unscopedFills).toEqual([]);
     }
+  });
+
+  it("puts a checked row on the soft fill with its box, tick and helper in their normal colours under the v2 palette", () => {
+    renderMenu(
+      <DropdownMenuCheckboxItem checked helper="Secondary line">
+        @sofiabloom
+      </DropdownMenuCheckboxItem>,
+    );
+    const row = screen.getByRole("menuitemcheckbox", { name: /@sofiabloom/ });
+    expect(row).toHaveAttribute("data-state", "checked");
+    expect(row).toHaveClass(
+      "theme-v2:data-[state=checked]:bg-menu-item-selected",
+      "theme-v2:data-[state=checked]:data-[highlighted]:bg-menu-item-selected-hover",
+    );
+    expect(row.className).not.toContain("inverted");
+    const tick = row.querySelector("svg");
+    expect(tick).toHaveClass("text-content-primary-inverted");
+    expect(tick?.getAttribute("class")).not.toContain("theme-v2:");
+    expect(tick?.parentElement).toHaveClass(
+      "border-icons-primary",
+      "group-data-[state=checked]:bg-icons-primary",
+    );
+    expect(tick?.parentElement?.className).not.toContain("inverted");
+    expect(screen.getByText("Secondary line")).toHaveClass("text-content-secondary");
+    expect(screen.getByText("Secondary line").className).not.toContain("inverted");
+  });
+
+  it("follows the library's Disabled state under the v2 palette when checked", () => {
+    renderMenu(
+      <DropdownMenuCheckboxItem
+        checked
+        disabled
+        helper="Secondary line"
+        avatar={<span data-testid="avatar" />}
+      >
+        @sofiabloom
+      </DropdownMenuCheckboxItem>,
+    );
+    const row = screen.getByRole("menuitemcheckbox", { name: /@sofiabloom/ });
+    expect(row).toHaveAttribute("data-state", "checked");
+    expect(row).toHaveAttribute("data-disabled");
+    expect(row).toHaveClass("theme-v2:data-[state=checked]:bg-transparent");
+    expect(row.className).not.toContain("bg-menu-item-selected");
+    expect(row.className).not.toContain("primary-inverted");
+    const tick = row.querySelector("svg");
+    expect(tick).toHaveClass("text-content-primary-inverted");
+    expect(tick).not.toHaveClass("theme-v2:text-content-primary");
+    expect(tick?.parentElement).toHaveClass(
+      "theme-v2:group-data-[disabled]:border-icons-disabled",
+      "theme-v2:group-data-[state=checked]:bg-icons-disabled",
+    );
+    expect(tick?.parentElement?.className).not.toContain("inverted");
+    expect(screen.getByTestId("avatar").parentElement).toHaveClass("theme-v2:opacity-60");
+    expect(screen.getByText("Secondary line").className).not.toContain("inverted");
   });
 
   describe("accessibility", () => {
@@ -1252,11 +1668,7 @@ describe("DropdownMenuRadioItem", () => {
       expect(items[1]).toHaveAttribute("data-state", "checked");
     });
 
-    it("keeps a distinct checked highlight when the item is also keyboard/mouse-highlighted", () => {
-      // Regression guard: bg-interaction-hover aliases to the same token as the
-      // plain hover background, so checked must use a darker neutral-alphas step
-      // (via a higher-specificity compound selector) or it becomes visually
-      // indistinguishable from unchecked on hover.
+    it("gives the checked row the selected fill and lets the hover fill win over it", () => {
       renderMenu(
         <DropdownMenuRadioGroup value="two">
           <DropdownMenuRadioItem value="one">One</DropdownMenuRadioItem>
@@ -1264,9 +1676,64 @@ describe("DropdownMenuRadioItem", () => {
         </DropdownMenuRadioGroup>,
       );
       const checkedItem = screen.getByRole("menuitemradio", { name: /Two/ });
-      expect(checkedItem.className).toContain(
-        "data-[state=checked]:data-[highlighted]:bg-neutral-alphas-200",
+      expect(checkedItem).toHaveAttribute("data-state", "checked");
+      expect(checkedItem).toHaveClass(
+        "data-[state=checked]:bg-menu-item-selected",
+        "data-[state=checked]:data-[highlighted]:bg-interaction-hover",
       );
+    });
+
+    it("puts the checked row on the soft fill with its indicator and helper in their normal colours under the v2 palette", () => {
+      renderMenu(
+        <DropdownMenuRadioGroup value="two">
+          <DropdownMenuRadioItem value="two" helper="Secondary line">
+            Two
+          </DropdownMenuRadioItem>
+        </DropdownMenuRadioGroup>,
+      );
+      const checkedItem = screen.getByRole("menuitemradio", { name: /Two/ });
+      expect(checkedItem).toHaveClass(
+        "data-[state=checked]:bg-menu-item-selected",
+        "theme-v2:data-[state=checked]:bg-menu-item-selected",
+        "theme-v2:data-[state=checked]:data-[highlighted]:bg-menu-item-selected-hover",
+      );
+      expect(checkedItem.className).not.toContain("inverted");
+      const dot = checkedItem.querySelector("span.rounded-full > span");
+      expect(dot).toHaveClass("bg-content-primary");
+      expect(dot?.className).not.toContain("theme-v2:");
+      expect(dot?.parentElement).toHaveClass("border-icons-primary");
+      expect(dot?.parentElement?.className).not.toContain("inverted");
+      expect(screen.getByText("Secondary line")).toHaveClass("text-content-secondary");
+      expect(screen.getByText("Secondary line").className).not.toContain("inverted");
+    });
+
+    it("follows the library's Disabled state under the v2 palette when checked", () => {
+      renderMenu(
+        <DropdownMenuRadioGroup value="two">
+          <DropdownMenuRadioItem value="two" disabled helper="Secondary line">
+            Two
+          </DropdownMenuRadioItem>
+        </DropdownMenuRadioGroup>,
+      );
+      const row = screen.getByRole("menuitemradio", { name: /Two/ });
+      expect(row).toHaveAttribute("data-state", "checked");
+      expect(row).toHaveAttribute("data-disabled");
+      expect(row).toHaveClass(
+        "data-[state=checked]:bg-menu-item-selected",
+        "theme-v2:data-[state=checked]:bg-transparent",
+      );
+      expect(row.className).not.toContain("theme-v2:data-[state=checked]:bg-menu-item-selected");
+      expect(row.className).not.toContain("primary-inverted");
+      const dot = row.querySelector("span.rounded-full > span");
+      expect(dot).toHaveClass("theme-v2:bg-icons-disabled");
+      expect(dot?.parentElement).toHaveClass(
+        "theme-v2:group-data-[disabled]:border-icons-disabled",
+      );
+      expect(dot?.parentElement?.className).not.toContain("inverted");
+      expect(screen.getByText("Secondary line")).toHaveClass(
+        "group-data-[disabled]:text-content-disabled",
+      );
+      expect(screen.getByText("Secondary line").className).not.toContain("inverted");
     });
 
     it("calls onValueChange when an item is selected", async () => {
@@ -1333,6 +1800,46 @@ describe("DropdownMenu sheet variant", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
+  it("ends a selected asChild option with the v2 check in the sheet", async () => {
+    const user = userEvent.setup();
+    render(
+      <DropdownMenu variant="sheet" defaultOpen={false}>
+        <DropdownMenuTrigger>trigger</DropdownMenuTrigger>
+        <DropdownMenuContent>
+          <DropdownMenuItem asChild selected>
+            <a href="/settings">Settings</a>
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>,
+    );
+    await user.click(screen.getByText("trigger"));
+    const option = screen.getByRole("option", { name: "Settings" });
+    expect(option.tagName).toBe("A");
+    const check = option.lastElementChild;
+    expectV2OnlyCheck(check);
+    expect(check).toHaveClass("ms-auto");
+  });
+
+  it("keeps the option role by default and uses a caller's role in the sheet", async () => {
+    const user = userEvent.setup();
+    render(
+      <DropdownMenu variant="sheet" defaultOpen={false}>
+        <DropdownMenuTrigger>trigger</DropdownMenuTrigger>
+        <DropdownMenuContent>
+          <DropdownMenuItem selected>Picked</DropdownMenuItem>
+          <DropdownMenuItem role="button" selected>
+            Action
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>,
+    );
+    await user.click(screen.getByText("trigger"));
+
+    expect(screen.getByRole("option", { name: "Picked" })).toHaveAttribute("aria-selected", "true");
+    const action = screen.getByRole("button", { name: "Action" });
+    expect(action).not.toHaveAttribute("aria-selected");
+  });
+
   it("does not close the sheet or fire selection when the item is disabled", async () => {
     const user = userEvent.setup();
     const onSelect = vi.fn();
@@ -1385,6 +1892,27 @@ describe("DropdownMenu sheet variant", () => {
     );
     await user.click(screen.getByText("trigger"));
     expect(screen.getByTestId("separator").tagName).toBe("HR");
+  });
+
+  it("resets the native <hr> border so the sheet separator draws a single line", async () => {
+    const user = userEvent.setup();
+    render(
+      <DropdownMenu variant="sheet" defaultOpen={false}>
+        <DropdownMenuTrigger>trigger</DropdownMenuTrigger>
+        <DropdownMenuContent>
+          <DropdownMenuItem>Item 1</DropdownMenuItem>
+          <DropdownMenuSeparator data-testid="separator" />
+          <DropdownMenuItem>Item 2</DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>,
+    );
+    await user.click(screen.getByText("trigger"));
+    // Preflight gives every <hr> a currentColor border-top on top of the bg fill.
+    expect(screen.getByTestId("separator")).toHaveClass(
+      "border-0",
+      "h-px",
+      "bg-neutral-alphas-200",
+    );
   });
 
   it("renders a plain title (not a Radix label) without requiring menu context", async () => {

@@ -1,6 +1,6 @@
 {
   "name": "@fanvue/ui",
-  "version": "3.49.0",
+  "version": "3.60.0",
   "description": "React component library built with Tailwind CSS for Fanvue ecosystem",
   "publishConfig": {
     "registry": "https://registry.npmjs.org",
@@ -107,7 +107,7 @@
     "react-day-picker": "^9.0.0",
     "react-dom": "^18.0.0 || ^19.0.0",
     "recharts": "^3.0.0",
-    "tailwindcss": "^4.0.0"
+    "tailwindcss": "^4.1.0"
   },
   "peerDependenciesMeta": {
     "motion": {
@@ -185,7 +185,7 @@
     "svgo": "4.1.0",
     "tailwindcss": "4.1.18",
     "typescript": "5.9.3",
-    "vite": "7.3.7",
+    "vite": "7.3.8",
     "vite-plugin-dts": "4.5.4",
     "vitest": "4.1.11",
     "vitest-axe": "1.0.0-pre.3"
@@ -205,18 +205,19 @@
       "nanoid@^3": "^3.3.18",
       "nanoid@^5": "^5.1.16",
       "tmp": ">=0.2.7",
-      "ws": ">=8.20.1",
+      "ws": ">=8.23.0",
       "qs": ">=6.16.0",
       "esbuild": ">=0.28.1",
-      "vite": "^7.3.7",
+      "vite": "^7.3.8",
       "js-yaml": "^4.3.2",
-      "@babel/core": ">=7.29.6"
+      "@babel/core": ">=7.29.6",
+      "parse5": "^8.1.1"
     }
   },
   "size-limit": [
     {
       "path": "dist/index.mjs",
-      "limit": "220 KB",
+      "limit": "264 KB",
       "ignore": [
         "@radix-ui/*",
         "clsx",
