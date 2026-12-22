@@ -94,6 +94,7 @@ import { GenderIcon } from "./GenderIcon";
 import { Gif2Icon } from "./Gif2Icon";
 import { GifIcon } from "./GifIcon";
 import { GiftIcon } from "./GiftIcon";
+import { GoogleColorIcon } from "./GoogleColorIcon";
 import { GoogleIcon } from "./GoogleIcon";
 import { Grid4Icon } from "./Grid4Icon";
 import { Grid9Icon } from "./Grid9Icon";
@@ -175,6 +176,7 @@ import { SuccessIcon } from "./SuccessIcon";
 import { SunIcon } from "./SunIcon";
 import { Support2Icon } from "./Support2Icon";
 import { SupportIcon } from "./SupportIcon";
+import { SwapIcon } from "./SwapIcon";
 import { TagIcon } from "./TagIcon";
 import { TaskIcon } from "./TaskIcon";
 import { ThumbDownFilledIcon } from "./ThumbDownFilledIcon";
@@ -210,6 +212,7 @@ import { WifiIcon } from "./WifiIcon";
 import { WifiOffIcon } from "./WifiOffIcon";
 import { WifiOnIcon } from "./WifiOnIcon";
 import { WrenchIcon } from "./WrenchIcon";
+import { XIcon } from "./XIcon";
 
 const legacyIcons = [
   { name: "ArrowUpRightIcon", Component: ArrowUpRightIcon },
@@ -225,6 +228,7 @@ const legacyIcons = [
   { name: "EyeSlashIcon", Component: EyeSlashIcon },
   { name: "FacebookIcon", Component: FacebookIcon },
   { name: "GalleryIcon", Component: GalleryIcon },
+  { name: "GoogleColorIcon", Component: GoogleColorIcon },
   { name: "GoogleIcon", Component: GoogleIcon },
   { name: "InfoCircleIcon", Component: InfoCircleIcon },
   { name: "LockerOnIcon", Component: LockerOnIcon },
@@ -243,6 +247,7 @@ const legacyIcons = [
   { name: "WarningTriangleIcon", Component: WarningTriangleIcon },
   { name: "WifiOnIcon", Component: WifiOnIcon },
   { name: "WrenchIcon", Component: WrenchIcon },
+  { name: "XIcon", Component: XIcon },
 ];
 
 const propBasedIcons = [
@@ -398,6 +403,7 @@ const propBasedIcons = [
   { name: "SunIcon", Component: SunIcon, hasFilled: true },
   { name: "Support2Icon", Component: Support2Icon, hasFilled: true },
   { name: "SupportIcon", Component: SupportIcon, hasFilled: true },
+  { name: "SwapIcon", Component: SwapIcon, hasFilled: false },
   { name: "TagIcon", Component: TagIcon, hasFilled: true },
   { name: "TaskIcon", Component: TaskIcon, hasFilled: false },
   { name: "ThumbDownIcon", Component: ThumbDownIcon, hasFilled: true },
