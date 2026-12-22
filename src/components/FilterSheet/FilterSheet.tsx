@@ -7,6 +7,7 @@ import {
   Dialog,
   DialogBody,
   DialogContent,
+  type DialogContentProps,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -33,6 +34,11 @@ export interface FilterSheetProps
   onConfirm: () => void;
   /** Accessible label of the × button. @default "Close" */
   closeLabel?: string;
+  /**
+   * Called as focus leaves the sheet on close. The sheet has no trigger, so call
+   * `event.preventDefault()` here and focus the control that opened it.
+   */
+  onCloseAutoFocus?: DialogContentProps["onCloseAutoFocus"];
   /**
    * The filter's controls, such as a {@link FilterSheetCheckList} or a `DateRangePanel` (from
    * `@fanvue/ui/date-picker`), bound to the caller's draft. They scroll when taller than the

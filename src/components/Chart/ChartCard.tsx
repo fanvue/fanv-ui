@@ -11,8 +11,8 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "../Too
 export interface ChartCardProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "title"> {
   /**
    * Surface treatment. `primary` follows the V2 Insight Card spec (white fill,
-   * strong border, 12px radius); `secondary` uses the {@link Card} secondary
-   * surface. @default "primary"
+   * strong border, 12px radius); `secondary` and `panel` use the matching
+   * {@link Card} surface. @default "primary"
    */
   hierarchy?: CardHierarchy;
   /** Card title text. Pass translated string for i18n. */

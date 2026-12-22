@@ -11,7 +11,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { listIconComponents } from "./icon-files.mjs";
+import { isIconAlias, listIconComponents } from "./icon-files.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, "..");
@@ -35,7 +35,9 @@ const animatedManifest = fs.existsSync(ANIMATED_MANIFEST_PATH)
   : { icons: [] };
 const animatedSet = new Set(animatedManifest.icons.map((i) => i.name));
 
-const files = listIconComponents(ICONS_DIR).sort();
+const files = listIconComponents(ICONS_DIR)
+  .filter((n) => !isIconAlias(ICONS_DIR, n))
+  .sort();
 
 const imports = files.map((n) => `import { ${n} } from "../components/Icons/${n}";`).join("\n");
 

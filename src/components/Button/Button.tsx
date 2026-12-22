@@ -18,6 +18,7 @@ export type ButtonVariant =
   | "alwaysBlack"
   | "ai"
   | "tertiaryDestructive"
+  | "tertiaryMuted"
   | "text";
 
 /** Button height in pixels. */
@@ -201,6 +202,11 @@ const VARIANT_CLASSES: Record<ButtonVariant, VariantClasses> = {
       "bg-buttons-tertiary-error-default text-buttons-tertiary-error-content hover:bg-buttons-tertiary-error-hover active:bg-buttons-tertiary-error-hover",
     disabled: DISABLED_TRANSPARENT,
   },
+  tertiaryMuted: {
+    default:
+      "bg-transparent text-content-secondary hover:bg-buttons-tertiary-hover hover:text-content-primary active:bg-buttons-tertiary-hover active:text-content-primary",
+    disabled: DISABLED_TRANSPARENT,
+  },
   text: {
     default: "bg-transparent text-content-primary hover:underline active:underline",
     disabled: "bg-transparent text-content-primary opacity-50",
@@ -352,6 +358,9 @@ function renderContent({
  * The `tertiaryDestructive` variant is the Figma "Tertiary Error" button: use it for
  * destructive actions that shouldn't shout (Revoke, Remove, Cancel invite, Delete the
  * content). Use `destructive` for a big, final delete.
+ *
+ * The `tertiaryMuted` variant is the tertiary button with a grey label at rest, turning to the
+ * tertiary label colour on hover: use it for low-emphasis navigation such as Back and Skip.
  *
  * The `ai` variant ships with the AI sparkle icon baked in (locked at 16px
  * regardless of button size); pass `leftIcon` to override the default sparkle.

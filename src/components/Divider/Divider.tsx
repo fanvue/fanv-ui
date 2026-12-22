@@ -5,10 +5,15 @@ import { cn } from "@/utils/cn";
 /** Orientation of the divider line. */
 export type DividerOrientation = "horizontal" | "vertical";
 
+/** Visual weight of the divider line. */
+export type DividerVariant = "default" | "strong";
+
 export interface DividerProps
   extends React.ComponentPropsWithoutRef<typeof SeparatorPrimitive.Root> {
   /** Optional centred label text. When provided, the divider renders as two lines with the label between them. */
   label?: string;
+  /** Line weight: `strong` draws a 2px `border-strong` line, for major breaks such as "or" between sign-in methods. @default "default" */
+  variant?: DividerVariant;
 }
 
 /**
@@ -19,22 +24,29 @@ export interface DividerProps
  * ```tsx
  * <Divider />
  * <Divider label="or" />
+ * <Divider variant="strong" label="or" />
  * ```
  */
 export const Divider = React.forwardRef<
   React.ElementRef<typeof SeparatorPrimitive.Root>,
   DividerProps
->(({ label, className, ...props }, ref) => {
+>(({ label, variant = "default", className, ...props }, ref) => {
+  const line = variant === "strong" ? "h-0.5 bg-border-strong" : "h-px bg-border-primary";
+
   if (label !== undefined) {
     return (
       <div
         ref={ref}
-        className={cn(`my-2 flex w-full items-center justify-center gap-2`, className)}
+        className={cn(
+          "my-2 flex w-full items-center justify-center",
+          variant === "strong" ? "gap-3" : "gap-2",
+          className,
+        )}
       >
         <SeparatorPrimitive.Root
           decorative
           orientation="horizontal"
-          className="h-px flex-1 bg-border-primary"
+          className={cn("flex-1", line)}
           {...props}
         />
         <span className="typography-body-small-14px-regular shrink-0 text-content-primary">
@@ -43,7 +55,7 @@ export const Divider = React.forwardRef<
         <SeparatorPrimitive.Root
           decorative
           orientation="horizontal"
-          className="h-px flex-1 bg-border-primary"
+          className={cn("flex-1", line)}
         />
       </div>
     );
@@ -54,7 +66,7 @@ export const Divider = React.forwardRef<
       ref={ref}
       decorative
       orientation="horizontal"
-      className={cn(`mx-auto my-2 h-px w-full bg-border-primary`, className)}
+      className={cn("mx-auto my-2 w-full", line, className)}
       {...props}
     />
   );

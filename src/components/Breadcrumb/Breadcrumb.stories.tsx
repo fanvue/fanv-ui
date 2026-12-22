@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react";
+import { SNAPSHOT_IN_GALLERY_PARAMETERS } from "../../storybook";
 import { ChevronRightIcon } from "../Icons/ChevronRightIcon";
 import {
   Breadcrumb,
@@ -82,6 +83,7 @@ export const FourItems: Story = {
 };
 
 export const Size12px: Story = {
+  parameters: SNAPSHOT_IN_GALLERY_PARAMETERS,
   name: "Size 12px",
   render: () => (
     <Breadcrumb>

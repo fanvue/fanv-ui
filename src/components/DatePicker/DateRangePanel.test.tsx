@@ -67,6 +67,21 @@ describe("DateRangePanel", () => {
       expect(screen.getByRole("radio", { name: "Last 7 days" })).toBeChecked();
       expect(screen.getByRole("radio", { name: "All time" })).not.toBeChecked();
     });
+
+    it("puts the checked row on the soft selected fill with its text and check in their normal colours", () => {
+      renderPanel({ value: { type: "preset", presetId: "7d" } });
+      const row = screen.getByRole("radio", { name: "Last 7 days" });
+      expect(row).toHaveClass(
+        "text-content-primary",
+        "data-[state=checked]:bg-menu-item-selected",
+        "theme-v2:data-[state=checked]:hover:bg-menu-item-selected-hover",
+      );
+      expect(row.className).not.toContain("inverted");
+      const check = row.querySelector("svg");
+      expect(check?.getAttribute("class")).not.toContain("text-");
+      expect(check?.parentElement).not.toBe(row);
+      expect(row.lastElementChild).toBe(check?.parentElement);
+    });
   });
 
   describe("custom range", () => {

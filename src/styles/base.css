@@ -111,6 +111,23 @@
 }
 
 /*
+ * ChatMessage "thinking" loader. Each dot's delay is set inline from its
+ * diagonal in the 5x5 grid, which sweeps the flash across it corner to corner.
+ */
+@keyframes fv-thinking-dot {
+  0%,
+  100% {
+    opacity: 0.08;
+  }
+  14% {
+    opacity: 1;
+  }
+  30% {
+    opacity: 0.12;
+  }
+}
+
+/*
  * AiButton. Each letter runs `fv-ai-letter` on a staggered delay set inline from
  * its index, which is what produces the left-to-right sweep — the alternative,
  * a fixed set of :nth-child delays, silently stops staggering past whatever
@@ -504,6 +521,44 @@
 
 @utility animate-accordion-collapse {
   animation: accordion-collapse 200ms ease-out;
+}
+
+/* PixelLoader: each pixel pops in, holds while the rest of the tile builds, then
+   dissolves. Delays up to 1.2s leave the tile whole from about 1.6s to 2.1s of each
+   3s loop. */
+@keyframes fv-pixel-loader-build {
+  0% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  12%,
+  70% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  85%,
+  100% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+}
+
+@keyframes fv-pixel-loader-pulse {
+  50% {
+    opacity: 0.4;
+  }
+}
+
+@utility animate-pixel-loader-build {
+  animation: fv-pixel-loader-build 3s ease-out infinite both;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@utility animate-pixel-loader-pulse {
+  animation: fv-pixel-loader-pulse 2s ease-in-out infinite;
 }
 
 /*

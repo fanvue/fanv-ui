@@ -88,6 +88,9 @@ DialogOverlay.displayName = "DialogOverlay";
 /** Size preset of {@link DialogContent}. */
 export type DialogContentSize = "sm" | "md" | "lg" | "full";
 
+/** How a {@link DialogContent} presents below the `sm` breakpoint; see {@link DialogContentProps.mobilePresentation}. */
+export type DialogMobilePresentation = "sheet" | "card" | "fullscreen";
+
 /** Edge treatment of a {@link DialogContent} card; see {@link DialogContentProps.accent}. */
 export type DialogContentAccent = "default" | "ai";
 
@@ -122,10 +125,15 @@ export interface DialogContentProps
    * - `"sheet"` — bottom sheet pinned to the viewport bottom edge (default)
    * - `"card"` — floating card per the v2-modal spec: 8px from the sides and the bottom
    *   (plus the safe-area inset), 16px padding, 32px radius on all corners, no pull handle
+   * - `"fullscreen"` — a page over the screen, for flows that need the whole phone, such
+   *   as the post composer: it fills the visual viewport like `size="full"`, on
+   *   Background Primary with no border, radius or pull handle, padded 16px at the top
+   *   and sides and 24px at the bottom, plus the safe-area insets. From `sm` up it is
+   *   the card at `size`
    *
    * @default "sheet"
    */
-  mobilePresentation?: "sheet" | "card";
+  mobilePresentation?: DialogMobilePresentation;
   /** Props forwarded to the default {@link DialogOverlay} when `overlay` is `true`. */
   overlayProps?: DialogOverlayProps;
   /**
@@ -142,6 +150,20 @@ export interface DialogContentProps
   aside?: React.ReactNode;
   /** Accessible name of the `aside` landmark, such as the title of the list it holds. */
   asideLabel?: string;
+  /**
+   * Entry point to the aside's content where the aside does not fit (below 1360px,
+   * 1440px for `size="lg"`), such as a bar that opens the same list in a sheet. Pass a
+   * single element that puts `className` and `data-slot` on its DOM node, such as a
+   * button or a component that spreads its props, not a Fragment: it renders at the end
+   * of the card and is hidden wherever the aside shows. On a
+   * `mobilePresentation="fullscreen"` dialog below `sm` it docks to the bottom edge as
+   * the v2 bar (Surface Primary with a Border Primary edge, 24px top corners, 16px
+   * padding and 24px plus the safe-area inset at the bottom), and the dialog drops its
+   * own bottom padding. The bar sets its own size, corners, border, surface, shadow,
+   * padding and outer margins there, so the element can keep its card styling
+   * unprefixed. Ignored without `aside`.
+   */
+  asideFallback?: React.ReactElement;
   /**
    * Edge treatment of the card.
    * - `"default"` — the neutral modal stroke
@@ -175,6 +197,41 @@ const SIZE_CLASSES: Record<Exclude<DialogContentSize, "full">, string> = {
 
 const FULL_CLASSES =
   "inset-x-0 top-[var(--visual-viewport-top,0px)] h-[var(--visual-viewport-h,100dvh)] w-screen bg-background-primary";
+
+const MOBILE_PRESENTATION_CLASSES: Record<DialogMobilePresentation, string> = {
+  // Bottom sheet pinned to the viewport bottom edge
+  sheet: cn(
+    "dialog-max-h-dynamic inset-x-0 bottom-0 w-full rounded-t-xl p-4 pt-3",
+    "pb-[calc(1rem+env(safe-area-inset-bottom,0px))]",
+    "data-[state=open]:slide-in-from-bottom-full",
+    "data-[state=closed]:slide-out-to-bottom-full",
+    "sm:data-[state=open]:slide-in-from-bottom-0 sm:data-[state=open]:zoom-in-95",
+    "sm:data-[state=closed]:slide-out-to-bottom-0 sm:data-[state=closed]:zoom-out-95",
+  ),
+  card: cn(
+    "dialog-max-h-dynamic inset-x-2 bottom-[calc(0.5rem+env(safe-area-inset-bottom,0px))] rounded-xl p-4",
+    "data-[state=open]:slide-in-from-bottom-4 data-[state=open]:zoom-in-95",
+    "data-[state=closed]:slide-out-to-bottom-4 data-[state=closed]:zoom-out-95",
+    "sm:inset-x-auto sm:bottom-auto",
+    "sm:data-[state=open]:slide-in-from-bottom-0 sm:data-[state=closed]:slide-out-to-bottom-0",
+  ),
+  fullscreen: cn(
+    FULL_CLASSES,
+    "px-4 pt-[calc(1rem+env(safe-area-inset-top,0px))] pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))]",
+    "sm:data-[state=closed]:zoom-out-95 sm:data-[state=open]:zoom-in-95 sm:h-auto",
+  ),
+};
+
+function getFrameChrome(
+  chrome: (typeof CHROME)[DialogContentAccent],
+  mobilePresentation: DialogMobilePresentation,
+  hasAside: boolean,
+) {
+  if (mobilePresentation === "fullscreen") {
+    return hasAside ? undefined : chrome.sm;
+  }
+  return hasAside ? chrome.maxSm : chrome.all;
+}
 
 /**
  * The dialog panel. Includes the overlay by default and portals to `document.body` by default.
@@ -230,6 +287,7 @@ export const DialogContent = React.forwardRef<
       overlayProps,
       aside,
       asideLabel,
+      asideFallback,
       accent = "default",
       step,
       style,
@@ -241,6 +299,7 @@ export const DialogContent = React.forwardRef<
     const closeRef = React.useRef<HTMLButtonElement>(null);
     const isFull = size === "full";
     const hasAside = !!aside && !isFull;
+    const isDocked = hasAside && !!asideFallback && mobilePresentation === "fullscreen";
     const chrome = CHROME[accent];
     const contentProps = useDragToDismiss(
       {
@@ -272,24 +331,9 @@ export const DialogContent = React.forwardRef<
           isFull
             ? FULL_CLASSES
             : cn(
-                hasAside ? chrome.maxSm : chrome.all,
-                mobilePresentation === "card"
-                  ? cn(
-                      "dialog-max-h-dynamic inset-x-2 bottom-[calc(0.5rem+env(safe-area-inset-bottom,0px))] rounded-xl p-4",
-                      "data-[state=open]:slide-in-from-bottom-4 data-[state=open]:zoom-in-95",
-                      "data-[state=closed]:slide-out-to-bottom-4 data-[state=closed]:zoom-out-95",
-                      "sm:inset-x-auto sm:bottom-auto",
-                      "sm:data-[state=open]:slide-in-from-bottom-0 sm:data-[state=closed]:slide-out-to-bottom-0",
-                    )
-                  : // Bottom sheet pinned to the viewport bottom edge
-                    cn(
-                      "dialog-max-h-dynamic inset-x-0 bottom-0 w-full rounded-t-xl p-4 pt-3",
-                      "pb-[calc(1rem+env(safe-area-inset-bottom,0px))]",
-                      "data-[state=open]:slide-in-from-bottom-full",
-                      "data-[state=closed]:slide-out-to-bottom-full",
-                      "sm:data-[state=open]:slide-in-from-bottom-0 sm:data-[state=open]:zoom-in-95",
-                      "sm:data-[state=closed]:slide-out-to-bottom-0 sm:data-[state=closed]:zoom-out-95",
-                    ),
+                getFrameChrome(chrome, mobilePresentation, hasAside),
+                MOBILE_PRESENTATION_CLASSES[mobilePresentation],
+                isDocked && "pb-0",
                 "sm:dialog-max-h-dynamic sm:inset-auto sm:top-1/2 sm:left-1/2 sm:-translate-x-1/2 sm:-translate-y-1/2",
                 hasAside
                   ? "sm:w-max sm:max-w-[calc(100vw-2rem)] sm:overflow-visible sm:rounded-lg sm:p-0"
@@ -312,6 +356,8 @@ export const DialogContent = React.forwardRef<
             aside={aside}
             asideLabel={asideLabel}
             wide={size === "lg"}
+            fallback={asideFallback}
+            docked={isDocked}
             step={step}
             cardClassName={cn(chrome.sm, SIZE_CLASSES[size], className)}
           >

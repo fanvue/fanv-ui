@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { useState } from "react";
+import { expect, userEvent, within } from "storybook/test";
 import { Button } from "../Button/Button";
 import { DateRangePanel, type DateRangeValue } from "./DateRangePanel";
 
@@ -44,6 +45,21 @@ export const CustomRangeApplied: Story = {
       type: "custom",
       range: { from: new Date(2026, 1, 9), to: new Date(2026, 1, 19) },
     },
+  },
+};
+
+export const CustomRangeCalendar: Story = {
+  args: CustomRangeApplied.args,
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(canvas.getByRole("radio", { name: "Custom range" }));
+    const picker = canvas.getByRole("grid").closest("[data-mode]")?.parentElement;
+    if (!picker) throw new Error("No DatePicker around the grid");
+    const styles = getComputedStyle(picker);
+    await expect(styles.padding).toBe("0px");
+    await expect(styles.borderWidth).toBe("0px");
+    await expect(styles.backgroundColor).toBe("rgba(0, 0, 0, 0)");
+    await expect(styles.boxShadow).toBe("none");
   },
 };
 

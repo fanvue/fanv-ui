@@ -40,11 +40,7 @@ export interface DateRangePanelProps {
    * Arrow keys move focus without calling it.
    */
   onValueChange: (value: DateRangeValue) => void;
-  /**
-   * Called each time a day is picked or unpicked in the calendar, with the range Apply would hand
-   * to `onValueChange`, or `undefined` once no day is picked. Use it when the panel sits inside a
-   * container with its own confirm button. It never applies anything by itself.
-   */
+  /** Called with the range picked so far, or `undefined` when no day is picked. */
   onDraftChange?: (draft: { from: Date; to: Date } | undefined) => void;
   /** Label of the Apply button. @default "Apply" */
   applyLabel?: string;
@@ -65,7 +61,7 @@ const ROW_CLASS_NAME = [
   "typography-body-small-14px-regular flex min-h-8 w-full cursor-pointer items-center gap-2 rounded-sm border-0 bg-transparent px-3 py-1.5 text-start text-content-primary outline-none",
   "hover:bg-interaction-hover focus-visible:bg-interaction-hover",
   "data-[state=checked]:bg-menu-item-selected data-[state=checked]:font-semibold data-[state=checked]:hover:bg-interaction-hover data-[state=checked]:focus-visible:bg-interaction-hover",
-  "theme-v2:data-[state=checked]:text-content-primary-inverted theme-v2:data-[state=checked]:hover:bg-menu-item-selected-hover theme-v2:data-[state=checked]:focus-visible:bg-menu-item-selected-hover",
+  "theme-v2:data-[state=checked]:hover:bg-menu-item-selected-hover theme-v2:data-[state=checked]:focus-visible:bg-menu-item-selected-hover",
 ].join(" ");
 
 const ARROW_KEYS = new Set(["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"]);
@@ -93,9 +89,8 @@ function DateRangeRow({ value, onClick, children }: DateRangeRowProps) {
  * at once, and a custom range applies on Apply, with Cancel returning to the list. It always opens
  * on the list, even when a custom range is applied, so a preset stays reachable. The arrow keys
  * only move focus between rows and never pick one, so a keyboard user can reach a row without
- * applying it. It renders no popover, so it can sit inside a popover or a phone sheet. A container
- * with its own confirm button reads the picked days through `onDraftChange`. The caller maps preset
- * ids to dates.
+ * applying it. It renders no popover, so it can sit inside a popover or a phone sheet. The caller
+ * maps preset ids to dates.
  *
  * @example
  * ```tsx
@@ -168,7 +163,7 @@ export const DateRangePanel = forwardRef<HTMLDivElement, DateRangePanelProps>(
             defaultMonth={appliedRange?.from}
             selected={draft}
             onSelect={pickDays}
-            className="rounded-none border-0 bg-transparent p-0 shadow-none backdrop-blur-none"
+            surface="none"
             {...calendarProps}
           />
           <div className="grid grid-cols-2 gap-2 pt-4">
