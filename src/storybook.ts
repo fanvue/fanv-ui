@@ -1,3 +1,4 @@
+import { themeModes } from "../.storybook/chromaticModes";
 /**
  * Storybook parameters for stories whose value is not their pixels — an
  * interaction test, a controlled/uncontrolled wiring demo, or a prop permutation
@@ -11,6 +12,15 @@
  * same vocabulary for this.
  */
 export const NON_VISUAL_STORY_PARAMETERS = {
+  chromatic: { disableSnapshot: true },
+} as const;
+
+/**
+ * For a story whose pixels already appear in another story's snapshot (usually a
+ * gallery or matrix story with the same props). The story stays for docs, but
+ * Chromatic does not bill a second identical snapshot.
+ */
+export const SNAPSHOT_IN_GALLERY_PARAMETERS = {
   chromatic: { disableSnapshot: true },
 } as const;
 
@@ -37,8 +47,7 @@ export const V2_PALETTE_STORY_PARAMETERS = {
     modes: {
       light: { disable: true },
       dark: { disable: true },
-      "v2-light": { theme: "light", palette: "v2" },
-      "v2-dark": { theme: "dark", palette: "v2" },
+      ...themeModes("", { palette: "v2" }, "v2-"),
     },
   },
 } as const;

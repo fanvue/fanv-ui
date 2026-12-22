@@ -329,23 +329,17 @@ describe("buildThemeCss", () => {
       expect(themeBlocks).toContain(
         "--color-menu-item-selected: var(--color-buttons-navigation-hover);",
       );
-      expect(v2Light.get("--color-menu-item-selected")).toBe(
-        "var(--color-surface-primary-inverted)",
-      );
-      expect(v2Dark.get("--color-menu-item-selected")).toBe(
-        "var(--color-surface-primary-inverted)",
-      );
+      expect(v2Light.get("--color-menu-item-selected")).toBe("var(--color-surface-secondary)");
+      expect(v2Dark.get("--color-menu-item-selected")).toBe("var(--color-surface-primary)");
       expect(v2Light.get("--color-menu-item-selected-hover")).toBe(
-        "var(--color-buttons-primary-hover)",
+        "var(--primitives-color-gray-150)",
       );
-      expect(v2Dark.get("--color-menu-item-selected-hover")).toBe(
-        "var(--primitives-color-gray-400)",
-      );
+      expect(v2Dark.get("--color-menu-item-selected-hover")).toBe("var(--color-surface-secondary)");
       expect(v2Light.get("--color-menu-item-selected-hover-secondary")).toBe(
-        "var(--color-content-secondary-inverted)",
+        "var(--color-content-secondary)",
       );
       expect(v2Dark.get("--color-menu-item-selected-hover-secondary")).toBe(
-        "var(--primitives-color-gray-700)",
+        "var(--color-content-secondary)",
       );
       expect(Object.keys(ROLE_COLOR_TOKENS)).toEqual([
         "--color-menu-item-selected",

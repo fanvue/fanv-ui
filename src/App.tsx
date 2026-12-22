@@ -67,6 +67,7 @@ import {
   ChatEmbedSkeleton,
   ChatEmbedUnavailable,
   ChatInput,
+  ChatMessage,
   Checkbox,
   CheckCircleIcon,
   CheckIcon,
@@ -146,12 +147,14 @@ import {
   GenderIcon,
   GifIcon,
   GiftIcon,
+  GoogleColorIcon,
   GoogleIcon,
   HeartIcon,
   HelpIcon,
   HomeIcon,
   HourglassIcon,
   IconButton,
+  ImageChoiceTile,
   ImageIcon,
   InboxIcon,
   InfoBox,
@@ -165,6 +168,7 @@ import {
   LinkIcon,
   LiveStatus,
   Loader,
+  LoadingStatus,
   LocationIcon,
   LockerIcon,
   LockerOffIcon,
@@ -187,6 +191,7 @@ import {
   MoreVerticalIcon,
   NewMessageIcon,
   OpenIcon,
+  OptionCarousel,
   PageSelector,
   Pagination,
   PasswordField,
@@ -196,6 +201,7 @@ import {
   PhoneOffIcon,
   Pill,
   PinIcon,
+  PixelLoader,
   PlayIcon,
   PlusIcon,
   Popover,
@@ -203,6 +209,7 @@ import {
   PopoverContent,
   PopoverTrigger,
   PrivacyIcon,
+  ProfileHeader,
   ProfileStatus,
   ProgrammingArrowIcon,
   ProgressBar,
@@ -241,6 +248,7 @@ import {
   SunIcon,
   Support2Icon,
   SupportIcon,
+  SwapIcon,
   Switch,
   SwitchButton,
   SwitchField,
@@ -299,7 +307,6 @@ import {
   TrashBinIcon,
   TrendPill,
   TrophyIcon,
-  TwitterIcon,
   UndoAlertPrompt,
   UploadIcon,
   UserCircleIcon,
@@ -317,6 +324,7 @@ import {
   WifiOffIcon,
   WifiOnIcon,
   WrenchIcon,
+  XIcon,
 } from "./index";
 import "./showcase.css";
 
@@ -355,6 +363,7 @@ function DatePickerShowcase() {
     from: new Date(2026, 1, 9),
     to: new Date(2026, 1, 19),
   });
+  const [cardlessRange, setCardlessRange] = useState<DateRange | undefined>();
   const [doubleDate, setDoubleDate] = useState<Date | undefined>(new Date(2026, 1, 15));
   const [doubleRange, setDoubleRange] = useState<DateRange | undefined>({
     from: new Date(2026, 1, 9),
@@ -396,6 +405,16 @@ function DatePickerShowcase() {
         selected={compactRange}
         onSelect={setCompactRange}
       />
+      <div className="rounded-xl bg-surface-secondary p-4">
+        <DatePicker
+          mode="range"
+          surface="none"
+          showFooter={false}
+          defaultMonth={new Date(2026, 1)}
+          selected={cardlessRange}
+          onSelect={setCardlessRange}
+        />
+      </div>
       <DateRangePanel
         aria-label="Date range"
         presets={DATE_RANGE_PRESETS}
@@ -662,6 +681,19 @@ function TextAreaShowcase() {
         <TextArea label="Size 48" placeholder="Enter description..." size="48" />
         <TextArea label="Size 40" placeholder="Enter description..." size="40" />
         <TextArea label="Size 32" placeholder="Enter description..." size="32" />
+        <div className="flex flex-col rounded-md bg-surface-secondary focus-within:ring-1 focus-within:ring-border-primary focus-within:ring-inset">
+          <TextArea
+            variant="bare"
+            size="40"
+            aria-label="Bare"
+            placeholder="Bare, inside a box the page draws..."
+            minRows={4}
+            maxRows={4}
+          />
+          <div className="flex justify-end p-4">
+            <Button size="32">Generate</Button>
+          </div>
+        </div>
         <TextArea
           label="With helper"
           placeholder="Enter description..."
@@ -739,6 +771,12 @@ function ChatInputShowcase() {
   return (
     <div id="chatinput" className="flex scroll-mt-20 flex-col gap-4">
       <h2 className="typography-header-heading-sm mb-4">Chat Input</h2>
+      <div className="flex max-w-2xl flex-col gap-2">
+        <p className="typography-body-small-14px-regular text-content-secondary">
+          Chat Message, thinking variant
+        </p>
+        <ChatMessage variant="thinking" />
+      </div>
       <div className="flex max-w-2xl flex-col gap-4">
         <ChatInput placeholder="Type a message..." name="chat-default" autoComplete="off" />
         <ChatInput
@@ -1248,6 +1286,7 @@ function IconsDemo() {
     ["Gallery", GalleryIcon],
     ["Gender", GenderIcon],
     ["Google", GoogleIcon],
+    ["GoogleColor", GoogleColorIcon],
     ["Gif", GifIcon],
     ["Gift", GiftIcon],
     ["Help", HelpIcon],
@@ -1300,6 +1339,7 @@ function IconsDemo() {
     ["Sun", SunIcon],
     ["Support2", Support2Icon],
     ["Support", SupportIcon],
+    ["Swap", SwapIcon],
     ["Tag", TagIcon],
     ["Task", TaskIcon],
     ["TickCircle", TickCircleIcon],
@@ -1323,7 +1363,7 @@ function IconsDemo() {
     ["WifiOff", WifiOffIcon],
     ["WifiOn", WifiOnIcon],
     ["Wrench", WrenchIcon],
-    ["Twitter", TwitterIcon],
+    ["X", XIcon],
   ] as const;
 
   return (
@@ -2243,6 +2283,25 @@ function EmptyStateDemo() {
   );
 }
 
+function ProfileHeaderDemo() {
+  const editable = { className: "w-90.25", onEditAvatar: () => {}, onEditBanner: () => {} };
+  return (
+    <div id="profile-header" className="flex scroll-mt-20 flex-col gap-4">
+      <h2 className="typography-header-heading-sm mb-4">Profile Header</h2>
+      <div className="flex flex-wrap items-start gap-8">
+        <ProfileHeader {...editable} name="Display Name" handle="handle" />
+        <ProfileHeader
+          {...editable}
+          name="Jane Doe"
+          handle="jane_doe"
+          avatarSrc="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=160&h=160&fit=crop"
+          bannerSrc="https://images.unsplash.com/photo-1517457373958-b7bdd4587205?w=722&h=202&fit=crop"
+        />
+      </div>
+    </div>
+  );
+}
+
 function CreatorCoverDemo() {
   const sampleImage =
     "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=600&h=900&fit=crop";
@@ -2294,6 +2353,7 @@ function ButtonDemo() {
         <Button variant="primary">Label</Button>
         <Button variant="secondary">Label</Button>
         <Button variant="tertiary">Label</Button>
+        <Button variant="tertiaryMuted">Label</Button>
         <Button variant="outline">Label</Button>
         <Button variant="brand">Label</Button>
         <Button variant="destructive">Label</Button>
@@ -3066,6 +3126,27 @@ function RadioDemo() {
         <Radio label="Option 1" value="option1" helperText="This is the first option" />
         <Radio label="Option 2" value="option2" helperText="This is the second option" />
         <Radio label="Option 3" value="option3" />
+      </RadioGroup>
+
+      <RadioGroup
+        defaultValue="ai"
+        aria-label="Creator type"
+        className="flex w-full max-w-sm flex-col gap-3"
+      >
+        <Radio
+          variant="card"
+          value="person"
+          label="I'm a real person"
+          helperText="Your content is not made using AI."
+          icon={<UserIcon filled />}
+        />
+        <Radio
+          variant="card"
+          value="ai"
+          label="I'm an AI creator"
+          helperText="Your content is made using AI."
+          icon={<AIIcon filled />}
+        />
       </RadioGroup>
 
       <RadioGroup defaultValue="a" aria-label="Small options" className="flex flex-col gap-4">
@@ -4445,6 +4526,8 @@ function DividerDemo() {
         <Divider />
         <Divider className="w-1/2" />
         <Divider label="or" />
+        <Divider variant="strong" />
+        <Divider variant="strong" label="or" />
         <div className="flex h-24 items-center gap-6">
           <Divider orientation="vertical" />
           <Divider orientation="vertical" className="h-1/2" />
@@ -5152,6 +5235,7 @@ function ProgressBarDemo() {
         <ProgressBarSteps steps={4} value={1} variant="brand" />
         <ProgressBarSteps steps={4} value={2} variant="mono" />
         <ProgressBarSteps steps={6} value={3} size="small" variant="brand" />
+        <ProgressBarSteps steps={7} value={2} size="thin" variant="stepProgress" />
 
         {/* Default variant — color-coded by value */}
         <ProgressBar value={20} />
@@ -5362,6 +5446,24 @@ function StepperDemo() {
           </div>
         </div>
       </div>
+    </div>
+  );
+}
+
+function OptionCarouselDemo() {
+  return (
+    <div id="optioncarousel" className="flex max-w-sm scroll-mt-20 flex-col gap-4">
+      <h2 className="typography-header-heading-sm mb-4">Option Carousel</h2>
+      <OptionCarousel title="Gym set">
+        {["1534438327276-14e5300c3a48", "1571019613454-1cb2f99b2d8b"].map((id, i) => (
+          <img
+            key={id}
+            src={`https://images.unsplash.com/photo-${id}?w=480&h=480&fit=crop`}
+            alt={`Option ${i + 1}`}
+            className="size-60 object-cover"
+          />
+        ))}
+      </OptionCarousel>
     </div>
   );
 }
@@ -5593,6 +5695,61 @@ function TooltipDemo() {
   );
 }
 
+function ImageChoiceTileDemo() {
+  const [look, setLook] = useState("look-1");
+  return (
+    <div id="image-choice-tile" className="flex scroll-mt-20 flex-col gap-4">
+      <h2 className="typography-header-heading-sm mb-4">ImageChoiceTile</h2>
+      <RadioGroup
+        aria-label="Looks"
+        className="grid w-90.25 grid-cols-2 gap-2"
+        value={look}
+        onValueChange={setLook}
+      >
+        {[
+          "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=400&h=400&fit=crop",
+          "https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?w=400&h=400&fit=crop",
+        ].map((src, index) => (
+          <ImageChoiceTile
+            key={src}
+            value={`look-${index + 1}`}
+            label={`Look ${index + 1}`}
+            image={<img src={src} alt="" />}
+          />
+        ))}
+      </RadioGroup>
+      <RadioGroup aria-label="Hair colour" defaultValue="brown" className="flex gap-2">
+        <ImageChoiceTile shape="swatch" value="any" label="Any" image={<RepeatIcon />} />
+        <ImageChoiceTile
+          shape="swatch"
+          value="brown"
+          label="Brown"
+          image={
+            <img
+              src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=200&h=200&fit=crop"
+              alt=""
+            />
+          }
+        />
+      </RadioGroup>
+      <RadioGroup aria-label="Body type" defaultValue="slim" className="flex gap-1">
+        <ImageChoiceTile shape="photo" value="any" label="Any" image={<RepeatIcon />} />
+        <ImageChoiceTile
+          shape="photo"
+          value="slim"
+          label="Slim"
+          image={
+            <img
+              src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=200&h=250&fit=crop"
+              alt=""
+            />
+          }
+        />
+      </RadioGroup>
+    </div>
+  );
+}
+
 function InfoBoxDemo() {
   return (
     <div id="infobox" className="flex scroll-mt-20 flex-col gap-4">
@@ -5764,6 +5921,15 @@ function LoaderDemo() {
         <Loader show centerY minHeight={120} />
         <Loader show minHeight={80} />
       </div>
+      <h3 className="typography-header-heading-xs">PixelLoader</h3>
+      <div className="flex gap-2">
+        <div className="relative h-32.5 w-25 overflow-hidden rounded-md">
+          <PixelLoader label="Uploading media" value={40} />
+        </div>
+        <div className="relative h-32.5 w-25 overflow-hidden rounded-md">
+          <PixelLoader label="Your content is being processed" />
+        </div>
+      </div>
     </div>
   );
 }
@@ -5771,6 +5937,7 @@ function LoaderDemo() {
 function DialogDemo() {
   const [basicOpen, setBasicOpen] = useState(false);
   const [destructiveOpen, setDestructiveOpen] = useState(false);
+  const [fullscreenOpen, setFullscreenOpen] = useState(false);
   const [upsellOpen, setUpsellOpen] = useState(false);
   const [backOpen, setBackOpen] = useState(false);
   const [graphicOpen, setGraphicOpen] = useState(false);
@@ -5839,6 +6006,14 @@ function DialogDemo() {
                 Items in this flow. The aside shows from 1360px wide.
               </p>
             }
+            asideFallback={
+              <button
+                type="button"
+                className="typography-body-small-14px-regular rounded-sm bg-surface-secondary px-4 py-3 text-left text-content-tertiary"
+              >
+                Below 1360px the fallback stands in for the aside.
+              </button>
+            }
           >
             <DialogHeader>
               <DialogTitle>Title goes here</DialogTitle>
@@ -5846,6 +6021,25 @@ function DialogDemo() {
             <DialogBody>
               <DialogDescription>
                 The card stays centred and the aside hangs off it.
+              </DialogDescription>
+            </DialogBody>
+            <DialogFooter>
+              <Button>CTA</Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        <Dialog open={fullscreenOpen} onOpenChange={setFullscreenOpen}>
+          <DialogTrigger asChild>
+            <Button variant="secondary">Full screen on mobile</Button>
+          </DialogTrigger>
+          <DialogContent mobilePresentation="fullscreen" accent="ai">
+            <DialogHeader>
+              <DialogTitle>Title goes here</DialogTitle>
+            </DialogHeader>
+            <DialogBody>
+              <DialogDescription>
+                Below sm the dialog fills the screen like a page. From sm up it is the card.
               </DialogDescription>
             </DialogBody>
             <DialogFooter>
@@ -6093,6 +6287,33 @@ function BreadcrumbDemo() {
   );
 }
 
+function LoadingStatusDemo() {
+  const [loading, setLoading] = useState(true);
+  return (
+    <div id="loadingstatus" className="flex scroll-mt-20 flex-col gap-4">
+      <h2 className="typography-header-heading-xs mb-4">Loading Status</h2>
+      <p className="typography-body-small-14px-regular text-content-secondary">
+        A visually hidden status region. Screen readers hear "Loading earnings" while the skeletons
+        show, and the region stays mounted when loading ends.
+      </p>
+      <div className="flex w-64 flex-col gap-3">
+        <LoadingStatus loading={loading} label="Loading earnings" />
+        {loading ? (
+          <div aria-hidden="true">
+            <Skeleton variant="text" width="60%" />
+            <Skeleton variant="text" width="40%" />
+          </div>
+        ) : (
+          <p className="typography-body-default-16px-regular text-content-primary">$1,234.56</p>
+        )}
+        <Button variant="secondary" size="32" onClick={() => setLoading((value) => !value)}>
+          {loading ? "Finish loading" : "Load again"}
+        </Button>
+      </div>
+    </div>
+  );
+}
+
 function SkeletonDemo() {
   return (
     <div id="skeleton" className="flex scroll-mt-20 flex-col gap-4">
@@ -6210,7 +6431,7 @@ function CardDemo() {
 
       <h3 className="typography-body-default-16px-semibold">Hierarchy × Type</h3>
       <div className="flex flex-wrap items-start gap-6">
-        {(["primary", "secondary"] as const).map((hierarchy) =>
+        {(["primary", "secondary", "panel"] as const).map((hierarchy) =>
           (["default", "header-only", "container"] as const).map((type) => (
             <Card key={`${hierarchy}-${type}`} hierarchy={hierarchy} type={type} className="w-64">
               {type !== "container" && (
@@ -6576,6 +6797,7 @@ function App() {
     { id: "fan-follower-count", label: "Fan & Follower Count" },
     { id: "creator-card", label: "Creator Card" },
     { id: "creator-cover", label: "Creator Cover" },
+    { id: "profile-header", label: "Profile Header" },
     { id: "creator-tile", label: "Creator Tile" },
     { id: "chat-embed", label: "Chat Embed" },
     { id: "cycling-text", label: "Cycling Text" },
@@ -6591,16 +6813,19 @@ function App() {
     { id: "favouritebutton", label: "Favourite Button" },
     { id: "audiorecordbutton", label: "Audio Record Button" },
     { id: "icons", label: "Icons" },
+    { id: "image-choice-tile", label: "Image Choice Tile" },
     { id: "infobox", label: "InfoBox" },
     { id: "inlineedit", label: "Inline Edit" },
     { id: "link", label: "Link" },
     { id: "loader", label: "Loader" },
+    { id: "loadingstatus", label: "Loading Status" },
     { id: "logo", label: "Logo" },
     { id: "mediaplaychip", label: "Media Play Chip" },
     { id: "segmentedcontrol", label: "Segmented Control" },
     { id: "mediastatusindicator", label: "Media Status Indicator" },
     { id: "stepper", label: "Stepper" },
     { id: "mobilestepper", label: "Mobile Stepper" },
+    { id: "optioncarousel", label: "Option Carousel" },
     { id: "pagination", label: "Pagination" },
     { id: "passwordfield", label: "Password Field" },
     { id: "pill", label: "Pill" },
@@ -6763,6 +6988,9 @@ function App() {
             {/* Creator Cover */}
             <CreatorCoverDemo />
 
+            {/* Profile Header */}
+            <ProfileHeaderDemo />
+
             {/* Creator Card */}
             <CreatorCardDemo />
 
@@ -6910,8 +7138,14 @@ function App() {
             {/* MobileStepper */}
             <MobileStepperDemo />
 
+            <OptionCarouselDemo />
+
             {/* Tooltip */}
             <TooltipDemo />
+
+            {/* Image Choice Tile */}
+            <ImageChoiceTileDemo />
+
             <InfoBoxDemo />
 
             {/* Inline Edit */}
@@ -6928,6 +7162,8 @@ function App() {
 
             {/* Skeleton */}
             <SkeletonDemo />
+
+            <LoadingStatusDemo />
 
             {/* Card */}
             <CardDemo />

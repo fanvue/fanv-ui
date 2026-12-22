@@ -427,7 +427,7 @@ describe("Select", () => {
       expect(list).toHaveAttribute("data-interacted");
     });
 
-    it("inverts the selected row, its check and description under the v2 palette, hover included", () => {
+    it("keeps the selected row's icon, check and description in their normal colours under the v2 palette, hover included", () => {
       render(
         <Select aria-label="Test" defaultOpen defaultValue="a">
           <SelectContent>
@@ -440,21 +440,20 @@ describe("Select", () => {
       const selected = screen.getByRole("option", { name: /Option A/ });
       expect(selected).toHaveClass(
         "data-[state=checked]:bg-menu-item-selected",
-        "theme-v2:data-[state=checked]:text-content-primary-inverted",
+        "text-content-primary",
         "theme-v2:group-data-[interacted]/select:data-[state=checked]:data-highlighted:bg-menu-item-selected-hover",
       );
-      expect(selected.className).not.toContain("surface-primary-inverted");
+      expect(selected.className).not.toContain("inverted");
       const svgs = selected.querySelectorAll("svg");
-      expect(svgs[0]?.parentElement).toHaveClass(
-        "theme-v2:group-data-[state=checked]:text-icons-primary-inverted",
-      );
-      expect(svgs[svgs.length - 1]).toHaveClass(
-        "text-content-primary",
-        "theme-v2:text-icons-primary-inverted",
-      );
-      expect(screen.getByText("Secondary line")).toHaveClass(
-        "theme-v2:group-data-[state=checked]:text-content-secondary-inverted",
-      );
+      expect(svgs[0]?.parentElement).toHaveClass("text-icons-secondary");
+      expect(svgs[0]?.parentElement?.className).not.toContain("inverted");
+      const check = svgs[svgs.length - 1];
+      expect(check).toHaveClass("text-content-primary");
+      expect(check?.getAttribute("class")).not.toContain("inverted");
+      expect(check?.parentElement).toHaveClass("ml-auto");
+      expect(selected.lastElementChild).toBe(check?.parentElement);
+      expect(screen.getByText("Secondary line")).toHaveClass("text-content-secondary");
+      expect(screen.getByText("Secondary line").className).not.toContain("inverted");
     });
 
     it("follows the library's Disabled state under the v2 palette when selected", () => {

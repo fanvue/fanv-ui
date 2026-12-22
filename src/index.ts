@@ -235,7 +235,7 @@ export {
   DialogTitle,
   DialogTrigger,
 } from "./components/Dialog/Dialog";
-export type { DividerProps } from "./components/Divider/Divider";
+export type { DividerProps, DividerVariant } from "./components/Divider/Divider";
 export { Divider } from "./components/Divider/Divider";
 export type {
   DrawerCloseProps,
@@ -500,6 +500,7 @@ export type { GifIconProps } from "./components/Icons/GifIcon";
 export { GifIcon } from "./components/Icons/GifIcon";
 export type { GiftIconProps } from "./components/Icons/GiftIcon";
 export { GiftIcon } from "./components/Icons/GiftIcon";
+export { GoogleColorIcon } from "./components/Icons/GoogleColorIcon";
 export { GoogleIcon } from "./components/Icons/GoogleIcon";
 export type { Grid4IconProps } from "./components/Icons/Grid4Icon";
 export { Grid4Icon } from "./components/Icons/Grid4Icon";
@@ -660,6 +661,8 @@ export type { Support2IconProps } from "./components/Icons/Support2Icon";
 export { Support2Icon } from "./components/Icons/Support2Icon";
 export type { SupportIconProps } from "./components/Icons/SupportIcon";
 export { SupportIcon } from "./components/Icons/SupportIcon";
+export type { SwapIconProps } from "./components/Icons/SwapIcon";
+export { SwapIcon } from "./components/Icons/SwapIcon";
 export type { TagIconProps } from "./components/Icons/TagIcon";
 export { TagIcon } from "./components/Icons/TagIcon";
 export type { TaskIconProps } from "./components/Icons/TaskIcon";
@@ -727,6 +730,13 @@ export type { WifiOffIconProps } from "./components/Icons/WifiOffIcon";
 export { WifiOffIcon } from "./components/Icons/WifiOffIcon";
 export { WifiOnIcon } from "./components/Icons/WifiOnIcon";
 export { WrenchIcon } from "./components/Icons/WrenchIcon";
+export { XIcon } from "./components/Icons/XIcon";
+
+export type {
+  ImageChoiceTileProps,
+  ImageChoiceTileShape,
+} from "./components/ImageChoiceTile/ImageChoiceTile";
+export { ImageChoiceTile } from "./components/ImageChoiceTile/ImageChoiceTile";
 
 export type {
   InfoBoxAction,
@@ -752,6 +762,8 @@ export type { LiveStatusProps, LiveStatusVariant } from "./components/LiveStatus
 export { LiveStatus } from "./components/LiveStatus/LiveStatus";
 export type { LoaderProps } from "./components/Loader/Loader";
 export { Loader } from "./components/Loader/Loader";
+export type { LoadingStatusProps } from "./components/LoadingStatus/LoadingStatus";
+export { LoadingStatus } from "./components/LoadingStatus/LoadingStatus";
 export type {
   LogoColor,
   LogoProps,
@@ -779,6 +791,8 @@ export type {
   OnlineBlinkingIconSize,
 } from "./components/OnlineBlinkingIcon/OnlineBlinkingIcon";
 export { OnlineBlinkingIcon } from "./components/OnlineBlinkingIcon/OnlineBlinkingIcon";
+export type { OptionCarouselProps } from "./components/OptionCarousel/OptionCarousel";
+export { OptionCarousel } from "./components/OptionCarousel/OptionCarousel";
 export type { PageSelectorProps } from "./components/PageSelector/PageSelector";
 export { PageSelector } from "./components/PageSelector/PageSelector";
 export type {
@@ -798,6 +812,8 @@ export type {
 export { PhoneField } from "./components/PhoneField/PhoneField";
 export type { PillProps, PillVariant } from "./components/Pill/Pill";
 export { Pill } from "./components/Pill/Pill";
+export type { PixelLoaderProps } from "./components/PixelLoader/PixelLoader";
+export { PixelLoader } from "./components/PixelLoader/PixelLoader";
 export type {
   PopoverAnchorProps,
   PopoverCloseProps,
@@ -814,6 +830,8 @@ export {
   PopoverContent,
   PopoverTrigger,
 } from "./components/Popover/Popover";
+export type { ProfileHeaderProps } from "./components/ProfileHeader/ProfileHeader";
+export { ProfileHeader } from "./components/ProfileHeader/ProfileHeader";
 export type { ProfileOnlineStatusProps } from "./components/ProfileOnlineStatus/ProfileOnlineStatus";
 export { ProfileOnlineStatus } from "./components/ProfileOnlineStatus/ProfileOnlineStatus";
 export type {
@@ -835,7 +853,7 @@ export type {
 export { ProgressBarItem } from "./components/ProgressBar/ProgressBarItem";
 export type { ProgressBarStepsProps } from "./components/ProgressBar/ProgressBarSteps";
 export { ProgressBarSteps } from "./components/ProgressBar/ProgressBarSteps";
-export type { RadioLayout, RadioProps } from "./components/Radio/Radio";
+export type { RadioLayout, RadioProps, RadioVariant } from "./components/Radio/Radio";
 export { Radio } from "./components/Radio/Radio";
 export type { RadioGroupProps } from "./components/RadioGroup/RadioGroup";
 export { RadioGroup } from "./components/RadioGroup/RadioGroup";
@@ -1039,6 +1057,7 @@ export { TagPicker } from "./components/TagPicker/TagPicker";
 export type {
   TextAreaProps,
   TextAreaSize,
+  TextAreaVariant,
 } from "./components/TextArea/TextArea";
 export { TextArea } from "./components/TextArea/TextArea";
 export type {

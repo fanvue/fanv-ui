@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react";
+import { SNAPSHOT_IN_GALLERY_PARAMETERS } from "../../storybook";
 import { AiDisclosureLabel } from "./AiDisclosureLabel";
 
 const meta = {
@@ -28,6 +29,7 @@ type Story = StoryObj<typeof meta>;
 export const Generated: Story = {};
 
 export const Modified: Story = {
+  parameters: SNAPSHOT_IN_GALLERY_PARAMETERS,
   args: { label: "Modified" },
 };
 
