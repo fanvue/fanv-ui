@@ -50,6 +50,25 @@
 }
 
 /*
+ * Sets the ring-offset shadow and clears the inset ring's colour rather than
+ * box-shadow, so it does not depend on rule order against shadow-focus-ring.
+ * The tokens exist only on dark surfaces. A `dark:` variant would also match
+ * inside theme-v2-light, so light surfaces take the fallbacks instead.
+ */
+@utility focus-ring-on-light {
+  &:focus-visible {
+    --tw-shadow-color: var(--fv-focus-ring-on-light-inner, var(--fv-focus-ring-color));
+    --tw-ring-offset-shadow: var(--fv-focus-ring-on-light-shadow, 0 0 #0000);
+  }
+}
+
+@utility focus-ring-on-light-inset {
+  &:focus-visible {
+    --tw-shadow-color: var(--fv-focus-ring-on-light-color, var(--fv-focus-ring-color));
+  }
+}
+
+/*
  * Chrome's autofill UA stylesheet overrides `inherit` for font properties,
  * so autofilled text renders at the wrong size until user interaction.
  * These utilities re-declare the concrete font values from the typography

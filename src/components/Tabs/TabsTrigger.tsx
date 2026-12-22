@@ -57,6 +57,7 @@ export const TabsTrigger = React.forwardRef<
               "typography-body-small-14px-semibold",
               "motion-safe:duration-[160ms] data-pill:motion-safe:delay-(--pill-arrive)",
               "text-content-secondary data-pill:text-content-primary-inverted",
+              "data-pill:focus-ring-on-light-inset",
               "not-data-pill:hover:text-content-primary",
               "data-disabled:data-[state=inactive]:text-neutral-alphas-200",
             ]

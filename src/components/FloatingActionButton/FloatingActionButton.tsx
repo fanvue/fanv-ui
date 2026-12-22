@@ -46,7 +46,7 @@ export const FloatingActionButton = React.forwardRef<HTMLButtonElement, Floating
           "inline-flex size-12 shrink-0 items-center justify-center p-3",
           "cursor-pointer rounded-full shadow-lg disabled:cursor-default",
           "motion-safe:transition-colors motion-safe:duration-150 motion-safe:ease-in-out",
-          "bg-buttons-primary-default text-content-primary-inverted",
+          "focus-ring-on-light bg-buttons-primary-default text-content-primary-inverted",
           "hover:bg-buttons-primary-hover not-disabled:active:bg-buttons-primary-hover",
           "focus-visible:shadow-focus-ring focus-visible:outline-none disabled:opacity-50",
           className,

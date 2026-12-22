@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { getFocusRings } from "./focusRings.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const tokensPath = path.join(__dirname, "styleTokens.json");
@@ -413,7 +414,8 @@ const getEffectTokens = (effectTokens) => {
   // Focus ring colour is mode-aware via --fv-focus-ring-color (set in :root and .dark):
   // violet on light backgrounds, white on dark ones, so the ring stays visible either way.
   // Inset (not outward) so the indicator paints inside the element's box and can never be
-  // clipped by an ancestor with overflow:hidden/auto (ENG-11352).
+  // clipped by an ancestor with overflow:hidden/auto (ENG-11352). In dark, controls with a white
+  // fill use focus-ring-on-light (base.css) instead, which paints outside and needs 4px of room.
   output += `  --shadow-focus-ring: inset 0 0 0 2px var(--fv-focus-ring-color);\n`;
 
   return output;
@@ -467,6 +469,7 @@ const assertNoDanglingVars = (css) => {
 const buildThemeCss = (rawTokens, v2Tokens) => {
   const { themeVars, lightVars, darkVars, primitivesVars } = getColorSections(rawTokens, v2Tokens);
   const v2 = getThemeV2Sections(rawTokens, v2Tokens);
+  const { darkFocusRings, lightFocusRings } = getFocusRings(lightVars);
   // A forced-dark or forced-light scope sits below the root, so aliases must resolve again inside it.
   const legacyAliasLines = Object.entries(LEGACY_COLOR_ALIASES)
     .map(([legacy, current]) => `  ${legacy}: var(${current});\n`)
@@ -531,7 +534,7 @@ const buildThemeCss = (rawTokens, v2Tokens) => {
     ``,
     `.dark {`,
     darkVars.trimEnd(),
-    `  --fv-focus-ring-color: var(--color-content-always-white);`,
+    darkFocusRings,
     ``,
     typographyWeightVars.darkVars.trimEnd(),
     `}`,
@@ -552,7 +555,7 @@ const buildThemeCss = (rawTokens, v2Tokens) => {
     `  color-scheme: dark;`,
     v2.darkVars.trimEnd(),
     legacyAliasLines.trimEnd(),
-    `  --fv-focus-ring-color: var(--color-content-always-white);`,
+    darkFocusRings,
     ``,
     typographyWeightVars.darkVars.trimEnd(),
     `}`,
@@ -561,7 +564,7 @@ const buildThemeCss = (rawTokens, v2Tokens) => {
     `  color-scheme: light;`,
     v2.lightVars.trimEnd(),
     legacyAliasLines.trimEnd(),
-    `  --fv-focus-ring-color: var(--color-interaction-focus);`,
+    lightFocusRings,
     ``,
     typographyWeightVars.lightVars.trimEnd(),
     `}`,

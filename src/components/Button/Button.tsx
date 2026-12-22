@@ -131,7 +131,7 @@ type VariantClasses = {
 const VARIANT_CLASSES: Record<ButtonVariant, VariantClasses> = {
   primary: {
     default:
-      "bg-buttons-primary-default text-content-primary-inverted hover:bg-buttons-primary-hover hover:text-content-primary-inverted active:bg-buttons-primary-hover active:text-content-primary-inverted",
+      "focus-ring-on-light bg-buttons-primary-default text-content-primary-inverted hover:bg-buttons-primary-hover hover:text-content-primary-inverted active:bg-buttons-primary-hover active:text-content-primary-inverted",
     disabled: DISABLED_FILL,
     negative:
       "bg-buttons-primary-negative-default text-content-primary hover:bg-buttons-primary-negative-hover active:bg-buttons-primary-negative-hover",
@@ -142,7 +142,7 @@ const VARIANT_CLASSES: Record<ButtonVariant, VariantClasses> = {
       "bg-buttons-secondary-default text-content-primary hover:bg-buttons-secondary-hover active:bg-buttons-secondary-hover",
     disabled: DISABLED_FILL_SECONDARY,
     negative:
-      "bg-buttons-secondary-negative-default text-content-primary-inverted hover:bg-buttons-secondary-negative-hover active:bg-buttons-secondary-negative-hover",
+      "focus-ring-on-light bg-buttons-secondary-negative-default text-content-primary-inverted hover:bg-buttons-secondary-negative-hover active:bg-buttons-secondary-negative-hover",
     negativeDisabled: DISABLED_FILL_NEGATIVE,
   },
   tertiary: {
@@ -150,7 +150,7 @@ const VARIANT_CLASSES: Record<ButtonVariant, VariantClasses> = {
       "bg-transparent text-content-primary hover:bg-buttons-tertiary-hover active:bg-buttons-tertiary-hover",
     disabled: DISABLED_TRANSPARENT,
     negative:
-      "bg-transparent text-content-primary-inverted hover:bg-buttons-tertiary-negative-hover active:bg-buttons-tertiary-negative-hover",
+      "focus-ring-on-light bg-transparent text-content-primary-inverted hover:bg-buttons-tertiary-negative-hover active:bg-buttons-tertiary-negative-hover",
     negativeDisabled: DISABLED_TRANSPARENT,
   },
   outline: {
@@ -158,7 +158,7 @@ const VARIANT_CLASSES: Record<ButtonVariant, VariantClasses> = {
       "border border-buttons-outline-default bg-transparent text-content-primary hover:bg-buttons-outline-hover active:bg-buttons-outline-hover",
     disabled: "border border-buttons-disabled-default bg-transparent text-content-disabled",
     negative:
-      "border border-buttons-outline-negative-default bg-transparent text-content-primary-inverted hover:bg-buttons-outline-negative-hover active:bg-buttons-outline-negative-hover",
+      "focus-ring-on-light border border-buttons-outline-negative-default bg-transparent text-content-primary-inverted hover:bg-buttons-outline-negative-hover active:bg-buttons-outline-negative-hover",
     negativeDisabled:
       "border border-buttons-disabled-negative bg-transparent text-content-disabled",
   },
@@ -180,7 +180,7 @@ const VARIANT_CLASSES: Record<ButtonVariant, VariantClasses> = {
   },
   white: {
     default:
-      "bg-buttons-always-white-default text-content-always-black hover:bg-buttons-always-white-hover hover:text-content-always-black active:bg-buttons-always-white-hover active:text-content-always-black",
+      "focus-ring-on-light bg-buttons-always-white-default text-content-always-black hover:bg-buttons-always-white-hover hover:text-content-always-black active:bg-buttons-always-white-hover active:text-content-always-black",
     disabled: DISABLED_FILL,
   },
   alwaysBlack: {

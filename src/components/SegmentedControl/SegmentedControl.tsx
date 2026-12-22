@@ -190,7 +190,7 @@ function getSegmentClassName({
               : // Every other selected segment, `brand` included, takes the neutral pill. Its
                 // tokens invert with the theme, so this is a white pill on dark and a black one on
                 // light.
-                "bg-buttons-primary-default text-content-primary-inverted shadow-sm"
+                "focus-ring-on-light-inset bg-buttons-primary-default text-content-primary-inverted shadow-sm"
             : "text-content-primary hover:bg-buttons-switch-hover",
         ),
     disabled && "pointer-events-none",

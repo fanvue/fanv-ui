@@ -117,7 +117,7 @@ function DayButton({ day, modifiers, className, ...buttonProps }: DayButtonProps
           !isSelected &&
           "bg-inputs-calendar-today ring-1 ring-inputs-calendar-today-stroke hover:bg-inputs-calendar-today",
         isSelected &&
-          "bg-inputs-calendar-selected text-content-primary-inverted hover:bg-inputs-calendar-selected",
+          "focus-ring-on-light bg-inputs-calendar-selected text-content-primary-inverted hover:bg-inputs-calendar-selected",
         modifiers.range_middle && "bg-transparent hover:bg-transparent",
         modifiers.disabled &&
           "bg-inputs-calendar-disabled text-content-disabled hover:bg-inputs-calendar-disabled",
