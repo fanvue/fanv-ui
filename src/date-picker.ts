@@ -2,6 +2,7 @@ export type {
   DatePickerOwnProps,
   DatePickerProps,
   DatePickerSize,
+  DatePickerSurface,
   DatePickerVariant,
   DateRange,
 } from "./components/DatePicker/DatePicker";

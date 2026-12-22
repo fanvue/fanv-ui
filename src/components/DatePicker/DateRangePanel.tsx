@@ -155,7 +155,7 @@ export const DateRangePanel = forwardRef<HTMLDivElement, DateRangePanelProps>(
             defaultMonth={appliedRange?.from}
             selected={draft}
             onSelect={setDraft}
-            className="rounded-none border-0 bg-transparent p-0 shadow-none backdrop-blur-none"
+            surface="none"
             {...calendarProps}
           />
           <div className="grid grid-cols-2 gap-2 pt-4">
