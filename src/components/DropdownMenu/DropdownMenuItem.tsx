@@ -2,6 +2,7 @@ import * as DropdownMenuPrimitive from "@radix-ui/react-dropdown-menu";
 import { Slot, Slottable } from "@radix-ui/react-slot";
 import * as React from "react";
 import { cn } from "../../utils/cn";
+import { CheckIcon } from "../Icons/CheckIcon";
 import { MenuRowIcon } from "../Icons/MenuRowIcon";
 import { DropdownMenuVariantContext, ToggleOpenContext } from "./context";
 
@@ -108,17 +109,46 @@ export interface DropdownMenuItemProps
   /** Trailing count or number (e.g. an unread total) rendered before {@link DropdownMenuItemProps.trailingIcon}. */
   count?: React.ReactNode;
   /**
+   * A small action drawn at the row's end, after everything else — typically a 24px
+   * `Button` rendered `asChild` as a span. The whole row performs the action through
+   * `onSelect`, so pass a visual, never a second interactive control. Its text joins the
+   * row's accessible name, so the label people see is also the one they can speak.
+   * The row does not restyle it: when the row is `disabled`, disable the visual too
+   * (or show its `loading` state) so it does not look live.
+   */
+  trailingAction?: React.ReactNode;
+  /**
    * Optional secondary text rendered on a second line below the label. When
    * provided, the row switches to a two-line layout and the leading/trailing
    * icons align to the title line (top) rather than the row's vertical centre.
    */
   description?: React.ReactNode;
-  /** Marks the item as the current selection in a single-select menu. @default false */
+  /**
+   * Marks the item as the current selection in a single-select menu. The row
+   * rests on `Buttons/Navigation/Hover` with a semibold label; hover still shows
+   * `Interaction/Hover`, because `data-[highlighted]` outranks the selected class.
+   * Under the v2 palette the fill is a soft `Menu Item Selected`, one tone off the menu
+   * surface, with content in its normal colours and a check at the row's far end. A
+   * highlighted row moves to `Menu Item Selected Hover` so keyboard focus stays visible.
+   * The row also gets `data-selected`, and `aria-current` unless the consumer
+   * already sets `aria-checked`.
+   * @default false
+   */
   selected?: boolean;
 }
 
+/** Under the v2 palette a highlighted selected row moves to `Menu Item Selected Hover`. */
+const SELECTED_V2_CLASSES = "theme-v2:data-[highlighted]:bg-menu-item-selected-hover";
+
+/** A disabled selected row takes the library's Disabled state under the v2 palette, which has no fill. */
+const SELECTED_DISABLED_V2_CLASSES = "theme-v2:bg-transparent";
+
 /**
  * An individual item within a {@link DropdownMenuContent}.
+ *
+ * Rows do not shrink (`shrink-0`): the panel is a scrolling flex column capped at the
+ * space available, and a row allowed to shrink would drop to its minimum height and
+ * spill a second line.
  *
  * @example
  * ```tsx
@@ -149,6 +179,7 @@ export const DropdownMenuItem = React.forwardRef<
       avatar,
       trailingIcon,
       count,
+      trailingAction,
       description,
       selected,
       className,
@@ -168,7 +199,7 @@ export const DropdownMenuItem = React.forwardRef<
     const itemClassName = cn(
       // `text-start` because the sheet variant renders the row as a <button>,
       // whose UA-centred text misaligned it from the popper variant's rows.
-      "group flex w-full cursor-pointer gap-2 rounded-sm px-3 text-start outline-none",
+      "group flex w-full shrink-0 cursor-pointer gap-2 rounded-sm px-3 text-start outline-none",
       hasDescription ? "items-start" : "items-center",
       // The sheet's header runs the full width of the panel, so its rows have to
       // come in off the edge themselves — 4px here on the panel's own 4px gives the
@@ -176,9 +207,9 @@ export const DropdownMenuItem = React.forwardRef<
       // to the space left over; `w-full` plus a margin would overflow.
       variant === "sheet" && "mx-1 w-auto",
       ITEM_SIZE_CLASSES[normalizedSize],
-      // A 24px avatar would push the compact 32px row past its height with the
-      // default padding; tighten it so the avatar variant keeps the 32px contract.
-      hasAvatar && !hasDescription && normalizedSize === "32" && "py-1",
+      // A 24px avatar or trailing action would push the compact 32px row past its
+      // height with the default padding; tighten it so the row keeps the 32px contract.
+      (hasAvatar || trailingAction != null) && !hasDescription && normalizedSize === "32" && "py-1",
       "data-[highlighted]:bg-interaction-hover",
       "data-[disabled]:cursor-not-allowed data-[disabled]:text-content-disabled",
       "disabled:cursor-not-allowed disabled:text-content-disabled",
@@ -187,15 +218,12 @@ export const DropdownMenuItem = React.forwardRef<
       // data-disabled — neither selector above matches them.
       "aria-disabled:cursor-not-allowed aria-disabled:text-content-disabled",
       destructive && "text-error-content",
-      // Selected: the same `Interaction/Hover` fill as a highlighted row (library
-      // node `23452:13432`), so the current value reads as the resting highlight.
-      selected && "bg-interaction-hover",
+      selected && [
+        "bg-menu-item-selected",
+        disabled ? SELECTED_DISABLED_V2_CLASSES : SELECTED_V2_CLASSES,
+      ],
       className,
     );
-    // The selected row shares the hover fill, so it also carries the state in the
-    // markup: `aria-current` for assistive tech and `data-selected` for styling.
-    // A consumer that already exposes the state (e.g. `menuitemradio` with
-    // `aria-checked`) keeps it, without a second `aria-current` on top.
     const selectedProps = selected
       ? {
           ...(props["aria-checked"] === undefined && { "aria-current": "true" as const }),
@@ -238,11 +266,40 @@ export const DropdownMenuItem = React.forwardRef<
     // pushes the trailing icon to the row's end.
     const trailingNode =
       trailingIcon != null && renderIcon(trailingIcon, asChild ? "ms-auto" : undefined);
+    const trailingActionNode = trailingAction != null && (
+      <span
+        className={cn(
+          "flex shrink-0 items-center",
+          iconAlignClassName,
+          asChild && trailingIcon == null && "ms-auto",
+        )}
+      >
+        {trailingAction}
+      </span>
+    );
+
+    const selectedCheckNode = selected && (
+      <span
+        key="selected-check"
+        aria-hidden="true"
+        className={cn(
+          "theme-v2:flex hidden shrink-0 items-center",
+          hasDescription && "h-4.5",
+          asChild && trailingIcon == null && trailingAction == null && "ms-auto",
+          destructive ? "text-error-content" : "text-icons-primary",
+          "group-disabled:text-icons-disabled group-aria-disabled:text-icons-disabled group-data-[disabled]:text-icons-disabled",
+        )}
+      >
+        <CheckIcon className="size-4" />
+      </span>
+    );
 
     const itemChildren = (
       <>
         {avatar != null ? (
-          <span className={cn("shrink-0", iconAlignClassName)}>{avatar}</span>
+          <span className={cn("shrink-0", iconAlignClassName, disabled && "theme-v2:opacity-60")}>
+            {avatar}
+          </span>
         ) : (
           leadingNode
         )}
@@ -256,15 +313,24 @@ export const DropdownMenuItem = React.forwardRef<
              * 18 of text inside `py-2` is the design's 54px.
              */}
             <span className="typography-body-small-14px-semibold truncate">{children}</span>
-            <span className="typography-body-small-14px-regular truncate text-content-secondary">
+            <span
+              className={cn(
+                "typography-body-small-14px-regular truncate text-content-secondary",
+                disabled && "theme-v2:text-content-disabled",
+              )}
+            >
               {description}
             </span>
           </span>
         ) : (
-          <span className="min-w-0 flex-1 truncate">{children}</span>
+          <span className={cn("min-w-0 flex-1 truncate", selected && "font-semibold")}>
+            {children}
+          </span>
         )}
         {countNode}
         {trailingNode}
+        {trailingActionNode}
+        {selectedCheckNode}
       </>
     );
 
@@ -292,8 +358,8 @@ export const DropdownMenuItem = React.forwardRef<
           ref={ref as React.Ref<HTMLButtonElement>}
           {...restProps}
           {...sheetSpecificProps}
-          role="option"
-          aria-selected={selected}
+          role={restProps.role ?? "option"}
+          aria-selected={(restProps.role ?? "option") === "option" ? selected : undefined}
           data-selected={selected ? "" : undefined}
           className={itemClassName}
           onClick={(event: React.MouseEvent<HTMLButtonElement>) => {
@@ -317,7 +383,13 @@ export const DropdownMenuItem = React.forwardRef<
           }}
         >
           {asChild
-            ? [leadingNode, <Slottable key="children">{children}</Slottable>, trailingNode]
+            ? [
+                leadingNode,
+                <Slottable key="children">{children}</Slottable>,
+                trailingNode,
+                trailingActionNode,
+                selectedCheckNode,
+              ]
             : itemChildren}
         </Comp>
       );
@@ -339,6 +411,8 @@ export const DropdownMenuItem = React.forwardRef<
             {leadingNode}
             <Slottable>{children}</Slottable>
             {trailingNode}
+            {trailingActionNode}
+            {selectedCheckNode}
           </Slot>
         </DropdownMenuPrimitive.Item>
       );
@@ -370,7 +444,9 @@ export const DropdownMenuSeparator = React.forwardRef<
   DropdownMenuSeparatorProps
 >(({ className, ...props }, ref) => {
   const variant = React.useContext(DropdownMenuVariantContext);
-  const separatorClassName = cn("my-1 h-px bg-neutral-alphas-200", className);
+  // border-0 resets the currentColor border-top that preflight gives <hr>,
+  // which would otherwise draw a second line on the sheet variant.
+  const separatorClassName = cn("my-1.5 h-px border-0 bg-neutral-alphas-200", className);
 
   // DropdownMenuPrimitive.Separator requires Radix menu context, unavailable
   // when the sheet variant renders inside a Drawer (Dialog) instead. <hr> is a

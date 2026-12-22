@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { useState } from "react";
-import { NON_VISUAL_STORY_PARAMETERS } from "../../storybook";
+import { NON_VISUAL_STORY_PARAMETERS, SNAPSHOT_IN_GALLERY_PARAMETERS } from "../../storybook";
 import { SwitchButton, type SwitchButtonSize } from "./SwitchButton";
 
 const meta = {
@@ -69,25 +69,29 @@ const STATIC_STORY_PARAMETERS = {
 export const Default: Story = {};
 
 export const Pressed: Story = {
+  parameters: SNAPSHOT_IN_GALLERY_PARAMETERS,
   args: { defaultPressed: true },
 };
 
 export const Ai: Story = {
+  parameters: SNAPSHOT_IN_GALLERY_PARAMETERS,
   name: "AI",
   args: { variant: "ai" },
 };
 
 export const AiPressed: Story = {
+  parameters: SNAPSHOT_IN_GALLERY_PARAMETERS,
   name: "AI pressed",
   args: { variant: "ai", defaultPressed: true },
 };
 
 export const Disabled: Story = {
+  parameters: SNAPSHOT_IN_GALLERY_PARAMETERS,
   args: { disabled: true },
 };
 
 export const Sizes: Story = {
-  parameters: STATIC_STORY_PARAMETERS,
+  parameters: { ...STATIC_STORY_PARAMETERS, ...SNAPSHOT_IN_GALLERY_PARAMETERS },
   render: () => (
     <div className="flex flex-col gap-6">
       {SIZES.map((size) => (

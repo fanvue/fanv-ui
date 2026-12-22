@@ -113,6 +113,19 @@ describe("Chip", () => {
     });
   });
 
+  describe("leftIcon", () => {
+    it("puts 8px between the icon and the label, per V2 Chips", () => {
+      render(
+        <Chip leftIcon={<svg data-icon="calendar" />} onClick={() => {}}>
+          Schedule
+        </Chip>,
+      );
+      const label = screen.getByText("Schedule");
+      expect(label.parentElement).toHaveClass("gap-2");
+      expect(label.parentElement?.querySelector('[data-icon="calendar"]')).not.toBeNull();
+    });
+  });
+
   describe("leftDot", () => {
     it("does not render dot by default", () => {
       const { container } = render(<Chip>No Dot</Chip>);
@@ -131,7 +144,7 @@ describe("Chip", () => {
     it("strokes the unselected chip instead of filling it", () => {
       render(<Chip outlined>Subs</Chip>);
       const chip = screen.getByTestId("chip");
-      expect(chip).toHaveClass("border-buttons-chip-default", "bg-transparent");
+      expect(chip).toHaveClass("border-neutral-alphas-100", "bg-transparent");
       expect(chip).not.toHaveClass("bg-buttons-chip-default");
     });
 
@@ -143,7 +156,7 @@ describe("Chip", () => {
       );
       const chip = screen.getByTestId("chip");
       expect(chip).toHaveClass("bg-buttons-chip-active");
-      expect(chip).not.toHaveClass("border-buttons-chip-default");
+      expect(chip).not.toHaveClass("border-neutral-alphas-100");
     });
 
     it("keeps a border in both states", () => {
@@ -184,7 +197,7 @@ describe("Chip", () => {
         </Chip>,
       );
       const chip = screen.getByTestId("chip");
-      expect(chip).toHaveClass("hover:border-buttons-chip-hover", "hover:bg-interaction-hover");
+      expect(chip).toHaveClass("hover:border-neutral-alphas-200", "hover:bg-interaction-hover");
       expect(chip).not.toHaveClass("hover:bg-buttons-chip-hover");
     });
 
@@ -192,7 +205,7 @@ describe("Chip", () => {
       render(<Chip onClick={() => {}}>Subs</Chip>);
       const chip = screen.getByTestId("chip");
       expect(chip).toHaveClass("hover:bg-buttons-chip-hover");
-      expect(chip).not.toHaveClass("hover:border-buttons-chip-hover");
+      expect(chip).not.toHaveClass("hover:border-neutral-alphas-200");
     });
 
     it("takes the muted fill when disabled and selected", () => {
@@ -439,6 +452,20 @@ describe("Chip", () => {
       const hiddenElements = container.querySelectorAll('[aria-hidden="true"]');
       // dot + left icon wrapper + right icon wrapper
       expect(hiddenElements.length).toBe(3);
+    });
+  });
+
+  describe("v2 palette", () => {
+    it("gives a disabled solid chip the resting chip fill", () => {
+      render(
+        <Chip onClick={() => {}} disabled>
+          Label
+        </Chip>,
+      );
+      expect(screen.getByRole("button", { name: "Label" })).toHaveClass(
+        "bg-buttons-chip-disabled",
+        "theme-v2:bg-buttons-chip-default",
+      );
     });
   });
 });

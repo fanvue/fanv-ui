@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react";
+import { SNAPSHOT_IN_GALLERY_PARAMETERS } from "../../storybook";
 import { SubscribeButton } from "./SubscribeButton";
 
 const meta = {
@@ -39,6 +40,7 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {};
 
 export const Brand: Story = {
+  parameters: SNAPSHOT_IN_GALLERY_PARAMETERS,
   args: { variant: "brand" },
 };
 

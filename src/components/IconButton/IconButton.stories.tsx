@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { NON_VISUAL_STORY_PARAMETERS } from "../../storybook";
+import { NON_VISUAL_STORY_PARAMETERS, V2_PALETTE_STORY_PARAMETERS } from "../../storybook";
 import { AddIcon } from "../Icons/AddIcon";
 import { AIIcon } from "../Icons/AIIcon";
 import { AlertIcon } from "../Icons/AlertIcon";
@@ -109,6 +109,7 @@ import { TickCircleIcon } from "../Icons/TickCircleIcon";
 import { TickCircleOffIcon } from "../Icons/TickCircleOffIcon";
 import { TickIcon } from "../Icons/TickIcon";
 import { TrashBinIcon } from "../Icons/TrashBinIcon";
+import { TrashIcon } from "../Icons/TrashIcon";
 import { TrophyIcon } from "../Icons/TrophyIcon";
 import { UploadCloudIcon } from "../Icons/UploadCloudIcon";
 import { UploadIcon } from "../Icons/UploadIcon";
@@ -148,6 +149,7 @@ const meta = {
         "white",
         "black",
         "brand",
+        "upsell",
         "contrast",
         "messaging",
         "navTray",
@@ -303,6 +305,34 @@ export const BrandDisabled: Story = {
   },
 };
 
+/**
+ * Figma "Upsell": the icon-only twin of `Button`'s `brand` variant. The highlight
+ * circles the rim once unless the viewer prefers reduced motion.
+ */
+export const Upsell: Story = {
+  args: { icon: <WalletIcon />, "aria-label": "Unlock" },
+  parameters: {
+    design: {
+      type: "figma",
+      url: "https://www.figma.com/design/S8zFdcOjt4qN4PrwntuCdt/Fanvue-Library?node-id=16800-8275&m=dev",
+    },
+  },
+  render: () => (
+    <div className="flex items-center gap-4 bg-surface-primary p-6">
+      {v2Sizes.map((size) => (
+        <IconButton
+          key={size}
+          variant="upsell"
+          size={size}
+          icon={<WalletIcon />}
+          aria-label={`Unlock ${size}`}
+        />
+      ))}
+      <IconButton variant="upsell" size="40" icon={<WalletIcon />} aria-label="Unlock" disabled />
+    </div>
+  ),
+};
+
 // Contrast variants
 export const Contrast24: Story = {
   args: {
@@ -315,30 +345,46 @@ export const Contrast24: Story = {
   },
 };
 
-// Tertiary Destructive variants
-export const TertiaryDestructive24: Story = {
-  args: {
-    variant: "tertiaryDestructive",
-    size: "24",
-    icon: <HomeIcon />,
+/**
+ * Figma "Tertiary Error": for destructive actions that shouldn't shout (Revoke,
+ * Remove, Cancel invite, Delete the content). Use `error` for a big, final delete.
+ * The hover row applies the variant's hover token directly so it can be reviewed
+ * without a pointer.
+ */
+export const TertiaryDestructive: Story = {
+  args: { icon: <TrashIcon />, "aria-label": "Delete" },
+  parameters: {
+    design: {
+      type: "figma",
+      url: "https://www.figma.com/design/S8zFdcOjt4qN4PrwntuCdt/Fanvue-Library?node-id=16800-8275&m=dev",
+    },
   },
-};
-
-export const TertiaryDestructive32: Story = {
-  args: {
-    variant: "tertiaryDestructive",
-    size: "32",
-    icon: <HomeIcon />,
-  },
-};
-
-export const TertiaryDestructiveDisabled: Story = {
-  args: {
-    variant: "tertiaryDestructive",
-    size: "32",
-    icon: <HomeIcon />,
-    disabled: true,
-  },
+  render: () => (
+    <div className="flex flex-col gap-3">
+      {(
+        [
+          ["default", undefined, false],
+          ["hover", "bg-buttons-tertiary-error-hover", false],
+          ["disabled", undefined, true],
+        ] as const
+      ).map(([state, className, disabled]) => (
+        <div key={state} className="flex items-center gap-4">
+          <span className="w-16 font-mono text-content-secondary text-xs">{state}</span>
+          {v2Sizes.map((size) => (
+            <IconButton
+              key={size}
+              variant="tertiaryDestructive"
+              size={size}
+              icon={<TrashIcon />}
+              aria-label={`Delete ${size} ${state}`}
+              className={className}
+              disabled={disabled}
+            />
+          ))}
+        </div>
+      ))}
+    </div>
+  ),
 };
 
 // Nav tray variants
@@ -628,5 +674,25 @@ export const Field: Story = {
     variant: "field",
     size: "40",
     icon: <HomeIcon />,
+  },
+};
+
+/**
+ * The `field` variant under the v2 palette: the input border token, and the 1px
+ * focus stroke on the focused button. Snapshotted with the v2 palette only.
+ */
+export const FieldPaletteV2: Story = {
+  name: "Field (Palette v2)",
+  args: { variant: "field", icon: <HomeIcon />, "aria-label": "Home" },
+  parameters: V2_PALETTE_STORY_PARAMETERS,
+  render: () => (
+    <div className="flex gap-4">
+      <IconButton variant="field" size="40" icon={<HomeIcon />} aria-label="Focused" />
+      <IconButton variant="field" size="40" icon={<HomeIcon />} aria-label="Default" />
+      <IconButton variant="field" size="40" icon={<HomeIcon />} aria-label="Disabled" disabled />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    canvas.getByLabelText("Focused").focus();
   },
 };

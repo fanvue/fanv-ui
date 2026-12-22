@@ -4,6 +4,7 @@ import * as React from "react";
 import { Bar, BarChart } from "recharts";
 import { describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
+import type { CardHierarchy } from "../../charts";
 import { ChartCard } from "./ChartCard";
 import { ChartCenterLabel } from "./ChartCenterLabel";
 import { ChartContainer } from "./ChartContainer";
@@ -258,12 +259,41 @@ describe("Chart", () => {
   });
 
   describe("ChartCard", () => {
+    it("accepts the CardHierarchy type the charts entry exports for it", () => {
+      const ForwardsHierarchy = ({ hierarchy }: { hierarchy: CardHierarchy }) => (
+        <ChartCard title="Spend" hierarchy={hierarchy} />
+      );
+      render(<ForwardsHierarchy hierarchy="secondary" />);
+      expect(screen.getByText("Spend")).toBeInTheDocument();
+    });
+
     it("renders the V2 Insight Card surface by default", () => {
       const { container } = render(<ChartCard title="Revenue" />);
       const card = container.firstElementChild;
       expect(card).toHaveClass("rounded-sm", "border-border-strong", "bg-background-primary");
       expect(card).not.toHaveClass("rounded-lg", "border-border-primary", "bg-surface-primary");
       expect(card).not.toHaveClass("shadow-sm");
+    });
+
+    it("stretches to its container and gives the content the height left under the header with fullHeight", () => {
+      const { container } = render(
+        <ChartCard title="Countries" fullHeight>
+          <span>Legend</span>
+        </ChartCard>,
+      );
+      expect(container.firstElementChild).toHaveClass("h-full");
+      expect(screen.getByText("Legend").parentElement).toHaveClass("min-h-0", "flex-1");
+    });
+
+    it("sizes to its content without fullHeight", () => {
+      const { container } = render(
+        <ChartCard title="Countries">
+          <span>Legend</span>
+        </ChartCard>,
+      );
+      expect(screen.getByText("Legend")).toBeInTheDocument();
+      expect(container.firstElementChild).not.toHaveClass("h-full");
+      expect(screen.getByText("Legend").parentElement).not.toHaveClass("flex-1");
     });
 
     it("renders the title in the secondary content colour at regular weight", () => {

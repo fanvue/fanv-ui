@@ -1,8 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { E2E_FIXTURE_PARAMETERS } from "../../storybook";
+import { expect, within } from "storybook/test";
+import { E2E_FIXTURE_PARAMETERS, SNAPSHOT_IN_GALLERY_PARAMETERS } from "../../storybook";
 import { ArrowRightIcon } from "../Icons/ArrowRightIcon";
 import { CrownIcon } from "../Icons/CrownIcon";
 import { PlusIcon } from "../Icons/PlusIcon";
+import { TrashIcon } from "../Icons/TrashIcon";
 import { Pill } from "../Pill/Pill";
 import { Button, type ButtonVariant } from "./Button";
 
@@ -28,10 +30,12 @@ const meta = {
         "link",
         "brand",
         "destructive",
+        "secondaryDestructive",
         "white",
         "alwaysBlack",
         "ai",
         "tertiaryDestructive",
+        "tertiaryMuted",
         "text",
       ],
     },
@@ -71,14 +75,147 @@ export const Tertiary: Story = {
   args: { variant: "tertiary", size: "48", children: "Label" },
 };
 
+export const TertiaryMuted: Story = {
+  globals: { palette: "v2" },
+  render: () => (
+    <div className="flex items-center gap-1">
+      <Button variant="tertiary" size="32">
+        Next
+      </Button>
+      <Button variant="tertiaryMuted" size="32">
+        Back
+      </Button>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const tertiary = getComputedStyle(canvas.getByRole("button", { name: "Next" }));
+    const muted = getComputedStyle(canvas.getByRole("button", { name: "Back" }));
+    await expect(muted.fontSize).toBe(tertiary.fontSize);
+    await expect(muted.fontWeight).toBe(tertiary.fontWeight);
+    await expect(muted.color).not.toBe(tertiary.color);
+  },
+};
+
 export const Brand: Story = {
   parameters: E2E_FIXTURE_PARAMETERS,
   args: { variant: "brand", size: "48", children: "Label" },
 };
 
+/**
+ * The `brand` variant (Figma "Upsell") at every size, then disabled: the green
+ * radial fill, glowing ring and a highlight that circles the rim once. The
+ * highlight holds still when the viewer prefers reduced motion; disabled drops
+ * the glow.
+ */
+export const BrandAllSizes: Story = {
+  parameters: {
+    design: {
+      type: "figma",
+      url: "https://www.figma.com/design/S8zFdcOjt4qN4PrwntuCdt/Fanvue-Library?node-id=16800-1155&m=dev",
+    },
+  },
+  render: () => (
+    <div className="flex w-[361px] flex-col items-start gap-4 bg-surface-primary p-6">
+      <Button variant="brand" size="48" fullWidth>
+        Unlock 4 more for $12
+      </Button>
+      <Button variant="brand" size="40">
+        Unlock for $12
+      </Button>
+      <Button variant="brand" size="32">
+        Unlock for $12
+      </Button>
+      <Button variant="brand" size="24">
+        Unlock
+      </Button>
+      <Button variant="brand" size="40" disabled>
+        Unlock for $12
+      </Button>
+    </div>
+  ),
+};
+
+/**
+ * On an inverted surface, such as a dark panel on a light page, pass `negative`:
+ * the brand button takes the other theme's glow, the one made for that surface.
+ */
+export const BrandNegative: Story = {
+  render: () => (
+    <div className="flex flex-col items-start gap-4">
+      <div className="flex items-center gap-4 bg-surface-primary p-6">
+        <Button variant="brand" size="40">
+          Unlock for $12
+        </Button>
+      </div>
+      <div className="flex items-center gap-4 bg-surface-primary-inverted p-6">
+        <Button variant="brand" size="40" negative>
+          Unlock for $12
+        </Button>
+      </div>
+    </div>
+  ),
+};
+
+/** A loading `brand` button keeps the upsell look while its spinner shows. */
+export const BrandLoading: Story = {
+  parameters: SNAPSHOT_IN_GALLERY_PARAMETERS,
+  args: { variant: "brand", size: "48", loading: true, children: "Label" },
+};
+
 export const Destructive: Story = {
   parameters: E2E_FIXTURE_PARAMETERS,
   args: { variant: "destructive", size: "48", children: "Label" },
+};
+
+const TERTIARY_DESTRUCTIVE_SIZES = ["48", "40", "32", "24"] as const;
+
+/**
+ * Figma "Tertiary Error": for destructive actions that shouldn't shout (Revoke,
+ * Remove, Cancel invite, Delete the content). Use `destructive` for a big, final
+ * delete. The hover row applies the variant's hover token directly so it can be
+ * reviewed without a pointer.
+ */
+export const TertiaryDestructive: Story = {
+  args: { variant: "tertiaryDestructive", children: "Revoke" },
+  parameters: {
+    design: {
+      type: "figma",
+      url: "https://www.figma.com/design/S8zFdcOjt4qN4PrwntuCdt/Fanvue-Library?node-id=16800-1155&m=dev",
+    },
+  },
+  render: () => (
+    <div className="flex flex-col gap-3">
+      {(
+        [
+          ["default", undefined, false],
+          ["hover", "bg-buttons-tertiary-error-hover", false],
+          ["disabled", undefined, true],
+        ] as const
+      ).map(([state, className, disabled]) => (
+        <div key={state} className="flex items-center gap-3">
+          <span className="w-16 text-xs">{state}</span>
+          {TERTIARY_DESTRUCTIVE_SIZES.map((size) => (
+            <Button
+              key={size}
+              variant="tertiaryDestructive"
+              size={size}
+              leftIcon={<TrashIcon />}
+              className={className}
+              disabled={disabled}
+            >
+              Revoke
+            </Button>
+          ))}
+        </div>
+      ))}
+    </div>
+  ),
+};
+
+/** A destructive action that sits beside a primary button, such as "Log out all" in a dialog footer. */
+export const SecondaryDestructive: Story = {
+  args: { variant: "secondaryDestructive", size: "48", children: "Log out all" },
 };
 
 export const Loading: Story = {
@@ -268,11 +405,13 @@ const NEGATIVE_AWARE_VARIANTS_LIST: ButtonVariant[] = [
 const STANDALONE_VARIANTS_LIST: ButtonVariant[] = [
   "brand",
   "destructive",
+  "secondaryDestructive",
   "ai",
   "white",
   "alwaysBlack",
   "link",
   "tertiaryDestructive",
+  "tertiaryMuted",
   "text",
 ];
 

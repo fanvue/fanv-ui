@@ -1,12 +1,18 @@
 import type { Meta, StoryObj } from "@storybook/react";
+import { useState } from "react";
 import { expect, screen, userEvent, waitFor, within } from "storybook/test";
+import { themeModes } from "../../../.storybook/chromaticModes";
+import { cn } from "../../utils/cn";
 import { Avatar } from "../Avatar/Avatar";
 import { Button } from "../Button/Button";
 import { Chip } from "../Chip/Chip";
 import { IconButton } from "../IconButton/IconButton";
+import { AIIcon } from "../Icons/AIIcon";
 import { ArrowRightIcon } from "../Icons/ArrowRightIcon";
 import { CheckIcon } from "../Icons/CheckIcon";
 import { CloseIcon } from "../Icons/CloseIcon";
+import { LockerIcon } from "../Icons/LockerIcon";
+import { Pill } from "../Pill/Pill";
 import { SearchField } from "../SearchField/SearchField";
 import { TextArea } from "../TextArea/TextArea";
 import { TextField } from "../TextField/TextField";
@@ -250,6 +256,36 @@ export const AllStatesV2: Story = {
   ),
 };
 
+/** `accent="ai"` draws the v2 Create Post card: Surface Primary with a stroke turning from grey to brand green. */
+export const AIAccent: Story = {
+  name: "AI Accent",
+  parameters: {
+    design: {
+      type: "figma",
+      url: "https://www.figma.com/design/Iq9ctjP7rhIKI3PGSbduNL/Fanvue-Exploration?node-id=10227-181520",
+    },
+  },
+  render: () => (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button>Open Dialog</Button>
+      </DialogTrigger>
+      <DialogContent accent="ai">
+        <DialogHeader>
+          <DialogTitle>New Post</DialogTitle>
+        </DialogHeader>
+        <DialogBody>
+          <TextArea placeholder="Write a caption..." aria-label="Caption" fullWidth />
+        </DialogBody>
+        <DialogFooter>
+          <Button>Create</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  ),
+  play: openDialog,
+};
+
 export const WithTrigger: Story = {
   render: () => (
     <Dialog>
@@ -332,6 +368,117 @@ export const WithBackButton: Story = {
             <Button variant="secondary">Cancel</Button>
           </DialogClose>
           <Button>Accept</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  ),
+  play: openDialog,
+};
+
+/** `actions` on `DialogHeader` sit before the close button, for an action that belongs to the whole dialog. */
+export const WithHeaderActions: Story = {
+  parameters: {
+    design: {
+      type: "figma",
+      url: "https://www.figma.com/design/Iq9ctjP7rhIKI3PGSbduNL/Fanvue-Exploration?node-id=10227-181520",
+    },
+  },
+  render: () => (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button>Open Dialog</Button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader
+          actions={
+            <Button variant="ai" size="32" leftIcon={<AIIcon size={16} />}>
+              Schedule with Agent
+            </Button>
+          }
+        >
+          <DialogTitle>New Post</DialogTitle>
+        </DialogHeader>
+        <DialogBody>
+          <TextArea placeholder="Write a caption..." aria-label="Caption" fullWidth />
+        </DialogBody>
+        <DialogFooter>
+          <Button>Create</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  ),
+  play: openDialog,
+};
+
+/** Header actions on a 375px screen: the title wraps beside them, and they stay on its first line. */
+export const WithHeaderActionsMobile: Story = {
+  name: "With Header Actions (375px)",
+  tags: ["!autodocs"],
+  parameters: {
+    viewport: { defaultViewport: "mobile1" },
+    chromatic: {
+      modes: themeModes("-mobile", { viewport: 375 }),
+    },
+  },
+  render: () => (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button>Open Dialog</Button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader
+          actions={
+            <Button variant="ai" size="32" leftIcon={<AIIcon size={16} />}>
+              Agent
+            </Button>
+          }
+        >
+          <DialogTitle>Create a new post for your subscribers</DialogTitle>
+        </DialogHeader>
+        <DialogBody>
+          <TextArea placeholder="Write a caption..." aria-label="Caption" fullWidth />
+        </DialogBody>
+        <DialogFooter>
+          <Button>Create</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  ),
+  play: openDialog,
+};
+
+/** An illustration-led dialog: the graphic sits above a centred title and description. */
+export const WithGraphic: Story = {
+  name: "With Graphic",
+  render: () => (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button>Open Dialog</Button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader
+          onBack={() => {}}
+          graphic={
+            <span className="flex size-20 items-center justify-center rounded-lg bg-buttons-secondary-default">
+              <LockerIcon size={32} aria-hidden="true" />
+            </span>
+          }
+        >
+          <DialogTitle>Add a passkey</DialogTitle>
+          <DialogDescription>
+            Your device will ask for your face, fingerprint or screen lock.
+          </DialogDescription>
+        </DialogHeader>
+        <DialogBody>
+          <p className="typography-body-default-16px-regular text-center text-content-secondary">
+            Saved to MacBook Pro · Chrome.
+          </p>
+        </DialogBody>
+        <DialogFooter>
+          <DialogClose asChild>
+            <Button variant="secondary">Not now</Button>
+          </DialogClose>
+          <Button>Create passkey</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
@@ -589,6 +736,126 @@ export const ScrollableContent: Story = {
   play: openDialog,
 };
 
+const PLANS = ["Monthly", "Yearly"] as const;
+
+function EdgeControlsDialog() {
+  const [plan, setPlan] = useState<(typeof PLANS)[number]>("Monthly");
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button>Open Dialog</Button>
+      </DialogTrigger>
+      <DialogContent size="sm">
+        <DialogHeader>
+          <DialogTitle>Choose a plan</DialogTitle>
+        </DialogHeader>
+        <DialogBody className="flex flex-col gap-3">
+          {PLANS.map((name) => (
+            <button
+              key={name}
+              type="button"
+              aria-pressed={plan === name}
+              onClick={() => setPlan(name)}
+              className={cn(
+                "typography-body-default-16px-semibold rounded-md border border-border-primary p-4 text-left text-content-primary",
+                "hover:ring-2 hover:ring-border-primary focus-visible:outline-none",
+                plan === name &&
+                  "ring-2 ring-brand-primary-default hover:ring-brand-primary-default",
+              )}
+            >
+              {name}
+            </button>
+          ))}
+        </DialogBody>
+        <DialogFooter>
+          <DialogClose asChild>
+            <Button variant="secondary">Cancel</Button>
+          </DialogClose>
+          <Button>Continue</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+export const EdgeControls: Story = {
+  name: "Edge Controls",
+  render: () => <EdgeControlsDialog />,
+  play: openDialog,
+};
+
+const BODY_PADDING_CASES = [
+  "",
+  "px-1",
+  "px-6",
+  "p-0",
+  "!p-0",
+  "p-0!",
+  "pl-4",
+  "pr-4",
+  "sm:px-2",
+  "md:px-4",
+  "px-[length:24px]",
+  "data-[state=open]:pl-2",
+] as const;
+
+function measureBody(body: HTMLElement) {
+  const dialog = body.closest<HTMLElement>("[role='dialog']");
+  if (!dialog) throw new Error("DialogBody is outside a dialog");
+  const style = getComputedStyle(dialog);
+  const box = dialog.getBoundingClientRect();
+  const rect = body.getBoundingClientRect();
+  return {
+    left: rect.left - (box.left + dialog.clientLeft + Number.parseFloat(style.paddingLeft)),
+    right: box.right - dialog.clientLeft - Number.parseFloat(style.paddingRight) - rect.right,
+  };
+}
+
+export const BodyPaddingOverrides: Story = {
+  name: "Body Padding Overrides",
+  tags: ["!dev", "!autodocs"],
+  render: () => (
+    <Dialog defaultOpen>
+      <DialogContent aria-describedby={undefined}>
+        <DialogTitle>Padding overrides</DialogTitle>
+        {BODY_PADDING_CASES.map((padding) => (
+          <DialogBody
+            key={padding}
+            data-testid={`body-${padding || "default"}`}
+            className={padding}
+          >
+            {padding || "default"}
+          </DialogBody>
+        ))}
+      </DialogContent>
+    </Dialog>
+  ),
+  play: async () => {
+    for (const padding of BODY_PADDING_CASES) {
+      const edge = measureBody(await screen.findByTestId(`body-${padding || "default"}`));
+      const expected = padding === "" ? -4 : 0;
+      await expect({ padding, ...edge }).toEqual({ padding, left: expected, right: expected });
+    }
+  },
+};
+
+export const FullBodyClearance: Story = {
+  name: "Full Body Clearance",
+  tags: ["!dev", "!autodocs"],
+  render: () => (
+    <Dialog defaultOpen>
+      <DialogContent size="full" aria-describedby={undefined}>
+        <DialogTitle className="sr-only">Full screen</DialogTitle>
+        <DialogBody data-testid="full-body">Edge to edge</DialogBody>
+      </DialogContent>
+    </Dialog>
+  ),
+  play: async () => {
+    const edge = measureBody(await screen.findByTestId("full-body"));
+    await expect(edge).toEqual({ left: 0, right: 0 });
+  },
+};
+
 export const SingleAction: Story = {
   name: "Single Action",
   render: () => (
@@ -624,9 +891,7 @@ export const MobileSheet: Story = {
   parameters: {
     viewport: { defaultViewport: "mobile1" },
     chromatic: {
-      modes: {
-        "light-mobile": { theme: "light", viewport: 375 },
-      },
+      modes: themeModes("-mobile", { viewport: 375 }),
     },
   },
   render: () => (
@@ -656,15 +921,90 @@ export const MobileSheet: Story = {
   play: openDialog,
 };
 
+export const MobileCard: Story = {
+  name: "Mobile Card (375px)",
+  tags: ["!autodocs"],
+  parameters: {
+    viewport: { defaultViewport: "mobile1" },
+    chromatic: {
+      modes: themeModes("-mobile", { viewport: 375 }),
+    },
+  },
+  render: () => (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button>Open Dialog</Button>
+      </DialogTrigger>
+      <DialogContent size="sm" mobilePresentation="card">
+        <DialogHeader description="They'll no longer have access. You can invite them again anytime.">
+          <DialogTitle>Remove a member</DialogTitle>
+        </DialogHeader>
+        <DialogBody>
+          <div className="flex items-center gap-4">
+            <Avatar size={48} fallback="LZ" alt="Lizzy" />
+            <div className="flex flex-col">
+              <span className="typography-body-default-16px-semibold text-content-primary">
+                Lizzy
+              </span>
+              <span className="typography-body-small-14px-regular text-content-secondary">
+                8k fans
+              </span>
+            </div>
+          </div>
+        </DialogBody>
+        <DialogFooter>
+          <Button variant="destructive" size="48" className="w-full">
+            Remove
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  ),
+  play: openDialog,
+};
+
+export const MobileFullscreen: Story = {
+  name: "Mobile Fullscreen (375px)",
+  tags: ["!autodocs"],
+  parameters: {
+    viewport: { defaultViewport: "mobile1" },
+    chromatic: {
+      modes: themeModes("-mobile", { viewport: 375 }),
+    },
+  },
+  render: () => (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button>Open Dialog</Button>
+      </DialogTrigger>
+      <DialogContent size="md" mobilePresentation="fullscreen" accent="ai">
+        <DialogHeader closeLabel="Close">
+          <DialogTitle>New post</DialogTitle>
+        </DialogHeader>
+        <DialogBody>
+          <DialogDescription>
+            Below sm the dialog fills the screen like a page, padded for the safe areas. From sm up
+            it is the card at its size.
+          </DialogDescription>
+        </DialogBody>
+        <DialogFooter>
+          <Button size="40" className="w-full">
+            Create
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  ),
+  play: openDialog,
+};
+
 export const MobileSheetTallContent: Story = {
   name: "Mobile Sheet — Tall Content (ENG-12221)",
   tags: ["!autodocs"],
   parameters: {
     viewport: { defaultViewport: "mobile1" },
     chromatic: {
-      modes: {
-        "light-mobile": { theme: "light", viewport: 375 },
-      },
+      modes: themeModes("-mobile", { viewport: 375 }),
     },
   },
   render: () => (
@@ -765,6 +1105,35 @@ export const CustomOverlay: Story = {
   play: openDialog,
 };
 
+/** `overlayProps={{ variant: "heavy" }}` darkens and blurs the page, for focused flows such as a composer. */
+export const HeavyOverlay: Story = {
+  parameters: {
+    design: {
+      type: "figma",
+      url: "https://www.figma.com/design/Iq9ctjP7rhIKI3PGSbduNL/Fanvue-Exploration?node-id=10227-181520",
+    },
+  },
+  render: () => (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button>Open Dialog</Button>
+      </DialogTrigger>
+      <DialogContent overlayProps={{ variant: "heavy" }}>
+        <DialogHeader>
+          <DialogTitle>New Post</DialogTitle>
+        </DialogHeader>
+        <DialogBody>
+          <TextArea placeholder="Write a caption..." aria-label="Caption" fullWidth />
+        </DialogBody>
+        <DialogFooter>
+          <Button>Create</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  ),
+  play: openDialog,
+};
+
 export const RemoveMembers: Story = {
   name: "Remove Members",
   render: () => (
@@ -853,6 +1222,265 @@ export const FullScreenMedia: Story = {
             className="absolute top-4 right-4"
           />
         </DialogClose>
+      </DialogContent>
+    </Dialog>
+  ),
+  play: openDialog,
+};
+
+/**
+ * `aside` hangs a companion panel 40px off the card's right edge while the card stays
+ * centred, for context such as the list of items being created. It shows from 1360px
+ * wide (1440px for the `lg` size).
+ */
+export const WithAside: Story = {
+  parameters: {
+    layout: "fullscreen",
+    chromatic: {
+      modes: themeModes("-1440", { viewport: 1440 }),
+    },
+    design: {
+      type: "figma",
+      url: "https://www.figma.com/design/Iq9ctjP7rhIKI3PGSbduNL/Fanvue-Exploration?node-id=10227-181520",
+    },
+  },
+  render: () => (
+    <div className="h-screen w-screen p-8">
+      <Dialog defaultOpen>
+        <DialogTrigger asChild>
+          <Button>Open dialog</Button>
+        </DialogTrigger>
+        <DialogContent
+          accent="ai"
+          className="sm:max-w-[500px]"
+          asideLabel="Items in this flow"
+          aside={
+            <div className="flex flex-col gap-6">
+              <p className="typography-body-small-14px-regular text-content-tertiary">
+                Items in this flow
+              </p>
+              <div className="flex flex-col gap-4">
+                <div className="flex items-center justify-between">
+                  <span className="typography-body-default-16px-semibold text-content-primary">
+                    Item 1
+                  </span>
+                  <Pill variant="green">Done</Pill>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="typography-body-default-16px-semibold text-content-primary">
+                    Current item
+                  </span>
+                  <Button size="24" variant="secondary">
+                    In progress
+                  </Button>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="typography-body-default-16px-regular text-content-secondary">
+                    Add an item (max 10)
+                  </span>
+                  <Button size="24">Add</Button>
+                </div>
+              </div>
+            </div>
+          }
+        >
+          <DialogHeader>
+            <DialogTitle>New item</DialogTitle>
+          </DialogHeader>
+          <DialogBody>
+            <TextArea placeholder="Describe the item..." aria-label="Description" />
+          </DialogBody>
+          <DialogFooter>
+            <Button>Create</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  ),
+};
+
+function AsideFallbackDialog({
+  mobilePresentation,
+}: {
+  mobilePresentation: "sheet" | "fullscreen";
+}) {
+  return (
+    <div className="h-screen w-screen p-8">
+      <Dialog defaultOpen>
+        <DialogTrigger asChild>
+          <Button>Open dialog</Button>
+        </DialogTrigger>
+        <DialogContent
+          accent="ai"
+          mobilePresentation={mobilePresentation}
+          asideLabel="Items in this flow"
+          aside={
+            <p className="typography-body-small-14px-regular text-content-tertiary">
+              Items in this flow
+            </p>
+          }
+          asideFallback={
+            <button
+              type="button"
+              className="flex shrink-0 items-center justify-between gap-4 sm:rounded-sm sm:bg-surface-secondary sm:px-4 sm:py-3"
+            >
+              <span className="typography-body-small-14px-regular text-content-tertiary">
+                Items in this flow
+              </span>
+              <span className="typography-body-default-16px-semibold text-content-primary">
+                Current item
+              </span>
+            </button>
+          }
+        >
+          <DialogHeader>
+            <DialogTitle>New item</DialogTitle>
+          </DialogHeader>
+          <DialogBody>
+            <TextArea placeholder="Describe the item..." aria-label="Description" />
+          </DialogBody>
+          <DialogFooter>
+            <Button>Create</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
+
+export const WithAsideFallback: Story = {
+  parameters: {
+    layout: "fullscreen",
+    chromatic: {
+      modes: {
+        "light-1024": { theme: "light", viewport: 1024 },
+        "light-1440": { theme: "light", viewport: 1440 },
+        "light-mobile": { theme: "light", viewport: 375 },
+        "dark-mobile": { theme: "dark", viewport: 375 },
+      },
+    },
+  },
+  render: () => <AsideFallbackDialog mobilePresentation="fullscreen" />,
+};
+
+/** The aside fallback in the bottom sheet: it ends the card, without docking to the edge. */
+export const WithAsideFallbackSheet: Story = {
+  name: "With aside fallback, sheet (375px)",
+  tags: ["!autodocs"],
+  parameters: {
+    layout: "fullscreen",
+    viewport: { defaultViewport: "mobile1" },
+    chromatic: {
+      modes: {
+        "light-mobile": { theme: "light", viewport: 375 },
+      },
+    },
+  },
+  render: () => <AsideFallbackDialog mobilePresentation="sheet" />,
+};
+
+function MultiStepDialog() {
+  const [step, setStep] = useState(0);
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button>Open Dialog</Button>
+      </DialogTrigger>
+      <DialogContent step={step} aria-describedby={undefined}>
+        <DialogHeader onBack={step > 0 ? () => setStep(0) : undefined}>
+          <DialogTitle>{step === 0 ? "Payout settings" : "Edit bank account"}</DialogTitle>
+        </DialogHeader>
+        {step === 0 ? (
+          <>
+            <DialogBody>
+              <p className="typography-body-default-16px-regular text-content-secondary">
+                Payouts go to your bank account every Monday.
+              </p>
+            </DialogBody>
+            <DialogFooter>
+              <Button variant="secondary" onClick={() => setStep(1)}>
+                Edit bank account
+              </Button>
+            </DialogFooter>
+          </>
+        ) : (
+          <>
+            <DialogBody className="flex flex-col gap-4">
+              <TextField label="Account holder" defaultValue="Alex Moans" fullWidth />
+              <TextField label="Sort code" defaultValue="12-34-56" fullWidth />
+              <TextField label="Account number" defaultValue="12345678" fullWidth />
+            </DialogBody>
+            <DialogFooter>
+              <Button onClick={() => setStep(0)}>Save</Button>
+            </DialogFooter>
+          </>
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+const walkSteps: Story["play"] = async (context) => {
+  await openDialog?.(context);
+  await userEvent.click(await screen.findByRole("button", { name: "Edit bank account" }));
+  await expect(await screen.findByRole("dialog", { name: "Edit bank account" })).toBeVisible();
+  await userEvent.click(screen.getByRole("button", { name: "Go back" }));
+  await expect(await screen.findByRole("dialog", { name: "Payout settings" })).toBeVisible();
+};
+
+/**
+ * Give `DialogContent` a `step` and it animates between views: the dialog morphs to the new
+ * view's height and the view slides in from the right going deeper, or from the left going back.
+ * A lone footer action fills the width.
+ */
+export const MultiStep: Story = {
+  name: "Multi-step",
+  render: () => <MultiStepDialog />,
+  play: walkSteps,
+};
+
+/** On mobile the sheet turns into the deeper view in place, with the action at the very bottom. */
+export const MultiStepMobile: Story = {
+  name: "Multi-step Mobile Sheet (375px)",
+  tags: ["!autodocs"],
+  parameters: {
+    viewport: { defaultViewport: "mobile1" },
+    chromatic: {
+      modes: themeModes("-mobile", { viewport: 375 }),
+    },
+  },
+  render: () => <MultiStepDialog />,
+  play: walkSteps,
+};
+
+/** On mobile, `mobilePresentation="card"` floats 8px from the sides and is anchored 8px above the bottom edge. */
+export const MobileCardConfirmation: Story = {
+  name: "Mobile Card — Confirmation (375px)",
+  tags: ["!autodocs"],
+  parameters: {
+    viewport: { defaultViewport: "mobile1" },
+    chromatic: {
+      modes: themeModes("-mobile", { viewport: 375 }),
+    },
+  },
+  render: () => (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button>Open Dialog</Button>
+      </DialogTrigger>
+      <DialogContent size="sm" mobilePresentation="card">
+        <DialogHeader>
+          <DialogTitle>Delete this tag?</DialogTitle>
+          <DialogDescription>
+            It comes off every fan it's on. You can't undo this.
+          </DialogDescription>
+        </DialogHeader>
+        <DialogFooter className="pt-6">
+          <DialogClose asChild>
+            <Button variant="secondary">Cancel</Button>
+          </DialogClose>
+          <Button variant="destructive">Delete</Button>
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   ),

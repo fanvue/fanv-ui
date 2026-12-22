@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const tokensPath = path.join(__dirname, "styleTokens.json");
+const tokensV2Path = path.join(__dirname, "styleTokensV2.json");
 const outputPath = path.join(__dirname, "theme.css");
 
 const SKIP_KEYS = new Set([
@@ -90,9 +91,84 @@ const LEGACY_COLOR_ALIASES = {
   "--color-buttons-navigation-highlight": "--color-buttons-navigation-selected",
   "--color-inputs-inputs-off": "--color-inputs-inputs-disabled",
   "--color-messages-background-receiver-2": "--color-messages-background-receiver-stroke",
+  "--color-tag-hover-overlay": "--color-neutral-alphas-100",
+  "--color-tag-selected-overlay": "--color-neutral-alphas-200",
 };
 
-const getColorSections = (rawTokens) => {
+/**
+ * Colour vars that only the v2 palette defines. Outside `.theme-v2` each one points at the
+ * current palette's value, so a component can adopt it before the v2 palette ships.
+ */
+const THEME_V2_FALLBACKS = {
+  "--color-border-input": "--color-border-primary",
+  "--color-border-input-hover": "--color-neutral-alphas-400",
+  "--color-interaction-pressed": "--color-interaction-hover",
+  "--color-navigation-background": "--color-buttons-navigation-base",
+  "--color-navigation-item-hover": "--color-buttons-navigation-hover",
+  "--color-navigation-item-selected": "--color-buttons-navigation-selected",
+  // Nothing uses this outside theme-v2 yet, so it points at its v2 primitive.
+  "--color-content-always-secondary": "--primitives-color-gray-300",
+};
+
+const primitiveVarLines = (colorTokens) =>
+  flattenTokens(colorTokens)
+    .map(({ path, value }) => `  --primitives-color-${path.map(toKebab).join("-")}: ${value};\n`)
+    .join("");
+
+/**
+ * Colour vars that name a role the Figma export does not have, so a component does not
+ * borrow a token that means something else. Each has a current-palette value and a v2 value.
+ */
+const ROLE_COLOR_TOKENS = {
+  // Selected menu and Select rows. Under v2 the selected row takes a soft fill one tone
+  // lifted from the menu surface (the modal background), and its content keeps its normal
+  // colours.
+  "--color-menu-item-selected": {
+    current: "--color-buttons-navigation-hover",
+    v2: "--color-surface-secondary",
+    v2Dark: "--color-surface-primary",
+  },
+  // A selected row that is highlighted or focused. Under v2 it is one more tone off the
+  // selected fill, so keyboard focus on a selected row stays visible.
+  "--color-menu-item-selected-hover": {
+    current: "--color-interaction-hover",
+    v2: "--primitives-color-gray-150",
+    v2Dark: "--color-surface-secondary",
+  },
+  // Helper, description and count lines on a highlighted selected row. Under v2 they keep
+  // their resting `Content/Secondary`, since the soft hover fill needs no contrast fix.
+  "--color-menu-item-selected-hover-secondary": {
+    current: "--color-content-secondary",
+    v2: "--color-content-secondary",
+  },
+};
+
+/**
+ * Colour groups the Figma export only carries in styleTokensV2.json. Every theme reads them
+ * from that file, so a new export cannot drop them from the default theme.
+ */
+const V2_SOURCED_COLOR_GROUPS = ["tag"];
+
+const getV2SourcedColors = (v2Tokens) => {
+  const darkMap = new Map(
+    flattenTokens(v2Tokens.semantic.dark.color).map(({ path, value }) => [path.join("."), value]),
+  );
+  return V2_SOURCED_COLOR_GROUPS.flatMap((group) =>
+    flattenTokens(v2Tokens.semantic.light.color[group], [group]).map(({ path, value }) => {
+      const darkRaw = darkMap.get(path.join("."));
+      if (darkRaw === undefined) {
+        throw new Error(`styleTokensV2.json has no dark value for ${path.join(".")}`);
+      }
+      return {
+        cssVar: semanticVarName(path),
+        light: resolveValue(value),
+        dark: resolveValue(darkRaw),
+      };
+    }),
+  );
+};
+
+const getColorSections = (rawTokens, v2Tokens) => {
   const semanticLightTokens = flattenTokens(rawTokens.semantic.light.color);
   const semanticDarkTokens = flattenTokens(rawTokens.semantic.dark.color);
 
@@ -113,6 +189,12 @@ const getColorSections = (rawTokens) => {
     darkVars += `  ${cssVar}: ${darkResolved};\n`;
   }
 
+  for (const { cssVar, light, dark } of getV2SourcedColors(v2Tokens)) {
+    themeVars += `  ${cssVar}: ${light};\n`;
+    lightVars += `  ${cssVar}: ${light};\n`;
+    darkVars += `  ${cssVar}: ${dark};\n`;
+  }
+
   // The alias target is already mode-aware, so one identical line serves all three
   // sections. Emitting into @theme is what regenerates the old Tailwind utilities.
   for (const [legacy, current] of Object.entries(LEGACY_COLOR_ALIASES)) {
@@ -122,14 +204,92 @@ const getColorSections = (rawTokens) => {
     darkVars += declaration;
   }
 
-  let primitivesVars = "";
-  const primTokens = flattenTokens(rawTokens.primitives.light.color);
-  for (const { path, value } of primTokens) {
-    const varName = `--primitives-color-${path.map(toKebab).join("-")}`;
-    primitivesVars += `  ${varName}: ${value};\n`;
+  // The fallback target is mode-aware, so one identical line serves all three sections.
+  for (const [token, fallback] of Object.entries(THEME_V2_FALLBACKS)) {
+    const declaration = `  ${token}: var(${fallback});\n`;
+    themeVars += declaration;
+    lightVars += declaration;
+    darkVars += declaration;
   }
 
+  for (const [token, { current }] of Object.entries(ROLE_COLOR_TOKENS)) {
+    const declaration = `  ${token}: var(${current});\n`;
+    themeVars += declaration;
+    lightVars += declaration;
+    darkVars += declaration;
+  }
+
+  const primitivesVars = primitiveVarLines(rawTokens.primitives.light.color);
+
   return { themeVars, lightVars, darkVars, primitivesVars };
+};
+
+// Figma binds these Regular weights to a mode-aware variable, but the token export only carries
+// the light value, so the dark weight lives here. Light text on a dark surface reads thinner than
+// the same weight on light, and the heavier weight evens that out.
+const DARK_FONT_WEIGHTS = {
+  "typography-body-default-16px-regular": 450,
+  "typography-body-small-14px-regular": 450,
+  "typography-description-12px-regular": 500,
+};
+
+const fontWeightVarName = (className) => `--${className}-font-weight`;
+
+const getTypographyWeightVars = (typographyTokens) => {
+  let lightVars = "";
+  let darkVars = "";
+
+  for (const [weight, styles] of Object.entries(typographyTokens)) {
+    for (const [styleName, props] of Object.entries(styles)) {
+      const className = `typography-${toKebab(weight)}-${toKebab(styleName)}`;
+      if (!(className in DARK_FONT_WEIGHTS)) continue;
+      lightVars += `  ${fontWeightVarName(className)}: ${props.fontWeight.value};\n`;
+      darkVars += `  ${fontWeightVarName(className)}: ${DARK_FONT_WEIGHTS[className]};\n`;
+    }
+  }
+
+  return { lightVars, darkVars };
+};
+
+/**
+ * The v2 palette (styleTokensV2.json), opt-in under the `.theme-v2` class. It redefines the
+ * primitives and every colour var the default theme already declares, so nothing changes
+ * until an app adds the class. Put `.theme-v2` on the root element (`<html>`), the element that gets `.dark`.
+ * Colour vars that exist only in the v2 export are left out until a component needs them.
+ */
+const getThemeV2Sections = (rawTokens, v2Tokens) => {
+  const known = new Set([
+    ...flattenTokens(rawTokens.semantic.light.color).map(({ path }) => semanticVarName(path)),
+    ...getV2SourcedColors(v2Tokens).map(({ cssVar }) => cssVar),
+    ...Object.keys(THEME_V2_FALLBACKS),
+  ]);
+  const darkMap = new Map(
+    flattenTokens(v2Tokens.semantic.dark.color).map(({ path, value }) => [path.join("."), value]),
+  );
+
+  let lightVars = "";
+  let darkVars = "";
+  for (const { path, value } of flattenTokens(v2Tokens.semantic.light.color)) {
+    const cssVar = semanticVarName(path);
+    if (!known.has(cssVar)) continue;
+    const darkRaw = darkMap.get(path.join("."));
+    if (darkRaw === undefined) {
+      throw new Error(`styleTokensV2.json has no dark value for ${path.join(".")}`);
+    }
+    lightVars += `  ${cssVar}: ${resolveValue(value)};\n`;
+    darkVars += `  ${cssVar}: ${resolveValue(darkRaw)};\n`;
+  }
+
+  for (const [token, { v2, v2Dark }] of Object.entries(ROLE_COLOR_TOKENS)) {
+    lightVars += `  ${token}: var(${v2});\n`;
+    darkVars += `  ${token}: var(${v2Dark ?? v2});\n`;
+  }
+
+  return {
+    primitivesVars: primitiveVarLines(v2Tokens.primitives.light.color),
+    lightVars,
+    darkVars,
+  };
 };
 
 const getTypographyClasses = (typographyTokens) => {
@@ -146,6 +306,10 @@ const getTypographyClasses = (typographyTokens) => {
           if (propObj.value && propObj.value !== "none") {
             output += `  text-transform: ${propObj.value};\n`;
           }
+          continue;
+        }
+        if (propName === "fontWeight" && className in DARK_FONT_WEIGHTS) {
+          output += `  font-weight: var(${fontWeightVarName(className)});\n`;
           continue;
         }
         const kebabProp = toKebab(propName);
@@ -300,22 +464,29 @@ const assertNoDanglingVars = (css) => {
 /* Hand-written styles (base layer, utilities, keyframes, autofill overrides)
  * live in base.css and are imported into the generated theme.css. */
 
-const buildThemeCss = (rawTokens) => {
-  const { themeVars, lightVars, darkVars, primitivesVars } = getColorSections(rawTokens);
+const buildThemeCss = (rawTokens, v2Tokens) => {
+  const { themeVars, lightVars, darkVars, primitivesVars } = getColorSections(rawTokens, v2Tokens);
+  const v2 = getThemeV2Sections(rawTokens, v2Tokens);
+  // A forced-dark or forced-light scope sits below the root, so aliases must resolve again inside it.
+  const legacyAliasLines = Object.entries(LEGACY_COLOR_ALIASES)
+    .map(([legacy, current]) => `  ${legacy}: var(${current});\n`)
+    .join("");
   const effectVars = getEffectTokens(rawTokens.effect);
   const radiusVars = getRadiusVars(rawTokens.primitives.light.radius);
   const primitiveSpacingVars = getPrimitiveSpacingVars(rawTokens.primitives.light.spacing);
   const spacingVars = getSpacingVars(rawTokens.semantic.light.spacing);
   const opacityVars = getOpacityVars(rawTokens.semantic.light.opacity);
   const typographyClasses = getTypographyClasses(rawTokens.typography);
+  const typographyWeightVars = getTypographyWeightVars(rawTokens.typography);
 
   const output = [
     `/* AUTO-GENERATED — do not edit. Run \`node src/styles/buildStyles.js\` to regenerate. */`,
     ``,
     `@import "./base.css";`,
     ``,
-    `@variant dark (&:where(.dark, .dark *));`,
+    `@variant dark (&:where(.dark, .dark *, .theme-v2 .theme-v2-dark, .theme-v2 .theme-v2-dark *));`,
     `@custom-variant infloww (&:is([data-infloww] *));`,
+    `@custom-variant theme-v2 (&:where(.theme-v2, .theme-v2 *));`,
     ``,
     `@theme {`,
     `  --breakpoint-*: initial;`,
@@ -354,16 +525,51 @@ const buildThemeCss = (rawTokens) => {
     `  /* Focus-ring colour, consumed by --shadow-focus-ring. Violet on light`,
     `     backgrounds; overridden to white in .dark so the ring stays visible. */`,
     `  --fv-focus-ring-color: var(--color-interaction-focus);`,
+    ``,
+    typographyWeightVars.lightVars.trimEnd(),
     `}`,
     ``,
     `.dark {`,
     darkVars.trimEnd(),
     `  --fv-focus-ring-color: var(--color-content-always-white);`,
+    ``,
+    typographyWeightVars.darkVars.trimEnd(),
+    `}`,
+    ``,
+    `/* v2 palette: opt in with the theme-v2 class on the root element. theme-v2-dark forces`,
+    `   a surface (such as the navigation) dark under theme-v2 only, in either mode, and`,
+    `   theme-v2-light forces a surface (such as a payment panel) light. */`,
+    `.theme-v2 {`,
+    v2.primitivesVars.trimEnd(),
+    ``,
+    v2.lightVars.trimEnd(),
+    `}`,
+    ``,
+    `.theme-v2.dark,`,
+    `.theme-v2 .dark,`,
+    `.dark .theme-v2,`,
+    `.theme-v2 .theme-v2-dark {`,
+    `  color-scheme: dark;`,
+    v2.darkVars.trimEnd(),
+    legacyAliasLines.trimEnd(),
+    `  --fv-focus-ring-color: var(--color-content-always-white);`,
+    ``,
+    typographyWeightVars.darkVars.trimEnd(),
+    `}`,
+    ``,
+    `.theme-v2 .theme-v2-light {`,
+    `  color-scheme: light;`,
+    v2.lightVars.trimEnd(),
+    legacyAliasLines.trimEnd(),
+    `  --fv-focus-ring-color: var(--color-interaction-focus);`,
+    ``,
+    typographyWeightVars.lightVars.trimEnd(),
     `}`,
     typographyClasses,
   ].join("\n");
 
   assertPrimitiveParity(rawTokens);
+  assertPrimitiveParity(v2Tokens);
   assertNoDanglingVars(output);
 
   return output;
@@ -379,10 +585,13 @@ export {
   assertNoDanglingVars,
   buildThemeCss,
   LEGACY_COLOR_ALIASES,
+  ROLE_COLOR_TOKENS,
+  THEME_V2_FALLBACKS,
 };
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const rawTokens = JSON.parse(fs.readFileSync(tokensPath, "utf-8"));
-  fs.writeFileSync(outputPath, buildThemeCss(rawTokens), "utf-8");
+  const v2Tokens = JSON.parse(fs.readFileSync(tokensV2Path, "utf-8"));
+  fs.writeFileSync(outputPath, buildThemeCss(rawTokens, v2Tokens), "utf-8");
   console.log(`✓ theme.css written to ${outputPath}`);
 }

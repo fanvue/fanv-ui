@@ -292,9 +292,11 @@ export const AudioPlayer = React.forwardRef<HTMLDivElement, AudioPlayerProps>(
           aria-label={playing ? "Pause" : "Play"}
           className={cn(
             "flex size-8 shrink-0 items-center justify-center rounded-full",
-            "bg-buttons-secondary-default text-icons-primary backdrop-blur-[40px]",
+            // Under the v2 palette the play button keeps a 10% fill over its bubble, where the
+            // secondary button's 5% rest would all but vanish.
+            "bg-buttons-secondary-default text-icons-primary backdrop-blur-[40px] theme-v2:bg-neutral-alphas-100",
             "motion-safe:transition-colors motion-safe:duration-150 motion-safe:ease-in-out",
-            "hover:bg-buttons-secondary-hover",
+            "hover:bg-buttons-secondary-hover theme-v2:hover:bg-neutral-alphas-200",
             "focus-visible:shadow-focus-ring focus-visible:outline-none",
           )}
         >

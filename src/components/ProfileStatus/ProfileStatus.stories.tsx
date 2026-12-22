@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react";
+import { SNAPSHOT_IN_GALLERY_PARAMETERS } from "../../storybook";
 import { ProfileStatus } from "./ProfileStatus";
 
 const meta = {
@@ -28,12 +29,14 @@ export const Active: Story = {
 };
 
 export const Inactive: Story = {
+  parameters: SNAPSHOT_IN_GALLERY_PARAMETERS,
   args: {
     active: false,
   },
 };
 
 export const Small: Story = {
+  parameters: SNAPSHOT_IN_GALLERY_PARAMETERS,
   args: {
     active: true,
     size: "sm",
@@ -41,6 +44,7 @@ export const Small: Story = {
 };
 
 export const Medium: Story = {
+  parameters: SNAPSHOT_IN_GALLERY_PARAMETERS,
   args: {
     active: true,
     size: "md",
@@ -48,6 +52,7 @@ export const Medium: Story = {
 };
 
 export const WithLabel: Story = {
+  parameters: SNAPSHOT_IN_GALLERY_PARAMETERS,
   args: {
     active: true,
     "aria-label": "Online",
