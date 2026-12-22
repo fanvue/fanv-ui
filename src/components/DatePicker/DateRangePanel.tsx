@@ -40,6 +40,12 @@ export interface DateRangePanelProps {
    * Arrow keys move focus without calling it.
    */
   onValueChange: (value: DateRangeValue) => void;
+  /**
+   * Called each time a day is picked or unpicked, with the range so far, or `undefined` when no day
+   * is left. Cancel and Apply don't call it, so reset your copy in both `onCancel` and
+   * `onValueChange`.
+   */
+  onDraftChange?: (draft: { from: Date; to: Date } | undefined) => void;
   /** Label of the Apply button. @default "Apply" */
   applyLabel?: string;
   /** Label of the Cancel button. @default "Cancel" */
@@ -108,6 +114,7 @@ export const DateRangePanel = forwardRef<HTMLDivElement, DateRangePanelProps>(
       customRangeLabel,
       value,
       onValueChange,
+      onDraftChange,
       applyLabel = "Apply",
       cancelLabel = "Cancel",
       onCancel,
@@ -132,6 +139,11 @@ export const DateRangePanel = forwardRef<HTMLDivElement, DateRangePanelProps>(
       else onValueChange({ type: "preset", presetId: rowValue });
     };
 
+    const pickDays = (range: DateRange | undefined) => {
+      setDraft(range);
+      onDraftChange?.(range?.from && range.to ? { from: range.from, to: range.to } : undefined);
+    };
+
     const apply = () => {
       if (draft?.from && draft.to) {
         onValueChange({ type: "custom", range: { from: draft.from, to: draft.to } });
@@ -154,7 +166,7 @@ export const DateRangePanel = forwardRef<HTMLDivElement, DateRangePanelProps>(
             showFooter={false}
             defaultMonth={appliedRange?.from}
             selected={draft}
-            onSelect={setDraft}
+            onSelect={pickDays}
             surface="none"
             {...calendarProps}
           />
