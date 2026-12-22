@@ -51,6 +51,14 @@ describe("SwitchField", () => {
       expect(screen.getByText("Notifications")).toHaveClass("typography-body-small-14px-regular");
     });
 
+    it("centres the xsmall switch on the first line of its 14px label", () => {
+      const { rerender } = render(<SwitchField label="Notifications" size="xsmall" />);
+      expect(screen.getByText("Notifications")).toHaveClass("typography-body-small-14px-semibold");
+      expect(screen.getByRole("switch")).toHaveClass("h-4", "mt-0.25");
+      rerender(<SwitchField label="Notifications" size="xsmall" infoText="More" />);
+      expect(screen.getByRole("switch")).toHaveClass("h-4", "mt-0.75");
+    });
+
     it("forwards ref", () => {
       const ref = React.createRef<HTMLButtonElement>();
       render(<SwitchField ref={ref} label="Toggle" />);

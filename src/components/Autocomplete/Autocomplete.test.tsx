@@ -82,9 +82,63 @@ describe("Autocomplete", () => {
       expect(container.querySelector(".min-h-10")).toBeInTheDocument();
     });
 
+    it("sets 40px text in Body Small (14px) and 48px text in Body Default (16px)", () => {
+      const { unmount } = renderAutocomplete({ size: "40" });
+      expect(screen.getByRole("combobox")).toHaveClass("typography-body-small-14px-regular");
+      unmount();
+      renderAutocomplete({ size: "48" });
+      expect(screen.getByRole("combobox")).toHaveClass("typography-body-default-16px-regular");
+    });
+
+    it("keeps 40px text at 16px on touch screens, and its options at 14px like Select's", async () => {
+      const user = userEvent.setup();
+      renderAutocomplete({ size: "40" });
+      expect(screen.getByRole("combobox")).toHaveClass(
+        "pointer-coarse:typography-body-default-16px-regular",
+      );
+      await user.type(screen.getByRole("combobox"), "a");
+
+      const option = within(screen.getByRole("listbox")).getByRole("option", { name: "Apple" });
+      expect(option).toHaveClass("typography-body-small-14px-regular");
+      expect(option).not.toHaveClass("pointer-coarse:typography-body-default-16px-regular");
+    });
+
+    it.each([
+      ["32", "typography-body-small-14px-regular"],
+      ["48", "typography-body-default-16px-regular"],
+    ] as const)("keeps %spx text at its own size on touch screens", (size, typography) => {
+      renderAutocomplete({ size });
+      expect(screen.getByRole("combobox")).toHaveClass(typography);
+      expect(screen.getByRole("combobox")).not.toHaveClass(
+        "pointer-coarse:typography-body-default-16px-regular",
+      );
+    });
+
     it("applies size 32", () => {
       const { container } = renderAutocomplete({ size: "32" });
       expect(container.querySelector(".min-h-8")).toBeInTheDocument();
+    });
+
+    it.each([
+      ["48", "16px", "typography-body-default-16px-regular"],
+      ["40", "14px", "typography-body-small-14px-regular"],
+      ["32", "14px", "typography-body-small-14px-regular"],
+    ] as const)("sets the options of a %spx field in %s text", async (size, _px, typography) => {
+      const user = userEvent.setup();
+      renderAutocomplete({ size });
+      await user.type(screen.getByRole("combobox"), "a");
+
+      const option = within(screen.getByRole("listbox")).getByRole("option", { name: "Apple" });
+      expect(option).toHaveClass(typography);
+    });
+
+    it("sets the create row of a 40px field in 14px text", async () => {
+      const user = userEvent.setup();
+      renderAutocomplete({ size: "40", creatable: true });
+      await user.type(screen.getByRole("combobox"), "Kiwi");
+
+      const createRow = within(screen.getByRole("listbox")).getByRole("option", { name: /Kiwi/ });
+      expect(createRow).toHaveClass("typography-body-small-14px-regular");
     });
   });
 
@@ -100,6 +154,50 @@ describe("Autocomplete", () => {
         "has-focus-visible:after:shadow-focus-ring",
       );
       expect(fieldContainer).not.toHaveClass("has-focus-visible:shadow-focus-ring");
+    });
+
+    it("swaps the focus ring for a 1px selected stroke under theme-v2", () => {
+      const { container } = renderAutocomplete();
+      const fieldContainer = container.querySelector('[class*="has-focus-visible"]') as HTMLElement;
+      expect(fieldContainer).toHaveClass(
+        "border-transparent",
+        "theme-v2:border-border-input",
+        "hover:border-border-input-hover",
+        "has-focus-visible:after:shadow-focus-ring",
+        "theme-v2:has-focus-visible:border-border-selected",
+        "theme-v2:has-focus-visible:after:shadow-none",
+      );
+    });
+
+    it("uses the disabled tokens in place of the fade under theme-v2", () => {
+      const { container } = renderAutocomplete({
+        disabled: true,
+        leftIcon: <span data-testid="left" />,
+      });
+      const fieldContainer = container.querySelector('[class*="has-focus-visible"]') as HTMLElement;
+      expect(fieldContainer).toHaveClass(
+        "opacity-50",
+        "theme-v2:opacity-100",
+        "theme-v2:bg-inputs-inputs-disabled",
+        "border-transparent",
+      );
+      expect(fieldContainer).not.toHaveClass("theme-v2:border-border-input");
+      expect(screen.getByRole("combobox")).toHaveClass(
+        "theme-v2:disabled:text-content-disabled",
+        "theme-v2:disabled:placeholder:text-content-disabled",
+        "theme-v2:disabled:placeholder:opacity-100",
+      );
+      expect(screen.getByTestId("left").parentElement).toHaveClass("theme-v2:text-icons-disabled");
+    });
+
+    it("keeps the current focus ring on an errored field under theme-v2", () => {
+      const { container } = renderAutocomplete({ error: true });
+      const fieldContainer = container.querySelector('[class*="has-focus-visible"]') as HTMLElement;
+      expect(fieldContainer).toHaveClass(
+        "border-error-content",
+        "has-focus-visible:after:shadow-focus-ring",
+      );
+      expect(fieldContainer).not.toHaveClass("theme-v2:has-focus-visible:border-border-selected");
     });
   });
 
@@ -207,6 +305,72 @@ describe("Autocomplete", () => {
       const items = within(listbox).getAllByRole("option");
       expect(items).toHaveLength(1);
       expect(items[0]).toHaveTextContent("Banana");
+    });
+  });
+
+  describe("v2 menu surface", () => {
+    it("puts the panel and the selected row on the menu surface under theme-v2", () => {
+      renderAutocomplete({ defaultOpen: true, defaultValue: "banana" });
+      const listbox = screen.getByRole("listbox");
+      const panel = listbox.closest('[class*="bg-background-primary"]') as HTMLElement;
+      expect(panel).toHaveClass(
+        "border-neutral-alphas-200",
+        "theme-v2:border-modal-stroke",
+        "theme-v2:bg-modal-background",
+      );
+      const selected = within(listbox).getByRole("option", { name: "Banana" });
+      expect(selected).toHaveAttribute("aria-selected", "true");
+      expect(selected).toHaveClass("theme-v2:bg-menu-item-selected", "text-content-primary");
+      expect(selected.className).not.toContain("inverted");
+      const check = selected.querySelector("svg");
+      expect(check).toHaveClass("text-content-primary");
+      expect(check?.getAttribute("class")).not.toContain("inverted");
+      expect(selected.lastElementChild).toBe(check?.parentElement);
+      expect(check?.parentElement).toHaveClass("ml-auto");
+    });
+
+    it("moves the selected row to the selected hover fill when it is the active row", async () => {
+      const user = userEvent.setup();
+      renderAutocomplete({ defaultValue: "banana" });
+      const input = screen.getByRole("combobox");
+      await user.click(input);
+      const selected = within(screen.getByRole("listbox")).getByRole("option", { name: "Banana" });
+      expect(selected).not.toHaveClass("theme-v2:bg-menu-item-selected-hover");
+      for (let i = 0; i < 10 && input.getAttribute("aria-activedescendant") !== selected.id; i++) {
+        await user.keyboard("{ArrowDown}");
+      }
+      expect(input).toHaveAttribute("aria-activedescendant", selected.id);
+      expect(selected).toHaveClass("theme-v2:bg-menu-item-selected-hover");
+    });
+
+    it("adds a v2-only trailing check after custom row content on the selected row", () => {
+      renderAutocomplete({
+        defaultOpen: true,
+        defaultValue: "banana",
+        renderOption: (option) => <span>{option.label}</span>,
+      });
+      const listbox = screen.getByRole("listbox");
+      const selected = within(listbox).getByRole("option", { name: "Banana" });
+      const check = selected.querySelector("svg");
+      expect(check).toHaveClass("text-content-primary");
+      const wrapper = check?.parentElement as HTMLElement;
+      expect(selected.lastElementChild).toBe(wrapper);
+      expect(wrapper).toHaveAttribute("aria-hidden", "true");
+      expect(wrapper).toHaveClass("hidden", "theme-v2:flex", "ml-auto");
+      expect(
+        within(listbox).getByRole("option", { name: "Apple" }).querySelector("svg"),
+      ).toBeNull();
+    });
+
+    it("leaves unselected rows off the selected fill", () => {
+      renderAutocomplete({ defaultOpen: true, defaultValue: "banana" });
+      const listbox = screen.getByRole("listbox");
+      expect(within(listbox).getByRole("option", { name: "Banana" })).toHaveClass(
+        "theme-v2:bg-menu-item-selected",
+      );
+      expect(within(listbox).getByRole("option", { name: "Apple" })).not.toHaveClass(
+        "theme-v2:bg-menu-item-selected",
+      );
     });
   });
 

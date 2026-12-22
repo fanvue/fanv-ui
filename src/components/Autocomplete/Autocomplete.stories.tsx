@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import * as React from "react";
-import { NON_VISUAL_STORY_PARAMETERS } from "../../storybook";
+import { expect, userEvent, waitFor, within } from "storybook/test";
+import { NON_VISUAL_STORY_PARAMETERS, V2_PALETTE_STORY_PARAMETERS } from "../../storybook";
 import { HomeIcon } from "../Icons/HomeIcon";
 import {
   Autocomplete,
@@ -103,6 +104,40 @@ export const Sizes: Story = {
   ),
 };
 
+/** An open 40px field: the options use Body Small (14px), on touch screens too. */
+export const Size40Open: Story = {
+  name: "Size 40 (open)",
+  args: {
+    size: "40",
+    label: "Country",
+    placeholder: "Search countries...",
+    options: COUNTRIES,
+    defaultValue: "ca",
+    emptyText: "No results",
+  },
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    await userEvent.click(within(canvasElement).getByRole("combobox"));
+    await expect(await within(document.body).findByRole("listbox")).toBeVisible();
+  },
+};
+
+/** An open 32px field: the options use Body Small (14px), like the field's own text. */
+export const Size32Open: Story = {
+  name: "Size 32 (open)",
+  args: {
+    size: "32",
+    label: "Country",
+    placeholder: "Search countries...",
+    options: COUNTRIES,
+    defaultValue: "ca",
+    emptyText: "No results",
+  },
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    await userEvent.click(within(canvasElement).getByRole("combobox"));
+    await expect(await within(document.body).findByRole("listbox")).toBeVisible();
+  },
+};
+
 export const ErrorState: Story = {
   args: {
     label: "Country",
@@ -175,10 +210,10 @@ export const CustomRenderOption: Story = {
     placeholder: "Search countries...",
     options: COUNTRIES,
     emptyText: "No results",
-    renderOption: (option: AutocompleteOption, state: { selected: boolean; active: boolean }) => (
+    renderOption: (option: AutocompleteOption) => (
       <div className="flex w-full items-center gap-2">
         <span className="min-w-0 flex-1 truncate">{option.label ?? option.value}</span>
-        {state.selected && <span className="text-content-secondary text-xs">Selected</span>}
+        <span className="text-content-secondary text-xs">{option.value.toUpperCase()}</span>
       </div>
     ),
   },
@@ -455,4 +490,87 @@ export const CustomGroupHeading: Story = {
       )}
     />
   ),
+};
+
+/**
+ * The input border token, error and disabled states under the v2 palette. The
+ * focused field is in {@link PaletteV2Open}, since focusing an Autocomplete opens
+ * its panel over the fields below. Snapshotted with the v2 palette only; switch
+ * the Palette toolbar to compare with Current.
+ */
+export const PaletteV2: Story = {
+  name: "Palette v2",
+  parameters: V2_PALETTE_STORY_PARAMETERS,
+  render: () => (
+    <div className="flex flex-col gap-6">
+      <Autocomplete
+        label="Default"
+        placeholder="Search..."
+        options={COUNTRIES}
+        emptyText="No results"
+      />
+      <Autocomplete
+        label="Error"
+        placeholder="Search..."
+        options={COUNTRIES}
+        error
+        errorMessage="This field is required"
+        emptyText="No results"
+      />
+      <Autocomplete
+        label="Disabled"
+        placeholder="Search..."
+        options={COUNTRIES}
+        leftIcon={<HomeIcon />}
+        disabled
+        emptyText="No results"
+      />
+    </div>
+  ),
+};
+
+/**
+ * The focused, open field under the v2 palette: the 1px focus stroke, the menu
+ * surface and stroke, and the selected row on its soft fill with a trailing check. Snapshotted
+ * with the v2 palette only.
+ */
+export const PaletteV2Open: Story = {
+  name: "Palette v2 (open)",
+  parameters: V2_PALETTE_STORY_PARAMETERS,
+  args: {
+    label: "Country",
+    placeholder: "Search countries...",
+    options: COUNTRIES,
+    defaultValue: "ca",
+    emptyText: "No results",
+  },
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    await userEvent.click(within(canvasElement).getByRole("combobox"));
+  },
+};
+
+export const PaletteV2CustomOption: Story = {
+  name: "Palette v2 (custom option)",
+  parameters: V2_PALETTE_STORY_PARAMETERS,
+  globals: { palette: "v2" },
+  args: {
+    label: "Country",
+    placeholder: "Search countries...",
+    options: COUNTRIES,
+    defaultValue: "ca",
+    emptyText: "No results",
+    renderOption: CustomRenderOption.args?.renderOption,
+  },
+  play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
+    await userEvent.click(within(canvasElement).getByRole("combobox"));
+    const selected = await within(document.body).findByRole("option", { name: /Canada/ });
+    const hint = within(selected).getByText("CA");
+    const probe = document.createElement("span");
+    probe.style.color = "var(--color-content-secondary)";
+    document.body.appendChild(probe);
+    const secondary = getComputedStyle(probe).color;
+    probe.remove();
+    // Custom content on the selected row keeps its own text colour.
+    await waitFor(() => expect(getComputedStyle(hint).color).toBe(secondary));
+  },
 };

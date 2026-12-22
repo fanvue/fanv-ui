@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react";
+import { SNAPSHOT_IN_GALLERY_PARAMETERS } from "../../storybook";
 import { ToastProvider, ToastViewport } from "../Toast/Toast";
 import { UndoAlertPrompt } from "./UndoAlertPrompt";
 
@@ -40,6 +41,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Positive: Story = {
+  parameters: SNAPSHOT_IN_GALLERY_PARAMETERS,
   args: {
     type: "positive",
     title: "Template Moved",
@@ -47,6 +49,7 @@ export const Positive: Story = {
 };
 
 export const Removed: Story = {
+  parameters: SNAPSHOT_IN_GALLERY_PARAMETERS,
   args: {
     type: "removed",
     title: "Folder Deleted",

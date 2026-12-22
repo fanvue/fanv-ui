@@ -62,6 +62,14 @@ describe("ChatMessage", () => {
       expect(screen.getByRole("img", { name: "Delivered" })).toBeInTheDocument();
     });
 
+    it("gives the delivered tick a readable colour under the v2 palette", () => {
+      render(<ChatMessage user="sender" message="Hi" time="16:00" />);
+      expect(screen.getByRole("img", { name: "Delivered" })).toHaveClass(
+        "text-icons-disabled",
+        "theme-v2:text-icons-secondary",
+      );
+    });
+
     it("shows a read tick when status is read", () => {
       render(<ChatMessage user="sender" message="Hi" time="16:00" status="read" />);
       expect(screen.getByRole("img", { name: "Read" })).toBeInTheDocument();
@@ -82,6 +90,50 @@ describe("ChatMessage", () => {
     it("supports a custom typing label", () => {
       render(<ChatMessage user="receiver" variant="typing" typingLabel="Jane is typing" />);
       expect(screen.getByRole("status", { name: "Jane is typing" })).toBeInTheDocument();
+    });
+  });
+
+  describe("thinking variant", () => {
+    it("announces the visible label as a status", () => {
+      render(<ChatMessage variant="thinking" />);
+      expect(screen.getByRole("status", { name: "Thinking..." })).toHaveTextContent("Thinking...");
+    });
+
+    it("supports a custom thinking label", () => {
+      render(<ChatMessage variant="thinking" thinkingLabel="Writing your bio" />);
+      expect(screen.getByRole("status", { name: "Writing your bio" })).toBeInTheDocument();
+    });
+
+    it("forwards ref and className to the status row", () => {
+      const ref = React.createRef<HTMLDivElement>();
+      render(<ChatMessage variant="thinking" ref={ref} className="custom" />);
+      const row = screen.getByRole("status");
+      expect(ref.current).toBe(row);
+      expect(row).toHaveClass("custom");
+    });
+
+    it("keeps its status role and label name whatever aria props are passed", () => {
+      render(<ChatMessage variant="thinking" role="note" aria-label="Ignored" />);
+      expect(screen.getByRole("status", { name: "Thinking..." })).toBeInTheDocument();
+    });
+
+    it("renders no avatar, bubble or meta whatever the user props say", () => {
+      const { container } = render(
+        <ChatMessage
+          variant="thinking"
+          user="receiver"
+          avatarSrc="https://example.com/avatar.jpg"
+          avatarFallback="JD"
+          online
+          message="Hidden"
+          time="16:00"
+        />,
+      );
+      expect(screen.queryByTestId("avatar")).not.toBeInTheDocument();
+      expect(screen.queryByText("Hidden")).not.toBeInTheDocument();
+      expect(screen.queryByText("16:00")).not.toBeInTheDocument();
+      expect(container.firstChild).toBe(screen.getByRole("status"));
+      expect(container.firstChild).toHaveTextContent(/^Thinking\.\.\.$/);
     });
   });
 
@@ -150,6 +202,11 @@ describe("ChatMessage", () => {
           avatarFallback="JD"
         />,
       );
+      expect(await axe(container)).toHaveNoViolations();
+    });
+
+    it("has no accessibility violations for the thinking row", async () => {
+      const { container } = render(<ChatMessage variant="thinking" />);
       expect(await axe(container)).toHaveNoViolations();
     });
 
