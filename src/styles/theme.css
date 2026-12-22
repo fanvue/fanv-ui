@@ -1261,6 +1261,8 @@
   --color-menu-item-selected-hover-secondary: var(--color-content-secondary);
   --fv-focus-ring-color: var(--color-content-always-white);
   --fv-focus-ring-on-light-color: var(--primitives-color-purple-600);
+  --fv-focus-ring-on-light-inner: transparent;
+  --fv-focus-ring-on-light-shadow: 0 0 0 2px var(--color-background-primary), 0 0 0 4px var(--fv-focus-ring-on-light-color);
 
   --typography-body-default-16px-regular-font-weight: 450;
   --typography-body-small-14px-regular-font-weight: 450;
@@ -2089,6 +2091,8 @@
   --color-tag-selected-overlay: var(--color-neutral-alphas-200);
   --fv-focus-ring-color: var(--color-content-always-white);
   --fv-focus-ring-on-light-color: var(--primitives-color-purple-600);
+  --fv-focus-ring-on-light-inner: transparent;
+  --fv-focus-ring-on-light-shadow: 0 0 0 2px var(--color-background-primary), 0 0 0 4px var(--fv-focus-ring-on-light-color);
 
   --typography-body-default-16px-regular-font-weight: 450;
   --typography-body-small-14px-regular-font-weight: 450;
@@ -2438,6 +2442,9 @@
   --color-tag-hover-overlay: var(--color-neutral-alphas-100);
   --color-tag-selected-overlay: var(--color-neutral-alphas-200);
   --fv-focus-ring-color: var(--color-interaction-focus);
+  --fv-focus-ring-on-light-color: initial;
+  --fv-focus-ring-on-light-inner: initial;
+  --fv-focus-ring-on-light-shadow: initial;
 
   --typography-body-default-16px-regular-font-weight: 400;
   --typography-body-small-14px-regular-font-weight: 400;

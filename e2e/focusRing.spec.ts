@@ -278,3 +278,41 @@ test("the selected SegmentedControl segment keeps the default inset ring in ligh
   expect(inset).toBe("rgb(124, 77, 255)");
   expect(ring).toBeNull();
 });
+
+test.describe("Focus ring on a forced-light surface in v2 dark", () => {
+  const controls: Case[] = [
+    {
+      name: "Button primary",
+      storyId: "components-button--primary",
+      target: (root) => root.getByRole("button"),
+    },
+    ...IN_A_TRACK,
+  ];
+
+  for (const control of controls) {
+    test(`${control.name} keeps the light inset ring, in a consumer's colour when one is set`, async ({
+      page,
+    }) => {
+      await page.goto(
+        `/iframe.html?id=${control.storyId}&globals=${DARK_THEMES["v2 dark"]}&viewMode=story`,
+      );
+      await expect(page.locator("html")).toHaveClass(/\bdark\b/);
+      const root = page.locator("#storybook-root");
+      await root
+        .locator("> .dark")
+        .evaluate((el) => el.classList.replace("dark", "theme-v2-light"));
+      const target = control.target(root).first();
+
+      await focusFromKeyboard(page, target);
+
+      const light = await focusRing(target);
+      expect(light.inset).toBe("rgb(106, 56, 235)");
+      expect(light.ring).toBeNull();
+
+      await target.evaluate((el) =>
+        el.parentElement?.style.setProperty("--fv-focus-ring-color", "rgb(0, 128, 0)"),
+      );
+      expect((await focusRing(target)).inset).toBe("rgb(0, 128, 0)");
+    });
+  }
+});
