@@ -210,10 +210,10 @@ export const CustomRenderOption: Story = {
     placeholder: "Search countries...",
     options: COUNTRIES,
     emptyText: "No results",
-    renderOption: (option: AutocompleteOption, state: { selected: boolean; active: boolean }) => (
+    renderOption: (option: AutocompleteOption) => (
       <div className="flex w-full items-center gap-2">
         <span className="min-w-0 flex-1 truncate">{option.label ?? option.value}</span>
-        {state.selected && <span className="text-content-secondary text-xs">Selected</span>}
+        <span className="text-content-secondary text-xs">{option.value.toUpperCase()}</span>
       </div>
     ),
   },
@@ -531,7 +531,7 @@ export const PaletteV2: Story = {
 
 /**
  * The focused, open field under the v2 palette: the 1px focus stroke, the menu
- * surface and stroke, and the selected row on the inverted surface. Snapshotted
+ * surface and stroke, and the selected row on its soft fill with a trailing check. Snapshotted
  * with the v2 palette only.
  */
 export const PaletteV2Open: Story = {
@@ -563,13 +563,14 @@ export const PaletteV2CustomOption: Story = {
   },
   play: async ({ canvasElement }: { canvasElement: HTMLElement }) => {
     await userEvent.click(within(canvasElement).getByRole("combobox"));
-    const hint = await within(document.body).findByText("Selected");
+    const selected = await within(document.body).findByRole("option", { name: /Canada/ });
+    const hint = within(selected).getByText("CA");
     const probe = document.createElement("span");
-    probe.style.color = "var(--color-content-secondary-inverted)";
+    probe.style.color = "var(--color-content-secondary)";
     document.body.appendChild(probe);
-    const inverted = getComputedStyle(probe).color;
+    const secondary = getComputedStyle(probe).color;
     probe.remove();
-    // Custom content on the inverted selected row takes the inverted text colour.
-    await waitFor(() => expect(getComputedStyle(hint).color).toBe(inverted));
+    // Custom content on the selected row keeps its own text colour.
+    await waitFor(() => expect(getComputedStyle(hint).color).toBe(secondary));
   },
 };

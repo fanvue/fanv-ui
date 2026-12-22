@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { useState } from "react";
+import { expect, within } from "storybook/test";
 import { Avatar } from "../Avatar/Avatar";
 import { Button } from "../Button/Button";
 import { IconButton } from "../IconButton/IconButton";
@@ -27,7 +28,7 @@ const meta = {
   argTypes: {
     hierarchy: {
       control: "select",
-      options: ["primary", "secondary"],
+      options: ["primary", "secondary", "panel"],
     },
     type: {
       control: "select",
@@ -98,6 +99,47 @@ export const Secondary: Story = {
   args: {
     hierarchy: "secondary",
     type: "default",
+  },
+};
+
+export const Panel: Story = {
+  globals: { palette: "v2" },
+  render: (args) => (
+    <Card {...args} data-testid="panel" className="max-w-sm">
+      <CardHeader>
+        <CardTitle>Title goes here</CardTitle>
+      </CardHeader>
+      <CardContent>
+        <p className="typography-body-small-14px-regular text-content-secondary">
+          Content goes here
+        </p>
+      </CardContent>
+      <CardFooter className="justify-between">
+        <Button variant="tertiaryMuted" size="32">
+          Back
+        </Button>
+        <Button variant="tertiaryMuted" size="32">
+          Skip
+        </Button>
+      </CardFooter>
+    </Card>
+  ),
+  args: {
+    hierarchy: "panel",
+    type: "default",
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const card = canvas.getByTestId("panel");
+    const surface = getComputedStyle(card);
+    await expect(surface.borderRadius).toBe("16px");
+    await expect(surface.borderTopWidth).toBe("0px");
+    await expect(surface.paddingTop).toBe("16px");
+    await expect(surface.backdropFilter).toBe("blur(4px)");
+    await expect(surface.backgroundColor).not.toBe("rgba(0, 0, 0, 0)");
+    const { outlineStyle, outlineWidth, outlineOffset } = getComputedStyle(card);
+    await expect([outlineStyle, outlineWidth, outlineOffset]).toEqual(["solid", "1px", "-1px"]);
+    await expect(getComputedStyle(canvas.getByRole("heading")).fontSize).toBe("16px");
   },
 };
 

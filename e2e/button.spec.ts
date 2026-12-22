@@ -1,4 +1,6 @@
 import { expect, test } from "@playwright/test";
+import { hoverAndPaint } from "./utils/hover";
+import { getStoryUrl } from "./utils/storybook";
 
 test.describe("Button", () => {
   test("Primary story renders correctly", async ({ page }) => {
@@ -99,5 +101,18 @@ test.describe("Button", () => {
     await page.goto("/iframe.html?id=components-button--size-48");
     button = page.getByTestId("button");
     await expect(button).toBeVisible();
+  });
+
+  test("tertiaryMuted takes the tertiary label colour on hover", async ({ page, isMobile }) => {
+    test.skip(isMobile, "Touch screens have no hover");
+    await page.goto(getStoryUrl("Button", "TertiaryMuted"));
+    const tertiary = page.getByRole("button", { name: "Next" });
+    const muted = page.getByRole("button", { name: "Back" });
+    const color = (element: Element) => getComputedStyle(element).color;
+    const tertiaryColor = await tertiary.evaluate(color);
+
+    expect(await muted.evaluate(color)).not.toBe(tertiaryColor);
+    await hoverAndPaint(page, muted);
+    await expect.poll(() => muted.evaluate(color)).toBe(tertiaryColor);
   });
 });

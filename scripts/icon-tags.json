@@ -82,6 +82,7 @@
   "FolderIcon": ["folder", "directory", "file"],
   "ForwardIcon": ["forward", "next", "skip"],
   "GalleryIcon": ["gallery", "image", "photo"],
+  "GoogleColorIcon": ["google", "social", "login", "colour", "brand"],
   "GoogleIcon": ["google", "social", "login"],
   "GenderIcon": ["gender", "identity"],
   "GiftIcon": ["gift", "present", "reward"],
@@ -151,6 +152,7 @@
   "SunIcon": ["sun", "light", "day", "theme"],
   "Support2Icon": ["support", "help", "lifebuoy"],
   "SupportIcon": ["support", "help", "headset"],
+  "SwapIcon": ["swap", "switch", "exchange", "toggle", "arrows", "view", "transfer", "horizontal"],
   "TagIcon": ["tag", "label", "category"],
   "TaskIcon": ["task", "todo", "checklist"],
   "TickCircleIcon": ["tick", "circle", "check", "done"],
@@ -175,6 +177,6 @@
   "WifiOffIcon": ["wifi", "off", "disconnected"],
   "WifiOnIcon": ["wifi", "on", "connected", "internet"],
   "WrenchIcon": ["wrench", "tool", "settings", "fix"],
-  "TwitterIcon": ["x", "twitter", "social", "login"],
+  "XIcon": ["x", "twitter", "twittericon", "social", "login"],
   "CogIcon": ["cog", "gear", "settings", "config", "preferences"]
 }

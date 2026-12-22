@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react";
+import { SNAPSHOT_IN_GALLERY_PARAMETERS } from "../../storybook";
 import { AudioRecordButton } from "./AudioRecordButton";
 
 const meta = {
@@ -34,6 +35,7 @@ type Story = StoryObj<typeof meta>;
 export const Idle: Story = {};
 
 export const Recording: Story = {
+  parameters: SNAPSHOT_IN_GALLERY_PARAMETERS,
   args: { status: "recording" },
 };
 

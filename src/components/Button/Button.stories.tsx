@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
-import { E2E_FIXTURE_PARAMETERS } from "../../storybook";
+import { expect, within } from "storybook/test";
+import { E2E_FIXTURE_PARAMETERS, SNAPSHOT_IN_GALLERY_PARAMETERS } from "../../storybook";
 import { ArrowRightIcon } from "../Icons/ArrowRightIcon";
 import { CrownIcon } from "../Icons/CrownIcon";
 import { PlusIcon } from "../Icons/PlusIcon";
@@ -34,6 +35,7 @@ const meta = {
         "alwaysBlack",
         "ai",
         "tertiaryDestructive",
+        "tertiaryMuted",
         "text",
       ],
     },
@@ -71,6 +73,28 @@ export const Secondary: Story = {
 export const Tertiary: Story = {
   parameters: E2E_FIXTURE_PARAMETERS,
   args: { variant: "tertiary", size: "48", children: "Label" },
+};
+
+export const TertiaryMuted: Story = {
+  globals: { palette: "v2" },
+  render: () => (
+    <div className="flex items-center gap-1">
+      <Button variant="tertiary" size="32">
+        Next
+      </Button>
+      <Button variant="tertiaryMuted" size="32">
+        Back
+      </Button>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const tertiary = getComputedStyle(canvas.getByRole("button", { name: "Next" }));
+    const muted = getComputedStyle(canvas.getByRole("button", { name: "Back" }));
+    await expect(muted.fontSize).toBe(tertiary.fontSize);
+    await expect(muted.fontWeight).toBe(tertiary.fontWeight);
+    await expect(muted.color).not.toBe(tertiary.color);
+  },
 };
 
 export const Brand: Story = {
@@ -135,6 +159,7 @@ export const BrandNegative: Story = {
 
 /** A loading `brand` button keeps the upsell look while its spinner shows. */
 export const BrandLoading: Story = {
+  parameters: SNAPSHOT_IN_GALLERY_PARAMETERS,
   args: { variant: "brand", size: "48", loading: true, children: "Label" },
 };
 
@@ -386,6 +411,7 @@ const STANDALONE_VARIANTS_LIST: ButtonVariant[] = [
   "alwaysBlack",
   "link",
   "tertiaryDestructive",
+  "tertiaryMuted",
   "text",
 ];
 

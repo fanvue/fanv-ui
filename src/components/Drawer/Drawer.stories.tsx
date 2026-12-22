@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { type ReactNode, useState } from "react";
 import { expect, screen, userEvent, waitFor, within } from "storybook/test";
+import { themeModes } from "../../../.storybook/chromaticModes";
 import { NON_VISUAL_STORY_PARAMETERS } from "../../storybook";
 import { Button } from "../Button/Button";
 import { IconButton } from "../IconButton/IconButton";
@@ -625,9 +626,7 @@ export const SheetWithViews: Story = {
   parameters: {
     viewport: { defaultViewport: "mobile1" },
     chromatic: {
-      modes: {
-        "light-mobile": { theme: "light", viewport: 375 },
-      },
+      modes: themeModes("-mobile", { viewport: 375 }),
     },
   },
   render: () => <SheetWithViewsDemo />,
