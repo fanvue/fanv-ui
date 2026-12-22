@@ -57,8 +57,9 @@ const RADIUS_CLASSES: Record<SkeletonRadius, string> = {
  * A placeholder preview of content before data is loaded, reducing perceived
  * load time. Mirrors common MUI Skeleton props for easy migration.
  *
- * When used as a loading state, wrap the skeleton region with `aria-busy="true"`
- * and provide an accessible label so screen readers can convey the loading state.
+ * Skeletons are hidden from screen readers. When used as a loading state, place a
+ * {@link LoadingStatus} next to them, outside any `aria-busy` region, so the
+ * loading state is announced.
  *
  * @example
  * ```tsx

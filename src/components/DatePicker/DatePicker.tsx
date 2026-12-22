@@ -27,6 +27,9 @@ export type DatePickerVariant = "single" | "double";
 /** Day button size in pixels. It also scales the navigation, caption, padding and footer buttons. */
 export type DatePickerSize = "40" | "32";
 
+/** Surface the {@link DatePicker} draws behind its calendar; see {@link DatePickerOwnProps.surface}. */
+export type DatePickerSurface = "card" | "none";
+
 /** Props specific to the DatePicker wrapper (not inherited from react-day-picker). */
 export interface DatePickerOwnProps {
   /** Display one month or two side-by-side. @default "single" */
@@ -47,6 +50,15 @@ export interface DatePickerOwnProps {
   applyLabel?: string;
   /** Whether to render the cancel / apply footer buttons. @default true */
   showFooter?: boolean;
+  /**
+   * Surface behind the calendar.
+   * - `"card"` — its own card: border, rounded corners, background, shadow, blur and padding
+   * - `"none"` — no card, for a picker placed inside a container that already draws one,
+   *   such as a popover, sheet or panel
+   *
+   * @default "card"
+   */
+  surface?: DatePickerSurface;
   /** Additional CSS class name for the outer container. */
   className?: string;
 }
@@ -149,6 +161,7 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
       cancelLabel = "Cancel",
       applyLabel = "Apply",
       showFooter = true,
+      surface = "card",
       className,
       formatters,
       ...dayPickerProps
@@ -213,8 +226,10 @@ export const DatePicker = forwardRef<HTMLDivElement, DatePickerProps>(
         <div
           ref={ref}
           className={cn(
-            "inline-flex flex-col rounded-xl border border-modal-stroke bg-modal-background shadow-blur-menu backdrop-blur-sm",
-            isCompact ? "p-4" : "p-6",
+            "inline-flex flex-col",
+            surface === "card" &&
+              "rounded-xl border border-modal-stroke bg-modal-background shadow-blur-menu backdrop-blur-sm",
+            surface === "card" && (isCompact ? "p-4" : "p-6"),
             className,
           )}
         >

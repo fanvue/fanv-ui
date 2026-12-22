@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { expect, within } from "storybook/test";
-import { E2E_FIXTURE_PARAMETERS } from "../../storybook";
+import { E2E_FIXTURE_PARAMETERS, SNAPSHOT_IN_GALLERY_PARAMETERS } from "../../storybook";
 import { ArrowRightIcon } from "../Icons/ArrowRightIcon";
 import { CrownIcon } from "../Icons/CrownIcon";
 import { PlusIcon } from "../Icons/PlusIcon";
@@ -159,6 +159,7 @@ export const BrandNegative: Story = {
 
 /** A loading `brand` button keeps the upsell look while its spinner shows. */
 export const BrandLoading: Story = {
+  parameters: SNAPSHOT_IN_GALLERY_PARAMETERS,
   args: { variant: "brand", size: "48", loading: true, children: "Label" },
 };
 

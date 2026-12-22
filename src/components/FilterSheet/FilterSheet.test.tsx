@@ -153,6 +153,41 @@ describe("FilterSheet", () => {
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });
 
+  it("lets the caller send focus back to its opener on close", async () => {
+    const user = userEvent.setup();
+    function SearchWithSheet() {
+      const searchRef = React.useRef<HTMLInputElement>(null);
+      const [open, setOpen] = React.useState(true);
+      return (
+        <>
+          <input ref={searchRef} aria-label="Search" />
+          <FilterSheet
+            open={open}
+            onOpenChange={setOpen}
+            title="Tags"
+            resetLabel="Reset"
+            onReset={vi.fn()}
+            confirmLabel="Confirm"
+            onConfirm={vi.fn()}
+            onCloseAutoFocus={(event) => {
+              event.preventDefault();
+              searchRef.current?.focus();
+            }}
+          >
+            <p>Options</p>
+          </FilterSheet>
+        </>
+      );
+    }
+    render(<SearchWithSheet />);
+    expect(screen.getByRole("dialog", { name: "Tags" })).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Close" }));
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.getByRole("textbox", { name: "Search" })).toHaveFocus();
+  });
+
   it("reports each new set of values once, in order", async () => {
     const user = userEvent.setup();
     const onValueChange = vi.fn();

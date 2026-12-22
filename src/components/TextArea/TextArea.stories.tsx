@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { useState } from "react";
 import { NON_VISUAL_STORY_PARAMETERS, V2_PALETTE_STORY_PARAMETERS } from "../../storybook";
+import { Button } from "../Button/Button";
 import { TextArea } from "./TextArea";
 
 const meta: Meta<typeof TextArea> = {
@@ -254,6 +255,105 @@ export const AllSizeVariants: Story = {
       <TextArea size="48" label="Size 48" placeholder="Default size" />
       <TextArea size="40" label="Size 40" placeholder="Medium size" />
       <TextArea size="32" label="Size 32" placeholder="Compact size" />
+    </div>
+  ),
+};
+
+/**
+ * A bare field inside a box the consumer draws, with the box's actions under the text,
+ * as in the v2 post composer's caption. The box draws the focus ring.
+ */
+export const Bare: Story = {
+  render: () => (
+    <div className="flex w-[452px] flex-col rounded-md bg-surface-secondary focus-within:ring-1 focus-within:ring-border-primary focus-within:ring-inset">
+      <TextArea
+        variant="bare"
+        size="40"
+        aria-label="Caption"
+        placeholder="Write a caption..."
+        minRows={4}
+        maxRows={4}
+      />
+      <div className="flex justify-end p-4">
+        <Button size="32">Generate</Button>
+      </div>
+    </div>
+  ),
+};
+
+const BARE_BOX_CLASSES =
+  "flex w-[452px] flex-col rounded-md bg-surface-secondary pb-4 ring-inset focus-within:ring-1 focus-within:ring-border-primary has-[textarea[aria-invalid]]:ring-1 has-[textarea[aria-invalid]]:ring-error-content has-[textarea:disabled]:opacity-50";
+
+/**
+ * The bare field in the box a consumer draws, at each size and in each state. The box
+ * shows focus, error and disabled with `focus-within`, `has-[textarea[aria-invalid]]`
+ * and `has-[textarea:disabled]`.
+ */
+export const BareStates: Story = {
+  render: () => (
+    <div className="grid grid-cols-1 gap-6">
+      {(["48", "40", "32"] as const).map((size) => (
+        <div key={size} className={BARE_BOX_CLASSES}>
+          <TextArea
+            variant="bare"
+            size={size}
+            aria-label={`Caption, size ${size}`}
+            placeholder={`Size ${size}`}
+            minRows={2}
+          />
+        </div>
+      ))}
+      <div className={BARE_BOX_CLASSES}>
+        <TextArea
+          variant="bare"
+          size="40"
+          aria-label="Caption with a clear button"
+          defaultValue="A caption the creator can clear"
+          showClearButton
+          minRows={2}
+        />
+      </div>
+      <div className={BARE_BOX_CLASSES}>
+        <TextArea
+          variant="bare"
+          size="40"
+          aria-label="Validated caption"
+          defaultValue="A caption that passed validation"
+          validated
+          minRows={2}
+        />
+      </div>
+      <div className={BARE_BOX_CLASSES}>
+        <TextArea
+          variant="bare"
+          size="40"
+          label="Caption"
+          helperText="Up to 4 lines"
+          placeholder="Write a caption..."
+          minRows={2}
+        />
+      </div>
+      <div className={BARE_BOX_CLASSES}>
+        <TextArea
+          variant="bare"
+          size="40"
+          aria-label="Caption with an error"
+          defaultValue="A caption that is too long"
+          error
+          errorMessage="Keep it under 4 lines"
+          minRows={2}
+        />
+      </div>
+      <div className={BARE_BOX_CLASSES}>
+        <TextArea
+          variant="bare"
+          size="40"
+          aria-label="Disabled caption"
+          defaultValue="A caption that can't be edited"
+          disabled
+          minRows={2}
+        />
+      </div>
     </div>
   ),
 };

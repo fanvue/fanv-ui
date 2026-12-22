@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import * as React from "react";
 import { describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
+import { RepeatIcon } from "../Icons/RepeatIcon";
 import { RadioGroup } from "../RadioGroup/RadioGroup";
 import { ImageChoiceTile, type ImageChoiceTileProps } from "./ImageChoiceTile";
 
@@ -58,6 +59,68 @@ describe("ImageChoiceTile", () => {
       );
       expect(ref.current).toBe(screen.getByRole("radio", { name: "A" }));
       expect(ref.current).toHaveClass("custom");
+    });
+  });
+
+  describe("captioned shapes", () => {
+    it.each([
+      "swatch",
+      "photo",
+    ] as const)("shows the label once as the %s caption and name", (shape) => {
+      render(
+        <RadioGroup aria-label="Hair colour" defaultValue="brown">
+          <ImageChoiceTile
+            shape={shape}
+            value="brown"
+            label="Brown"
+            image={<RepeatIcon data-testid="any-icon" />}
+          />
+        </RadioGroup>,
+      );
+      const radio = screen.getByRole("radio", { name: "Brown" });
+      expect(radio).toHaveTextContent("Brown");
+      expect(screen.getAllByText("Brown")).toHaveLength(1);
+      const icons = radio.querySelectorAll("svg");
+      expect(icons).toHaveLength(1);
+      expect(icons[0]).toBe(screen.getByTestId("any-icon"));
+      expect(screen.getByText("Brown")).toHaveAttribute("title", "Brown");
+    });
+
+    it.each([
+      "swatch",
+      "photo",
+    ] as const)("applies className and forwards the ref to the %s radio", (shape) => {
+      const ref = React.createRef<HTMLButtonElement>();
+      render(
+        <RadioGroup aria-label="Hair colour">
+          <ImageChoiceTile
+            ref={ref}
+            shape={shape}
+            value="brown"
+            label="Brown"
+            image={null}
+            className="custom"
+          />
+        </RadioGroup>,
+      );
+      const radio = screen.getByRole("radio", { name: "Brown" });
+      expect(ref.current).toBe(radio);
+      expect(radio).toHaveClass("custom");
+    });
+
+    it("has no accessibility violations", async () => {
+      const { container } = render(
+        <RadioGroup aria-label="Hair colour" defaultValue="any">
+          <ImageChoiceTile shape="swatch" value="any" label="Any" image={null} />
+          <ImageChoiceTile
+            shape="photo"
+            value="brown"
+            label="Brown"
+            image={<img src="https://images.unsplash.com/photo-1?w=200" alt="" />}
+          />
+        </RadioGroup>,
+      );
+      expect(await axe(container)).toHaveNoViolations();
     });
   });
 

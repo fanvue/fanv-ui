@@ -545,6 +545,44 @@
   animation: accordion-collapse 200ms ease-out;
 }
 
+/* PixelLoader: each pixel pops in, holds while the rest of the tile builds, then
+   dissolves. Delays up to 1.2s leave the tile whole from about 1.6s to 2.1s of each
+   3s loop. */
+@keyframes fv-pixel-loader-build {
+  0% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  12%,
+  70% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  85%,
+  100% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+}
+
+@keyframes fv-pixel-loader-pulse {
+  50% {
+    opacity: 0.4;
+  }
+}
+
+@utility animate-pixel-loader-build {
+  animation: fv-pixel-loader-build 3s ease-out infinite both;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@utility animate-pixel-loader-pulse {
+  animation: fv-pixel-loader-pulse 2s ease-in-out infinite;
+}
+
 /*
  * `dvh` reflects the browser chrome actually on screen (e.g. iOS in-app browsers
  * like Instagram, which report a `vh` taller than what's visible once chrome +

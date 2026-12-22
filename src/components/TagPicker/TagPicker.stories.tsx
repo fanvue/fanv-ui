@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import * as React from "react";
+import { SNAPSHOT_IN_GALLERY_PARAMETERS } from "../../storybook";
 import type { TagVariant } from "../Tag/Tag";
 import type { TagPickerOption } from "./TagField";
 import { TagPicker, type TagPickerProps } from "./TagPicker";
@@ -121,6 +122,7 @@ export const Edit: Story = {
 
 /** Reordering tags by drag, or with the arrow keys in reorder mode. */
 export const Reorder: Story = {
+  parameters: SNAPSHOT_IN_GALLERY_PARAMETERS,
   render: (args) => <StatefulPicker {...args} initial={["whale"]} defaultOpen />,
 };
 

@@ -1,5 +1,6 @@
 import type { Preview } from "@storybook/react";
 import { useEffect } from "react";
+import { themeModes } from "./chromaticModes";
 import "./preview.css";
 import tokens from "../src/styles/styleTokens.json";
 import tokensV2 from "../src/styles/styleTokensV2.json";
@@ -33,12 +34,7 @@ const preview: Preview = {
     backgrounds: {
       disable: true,
     },
-    chromatic: {
-      modes: {
-        light: { theme: "light" },
-        dark: { theme: "dark" },
-      },
-    },
+    chromatic: { modes: themeModes() },
     viewport: {
       viewports: {
         mobile: { name: "Mobile", styles: { width: "375px", height: "667px" } },

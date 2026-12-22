@@ -661,6 +661,8 @@ export type { Support2IconProps } from "./components/Icons/Support2Icon";
 export { Support2Icon } from "./components/Icons/Support2Icon";
 export type { SupportIconProps } from "./components/Icons/SupportIcon";
 export { SupportIcon } from "./components/Icons/SupportIcon";
+export type { SwapIconProps } from "./components/Icons/SwapIcon";
+export { SwapIcon } from "./components/Icons/SwapIcon";
 export type { TagIconProps } from "./components/Icons/TagIcon";
 export { TagIcon } from "./components/Icons/TagIcon";
 export type { TaskIconProps } from "./components/Icons/TaskIcon";
@@ -730,7 +732,10 @@ export { WifiOnIcon } from "./components/Icons/WifiOnIcon";
 export { WrenchIcon } from "./components/Icons/WrenchIcon";
 export { XIcon } from "./components/Icons/XIcon";
 
-export type { ImageChoiceTileProps } from "./components/ImageChoiceTile/ImageChoiceTile";
+export type {
+  ImageChoiceTileProps,
+  ImageChoiceTileShape,
+} from "./components/ImageChoiceTile/ImageChoiceTile";
 export { ImageChoiceTile } from "./components/ImageChoiceTile/ImageChoiceTile";
 
 export type {
@@ -757,6 +762,8 @@ export type { LiveStatusProps, LiveStatusVariant } from "./components/LiveStatus
 export { LiveStatus } from "./components/LiveStatus/LiveStatus";
 export type { LoaderProps } from "./components/Loader/Loader";
 export { Loader } from "./components/Loader/Loader";
+export type { LoadingStatusProps } from "./components/LoadingStatus/LoadingStatus";
+export { LoadingStatus } from "./components/LoadingStatus/LoadingStatus";
 export type {
   LogoColor,
   LogoProps,
@@ -805,6 +812,8 @@ export type {
 export { PhoneField } from "./components/PhoneField/PhoneField";
 export type { PillProps, PillVariant } from "./components/Pill/Pill";
 export { Pill } from "./components/Pill/Pill";
+export type { PixelLoaderProps } from "./components/PixelLoader/PixelLoader";
+export { PixelLoader } from "./components/PixelLoader/PixelLoader";
 export type {
   PopoverAnchorProps,
   PopoverCloseProps,
@@ -1048,6 +1057,7 @@ export { TagPicker } from "./components/TagPicker/TagPicker";
 export type {
   TextAreaProps,
   TextAreaSize,
+  TextAreaVariant,
 } from "./components/TextArea/TextArea";
 export { TextArea } from "./components/TextArea/TextArea";
 export type {

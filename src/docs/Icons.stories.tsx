@@ -245,6 +245,7 @@ import { SuccessIcon } from "../components/Icons/SuccessIcon";
 import { SunIcon } from "../components/Icons/SunIcon";
 import { Support2Icon } from "../components/Icons/Support2Icon";
 import { SupportIcon } from "../components/Icons/SupportIcon";
+import { SwapIcon } from "../components/Icons/SwapIcon";
 import { TagIcon } from "../components/Icons/TagIcon";
 import { TaskIcon } from "../components/Icons/TaskIcon";
 import { ThumbDownFilledIcon } from "../components/Icons/ThumbDownFilledIcon";
@@ -1405,6 +1406,13 @@ const icons: IconEntry[] = [
     component: SupportIcon,
     animated: null,
     tags: ["support", "help", "headset"],
+    propBased: true,
+  },
+  {
+    name: "SwapIcon",
+    component: SwapIcon,
+    animated: null,
+    tags: ["swap", "switch", "exchange", "toggle", "arrows", "view", "transfer", "horizontal"],
     propBased: true,
   },
   {

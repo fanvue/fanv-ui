@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react";
+import { SNAPSHOT_IN_GALLERY_PARAMETERS } from "../../storybook";
 import { VoiceNote } from "./VoiceNote";
 
 const meta = {
@@ -40,10 +41,12 @@ export const Player: Story = {
 };
 
 export const Listening: Story = {
+  parameters: SNAPSHOT_IN_GALLERY_PARAMETERS,
   args: { progress: 0.4, playing: true, time: "0:02" },
 };
 
 export const Flat: Story = {
+  parameters: SNAPSHOT_IN_GALLERY_PARAMETERS,
   args: { variant: "flat" },
 };
 

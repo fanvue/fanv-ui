@@ -168,6 +168,7 @@ import {
   LinkIcon,
   LiveStatus,
   Loader,
+  LoadingStatus,
   LocationIcon,
   LockerIcon,
   LockerOffIcon,
@@ -200,6 +201,7 @@ import {
   PhoneOffIcon,
   Pill,
   PinIcon,
+  PixelLoader,
   PlayIcon,
   PlusIcon,
   Popover,
@@ -246,6 +248,7 @@ import {
   SunIcon,
   Support2Icon,
   SupportIcon,
+  SwapIcon,
   Switch,
   SwitchButton,
   SwitchField,
@@ -360,6 +363,7 @@ function DatePickerShowcase() {
     from: new Date(2026, 1, 9),
     to: new Date(2026, 1, 19),
   });
+  const [cardlessRange, setCardlessRange] = useState<DateRange | undefined>();
   const [doubleDate, setDoubleDate] = useState<Date | undefined>(new Date(2026, 1, 15));
   const [doubleRange, setDoubleRange] = useState<DateRange | undefined>({
     from: new Date(2026, 1, 9),
@@ -401,6 +405,16 @@ function DatePickerShowcase() {
         selected={compactRange}
         onSelect={setCompactRange}
       />
+      <div className="rounded-xl bg-surface-secondary p-4">
+        <DatePicker
+          mode="range"
+          surface="none"
+          showFooter={false}
+          defaultMonth={new Date(2026, 1)}
+          selected={cardlessRange}
+          onSelect={setCardlessRange}
+        />
+      </div>
       <DateRangePanel
         aria-label="Date range"
         presets={DATE_RANGE_PRESETS}
@@ -667,6 +681,19 @@ function TextAreaShowcase() {
         <TextArea label="Size 48" placeholder="Enter description..." size="48" />
         <TextArea label="Size 40" placeholder="Enter description..." size="40" />
         <TextArea label="Size 32" placeholder="Enter description..." size="32" />
+        <div className="flex flex-col rounded-md bg-surface-secondary focus-within:ring-1 focus-within:ring-border-primary focus-within:ring-inset">
+          <TextArea
+            variant="bare"
+            size="40"
+            aria-label="Bare"
+            placeholder="Bare, inside a box the page draws..."
+            minRows={4}
+            maxRows={4}
+          />
+          <div className="flex justify-end p-4">
+            <Button size="32">Generate</Button>
+          </div>
+        </div>
         <TextArea
           label="With helper"
           placeholder="Enter description..."
@@ -1312,6 +1339,7 @@ function IconsDemo() {
     ["Sun", SunIcon],
     ["Support2", Support2Icon],
     ["Support", SupportIcon],
+    ["Swap", SwapIcon],
     ["Tag", TagIcon],
     ["Task", TaskIcon],
     ["TickCircle", TickCircleIcon],
@@ -5690,6 +5718,34 @@ function ImageChoiceTileDemo() {
           />
         ))}
       </RadioGroup>
+      <RadioGroup aria-label="Hair colour" defaultValue="brown" className="flex gap-2">
+        <ImageChoiceTile shape="swatch" value="any" label="Any" image={<RepeatIcon />} />
+        <ImageChoiceTile
+          shape="swatch"
+          value="brown"
+          label="Brown"
+          image={
+            <img
+              src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=200&h=200&fit=crop"
+              alt=""
+            />
+          }
+        />
+      </RadioGroup>
+      <RadioGroup aria-label="Body type" defaultValue="slim" className="flex gap-1">
+        <ImageChoiceTile shape="photo" value="any" label="Any" image={<RepeatIcon />} />
+        <ImageChoiceTile
+          shape="photo"
+          value="slim"
+          label="Slim"
+          image={
+            <img
+              src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=200&h=250&fit=crop"
+              alt=""
+            />
+          }
+        />
+      </RadioGroup>
     </div>
   );
 }
@@ -5865,6 +5921,15 @@ function LoaderDemo() {
         <Loader show centerY minHeight={120} />
         <Loader show minHeight={80} />
       </div>
+      <h3 className="typography-header-heading-xs">PixelLoader</h3>
+      <div className="flex gap-2">
+        <div className="relative h-32.5 w-25 overflow-hidden rounded-md">
+          <PixelLoader label="Uploading media" value={40} />
+        </div>
+        <div className="relative h-32.5 w-25 overflow-hidden rounded-md">
+          <PixelLoader label="Your content is being processed" />
+        </div>
+      </div>
     </div>
   );
 }
@@ -5872,6 +5937,7 @@ function LoaderDemo() {
 function DialogDemo() {
   const [basicOpen, setBasicOpen] = useState(false);
   const [destructiveOpen, setDestructiveOpen] = useState(false);
+  const [fullscreenOpen, setFullscreenOpen] = useState(false);
   const [upsellOpen, setUpsellOpen] = useState(false);
   const [backOpen, setBackOpen] = useState(false);
   const [graphicOpen, setGraphicOpen] = useState(false);
@@ -5940,6 +6006,14 @@ function DialogDemo() {
                 Items in this flow. The aside shows from 1360px wide.
               </p>
             }
+            asideFallback={
+              <button
+                type="button"
+                className="typography-body-small-14px-regular rounded-sm bg-surface-secondary px-4 py-3 text-left text-content-tertiary"
+              >
+                Below 1360px the fallback stands in for the aside.
+              </button>
+            }
           >
             <DialogHeader>
               <DialogTitle>Title goes here</DialogTitle>
@@ -5947,6 +6021,25 @@ function DialogDemo() {
             <DialogBody>
               <DialogDescription>
                 The card stays centred and the aside hangs off it.
+              </DialogDescription>
+            </DialogBody>
+            <DialogFooter>
+              <Button>CTA</Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        <Dialog open={fullscreenOpen} onOpenChange={setFullscreenOpen}>
+          <DialogTrigger asChild>
+            <Button variant="secondary">Full screen on mobile</Button>
+          </DialogTrigger>
+          <DialogContent mobilePresentation="fullscreen" accent="ai">
+            <DialogHeader>
+              <DialogTitle>Title goes here</DialogTitle>
+            </DialogHeader>
+            <DialogBody>
+              <DialogDescription>
+                Below sm the dialog fills the screen like a page. From sm up it is the card.
               </DialogDescription>
             </DialogBody>
             <DialogFooter>
@@ -6189,6 +6282,33 @@ function BreadcrumbDemo() {
             </BreadcrumbList>
           </Breadcrumb>
         ))}
+      </div>
+    </div>
+  );
+}
+
+function LoadingStatusDemo() {
+  const [loading, setLoading] = useState(true);
+  return (
+    <div id="loadingstatus" className="flex scroll-mt-20 flex-col gap-4">
+      <h2 className="typography-header-heading-xs mb-4">Loading Status</h2>
+      <p className="typography-body-small-14px-regular text-content-secondary">
+        A visually hidden status region. Screen readers hear "Loading earnings" while the skeletons
+        show, and the region stays mounted when loading ends.
+      </p>
+      <div className="flex w-64 flex-col gap-3">
+        <LoadingStatus loading={loading} label="Loading earnings" />
+        {loading ? (
+          <div aria-hidden="true">
+            <Skeleton variant="text" width="60%" />
+            <Skeleton variant="text" width="40%" />
+          </div>
+        ) : (
+          <p className="typography-body-default-16px-regular text-content-primary">$1,234.56</p>
+        )}
+        <Button variant="secondary" size="32" onClick={() => setLoading((value) => !value)}>
+          {loading ? "Finish loading" : "Load again"}
+        </Button>
       </div>
     </div>
   );
@@ -6698,6 +6818,7 @@ function App() {
     { id: "inlineedit", label: "Inline Edit" },
     { id: "link", label: "Link" },
     { id: "loader", label: "Loader" },
+    { id: "loadingstatus", label: "Loading Status" },
     { id: "logo", label: "Logo" },
     { id: "mediaplaychip", label: "Media Play Chip" },
     { id: "segmentedcontrol", label: "Segmented Control" },
@@ -7041,6 +7162,8 @@ function App() {
 
             {/* Skeleton */}
             <SkeletonDemo />
+
+            <LoadingStatusDemo />
 
             {/* Card */}
             <CardDemo />
