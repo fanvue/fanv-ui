@@ -2,7 +2,7 @@ import * as React from "react";
 import { cn } from "@/utils/cn";
 import type { IconProps } from "./types";
 
-/** Small checkmark icon for use in checkbox/toggle components (12x12 viewBox) */
+/** Tick from the Fanvue icon library on a 12x12 viewBox, for selected options and completed states */
 export const CheckIcon = React.forwardRef<SVGSVGElement, IconProps>(
   ({ className, ...props }, ref) => (
     <svg
@@ -14,9 +14,9 @@ export const CheckIcon = React.forwardRef<SVGSVGElement, IconProps>(
       {...props}
     >
       <path
-        d="M10 3 4.5 8.5 2 6"
+        d="m2.5 6 2.5 2.5 4.75-4.75"
         stroke="currentColor"
-        strokeWidth="2"
+        strokeWidth="1"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
