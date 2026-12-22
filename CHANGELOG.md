@@ -1,5 +1,19 @@
 # Changelog
 
+## [3.61.0](https://github.com/fanvue/fanv-ui/compare/ui-v3.60.0...ui-v3.61.0) (2026-12-22)
+
+
+### Features
+
+* **DatePicker:** add surface prop to render without the card ([#903](https://github.com/fanvue/fanv-ui/issues/903)) ([a26482f](https://github.com/fanvue/fanv-ui/commit/a26482fcfdcaba7702b38255b97b025568220e4d))
+* **LoadingStatus:** add a visually hidden loading status region ([#904](https://github.com/fanvue/fanv-ui/issues/904)) ([bd70fde](https://github.com/fanvue/fanv-ui/commit/bd70fde533c4a8b3549fb95193db34f7b3888f2b))
+
+
+### Bug Fixes
+
+* **deps:** override parse5 to 8.1.1 for GHSA-wp8c-jm64-5g84 ([#940](https://github.com/fanvue/fanv-ui/issues/940)) ([8e3fe30](https://github.com/fanvue/fanv-ui/commit/8e3fe30a8c26a1536d1eda2baf8c00206a6c2570))
+* **FilterSheet:** type the onCloseAutoFocus prop ([#902](https://github.com/fanvue/fanv-ui/issues/902)) ([41441d8](https://github.com/fanvue/fanv-ui/commit/41441d82d4d9eae311bde0f71fedd490f1c3581d))
+
 ## [3.60.0](https://github.com/fanvue/fanv-ui/compare/ui-v3.59.1...ui-v3.60.0) (2026-12-17)
 
 
