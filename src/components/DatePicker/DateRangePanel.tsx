@@ -42,7 +42,8 @@ export interface DateRangePanelProps {
   onValueChange: (value: DateRangeValue) => void;
   /**
    * Called each time a day is picked or unpicked, with the range so far, or `undefined` when no day
-   * is left. Cancel and Apply don't call it, so reset your copy in `onCancel`.
+   * is left. Cancel and Apply don't call it, so reset your copy in both `onCancel` and
+   * `onValueChange`.
    */
   onDraftChange?: (draft: { from: Date; to: Date } | undefined) => void;
   /** Label of the Apply button. @default "Apply" */
