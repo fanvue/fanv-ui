@@ -1,4 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react";
+import { expect, fireEvent, waitFor, within } from "storybook/test";
+import { themeModes } from "../../../.storybook/chromaticModes";
 import { Avatar } from "../Avatar/Avatar";
 import { HomeIcon } from "../Icons/HomeIcon";
 import { StarIcon } from "../Icons/StarIcon";
@@ -117,6 +119,43 @@ const DefaultContent = () => (
     ))}
   </SelectContent>
 );
+
+/**
+ * `surface="elevated"` for a select on a card or modal:
+ * Inputs Elevated with no resting border, so the field reads against the card.
+ */
+export const ElevatedSurface: Story = {
+  name: "Elevated surface",
+  parameters: {
+    design: {
+      type: "figma",
+      url: "https://www.figma.com/design/Iq9ctjP7rhIKI3PGSbduNL/Fanvue-Exploration?node-id=10227-181520",
+    },
+  },
+  render: () => (
+    <div className="flex flex-col gap-4 rounded-lg bg-surface-primary p-6">
+      <Select surface="elevated" size="40" label="Placeholder" placeholder="Select a country">
+        <DefaultContent />
+      </Select>
+      <Select surface="elevated" size="40" label="With value" defaultValue="uk">
+        <DefaultContent />
+      </Select>
+      <Select
+        surface="elevated"
+        size="40"
+        label="Error"
+        error
+        errorMessage="Error message"
+        placeholder="Select a country"
+      >
+        <DefaultContent />
+      </Select>
+      <Select surface="elevated" size="40" label="Disabled" placeholder="Select a country" disabled>
+        <DefaultContent />
+      </Select>
+    </div>
+  ),
+};
 
 export const Default: Story = {
   args: {
@@ -322,10 +361,7 @@ export const NarrowViewport: Story = {
   parameters: {
     layout: "fullscreen",
     chromatic: {
-      modes: {
-        "light-narrow": { theme: "light", viewport: 375 },
-        "dark-narrow": { theme: "dark", viewport: 375 },
-      },
+      modes: themeModes("-narrow", { viewport: 375 }),
     },
   },
   decorators: [
@@ -400,5 +436,82 @@ export const Filled: Story = {
         </SelectContent>
       </Select>
     </div>
+  ),
+};
+
+export const V2Palette: Story = {
+  name: "Open with a selected row (v2 palette)",
+  globals: { palette: "v2" },
+  decorators: [
+    (Story) => (
+      <div style={{ width: "375px", height: "320px" }}>
+        <Story />
+      </div>
+    ),
+  ],
+  args: {
+    label: "Assignee",
+    placeholder: "Select a person",
+    defaultValue: "jane",
+    defaultOpen: true,
+  },
+  play: async () => {
+    const resolve = (background: string) => {
+      const probe = document.createElement("span");
+      probe.style.backgroundColor = background;
+      probe.style.color = "var(--color-content-primary)";
+      document.body.appendChild(probe);
+      const { backgroundColor, color } = getComputedStyle(probe);
+      probe.remove();
+      return { backgroundColor, color };
+    };
+    const selectedFill = resolve("var(--color-menu-item-selected)");
+    const hoverFill = resolve("var(--color-menu-item-selected-hover)");
+    const selected = within(document.body).getByRole("option", { name: /Jane Doe/ });
+    // Radix focuses and highlights the selected row on open; it keeps its own fill.
+    await waitFor(() => expect(selected).toHaveAttribute("data-highlighted"));
+    await expect(selected).toHaveFocus();
+    await expect(getComputedStyle(selected).backgroundColor).toBe(selectedFill.backgroundColor);
+    await expect(getComputedStyle(selected).color).toBe(selectedFill.color);
+    // Once the pointer moves in the list, the highlighted selected row takes the hover fill.
+    fireEvent.pointerMove(selected);
+    await waitFor(() =>
+      expect(getComputedStyle(selected).backgroundColor).toBe(hoverFill.backgroundColor),
+    );
+    await expect(getComputedStyle(selected).color).toBe(hoverFill.color);
+  },
+  render: (args) => (
+    <Select {...args}>
+      <SelectContent>
+        <SelectItem
+          value="jane"
+          avatar={<Avatar size={24} fallback="JD" />}
+          description="Product designer"
+        >
+          Jane Doe
+        </SelectItem>
+        <SelectItem value="alex" leadingIcon={<StarIcon />}>
+          Alex Smith
+        </SelectItem>
+        <SelectItem value="sam" avatar={<Avatar size={24} fallback="SB" />} description="Marketing">
+          Sam Brown
+        </SelectItem>
+      </SelectContent>
+    </Select>
+  ),
+};
+
+export const TriggerV2Palette: Story = {
+  name: "Trigger (v2 palette)",
+  globals: { palette: "v2" },
+  args: {
+    label: "Country",
+    placeholder: "Select a country",
+    helperText: "Helper Text",
+  },
+  render: (args) => (
+    <Select {...args}>
+      <DefaultContent />
+    </Select>
   ),
 };

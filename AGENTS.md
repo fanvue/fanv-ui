@@ -131,6 +131,13 @@ Two generated sets, both driven from `scripts/`:
 - **Static icons** come from Figma. `pnpm icons:sync` writes
   `src/components/Icons/`, `scripts/icons.manifest.json`, the tests, the story,
   and the export block in `src/index.ts`.
+  `scripts/icons.overrides.json` steers the sync: `keep` lists icons left as
+  they are whatever Figma has, `deprecated` keeps icons removed from Figma
+  exported with a `@deprecated` note pointing at their replacement, and
+  `previousArtworkRef` names the release whose artwork redrawn icons also carry.
+  Redrawn icons draw that previous artwork until an `IconArtworkProvider`
+  selects `"latest"`, so consumers can switch behind their own feature flag.
+  Remove `previousArtworkRef` and re-run the sync to drop the old artwork.
 - **Animated icons** come from the [lucide-animated](https://lucide-animated.com)
   registry (MIT), on the optional `@fanvue/ui/animated-icons` subpath with
   `motion` as an optional peer — the same pattern as `./charts` + `recharts`, so
@@ -641,6 +648,9 @@ return <button ref={ref} className={className} {...props}>{children}</button>;
 - Add Figma links to stories using `design` parameter (Design tab)
 - Remind users to link components via Storybook Connect plugin (manual step)
 - Chromatic publishes Storybook automatically on PR/main
+- Chromatic bills every snapshot. Add the `chromatic` label once, when the PR is ready to merge; never remove and re-add it on the same commit
+- PR builds capture dark mode only; main always captures both. PRs that change `.storybook/`, `src/styles/` or any `.css` file capture light automatically. For other PRs, add the `chromatic-light` label to capture light too, ideally before `chromatic`: added after a dark build, it rebuilds that commit in full once
+- Per-story Chromatic modes use `themeModes()` from `.storybook/chromaticModes.ts`, never hand-written light/dark pairs
 
 ## Troubleshooting
 

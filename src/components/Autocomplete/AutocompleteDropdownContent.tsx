@@ -1,7 +1,7 @@
 import type * as React from "react";
 import { cn } from "@/utils/cn";
 import { SpinnerIcon } from "../Icons/SpinnerIcon";
-import type { AutocompleteGroup, AutocompleteOption } from "./Autocomplete";
+import type { AutocompleteGroup, AutocompleteOption, AutocompleteSize } from "./Autocomplete";
 import { AutocompleteOptionItem } from "./AutocompleteOptionItem";
 import type { AutocompleteVisibleSections } from "./constants";
 
@@ -30,6 +30,8 @@ interface AutocompleteDropdownContentProps {
     state: { selected: boolean; active: boolean },
   ) => React.ReactNode;
   renderGroupHeading?: (group: AutocompleteGroup) => React.ReactNode;
+  /** Size of the field, which sets the option text. */
+  size: AutocompleteSize;
 }
 
 function DefaultGroupHeading({ children }: { children: React.ReactNode }) {
@@ -56,12 +58,13 @@ export function AutocompleteDropdownContent({
   onMouseEnter,
   renderOption,
   renderGroupHeading,
+  size,
 }: AutocompleteDropdownContentProps) {
   if (loading) {
     return (
       // biome-ignore lint/a11y/useSemanticElements: <output> is not appropriate here; using role="status" for live region announcements
       <div role="status" className="flex items-center justify-center py-4">
-        <SpinnerIcon className="size-5 animate-spin text-content-secondary" />
+        <SpinnerIcon spin className="text-content-secondary" />
         {loadingText && (
           <span className="typography-body-small-14px-regular ml-2 text-content-secondary">
             {loadingText}
@@ -102,6 +105,7 @@ export function AutocompleteDropdownContent({
         onSelect={() => onSelect(option)}
         onMouseEnter={() => onMouseEnter(index)}
         renderOption={renderOption}
+        size={size}
       />
     );
   };

@@ -65,6 +65,38 @@ describe("Button", () => {
       expect(button).not.toHaveClass("bg-buttons-disabled-default");
     });
 
+    it("squares the 24 size with 12px text and keeps larger sizes a pill", () => {
+      const { rerender } = render(<Button size="24">Label</Button>);
+      expect(screen.getByRole("button", { name: "Label" })).toHaveClass(
+        "rounded-xs",
+        "typography-description-12px-semibold",
+      );
+      expect(screen.getByRole("button", { name: "Label" })).not.toHaveClass("rounded-full");
+
+      rerender(<Button size="32">Label</Button>);
+      expect(screen.getByRole("button", { name: "Label" })).toHaveClass("rounded-full");
+    });
+
+    it("gives secondaryDestructive the error surface fill, error label and a deeper hover", () => {
+      const { rerender } = render(<Button variant="secondaryDestructive">Log out all</Button>);
+      const button = screen.getByRole("button", { name: "Log out all" });
+      expect(button).toHaveClass(
+        "bg-buttons-secondary-error-default",
+        "text-buttons-secondary-error-content",
+        "hover:bg-buttons-secondary-error-hover",
+      );
+
+      rerender(
+        <Button variant="secondaryDestructive" disabled>
+          Log out all
+        </Button>,
+      );
+      expect(screen.getByRole("button", { name: "Log out all" })).toHaveClass(
+        "bg-buttons-disabled-default",
+        "text-content-disabled",
+      );
+    });
+
     it("applies disabled styles when disabled", () => {
       render(
         <Button variant="brand" disabled>
@@ -73,6 +105,42 @@ describe("Button", () => {
       );
       const button = screen.getByRole("button", { name: "Disabled" });
       expect(button).toHaveClass("bg-buttons-disabled-default", "text-content-disabled");
+      expect(button).not.toHaveClass("fv-upsell");
+      expect(button).not.toHaveClass("fv-upsell-shine");
+    });
+
+    it("gives the brand variant the upsell glow, rim highlight and hover fill", () => {
+      render(<Button variant="brand">Unlock</Button>);
+      expect(screen.getByRole("button", { name: "Unlock" })).toHaveClass(
+        "fv-upsell",
+        "fv-upsell-shine",
+        "text-content-always-black",
+        "hover:[--fv-upsell-end:var(--color-buttons-brand-hover)]",
+      );
+    });
+
+    it("gives a negative brand button the other theme's glow, keeping the upsell look", () => {
+      render(
+        <>
+          <Button variant="brand">Unlock</Button>
+          <Button variant="brand" negative>
+            Unlock negative
+          </Button>
+        </>,
+      );
+      expect(screen.getByRole("button", { name: "Unlock" })).not.toHaveClass("fv-upsell-negative");
+      expect(screen.getByRole("button", { name: "Unlock negative" })).toHaveClass(
+        "fv-upsell",
+        "fv-upsell-shine",
+        "fv-upsell-negative",
+      );
+    });
+
+    it("keeps the upsell glow off other variants", () => {
+      render(<Button variant="primary">Continue</Button>);
+      const button = screen.getByRole("button", { name: "Continue" });
+      expect(button).toHaveClass("bg-buttons-primary-default");
+      expect(button).not.toHaveClass("fv-upsell");
     });
 
     it("hides icons when loading is true", () => {
@@ -126,12 +194,62 @@ describe("Button", () => {
       expect(screen.getByRole("button", { name: "Action" })).toHaveClass("pl-5", "pr-5");
     });
 
+    it("keeps the full side padding on an AI button despite its leading icon", () => {
+      render(
+        <Button variant="ai" size="32">
+          Generate
+        </Button>,
+      );
+      const button = screen.getByRole("button", { name: "Generate" });
+      expect(button).toHaveClass("px-3");
+      expect(button).not.toHaveClass("pl-2");
+    });
+
+    it("keeps the full side padding on an AI button with a custom leading icon", () => {
+      render(
+        <Button variant="ai" size="40" leftIcon={<svg data-testid="custom-icon" />}>
+          Generate
+        </Button>,
+      );
+      const button = screen.getByRole("button", { name: "Generate" });
+      expect(screen.getByTestId("custom-icon")).toBeInTheDocument();
+      expect(button).toHaveClass("px-4");
+      expect(button).not.toHaveClass("pl-3");
+    });
+
+    it("keeps the full side padding on both sides of an AI button with a trailing icon", () => {
+      render(
+        <Button variant="ai" size="40" rightIcon={<svg data-testid="trailing-icon" />}>
+          Generate
+        </Button>,
+      );
+      const button = screen.getByRole("button", { name: "Generate" });
+      expect(screen.getByTestId("trailing-icon")).toBeInTheDocument();
+      expect(button).toHaveClass("px-4");
+      expect(button).not.toHaveClass("pl-3");
+      expect(button).not.toHaveClass("pr-3");
+    });
+
+    it("pads an icon-only AI button evenly on both sides", () => {
+      render(<Button variant="ai" size="40" aria-label="Generate" />);
+      const button = screen.getByRole("button", { name: "Generate" });
+      expect(button).toHaveClass("px-4");
+      expect(button).not.toHaveClass("pl-3");
+      expect(button).not.toHaveClass("pr-3");
+    });
+
     it("uses the AI stroke tokens for the AI border", () => {
       render(<Button variant="ai">Generate</Button>);
       const button = screen.getByRole("button", { name: "Generate" });
       expect(button).toHaveClass("border-transparent");
-      expect(button.className).toContain("var(--color-buttons-ai-stroke-start)");
-      expect(button.className).toContain("var(--color-buttons-ai-stroke-end)");
+      expect(button.className).toContain(
+        "linear-gradient(90deg,var(--color-buttons-ai-stroke-end)_0%,var(--color-buttons-ai-stroke-start)_50%,var(--color-buttons-ai-stroke-end)_100%)",
+      );
+      expect(button.className).toContain(
+        "hover:[background-image:linear-gradient(var(--color-buttons-ai-hover),var(--color-buttons-ai-hover)),linear-gradient(90deg,var(--color-buttons-ai-stroke-end)_0%,var(--color-buttons-ai-stroke-start)_50%,var(--color-buttons-ai-stroke-end)_100%)]",
+      );
+      expect(button.className).not.toContain("50deg");
+      expect(button).not.toHaveClass("shadow-ai-button-glow");
     });
 
     it("renders discount with strikethrough and price next to button when provided", () => {
@@ -185,6 +303,33 @@ describe("Button", () => {
       );
       const link = screen.getByRole("link", { name: "Link Button" });
       expect(link).toHaveAttribute("aria-disabled", "true");
+    });
+  });
+
+  describe("tertiaryDestructive variant", () => {
+    it("uses the tertiary error tokens", () => {
+      render(<Button variant="tertiaryDestructive">Revoke</Button>);
+      expect(screen.getByRole("button", { name: "Revoke" })).toHaveClass(
+        "bg-buttons-tertiary-error-default",
+        "text-buttons-tertiary-error-content",
+        "hover:bg-buttons-tertiary-error-hover",
+      );
+    });
+
+    it("matches tertiary when disabled", () => {
+      render(
+        <>
+          <Button variant="tertiary" disabled>
+            Tertiary
+          </Button>
+          <Button variant="tertiaryDestructive" disabled>
+            Revoke
+          </Button>
+        </>,
+      );
+      expect(screen.getByRole("button", { name: "Revoke" }).className).toBe(
+        screen.getByRole("button", { name: "Tertiary" }).className,
+      );
     });
   });
 
@@ -246,6 +391,7 @@ describe("Button", () => {
         "link",
         "brand",
         "destructive",
+        "secondaryDestructive",
         "white",
         "alwaysBlack",
         "ai",
@@ -277,7 +423,13 @@ describe("Button", () => {
   });
 
   describe("negative prop", () => {
-    const NEGATIVE_AWARE: ButtonVariant[] = ["primary", "secondary", "tertiary", "outline"];
+    const NEGATIVE_AWARE: ButtonVariant[] = [
+      "primary",
+      "secondary",
+      "tertiary",
+      "outline",
+      "brand",
+    ];
 
     it.each(NEGATIVE_AWARE)("changes className for variant %s when negative=true", (variant) => {
       const { rerender } = render(
@@ -296,8 +448,8 @@ describe("Button", () => {
     });
 
     const NON_NEGATIVE_AWARE: ButtonVariant[] = [
-      "brand",
       "destructive",
+      "secondaryDestructive",
       "white",
       "alwaysBlack",
       "ai",
@@ -320,6 +472,28 @@ describe("Button", () => {
       );
       const negativeClass = screen.getByTestId("button").className;
       expect(negativeClass).toBe(defaultClass);
+    });
+  });
+
+  describe("v2 palette", () => {
+    it("keeps a disabled secondary button on its resting fill, and leaves primary on the disabled fill", () => {
+      render(
+        <>
+          <Button variant="secondary" disabled>
+            Secondary
+          </Button>
+          <Button variant="primary" disabled>
+            Primary
+          </Button>
+        </>,
+      );
+      expect(screen.getByRole("button", { name: "Secondary" })).toHaveClass(
+        "bg-buttons-disabled-default",
+        "theme-v2:bg-buttons-secondary-default",
+      );
+      const primary = screen.getByRole("button", { name: "Primary" });
+      expect(primary).toHaveClass("bg-buttons-disabled-default");
+      expect(primary).not.toHaveClass("theme-v2:bg-buttons-secondary-default");
     });
   });
 });
