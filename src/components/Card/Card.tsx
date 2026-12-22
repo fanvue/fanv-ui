@@ -1,9 +1,10 @@
 import { Slot } from "@radix-ui/react-slot";
 import * as React from "react";
 import { cn } from "../../utils/cn";
+import { FLOATING_CONTENT_SURFACE_CLASS } from "../../utils/floatingContentSurface";
 
-/** Visual hierarchy of the card. Primary is for prominent, content-carrying cards; secondary for supporting cards within denser layouts. */
-export type CardHierarchy = "primary" | "secondary";
+/** Visual hierarchy of the card. Primary is for prominent, content-carrying cards; secondary for supporting cards within denser layouts; panel is the floating surface of menus and popovers, as a card. */
+export type CardHierarchy = "primary" | "secondary" | "panel";
 
 /** Structural type of the card. `default` has header, content and footer; `header-only` drops the footer; `container` is a bare surface. */
 export type CardType = "default" | "header-only" | "container";
@@ -73,6 +74,13 @@ const HIERARCHY_CLASSES: Record<CardHierarchy, string> = {
   primary:
     "card-edge-v2 rounded-lg border border-border-primary bg-surface-primary theme-v2:shadow-sm theme-v2:dark:shadow-none",
   secondary: "rounded-md border border-border-strong bg-surface-secondary shadow-sm",
+  panel: `${FLOATING_CONTENT_SURFACE_CLASS} border-0 outline-1 -outline-offset-1 outline-border-strong theme-v2:outline-modal-stroke`,
+};
+
+const TITLE_CLASSES: Record<CardHierarchy, string> = {
+  primary: "typography-header-heading-xs",
+  secondary: "typography-body-small-14px-regular",
+  panel: "typography-body-default-16px-regular",
 };
 
 const INTERACTIVE_CLASSES =
@@ -83,7 +91,7 @@ const INTERACTIVE_CLASSES =
  * {@link CardHeader}, {@link CardTitle}, {@link CardDescription},
  * {@link CardContent}, and {@link CardFooter} for structured layouts.
  *
- * The `hierarchy` prop drives the surface treatment (Primary vs Secondary) and
+ * The `hierarchy` prop drives the surface treatment (Primary, Secondary or Panel) and
  * the `type` prop drives the internal spacing (Default / Header Only / Container).
  *
  * @example
@@ -122,9 +130,9 @@ export const Card = React.forwardRef<HTMLDivElement, CardProps>(
       ? undefined
       : isLegacy
         ? "p-4"
-        : hierarchy === "secondary"
-          ? "p-4"
-          : "p-6";
+        : hierarchy === "primary"
+          ? "p-6"
+          : "p-4";
 
     const contextValue = React.useMemo<CardContextValue>(
       () => ({ hierarchy, type }),
@@ -180,13 +188,7 @@ export const CardTitle = React.forwardRef<HTMLHeadingElement, CardTitleProps>(
     return (
       <h3
         ref={ref}
-        className={cn(
-          hierarchy === "secondary"
-            ? "typography-body-small-14px-regular"
-            : "typography-header-heading-xs",
-          "text-content-primary",
-          className,
-        )}
+        className={cn(TITLE_CLASSES[hierarchy], "text-content-primary", className)}
         {...props}
       >
         {children}

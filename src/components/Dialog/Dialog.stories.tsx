@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react";
 import { useState } from "react";
 import { expect, screen, userEvent, waitFor, within } from "storybook/test";
+import { themeModes } from "../../../.storybook/chromaticModes";
 import { cn } from "../../utils/cn";
 import { Avatar } from "../Avatar/Avatar";
 import { Button } from "../Button/Button";
@@ -416,10 +417,7 @@ export const WithHeaderActionsMobile: Story = {
   parameters: {
     viewport: { defaultViewport: "mobile1" },
     chromatic: {
-      modes: {
-        "light-mobile": { theme: "light", viewport: 375 },
-        "dark-mobile": { theme: "dark", viewport: 375 },
-      },
+      modes: themeModes("-mobile", { viewport: 375 }),
     },
   },
   render: () => (
@@ -893,9 +891,7 @@ export const MobileSheet: Story = {
   parameters: {
     viewport: { defaultViewport: "mobile1" },
     chromatic: {
-      modes: {
-        "light-mobile": { theme: "light", viewport: 375 },
-      },
+      modes: themeModes("-mobile", { viewport: 375 }),
     },
   },
   render: () => (
@@ -931,9 +927,7 @@ export const MobileCard: Story = {
   parameters: {
     viewport: { defaultViewport: "mobile1" },
     chromatic: {
-      modes: {
-        "light-mobile": { theme: "light", viewport: 375 },
-      },
+      modes: themeModes("-mobile", { viewport: 375 }),
     },
   },
   render: () => (
@@ -969,15 +963,48 @@ export const MobileCard: Story = {
   play: openDialog,
 };
 
+export const MobileFullscreen: Story = {
+  name: "Mobile Fullscreen (375px)",
+  tags: ["!autodocs"],
+  parameters: {
+    viewport: { defaultViewport: "mobile1" },
+    chromatic: {
+      modes: themeModes("-mobile", { viewport: 375 }),
+    },
+  },
+  render: () => (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button>Open Dialog</Button>
+      </DialogTrigger>
+      <DialogContent size="md" mobilePresentation="fullscreen" accent="ai">
+        <DialogHeader closeLabel="Close">
+          <DialogTitle>New post</DialogTitle>
+        </DialogHeader>
+        <DialogBody>
+          <DialogDescription>
+            Below sm the dialog fills the screen like a page, padded for the safe areas. From sm up
+            it is the card at its size.
+          </DialogDescription>
+        </DialogBody>
+        <DialogFooter>
+          <Button size="40" className="w-full">
+            Create
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  ),
+  play: openDialog,
+};
+
 export const MobileSheetTallContent: Story = {
   name: "Mobile Sheet — Tall Content (ENG-12221)",
   tags: ["!autodocs"],
   parameters: {
     viewport: { defaultViewport: "mobile1" },
     chromatic: {
-      modes: {
-        "light-mobile": { theme: "light", viewport: 375 },
-      },
+      modes: themeModes("-mobile", { viewport: 375 }),
     },
   },
   render: () => (
@@ -1210,10 +1237,7 @@ export const WithAside: Story = {
   parameters: {
     layout: "fullscreen",
     chromatic: {
-      modes: {
-        "light-1440": { theme: "light", viewport: 1440 },
-        "dark-1440": { theme: "dark", viewport: 1440 },
-      },
+      modes: themeModes("-1440", { viewport: 1440 }),
     },
     design: {
       type: "figma",
@@ -1273,6 +1297,86 @@ export const WithAside: Story = {
       </Dialog>
     </div>
   ),
+};
+
+function AsideFallbackDialog({
+  mobilePresentation,
+}: {
+  mobilePresentation: "sheet" | "fullscreen";
+}) {
+  return (
+    <div className="h-screen w-screen p-8">
+      <Dialog defaultOpen>
+        <DialogTrigger asChild>
+          <Button>Open dialog</Button>
+        </DialogTrigger>
+        <DialogContent
+          accent="ai"
+          mobilePresentation={mobilePresentation}
+          asideLabel="Items in this flow"
+          aside={
+            <p className="typography-body-small-14px-regular text-content-tertiary">
+              Items in this flow
+            </p>
+          }
+          asideFallback={
+            <button
+              type="button"
+              className="flex shrink-0 items-center justify-between gap-4 sm:rounded-sm sm:bg-surface-secondary sm:px-4 sm:py-3"
+            >
+              <span className="typography-body-small-14px-regular text-content-tertiary">
+                Items in this flow
+              </span>
+              <span className="typography-body-default-16px-semibold text-content-primary">
+                Current item
+              </span>
+            </button>
+          }
+        >
+          <DialogHeader>
+            <DialogTitle>New item</DialogTitle>
+          </DialogHeader>
+          <DialogBody>
+            <TextArea placeholder="Describe the item..." aria-label="Description" />
+          </DialogBody>
+          <DialogFooter>
+            <Button>Create</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
+
+export const WithAsideFallback: Story = {
+  parameters: {
+    layout: "fullscreen",
+    chromatic: {
+      modes: {
+        "light-1024": { theme: "light", viewport: 1024 },
+        "light-1440": { theme: "light", viewport: 1440 },
+        "light-mobile": { theme: "light", viewport: 375 },
+        "dark-mobile": { theme: "dark", viewport: 375 },
+      },
+    },
+  },
+  render: () => <AsideFallbackDialog mobilePresentation="fullscreen" />,
+};
+
+/** The aside fallback in the bottom sheet: it ends the card, without docking to the edge. */
+export const WithAsideFallbackSheet: Story = {
+  name: "With aside fallback, sheet (375px)",
+  tags: ["!autodocs"],
+  parameters: {
+    layout: "fullscreen",
+    viewport: { defaultViewport: "mobile1" },
+    chromatic: {
+      modes: {
+        "light-mobile": { theme: "light", viewport: 375 },
+      },
+    },
+  },
+  render: () => <AsideFallbackDialog mobilePresentation="sheet" />,
 };
 
 function MultiStepDialog() {
@@ -1342,9 +1446,7 @@ export const MultiStepMobile: Story = {
   parameters: {
     viewport: { defaultViewport: "mobile1" },
     chromatic: {
-      modes: {
-        "light-mobile": { theme: "light", viewport: 375 },
-      },
+      modes: themeModes("-mobile", { viewport: 375 }),
     },
   },
   render: () => <MultiStepDialog />,
@@ -1358,9 +1460,7 @@ export const MobileCardConfirmation: Story = {
   parameters: {
     viewport: { defaultViewport: "mobile1" },
     chromatic: {
-      modes: {
-        "light-mobile": { theme: "light", viewport: 375 },
-      },
+      modes: themeModes("-mobile", { viewport: 375 }),
     },
   },
   render: () => (

@@ -761,6 +761,11 @@
       "hasFilled": true
     },
     {
+      "name": "SwapIcon",
+      "sizes": [16, 24, 32],
+      "hasFilled": false
+    },
+    {
       "name": "TagIcon",
       "sizes": [16, 24, 32],
       "hasFilled": true

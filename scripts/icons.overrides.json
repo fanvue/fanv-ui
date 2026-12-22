@@ -1,6 +1,6 @@
 {
   "previousArtworkRef": "ui-v3.55.0",
-  "keep": ["AIDisclosureIcon", "CopyIcon", "GifIcon", "InfoIcon", "ReceiveMoneyIcon"],
+  "keep": ["AIDisclosureIcon", "CopyIcon", "GifIcon", "InfoIcon", "ReceiveMoneyIcon", "SwapIcon"],
   "deprecated": {
     "CogIcon": "Settings2Icon",
     "CrossCircleIcon": "CloseCircleIcon",

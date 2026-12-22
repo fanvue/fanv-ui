@@ -133,7 +133,8 @@
         "**/Icons/AICallIcon.tsx",
         "**/Icons/AIDisclosureIcon.tsx",
         "**/Icons/AISettingsIcon.tsx",
-        "**/Icons/UserAIIcon.tsx"
+        "**/Icons/UserAIIcon.tsx",
+        "**/Icons/XIcon.tsx"
       ],
       "linter": {
         "rules": {

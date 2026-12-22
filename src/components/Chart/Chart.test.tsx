@@ -4,6 +4,7 @@ import * as React from "react";
 import { Bar, BarChart } from "recharts";
 import { describe, expect, it, vi } from "vitest";
 import { axe } from "vitest-axe";
+import type { CardHierarchy } from "../../charts";
 import { ChartCard } from "./ChartCard";
 import { ChartCenterLabel } from "./ChartCenterLabel";
 import { ChartContainer } from "./ChartContainer";
@@ -258,6 +259,14 @@ describe("Chart", () => {
   });
 
   describe("ChartCard", () => {
+    it("accepts the CardHierarchy type the charts entry exports for it", () => {
+      const ForwardsHierarchy = ({ hierarchy }: { hierarchy: CardHierarchy }) => (
+        <ChartCard title="Spend" hierarchy={hierarchy} />
+      );
+      render(<ForwardsHierarchy hierarchy="secondary" />);
+      expect(screen.getByText("Spend")).toBeInTheDocument();
+    });
+
     it("renders the V2 Insight Card surface by default", () => {
       const { container } = render(<ChartCard title="Revenue" />);
       const card = container.firstElementChild;

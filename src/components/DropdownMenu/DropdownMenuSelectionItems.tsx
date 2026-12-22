@@ -34,27 +34,19 @@ export const DropdownMenuRadioGroup = React.forwardRef<
 DropdownMenuRadioGroup.displayName = "DropdownMenuRadioGroup";
 
 /**
- * Under the v2 palette a checked radio or checkbox row fills `Menu Item Selected`,
- * which is inverted there, with inverted content. A highlighted checked row moves to
- * `Menu Item Selected Hover` so keyboard focus stays visible. A disabled row takes the
- * library's Disabled state instead, which has no fill.
+ * Under the v2 palette a checked radio or checkbox row fills `Menu Item Selected`, a soft
+ * fill one tone off the menu surface, and its content keeps its normal colours. A
+ * highlighted checked row moves to `Menu Item Selected Hover` so keyboard focus stays
+ * visible. A disabled row takes the library's Disabled state instead, which has no fill.
  */
 const checkedV2Row = (disabled: boolean | undefined) =>
   disabled
     ? "theme-v2:data-[state=checked]:bg-transparent"
-    : "theme-v2:data-[state=checked]:bg-menu-item-selected theme-v2:data-[state=checked]:text-content-primary-inverted theme-v2:data-[state=checked]:data-[highlighted]:bg-menu-item-selected-hover";
+    : "theme-v2:data-[state=checked]:bg-menu-item-selected theme-v2:data-[state=checked]:data-[highlighted]:bg-menu-item-selected-hover";
 
-/**
- * A helper line, inverted on a checked row under the v2 palette unless the row is disabled,
- * and `Menu Item Selected Hover Secondary` while that row is highlighted.
- */
-const helperClassName = (disabled: boolean | undefined) =>
-  cn(
-    "typography-description-12px-regular text-content-secondary",
-    "group-data-[disabled]:text-content-disabled",
-    !disabled &&
-      "theme-v2:group-data-[state=checked]:text-content-secondary-inverted theme-v2:group-data-[state=checked]:group-data-[highlighted]:text-menu-item-selected-hover-secondary",
-  );
+/** A helper line under the title, in `Content/Secondary` on every row state but disabled. */
+const HELPER_CLASS_NAME =
+  "typography-description-12px-regular text-content-secondary group-data-[disabled]:text-content-disabled";
 
 /** Height preset for a {@link DropdownMenuRadioItem}. */
 export type DropdownMenuRadioItemSize = "40";
@@ -72,9 +64,9 @@ export interface DropdownMenuRadioItemProps
  * a circular indicator that fills when selected, plus an optional helper line
  * underneath the title. The checked row rests on `Buttons/Navigation/Hover`, and
  * hovering it shows `Interaction/Hover` like any other row. Under the v2 palette
- * the fill is inverted, with inverted content, and a highlighted checked row moves to
- * `Menu Item Selected Hover`. Rows do not shrink, so a two-line row stays whole when
- * the panel scrolls.
+ * the fill is a soft `Menu Item Selected` with content in its normal colours, and a
+ * highlighted checked row moves to `Menu Item Selected Hover`. Rows do not shrink, so a
+ * two-line row stays whole when the panel scrolls.
  */
 export const DropdownMenuRadioItem = React.forwardRef<
   React.ComponentRef<typeof DropdownMenuPrimitive.RadioItem>,
@@ -108,7 +100,6 @@ export const DropdownMenuRadioItem = React.forwardRef<
           helper && "mt-px",
           "flex size-4 shrink-0 items-center justify-center rounded-full border border-icons-primary",
           "group-data-[disabled]:border-content-disabled theme-v2:group-data-[disabled]:border-icons-disabled",
-          !disabled && "theme-v2:group-data-[state=checked]:border-icons-primary-inverted",
         )}
         aria-hidden="true"
       >
@@ -116,14 +107,14 @@ export const DropdownMenuRadioItem = React.forwardRef<
           <span
             className={cn(
               "size-2 rounded-full bg-content-primary",
-              disabled ? "theme-v2:bg-icons-disabled" : "theme-v2:bg-icons-primary-inverted",
+              disabled && "theme-v2:bg-icons-disabled",
             )}
           />
         </DropdownMenuPrimitive.ItemIndicator>
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-1">
         <span className="typography-body-small-14px-semibold truncate">{children}</span>
-        {helper && <span className={helperClassName(disabled)}>{helper}</span>}
+        {helper && <span className={HELPER_CLASS_NAME}>{helper}</span>}
       </span>
     </DropdownMenuPrimitive.RadioItem>
   );
@@ -169,8 +160,8 @@ export const DropdownMenuCheckboxItem = React.forwardRef<
         "group flex min-h-10 w-full shrink-0 cursor-pointer items-center gap-3 rounded-sm px-3 py-2 outline-none",
         // In the current palette the checked state is carried by the tick alone.
         // A background here would leave every selected row shaded, which reads as
-        // "all highlighted" on a menu that starts fully selected. The v2 palette
-        // inverts checked rows like every other selected menu row.
+        // "all highlighted" on a menu that starts fully selected. The v2 palette gives
+        // checked rows the soft selected fill like every other selected menu row.
         "data-[highlighted]:bg-interaction-hover",
         checkedV2Row(disabled),
         "data-[disabled]:cursor-not-allowed data-[disabled]:text-content-disabled",
@@ -184,19 +175,12 @@ export const DropdownMenuCheckboxItem = React.forwardRef<
           "flex size-4 shrink-0 items-center justify-center rounded-2xs border border-icons-primary",
           "group-data-[state=checked]:bg-icons-primary",
           "group-data-[disabled]:border-content-disabled theme-v2:group-data-[disabled]:border-icons-disabled",
-          disabled
-            ? "theme-v2:group-data-[state=checked]:bg-icons-disabled"
-            : "theme-v2:group-data-[state=checked]:border-icons-primary-inverted theme-v2:group-data-[state=checked]:bg-icons-primary-inverted",
+          disabled && "theme-v2:group-data-[state=checked]:bg-icons-disabled",
         )}
         aria-hidden="true"
       >
         <DropdownMenuPrimitive.ItemIndicator asChild>
-          <TickIcon
-            className={cn(
-              "size-4 text-content-primary-inverted",
-              !disabled && "theme-v2:text-content-primary",
-            )}
-          />
+          <TickIcon className="size-4 text-content-primary-inverted" />
         </DropdownMenuPrimitive.ItemIndicator>
       </span>
       {avatar && (
@@ -204,7 +188,7 @@ export const DropdownMenuCheckboxItem = React.forwardRef<
       )}
       <span className="flex min-w-0 flex-1 flex-col gap-1">
         <span className="typography-body-small-14px-semibold truncate">{children}</span>
-        {helper && <span className={helperClassName(disabled)}>{helper}</span>}
+        {helper && <span className={HELPER_CLASS_NAME}>{helper}</span>}
       </span>
     </DropdownMenuPrimitive.CheckboxItem>
   );
