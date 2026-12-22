@@ -234,6 +234,15 @@ describe("DateRangePanel", () => {
       });
       expect(onDraftChange).toHaveBeenCalledTimes(2);
     });
+
+    it("does not emit on Cancel", async () => {
+      const onDraftChange = vi.fn();
+      renderPanel({ onDraftChange });
+      await openCustomRange();
+      await userEvent.click(day(/February 10th/));
+      await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+      expect(onDraftChange).toHaveBeenCalledOnce();
+    });
   });
 
   describe("picking", () => {

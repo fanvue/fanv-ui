@@ -353,6 +353,7 @@ function triggerLabel(value: DateRangeValue) {
 
 function DatePickerShowcase() {
   const [dateRange, setDateRange] = useState<DateRangeValue>({ type: "preset", presetId: "all" });
+  const [dateRangeDraft, setDateRangeDraft] = useState<{ from: Date; to: Date }>();
   const [singleDate, setSingleDate] = useState<Date | undefined>(new Date(2026, 1, 15));
   const [singleRange, setSingleRange] = useState<DateRange | undefined>({
     from: new Date(2026, 1, 9),
@@ -419,8 +420,18 @@ function DatePickerShowcase() {
         presets={DATE_RANGE_PRESETS}
         customRangeLabel="Custom range"
         value={dateRange}
-        onValueChange={setDateRange}
+        onValueChange={(value) => {
+          setDateRange(value);
+          setDateRangeDraft(undefined);
+        }}
+        onDraftChange={setDateRangeDraft}
+        onCancel={() => setDateRangeDraft(undefined)}
       />
+      {dateRangeDraft && (
+        <p className="typography-body-small-14px-regular text-content-secondary">
+          Picked so far: {triggerLabel({ type: "custom", range: dateRangeDraft })}
+        </p>
+      )}
       <DateRangePicker
         aria-label="Date range"
         presets={DATE_RANGE_PRESETS}

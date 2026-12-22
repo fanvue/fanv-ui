@@ -3,14 +3,9 @@ import { useState } from "react";
 import type { DateRange } from "react-day-picker";
 import { expect, within } from "storybook/test";
 import { DatePicker } from "./DatePicker";
+import { pickerStyles } from "./pickerStyles";
 
 const DEFAULT_MONTH = new Date(2026, 1);
-
-const pickerStyles = (grid: HTMLElement) => {
-  const picker = grid.closest("[data-mode]")?.parentElement;
-  if (!picker) throw new Error("No DatePicker around the grid");
-  return getComputedStyle(picker);
-};
 
 const withShadowRoom: Decorator = (Story) => (
   <div className="p-8">
