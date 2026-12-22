@@ -210,7 +210,8 @@
       "esbuild": ">=0.28.1",
       "vite": "^7.3.8",
       "js-yaml": "^4.3.2",
-      "@babel/core": ">=7.29.6"
+      "@babel/core": ">=7.29.6",
+      "parse5": "^8.1.1"
     }
   },
   "size-limit": [
